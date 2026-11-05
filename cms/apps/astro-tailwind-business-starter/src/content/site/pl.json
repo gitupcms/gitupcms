@@ -1,0 +1,352 @@
+{
+  "nav": {
+    "home": "Strona główna",
+    "company": "Firma",
+    "about": "O nas",
+    "services": "Usługi",
+    "blog": "Blog",
+    "contact": "Kontakt"
+  },
+  "cta": "Poproś o wycenę",
+  "topbar": "Planowanie, realizacja i wsparcie dla rozwijających się firm.",
+  "whatsapp": {
+    "message": "Dzień dobry, chciałbym dowiedzieć się więcej o Państwa usługach.",
+    "online": "Online",
+    "help": "Potrzebujesz pomocy?",
+    "ask": "Zapytaj na WhatsApp"
+  },
+  "hero": {
+    "eyebrow": "Doradztwo · Projekty · Wsparcie",
+    "title": "Pomagamy Twojej firmie",
+    "accent": "rosnąć z pewnością",
+    "text": "Mały zespół z dużym doświadczeniem. Planujemy, realizujemy i wspieramy projekty, które rozwijają Twoją firmę – na czas i w budżecie.",
+    "primary": "Bezpłatna wycena",
+    "rating": "Setki opinii 5-gwiazdkowych w Google",
+    "panel": "Jak pracujemy",
+    "status": "Zgodnie z planem"
+  },
+  "highlights": [
+    "Bezpłatna pierwsza konsultacja",
+    "Stałe, przejrzyste ceny",
+    "Wsparcie po wdrożeniu"
+  ],
+  "metrics": [
+    {
+      "value": "12+",
+      "label": "Lat doświadczenia"
+    },
+    {
+      "value": "850+",
+      "label": "Zrealizowanych projektów"
+    },
+    {
+      "value": "98%",
+      "label": "Zadowolonych klientów"
+    }
+  ],
+  "services": {
+    "badge": "Co robimy",
+    "title": "Usługi, które",
+    "accent": "pchają Cię do przodu",
+    "intro": "Wszystko, czego potrzebujesz, od pierwszego pomysłu po codzienną pracę.",
+    "more": "Dowiedz się więcej",
+    "all": "Wszystkie usługi",
+    "help": "Nie wiesz, od czego zacząć? Znajdźmy razem właściwe rozwiązanie.",
+    "details": "szczegóły",
+    "count": "usługi"
+  },
+  "pillars": {
+    "badge": "Dwa sposoby, w jakie pomagamy",
+    "title": "Usługi eksperckie i",
+    "accent": "praktyczne poradniki",
+    "text": "Wybierz to, czego potrzebujesz dziś: konkretną pomoc naszego zespołu lub darmowe poradniki do samodzielnego użytku.",
+    "view": "Zobacz",
+    "items": [
+      {
+        "title": "Nasze usługi",
+        "subtitle": "Realizowane razem z Tobą",
+        "tag": "Zespoły i firmy",
+        "text": "Od strategii po realizację nasz zespół pracuje ramię w ramię z Twoim, aż praca zostanie wykonana.",
+        "list": "Popularne usługi",
+        "bullets": [
+          "Bezpłatna pierwsza rozmowa",
+          "Stałe ceny",
+          "Jedna osoba kontaktowa"
+        ],
+        "action": "Wszystkie usługi"
+      },
+      {
+        "title": "Poradniki i wiedza",
+        "subtitle": "Ucz się we własnym tempie",
+        "tag": "Darmowe materiały",
+        "text": "Krótkie, praktyczne artykuły odpowiadające na najczęstsze pytania.",
+        "list": "Najnowsze artykuły",
+        "bullets": [
+          "Praktyczne wskazówki",
+          "Prawdziwe przykłady",
+          "Regularnie aktualizowane"
+        ],
+        "action": "Czytaj bloga"
+      }
+    ]
+  },
+  "why": {
+    "badge": "Dlaczego my",
+    "title": "Dlaczego firmy z nami współpracują",
+    "text": "Jasna komunikacja, uczciwe ceny i zespół, któremu zależy na Twoich wynikach.",
+    "features": [
+      {
+        "title": "Doświadczony zespół",
+        "text": "Lata praktyki w wielu branżach."
+      },
+      {
+        "title": "Jasny proces",
+        "text": "Zawsze wiesz, co będzie dalej i ile to kosztuje."
+      },
+      {
+        "title": "Szybka odpowiedź",
+        "text": "Na większość pytań odpowiadamy tego samego dnia roboczego."
+      },
+      {
+        "title": "Długoterminowe wsparcie",
+        "text": "Zostajemy z Tobą długo po wdrożeniu."
+      }
+    ],
+    "stats": [
+      {
+        "value": 12,
+        "suffix": "+",
+        "label": "Lat",
+        "text": "Praktycznego doświadczenia."
+      },
+      {
+        "value": 850,
+        "suffix": "+",
+        "label": "Projektów",
+        "text": "Zrealizowanych dla klientów każdej wielkości."
+      },
+      {
+        "value": 98,
+        "suffix": "%",
+        "label": "Zadowolenia",
+        "text": "Klientów poleciłoby nas innym."
+      },
+      {
+        "value": 40,
+        "suffix": "+",
+        "label": "Partnerów",
+        "text": "Firm, z którymi współpracujemy co roku."
+      }
+    ]
+  },
+  "process": {
+    "badge": "Jak to działa",
+    "title": "Od pierwszej rozmowy do końcowego efektu",
+    "text": "Prosty, sprawdzony proces, który utrzymuje każdy projekt na właściwym kursie.",
+    "kicker": "Bezpłatna konsultacja",
+    "center": "Porozmawiajmy o Twoim projekcie",
+    "action": "Napisz do nas",
+    "steps": [
+      {
+        "title": "Analiza",
+        "text": "Słuchamy, zadajemy pytania i poznajemy Twoje cele."
+      },
+      {
+        "title": "Plan",
+        "text": "Otrzymujesz jasny plan z zakresem, harmonogramem i ceną."
+      },
+      {
+        "title": "Realizacja",
+        "text": "Nasz zespół wykonuje pracę i informuje Cię na bieżąco."
+      },
+      {
+        "title": "Wsparcie",
+        "text": "Mierzymy wyniki i wspólnie wprowadzamy ulepszenia."
+      }
+    ]
+  },
+  "testimonials": {
+    "badge": "Opinie klientów",
+    "title": "Prawdziwe opinie.",
+    "accent": "Prawdziwe wyniki.",
+    "text": "Co nasi klienci mówią o współpracy z nami.",
+    "see": "Zobacz opinie w Google",
+    "source": "Opinia Google",
+    "verified": "Zweryfikowana",
+    "prev": "Poprzednia opinia",
+    "next": "Następna opinia",
+    "items": [
+      {
+        "name": "Anna Kowalska",
+        "role": "Kierownik operacyjny",
+        "project": "Doradztwo",
+        "quote": "Zrozumieli nasz problem na jednym spotkaniu i dali nam plan, który naprawdę mogliśmy wdrożyć."
+      },
+      {
+        "name": "Piotr Nowak",
+        "role": "Założyciel",
+        "project": "Zarządzanie projektami",
+        "quote": "Na czas, w budżecie i zawsze pod telefonem. Dokładnie tego potrzebowaliśmy."
+      },
+      {
+        "name": "Katarzyna Wiśniewska",
+        "role": "Office manager",
+        "project": "Wsparcie",
+        "quote": "Uprzejmi, szybcy i niezawodni. Nasz zespół czuje się w dobrych rękach."
+      }
+    ]
+  },
+  "quote": {
+    "badge": "Szybka wycena",
+    "title": "Opowiedz nam o projekcie",
+    "accent": "i otrzymaj wycenę",
+    "text": "Podaj kilka szczegółów, a odpowiemy jasnym planem i ceną.",
+    "steps": [
+      {
+        "title": "Odpowiedź w ciągu dnia",
+        "text": "Analizujemy zapytanie i odpowiadamy tego samego dnia roboczego."
+      },
+      {
+        "title": "Jasne, stałe ceny",
+        "text": "Bez ukrytych kosztów: znasz pełną cenę przed rozpoczęciem."
+      },
+      {
+        "title": "Bez zobowiązań",
+        "text": "Pierwsza konsultacja jest zawsze bezpłatna."
+      }
+    ],
+    "hotline": "Linia bezpośrednia"
+  },
+  "form": {
+    "eyebrow": "Bezpłatna wycena",
+    "title": "Poproś o wycenę",
+    "text": "Powiedz nam, czego potrzebujesz, a wkrótce się odezwiemy.",
+    "name": "Imię i nazwisko",
+    "namePlaceholder": "Twoje imię",
+    "phone": "Telefon",
+    "company": "Firma",
+    "companyPlaceholder": "Nazwa firmy",
+    "service": "Usługa",
+    "choose": "Wybierz usługę",
+    "details": "Szczegóły projektu",
+    "detailsPlaceholder": "Krótko opisz swój projekt...",
+    "consent": "Zgadzam się na wykorzystanie moich danych do przygotowania wyceny.",
+    "send": "Wyślij przez WhatsApp",
+    "safe": "Twoje dane są bezpieczne",
+    "reply": "Średni czas odpowiedzi: ten sam dzień",
+    "sent": "Otwieranie WhatsApp z Twoim zapytaniem...",
+    "heading": "Nowe zapytanie o wycenę"
+  },
+  "blog": {
+    "badge": "Wiedza",
+    "title": "Blog",
+    "intro": "Aktualności, porady i historie naszego zespołu.",
+    "readMore": "Czytaj dalej",
+    "all": "Wszystkie artykuły",
+    "related": "Powiązane artykuły",
+    "summary": "Podsumowanie",
+    "consultTitle": "Masz pytanie na ten temat?",
+    "consultText": "Napisz do nas, a nasz zespół chętnie pomoże.",
+    "consultAction": "Zapytaj nas"
+  },
+  "faq": {
+    "badge": "FAQ",
+    "title": "Najczęściej zadawane pytania",
+    "text": "Szybkie odpowiedzi na najczęstsze pytania.",
+    "items": [
+      {
+        "question": "Jak zaczynamy?",
+        "answer": "Napisz lub zadzwoń. Umówimy bezpłatną pierwszą rozmowę, aby poznać Twoje potrzeby."
+      },
+      {
+        "question": "Ile kosztuje projekt?",
+        "answer": "To zależy od zakresu. Po pierwszej rozmowie otrzymasz stałą cenę na piśmie."
+      },
+      {
+        "question": "Ile to trwa?",
+        "answer": "Małe projekty trwają kilka tygodni; większe planujemy w jasnych etapach."
+      },
+      {
+        "question": "Czy oferujecie wsparcie po projekcie?",
+        "answer": "Tak. Elastyczne pakiety wsparcia sprawiają, że nigdy nie zostaniesz sam."
+      }
+    ],
+    "bannerTitle": "Masz pytanie?",
+    "bannerAccent": "Porozmawiaj z naszym zespołem.",
+    "bannerText": "Napisz do nas, a szybko odpowiemy."
+  },
+  "ctaBanner": {
+    "eyebrow": "Pracujmy razem",
+    "title": "Gotowy na kolejny krok?",
+    "text": "Opowiedz nam o swoich celach, a pokażemy, jak możemy pomóc.",
+    "help": "Potrzebujesz pomocy?",
+    "call": "Zadzwoń do nas"
+  },
+  "about": {
+    "eyebrow": "Firma",
+    "title": "O nas",
+    "intro": "Jesteśmy niezależną firmą, dla której ludzie i jakość są najważniejsi.",
+    "kicker": "Nasze podejście",
+    "heading": "Zamieniamy złożone problemy w jasne plany.",
+    "body": "Nasz zespół łączy planowanie, projektowanie i inżynierię pod jednym dachem. Najpierw słuchamy, a potem tworzymy rozwiązania dopasowane do Twoich celów i budżetu.",
+    "principles": "Nasze zasady",
+    "principlesTitle": "Te same cztery zasady w każdym projekcie.",
+    "band": "Podejmijmy razem właściwą decyzję."
+  },
+  "service": {
+    "scope": "Co obejmuje",
+    "title": "Zaplanuj dobrze od samego początku.",
+    "body": "Każdy projekt zaczyna się od krótkiego przeglądu Twoich celów, harmonogramu i budżetu. Następnie uzgadniamy jasny zakres, abyś dokładnie wiedział, co otrzymasz.",
+    "checks": "Co analizujemy",
+    "checkItems": [
+      "Twoje cele i sposób mierzenia sukcesu",
+      "Obecne narzędzia, procesy i zespół",
+      "Harmonogram, budżet i ryzyka",
+      "Kolejne kroki i podział zadań"
+    ],
+    "stepsTitle": "Cztery kroki, zero niespodzianek.",
+    "sideKicker": "Wsparcie eksperta",
+    "sideTitle": "Znajdźmy dla Ciebie właściwe podejście.",
+    "sideText": "Podaj kilka szczegółów, a wrócimy z planem.",
+    "sideList": [
+      "Bezpłatna pierwsza konsultacja",
+      "Zakres i cena na piśmie",
+      "Jedna osoba kontaktowa"
+    ],
+    "related": "Więcej usług",
+    "relatedTitle": "Powiązane usługi.",
+    "formTitle": "Otrzymaj wycenę:",
+    "formHeading": "Zaplanujmy razem Twój projekt.",
+    "formText": "Ustalamy zakres, harmonogram i koszt, a potem wysyłamy prosty plan."
+  },
+  "contact": {
+    "eyebrow": "Kontakt i wycena",
+    "title": "Kontakt",
+    "intro": "Masz pytanie lub pomysł na projekt? Napisz do nas, odpowiemy w ciągu jednego dnia roboczego.",
+    "kicker": "Kontakt",
+    "heading": "Wyślij nam wiadomość.",
+    "text": "Opowiedz nam o projekcie, a nasz zespół się z Tobą skontaktuje.",
+    "office": "Nasze biuro",
+    "phoneEmail": "Telefon i e-mail",
+    "hours": "Godziny otwarcia",
+    "hoursValue": "Pon–pt: 09:00–18:00",
+    "closed": "Sobota i niedziela: nieczynne",
+    "phone": "Telefon",
+    "email": "E-mail"
+  },
+  "footer": {
+    "tagline": "Planujemy, budujemy i wspieramy projekty, które rozwijają firmy.",
+    "rights": "Wszelkie prawa zastrzeżone.",
+    "contact": "Kontakt i biuro",
+    "trust": [
+      "Bezpłatna konsultacja",
+      "Stałe ceny",
+      "Długoterminowe wsparcie"
+    ]
+  },
+  "notFound": {
+    "title": "Nie znaleziono strony",
+    "text": "Strona, której szukasz, nie istnieje lub została przeniesiona.",
+    "home": "Wróć na stronę główną"
+  }
+}

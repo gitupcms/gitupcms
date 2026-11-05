@@ -1,0 +1,57 @@
+{
+  "header": [
+    {
+      "label": "首頁",
+      "href": "/"
+    },
+    {
+      "label": "公司",
+      "href": "/about/",
+      "children": [
+        {
+          "label": "關於我們",
+          "href": "/about/"
+        },
+        {
+          "label": "聯絡我們",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "label": "服務",
+      "href": "/services/",
+      "type": "services"
+    },
+    {
+      "label": "部落格",
+      "href": "/blog/"
+    },
+    {
+      "label": "聯絡我們",
+      "href": "/contact/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "首頁",
+      "href": "/"
+    },
+    {
+      "label": "關於我們",
+      "href": "/about/"
+    },
+    {
+      "label": "服務",
+      "href": "/services/"
+    },
+    {
+      "label": "部落格",
+      "href": "/blog/"
+    },
+    {
+      "label": "聯絡我們",
+      "href": "/contact/"
+    }
+  ]
+}

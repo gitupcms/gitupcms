@@ -1,0 +1,352 @@
+{
+  "nav": {
+    "home": "Etusivu",
+    "company": "Yritys",
+    "about": "Meistä",
+    "services": "Palvelut",
+    "blog": "Blogi",
+    "contact": "Yhteystiedot"
+  },
+  "cta": "Pyydä tarjous",
+  "topbar": "Suunnittelua, toteutusta ja tukea kasvaville yrityksille.",
+  "whatsapp": {
+    "message": "Hei, haluaisin kuulla lisää palveluistanne.",
+    "online": "Paikalla",
+    "help": "Tarvitsetko apua?",
+    "ask": "Kysy WhatsAppissa"
+  },
+  "hero": {
+    "eyebrow": "Konsultointi · Projektit · Tuki",
+    "title": "Autamme yritystäsi",
+    "accent": "kasvamaan varmasti",
+    "text": "Pieni tiimi, jolla on paljon kokemusta. Suunnittelemme, toteutamme ja tuemme projekteja, jotka vievät yritystäsi eteenpäin – aikataulussa ja budjetissa.",
+    "primary": "Ilmainen tarjous",
+    "rating": "Satoja 5 tähden arvosteluja Googlessa",
+    "panel": "Näin toimimme",
+    "status": "Aikataulussa"
+  },
+  "highlights": [
+    "Ilmainen ensitapaaminen",
+    "Kiinteät, selkeät hinnat",
+    "Tuki julkaisun jälkeen"
+  ],
+  "metrics": [
+    {
+      "value": "12+",
+      "label": "Vuotta kokemusta"
+    },
+    {
+      "value": "850+",
+      "label": "Toteutettua projektia"
+    },
+    {
+      "value": "98%",
+      "label": "Tyytyväisiä asiakkaita"
+    }
+  ],
+  "services": {
+    "badge": "Mitä teemme",
+    "title": "Palvelut, jotka",
+    "accent": "vievät eteenpäin",
+    "intro": "Kaikki mitä tarvitset, ensimmäisestä ideasta arkeen.",
+    "more": "Lue lisää",
+    "all": "Kaikki palvelut",
+    "help": "Etkö tiedä, mistä aloittaa? Etsitään sopiva ratkaisu yhdessä.",
+    "details": "lisätiedot",
+    "count": "palvelua"
+  },
+  "pillars": {
+    "badge": "Kaksi tapaa auttaa",
+    "title": "Asiantuntijapalvelut ja",
+    "accent": "käytännön oppaat",
+    "text": "Valitse mitä tarvitset tänään: tiimimme konkreettinen apu tai ilmaiset oppaat omatoimiseen käyttöön.",
+    "view": "Näytä",
+    "items": [
+      {
+        "title": "Palvelumme",
+        "subtitle": "Toteutetaan kanssasi",
+        "tag": "Tiimit ja yritykset",
+        "text": "Strategiasta toteutukseen tiimimme työskentelee rinnallanne, kunnes työ on valmis.",
+        "list": "Suositut palvelut",
+        "bullets": [
+          "Ilmainen ensipuhelu",
+          "Kiinteät hinnat",
+          "Yksi yhteyshenkilö"
+        ],
+        "action": "Kaikki palvelut"
+      },
+      {
+        "title": "Oppaat ja näkemykset",
+        "subtitle": "Opi omaan tahtiisi",
+        "tag": "Ilmaiset materiaalit",
+        "text": "Lyhyitä, käytännönläheisiä artikkeleita yleisimpiin kysymyksiin.",
+        "list": "Uusimmat artikkelit",
+        "bullets": [
+          "Käytännön vinkkejä",
+          "Todellisia esimerkkejä",
+          "Päivitetään säännöllisesti"
+        ],
+        "action": "Lue blogia"
+      }
+    ]
+  },
+  "why": {
+    "badge": "Miksi me",
+    "title": "Miksi yritykset työskentelevät kanssamme",
+    "text": "Selkeä viestintä, rehelliset hinnat ja tiimi, joka välittää tuloksistasi.",
+    "features": [
+      {
+        "title": "Kokenut tiimi",
+        "text": "Vuosien käytännön työ monilla toimialoilla."
+      },
+      {
+        "title": "Selkeä prosessi",
+        "text": "Tiedät aina, mitä seuraavaksi tapahtuu ja mitä se maksaa."
+      },
+      {
+        "title": "Nopea vastaus",
+        "text": "Vastaamme useimpiin kysymyksiin saman työpäivän aikana."
+      },
+      {
+        "title": "Pitkäaikainen tuki",
+        "text": "Olemme tukenasi pitkään julkaisun jälkeenkin."
+      }
+    ],
+    "stats": [
+      {
+        "value": 12,
+        "suffix": "+",
+        "label": "Vuotta",
+        "text": "Käytännön kokemusta."
+      },
+      {
+        "value": 850,
+        "suffix": "+",
+        "label": "Projektia",
+        "text": "Toteutettu kaikenkokoisille asiakkaille."
+      },
+      {
+        "value": 98,
+        "suffix": "%",
+        "label": "Tyytyväisyys",
+        "text": "Asiakkaista suosittelisi meitä."
+      },
+      {
+        "value": 40,
+        "suffix": "+",
+        "label": "Kumppania",
+        "text": "Yritystä, joiden kanssa teemme töitä vuosittain."
+      }
+    ]
+  },
+  "process": {
+    "badge": "Näin se toimii",
+    "title": "Ensimmäisestä puhelusta lopputulokseen",
+    "text": "Yksinkertainen, hyväksi todettu prosessi pitää jokaisen projektin raiteillaan.",
+    "kicker": "Ilmainen konsultaatio",
+    "center": "Puhutaan projektistasi",
+    "action": "Lähetä viesti",
+    "steps": [
+      {
+        "title": "Kartoitus",
+        "text": "Kuuntelemme, kysymme ja ymmärrämme tavoitteesi."
+      },
+      {
+        "title": "Suunnitelma",
+        "text": "Saat selkeän suunnitelman laajuudesta, aikataulusta ja hinnasta."
+      },
+      {
+        "title": "Toteutus",
+        "text": "Tiimimme tekee työn ja pitää sinut ajan tasalla."
+      },
+      {
+        "title": "Tuki",
+        "text": "Mittaamme tulokset ja kehitämme jatkuvasti yhdessä."
+      }
+    ]
+  },
+  "testimonials": {
+    "badge": "Asiakastarinat",
+    "title": "Aitoa palautetta.",
+    "accent": "Aitoja tuloksia.",
+    "text": "Mitä asiakkaamme sanovat yhteistyöstä kanssamme.",
+    "see": "Katso arvostelut Googlessa",
+    "source": "Google-arvostelu",
+    "verified": "Vahvistettu",
+    "prev": "Edellinen arvostelu",
+    "next": "Seuraava arvostelu",
+    "items": [
+      {
+        "name": "Laura Virtanen",
+        "role": "Operatiivinen johtaja",
+        "project": "Konsultointi",
+        "quote": "He ymmärsivät ongelmamme yhdessä tapaamisessa ja antoivat suunnitelman, jota pystyimme oikeasti noudattamaan."
+      },
+      {
+        "name": "Mikko Korhonen",
+        "role": "Perustaja",
+        "project": "Projektinhallinta",
+        "quote": "Aikataulussa, budjetissa ja aina tavoitettavissa. Juuri sitä mitä tarvitsimme."
+      },
+      {
+        "name": "Anna Mäkinen",
+        "role": "Toimistopäällikkö",
+        "project": "Tuki",
+        "quote": "Ystävällisiä, nopeita ja luotettavia. Tiimimme tuntee olevansa hyvissä käsissä."
+      }
+    ]
+  },
+  "quote": {
+    "badge": "Nopea tarjous",
+    "title": "Kerro projektistasi",
+    "accent": "ja saat tarjouksen",
+    "text": "Kerro muutama tieto, niin vastaamme selkeällä suunnitelmalla ja hinnalla.",
+    "steps": [
+      {
+        "title": "Vastaus päivässä",
+        "text": "Käymme pyyntösi läpi ja vastaamme saman työpäivän aikana."
+      },
+      {
+        "title": "Selkeät kiinteät hinnat",
+        "text": "Ei piilokuluja: näet koko hinnan ennen aloitusta."
+      },
+      {
+        "title": "Ei sitoumuksia",
+        "text": "Ensimmäinen konsultaatio on aina ilmainen."
+      }
+    ],
+    "hotline": "Suora linja"
+  },
+  "form": {
+    "eyebrow": "Ilmainen tarjous",
+    "title": "Pyydä tarjous",
+    "text": "Kerro mitä tarvitset, niin otamme pian yhteyttä.",
+    "name": "Koko nimi",
+    "namePlaceholder": "Nimesi",
+    "phone": "Puhelin",
+    "company": "Yritys",
+    "companyPlaceholder": "Yrityksen nimi",
+    "service": "Palvelu",
+    "choose": "Valitse palvelu",
+    "details": "Projektin tiedot",
+    "detailsPlaceholder": "Kerro lyhyesti projektistasi...",
+    "consent": "Hyväksyn, että tietojani käytetään tarjouksen laatimiseen.",
+    "send": "Lähetä WhatsAppilla",
+    "safe": "Tietosi ovat turvassa",
+    "reply": "Keskimääräinen vastaus: samana päivänä",
+    "sent": "Avataan WhatsApp pyyntösi kanssa...",
+    "heading": "Uusi tarjouspyyntö"
+  },
+  "blog": {
+    "badge": "Näkemyksiä",
+    "title": "Blogi",
+    "intro": "Uutisia, vinkkejä ja tarinoita tiimiltämme.",
+    "readMore": "Lue lisää",
+    "all": "Kaikki artikkelit",
+    "related": "Aiheeseen liittyvät artikkelit",
+    "summary": "Yhteenveto",
+    "consultTitle": "Onko sinulla kysyttävää aiheesta?",
+    "consultText": "Lähetä viesti, tiimimme auttaa mielellään.",
+    "consultAction": "Kysy meiltä"
+  },
+  "faq": {
+    "badge": "UKK",
+    "title": "Usein kysytyt kysymykset",
+    "text": "Nopeat vastaukset yleisimpiin kysymyksiin.",
+    "items": [
+      {
+        "question": "Miten pääsemme alkuun?",
+        "answer": "Lähetä viesti tai soita. Sovimme ilmaisen ensipuhelun tarpeidesi ymmärtämiseksi."
+      },
+      {
+        "question": "Paljonko projekti maksaa?",
+        "answer": "Se riippuu laajuudesta. Ensipuhelun jälkeen saat kiinteän hinnan kirjallisena."
+      },
+      {
+        "question": "Kuinka kauan se kestää?",
+        "answer": "Pienet projektit kestävät muutaman viikon; suuremmat suunnitellaan selkeisiin vaiheisiin."
+      },
+      {
+        "question": "Tarjoatteko tukea projektin jälkeen?",
+        "answer": "Kyllä. Joustavat tukipaketit varmistavat, ettet jää koskaan yksin."
+      }
+    ],
+    "bannerTitle": "Onko sinulla kysyttävää?",
+    "bannerAccent": "Puhu tiimimme kanssa.",
+    "bannerText": "Lähetä viesti, niin vastaamme nopeasti."
+  },
+  "ctaBanner": {
+    "eyebrow": "Tehdään yhteistyötä",
+    "title": "Valmis seuraavaan askeleeseen?",
+    "text": "Kerro tavoitteistasi, niin näytämme, miten voimme auttaa.",
+    "help": "Tarvitsetko apua?",
+    "call": "Soita meille"
+  },
+  "about": {
+    "eyebrow": "Yritys",
+    "title": "Meistä",
+    "intro": "Olemme itsenäinen yritys, jolle ihmiset ja laatu ovat etusijalla.",
+    "kicker": "Lähestymistapamme",
+    "heading": "Muutamme monimutkaiset ongelmat selkeiksi suunnitelmiksi.",
+    "body": "Tiimimme yhdistää suunnittelun, muotoilun ja tekniikan saman katon alle. Kuuntelemme ensin ja rakennamme sitten ratkaisut, jotka sopivat tavoitteisiisi ja budjettiisi.",
+    "principles": "Periaatteemme",
+    "principlesTitle": "Samat neljä periaatetta jokaisessa projektissa.",
+    "band": "Tehdään oikea päätös yhdessä."
+  },
+  "service": {
+    "scope": "Mitä sisältyy",
+    "title": "Suunnittele oikein alusta asti.",
+    "body": "Jokainen projekti alkaa lyhyellä katsauksella tavoitteisiisi, aikatauluun ja budjettiin. Sen jälkeen sovimme selkeästä laajuudesta, jotta tiedät tarkalleen mitä saat.",
+    "checks": "Mitä tarkastelemme",
+    "checkItems": [
+      "Tavoitteesi ja miten mittaamme onnistumista",
+      "Nykyiset työkalut, prosessit ja tiimi",
+      "Aikataulu, budjetti ja riskit",
+      "Seuraavat askeleet ja vastuut"
+    ],
+    "stepsTitle": "Neljä vaihetta, ei yllätyksiä.",
+    "sideKicker": "Asiantuntijatuki",
+    "sideTitle": "Etsitään sinulle oikea lähestymistapa.",
+    "sideText": "Kerro muutama tieto, niin palaamme suunnitelman kanssa.",
+    "sideList": [
+      "Ilmainen ensitapaaminen",
+      "Kirjallinen laajuus ja hinta",
+      "Yksi yhteyshenkilö"
+    ],
+    "related": "Lisää palveluita",
+    "relatedTitle": "Liittyvät palvelut.",
+    "formTitle": "Pyydä tarjous:",
+    "formHeading": "Suunnitellaan projektisi yhdessä.",
+    "formText": "Selvitämme laajuuden, aikataulun ja kustannukset ja lähetämme yksinkertaisen suunnitelman."
+  },
+  "contact": {
+    "eyebrow": "Yhteystiedot ja tarjous",
+    "title": "Yhteystiedot",
+    "intro": "Onko sinulla kysymys tai projekti mielessä? Kirjoita meille, niin vastaamme yhden työpäivän kuluessa.",
+    "kicker": "Yhteystiedot",
+    "heading": "Lähetä meille viesti.",
+    "text": "Kerro projektistasi, niin tiimimme ottaa sinuun yhteyttä.",
+    "office": "Toimistomme",
+    "phoneEmail": "Puhelin ja sähköposti",
+    "hours": "Aukioloajat",
+    "hoursValue": "Ma–pe: 09:00–18:00",
+    "closed": "Lauantai ja sunnuntai: suljettu",
+    "phone": "Puhelin",
+    "email": "Sähköposti"
+  },
+  "footer": {
+    "tagline": "Suunnittelemme, rakennamme ja tuemme projekteja, jotka vievät yrityksiä eteenpäin.",
+    "rights": "Kaikki oikeudet pidätetään.",
+    "contact": "Yhteystiedot ja toimisto",
+    "trust": [
+      "Ilmainen konsultaatio",
+      "Kiinteät hinnat",
+      "Pitkäaikainen tuki"
+    ]
+  },
+  "notFound": {
+    "title": "Sivua ei löytynyt",
+    "text": "Etsimääsi sivua ei ole tai se on siirretty.",
+    "home": "Takaisin etusivulle"
+  }
+}

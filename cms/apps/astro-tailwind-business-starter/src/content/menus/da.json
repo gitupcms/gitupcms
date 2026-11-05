@@ -1,0 +1,57 @@
+{
+  "header": [
+    {
+      "label": "Forside",
+      "href": "/"
+    },
+    {
+      "label": "Virksomheden",
+      "href": "/about/",
+      "children": [
+        {
+          "label": "Om os",
+          "href": "/about/"
+        },
+        {
+          "label": "Kontakt",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "label": "Ydelser",
+      "href": "/services/",
+      "type": "services"
+    },
+    {
+      "label": "Blog",
+      "href": "/blog/"
+    },
+    {
+      "label": "Kontakt",
+      "href": "/contact/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Forside",
+      "href": "/"
+    },
+    {
+      "label": "Om os",
+      "href": "/about/"
+    },
+    {
+      "label": "Ydelser",
+      "href": "/services/"
+    },
+    {
+      "label": "Blog",
+      "href": "/blog/"
+    },
+    {
+      "label": "Kontakt",
+      "href": "/contact/"
+    }
+  ]
+}

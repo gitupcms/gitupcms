@@ -1,0 +1,57 @@
+---
+import Repo from "@/layouts/Repo.astro";
+import ReviewBar from "@/components/editor/ReviewBar";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { listReviews } from "@/lib/review";
+import { loadSitePage } from "@/lib/site";
+import { timeAgo } from "@/lib/time";
+
+const site = await loadSitePage(Astro);
+if (site instanceof Response) return site;
+const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
+let reviews: Awaited<ReturnType<typeof listReviews>> = [];
+let error: string | null = null;
+try {
+  reviews = await listReviews(site);
+} catch (e: any) {
+  error = e.message;
+}
+// Entry reviews open in the editor; their branch is wuppycms/<collection>/<slug without extension>.
+const entryOf = (branch: string) => {
+  const [, collection, ...rest] = branch.split("/");
+  const c = site.schema.collections.find((x) => x.name === collection);
+  if (!c) return null;
+  const stem = rest.join("/");
+  const file = site.tree.entries.find((e) => e.type === "blob" && e.path.startsWith(`${c.path}/`) && e.path.slice(c.path.length + 1).replace(/\.[^./]+$/, "") === stem);
+  return file ? `${base}/collection/${c.name}/edit/${file.path.slice(c.path.length + 1)}` : null;
+};
+---
+
+<Repo site={site} title="Reviews" crumbs={[{ label: "Reviews" }]}>
+  <div class="mx-auto flex max-w-4xl flex-col gap-4">
+    <div>
+      <h1 class="text-lg font-medium tracking-tight">Reviews</h1>
+      <p class="text-muted-foreground text-sm">Changes waiting to go live: entry edits and AI Editor changes. Each is a pull request into {site.branch}.</p>
+    </div>
+    {error && (
+      <Alert variant="destructive">
+        <AlertTitle>Could not load reviews</AlertTitle>
+        <AlertDescription>{error}</AlertDescription>
+      </Alert>
+    )}
+    {!error && !reviews.length && <p class="text-muted-foreground rounded-lg border border-dashed p-8 text-center text-sm">Nothing is waiting for review.</p>}
+    {reviews.map((r) => {
+      const href = entryOf(r.branch);
+      return (
+        <div class="flex flex-col gap-1">
+          <div class="text-muted-foreground flex items-center gap-2 text-xs">
+            <code>{r.branch}</code>
+            <span>· {r.author ?? "unknown"} · {timeAgo(r.updated)}</span>
+            {href && <a href={href} class="hover:text-foreground ml-auto underline">Open entry</a>}
+          </div>
+          <ReviewBar client:only="react" api={`/api${base}`} listUrl={`${base}/reviews`} review={r} showTitle />
+        </div>
+      );
+    })}
+  </div>
+</Repo>

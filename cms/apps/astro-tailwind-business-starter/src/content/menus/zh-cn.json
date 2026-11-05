@@ -1,0 +1,57 @@
+{
+  "header": [
+    {
+      "label": "首页",
+      "href": "/"
+    },
+    {
+      "label": "公司",
+      "href": "/about/",
+      "children": [
+        {
+          "label": "关于我们",
+          "href": "/about/"
+        },
+        {
+          "label": "联系我们",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "label": "服务",
+      "href": "/services/",
+      "type": "services"
+    },
+    {
+      "label": "博客",
+      "href": "/blog/"
+    },
+    {
+      "label": "联系我们",
+      "href": "/contact/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "首页",
+      "href": "/"
+    },
+    {
+      "label": "关于我们",
+      "href": "/about/"
+    },
+    {
+      "label": "服务",
+      "href": "/services/"
+    },
+    {
+      "label": "博客",
+      "href": "/blog/"
+    },
+    {
+      "label": "联系我们",
+      "href": "/contact/"
+    }
+  ]
+}

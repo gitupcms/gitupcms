@@ -1,0 +1,242 @@
+---
+import Base from "./Base.astro";
+import UserMenu from "@/components/app/UserMenu.astro";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import SettingsDialog from "@/components/settings/SettingsDialog.astro";
+import ConfigureDialog from "@/components/configure/ConfigureDialog.astro";
+import type { Site } from "@/lib/site";
+import { managedWorkspaces } from "@/lib/workspaces";
+import { ArrowRightLeft, BellRing, Blocks, Check, MessageSquare, MessageSquareDot, ChevronsUpDown, Cloud, ExternalLink, Database, FileStack, FileText, FolderOpen, GitPullRequest, Logs, Menu, PanelLeft, Plus, SearchCheck, Settings, SlidersHorizontal, WandSparkles } from "@lucide/astro";
+import { menuFiles } from "@/lib/manage";
+import { ASTRO_CONFIGS, PAGES_COLLECTION } from "@/lib/detect";
+import { isPage } from "@/lib/menulinks";
+import { SETTINGS_COLLECTION } from "@/lib/pagesettings";
+import { Button } from "@/components/ui/button";
+import { previewUrl } from "@/lib/visual";
+import { enabledPlugins } from "@/lib/plugins";
+import { pendingCount, siteByRepo } from "@/lib/comments";
+import { proposedCount } from "@/lib/seo/store";
+import { openPins } from "@/lib/feedback";
+
+interface Props {
+  site: Site;
+  title?: string;
+  /** Page breadcrumb after the site switcher; the last item is the current page. */
+  crumbs?: { label: string; href?: string }[];
+}
+const { site, title, crumbs = [] } = Astro.props;
+// The live site: Preview URL setting, repo website, or astro.config `site`.
+const siteUrl = await previewUrl(site);
+const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
+const path = decodeURIComponent(Astro.url.pathname);
+const workspaceId = site.member?.workspaceId ?? site.user.id;
+const hasMenus = menuFiles(site).length > 0;
+const plugins = enabledPlugins(site.owner, site.repo);
+const commentSite = plugins.has("comments") && site.canEdit ? siteByRepo(site.owner, site.repo) : null;
+const pending = commentSite ? pendingCount(commentSite.key) : 0;
+const hasPages = site.tree.entries.some((e) => e.type === "blob" && isPage(e.path));
+const groups = [
+  // The menus collection has its own page under Manage.
+  // Pages: every src/pages file (Astro's routes), Markdown ones editable like entries.
+  { label: "Content", items: [...(hasPages ? [{ href: `${base}/pages`, label: "Pages", icon: FileText }] : []), ...site.schema.collections.filter((c) => !c.data && c.name !== PAGES_COLLECTION && !(c.name === "menus" && hasMenus)).map((c) => ({ href: `${base}/collection/${c.name}`, label: c.label, icon: FileStack }))] },
+  { label: "Site data", items: site.schema.collections.filter((c) => c.data && !(c.name === "menuLocations" && hasMenus) && c.name !== SETTINGS_COLLECTION).map((c) => ({ href: `${base}/collection/${c.name}`, label: c.label, icon: Database })) },
+  {
+    label: "Site",
+    items: [
+      { href: `${base}/editor`, label: "AI Editor", icon: WandSparkles },
+      { href: `${base}/editor?feedback`, label: "Feedback", icon: MessageSquareDot, badge: openPins(site.owner, site.repo) },
+      ...(site.config.publishing.mode === "review" ? [{ href: `${base}/reviews`, label: "Reviews", icon: GitPullRequest }] : []),
+    ],
+  },
+  {
+    // Menus on every Astro site (the page explains how a theme gets menus); Redirects need an astro.config.
+    label: "Manage",
+    items: [
+      ...(site.isAstro && site.canEdit ? [{ href: `${base}/menus`, label: "Menus", icon: Menu }] : []),
+      ...(site.canAdmin && ASTRO_CONFIGS.some((p) => site.sha(p)) ? [{ href: `${base}/redirects`, label: "Redirects", icon: ArrowRightLeft }] : []),
+      // Plugins add their pages here once switched on (Admin → Plugins).
+      ...(plugins.has("comments") && site.canEdit ? [{ href: `${base}/comments`, label: "Comments", icon: MessageSquare, badge: pending }] : []),
+      ...(plugins.has("seo") && site.canEdit ? [{ href: `${base}/seo`, label: "WuppySEO", icon: SearchCheck, badge: proposedCount(site.owner, site.repo) }] : []),
+    ],
+  },
+  {
+    label: "Media",
+    items: [
+      ...site.schema.media.map((m) => ({ href: `${base}/media/${m.name}`, label: m.label, icon: FolderOpen })),
+      ...site.config.libraries.filter((l) => typeof l.source === "object").map((l) => ({ href: `${base}/media/${l.key}`, label: l.name, icon: Cloud })),
+    ],
+  },
+  {
+    label: "Admin",
+    items: site.canAdmin
+      ? [
+          { href: `${base}/actions`, label: "Actions", icon: Logs },
+          { href: `${base}/plugins`, label: "Plugins", icon: Blocks },
+          { href: "?configure=site", label: "Configuration", icon: SlidersHorizontal },
+        ]
+      : [],
+  },
+  {
+    label: "Workspace",
+    items: managedWorkspaces(site.user.id).length ? [{ href: `?settings=general&workspace=${workspaceId}`, label: "Settings", icon: Settings }] : [],
+  },
+].filter((g) => g.items.length);
+const isActive = (href: string) => path === decodeURIComponent(href) || path.startsWith(`${decodeURIComponent(href)}/`);
+---
+
+<Base title={title}>
+  <div class="group/layout flex min-h-screen" data-layout>
+    <script is:inline>
+      // Before paint, so a collapsed sidebar does not flash open.
+      if (localStorage.getItem("sidebarCollapsed") === "1") document.querySelector("[data-layout]").dataset.collapsed = "";
+    </script>
+    <aside
+      class="bg-sidebar text-sidebar-foreground fixed inset-y-0 left-0 z-40 hidden w-64 shrink-0 flex-col border-r group-data-[mobile-open]/layout:flex md:sticky md:top-0 md:flex md:h-screen md:group-data-[collapsed]/layout:hidden"
+      aria-label="Sidebar"
+    >
+      <div class="flex h-14 shrink-0 items-center border-b px-4">
+        <a href="/" class="font-semibold">WuppyCMS</a>
+      </div>
+      <nav class="flex flex-1 flex-col gap-5 overflow-y-auto p-2 text-sm">
+        {
+          groups.map((group) => (
+            <div class="flex flex-col gap-0.5">
+              <p class="text-muted-foreground px-2 pb-1 text-xs font-medium">{group.label}</p>
+              {group.items.map((item) => (
+                <a
+                  href={item.href}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                  class="hover:bg-sidebar-accent aria-[current=page]:bg-sidebar-accent flex items-center gap-2 rounded-lg px-2 py-2 font-medium outline-none"
+                >
+                  <item.icon class="size-4" />
+                  <span class="truncate">{item.label}</span>
+                  {"badge" in item && !!item.badge && (
+                    <span class="ml-auto flex items-center gap-1 rounded-full bg-red-600 px-1.5 py-0.5 text-[11px] leading-none font-semibold text-white tabular-nums" title={`${item.badge} comment${item.badge === 1 ? "" : "s"} waiting for approval`}>
+                      <BellRing class="size-3" aria-hidden="true" />
+                      {item.badge > 99 ? "99+" : item.badge}
+                      <span class="sr-only">pending</span>
+                    </span>
+                  )}
+                </a>
+              ))}
+            </div>
+          ))
+        }
+      </nav>
+      <div class="flex items-center gap-2 border-t p-2">
+        <UserMenu />
+        <span class="text-muted-foreground min-w-0 truncate text-xs" title={site.schema.configPath ?? "src/content"}>
+          {site.member ? site.member.role[0].toUpperCase() + site.member.role.slice(1) : "Zero-config"} · {site.schema.configPath ?? "src/content"}
+        </span>
+      </div>
+    </aside>
+    <div class="fixed inset-0 z-30 hidden bg-black/50 group-data-[mobile-open]/layout:block md:hidden!" data-sidebar-close></div>
+
+    <div class="flex min-w-0 flex-1 flex-col">
+      <header class="bg-background sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b px-3 md:px-4">
+        <button type="button" class="hover:bg-muted inline-flex size-8 shrink-0 items-center justify-center rounded-md" aria-label="Toggle sidebar" data-sidebar-toggle>
+          <PanelLeft class="size-4" />
+        </button>
+        <Breadcrumb class="min-w-0">
+          <BreadcrumbList class="flex-nowrap">
+            <BreadcrumbItem class="min-w-0">
+              <DropdownMenu>
+                <DropdownMenuTrigger variant="ghost" class="hover:bg-muted text-foreground flex h-9 min-w-0 items-center gap-2 rounded-lg px-2 text-sm font-medium" aria-label="Switch site">
+                  <img src={`https://github.com/${site.owner}.png?size=40`} alt="" class="size-5 shrink-0 rounded" />
+                  <span class="truncate">{site.name}</span>
+                  <span class="text-muted-foreground hidden truncate font-normal sm:inline">{site.branch}</span>
+                  <ChevronsUpDown class="text-muted-foreground size-4 shrink-0" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" class="w-64">
+                  <DropdownMenuLabel>Sites</DropdownMenuLabel>
+                  <DropdownMenuItem>
+                    <a href={base} class="flex w-full min-w-0 items-center gap-2">
+                      <img src={`https://github.com/${site.owner}.png?size=40`} alt="" class="size-5 shrink-0 rounded" />
+                      <span class="truncate">{site.name}</span>
+                      <Check class="ml-auto size-4" />
+                    </a>
+                  </DropdownMenuItem>
+                  <div data-site-list></div>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem>
+                    <a href="/" class="flex w-full items-center gap-2"><Plus class="size-4" /> Add site</a>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <template data-site-item>
+                <DropdownMenuItem>
+                  <a class="flex w-full min-w-0 items-center gap-2" data-link>
+                    <img alt="" class="size-5 shrink-0 rounded" data-avatar />
+                    <span class="truncate" data-name></span>
+                  </a>
+                </DropdownMenuItem>
+              </template>
+            </BreadcrumbItem>
+            {
+              crumbs.map((crumb, i) => (
+                <>
+                  <BreadcrumbSeparator />
+                  <BreadcrumbItem class:list={[i === crumbs.length - 1 ? "min-w-0" : "hidden shrink-0 sm:inline-flex"]}>
+                    {crumb.href && i < crumbs.length - 1 ? (
+                      <a href={crumb.href} class="hover:text-foreground transition-colors">{crumb.label}</a>
+                    ) : (
+                      <span aria-current="page" class="text-foreground truncate font-medium">{crumb.label}</span>
+                    )}
+                  </BreadcrumbItem>
+                </>
+              ))
+            }
+          </BreadcrumbList>
+        </Breadcrumb>
+        <div class="ml-auto flex shrink-0 items-center gap-2">
+          <slot name="actions" />
+          {/* Live site, else /view starts the local preview of a site that is not deployed yet. */}
+          <Button as="a" href={siteUrl ?? `${base}/view`} data-view-site={`${base}/view`} target="_blank" rel="noopener" variant="outline" size="sm" aria-label="View site (opens in a new tab)">
+            <ExternalLink /> <span class="hidden sm:inline">View site</span>
+          </Button>
+        </div>
+      </header>
+      <main class="min-w-0 flex-1 p-4 md:p-6"><slot /></main>
+    </div>
+  </div>
+  <SettingsDialog workspaceId={workspaceId} />
+  {site.canAdmin && <ConfigureDialog api={`/api${base}`} />}
+</Base>
+
+<script define:vars={{ visit: { owner: site.owner, repo: site.repo, branch: site.branch, name: site.name } }}>
+  // Recently visited sites: home page list + site switcher (same key and shape as Pages CMS, plus the site name).
+  try {
+    const key = "latestVisits";
+    const same = (v) => v.owner.toLowerCase() === visit.owner.toLowerCase() && v.repo.toLowerCase() === visit.repo.toLowerCase();
+    const previous = JSON.parse(localStorage.getItem(key) || "[]").filter((v) => !same(v));
+    localStorage.setItem(key, JSON.stringify([{ ...visit, timestamp: Math.floor(Date.now() / 1000) }, ...previous].slice(0, 5)));
+
+    const list = document.querySelector("[data-site-list]");
+    const tpl = document.querySelector("[data-site-item]");
+    for (const v of previous.slice(0, 4)) {
+      const item = tpl.content.firstElementChild.cloneNode(true);
+      item.querySelector("[data-link]").href = `/${v.owner}/${v.repo}/${encodeURIComponent(v.branch)}`;
+      item.querySelector("[data-avatar]").src = `https://github.com/${v.owner}.png?size=40`;
+      item.querySelector("[data-name]").textContent = v.name || v.repo;
+      list.append(item);
+    }
+  } catch {}
+
+  // Sidebar toggle: collapses on desktop (remembered), opens as an overlay on mobile.
+  const layout = document.querySelector("[data-layout]");
+  document.querySelector("[data-sidebar-toggle]").addEventListener("click", () => {
+    if (matchMedia("(min-width: 768px)").matches) {
+      const collapsed = layout.toggleAttribute("data-collapsed");
+      localStorage.setItem("sidebarCollapsed", collapsed ? "1" : "0");
+    } else layout.toggleAttribute("data-mobile-open");
+  });
+  document.querySelector("[data-sidebar-close]").addEventListener("click", () => layout.removeAttribute("data-mobile-open"));
+</script>

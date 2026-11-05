@@ -1,0 +1,62 @@
+---
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { endpointOf, listIntegrations, PROVIDERS } from "@/lib/integrations";
+import type { managedWorkspaces } from "@/lib/workspaces";
+import { Database, KeyRound, Plus, Trash2 } from "@lucide/astro";
+
+interface Props {
+  workspace: ReturnType<typeof managedWorkspaces>[number];
+}
+const { workspace } = Astro.props;
+const integrations = listIntegrations(workspace.id);
+const api = `/api/workspaces/${workspace.id}/integrations`;
+---
+
+<div class="flex flex-col gap-6">
+  <div class="flex items-center justify-between gap-4">
+    <p class="text-muted-foreground text-sm">Connect S3-compatible storage once, then reuse it across site media libraries.</p>
+    {integrations.length > 0 && <Button size="sm" class="shrink-0" data-open-dialog="integration-dialog"><Plus /> Add integration</Button>}
+  </div>
+  {
+    integrations.length === 0 ? (
+      <div class="flex flex-col items-center gap-3 rounded-xl border px-6 py-16 text-center">
+        <span class="bg-muted flex size-14 items-center justify-center rounded-full"><Database class="size-6" /></span>
+        <p class="font-medium">No media integrations</p>
+        <p class="text-muted-foreground max-w-sm text-sm">Add AWS S3 or Cloudflare R2 credentials to make object storage available in site media settings.</p>
+        <Button size="sm" data-open-dialog="integration-dialog"><Plus /> Add integration</Button>
+      </div>
+    ) : (
+      <ul class="divide-y rounded-lg border">
+        {integrations.map((i) => (
+          <li class="flex items-center gap-3 p-3">
+            <span class="bg-muted flex size-9 shrink-0 items-center justify-center rounded-lg"><Database class="size-4" /></span>
+            <div class="min-w-0">
+              <p class="flex items-center gap-2 truncate text-sm font-medium">
+                {i.name} <code class="text-muted-foreground text-xs font-normal">{i.key}</code>
+              </p>
+              <p class="text-muted-foreground flex items-center gap-1 truncate text-xs">
+                <KeyRound class="size-3" /> ••••{i.accessKeyHint} · {endpointOf(i).replace("https://", "")}
+              </p>
+            </div>
+            <Badge variant="secondary" shape="pill" class="ml-auto shrink-0">{PROVIDERS[i.provider]}</Badge>
+            <Button variant="ghost" size="icon-sm" aria-label={`Delete ${i.name}`} data-remove-integration={i.key} data-name={i.name}><Trash2 /></Button>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</div>
+
+<script define:vars={{ api }}>
+  document.querySelectorAll("[data-remove-integration]").forEach((button) =>
+    button.addEventListener("click", async () => {
+      if (!confirm(`Delete ${button.dataset.name}? Its stored credentials are removed.`)) return;
+      button.disabled = true;
+      const res = await fetch(api, { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: button.dataset.removeIntegration }) });
+      if (res.ok) return location.reload();
+      alert((await res.json().catch(() => ({}))).error ?? "Could not delete the integration.");
+      button.disabled = false;
+    }),
+  );
+</script>

@@ -1,0 +1,41 @@
+---
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+import { managedWorkspaces } from "@/lib/workspaces";
+
+const user = Astro.locals.user!;
+const settings = managedWorkspaces(user.id).length > 0;
+---
+
+<DropdownMenu>
+  <DropdownMenuTrigger class="flex items-center gap-2 rounded-lg p-1 hover:bg-muted" aria-label="Account">
+    <Avatar class="size-7">
+      {user.image && <AvatarImage src={user.image} alt="" />}
+      <AvatarFallback>{user.name?.[0]?.toUpperCase()}</AvatarFallback>
+    </Avatar>
+  </DropdownMenuTrigger>
+  <DropdownMenuContent align="end">
+    <DropdownMenuLabel>{user.githubUsername ?? user.name}</DropdownMenuLabel>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem><a href="/" class="w-full">Repositories</a></DropdownMenuItem>
+    {settings && <DropdownMenuItem><a href="?settings=general" class="w-full">Settings</a></DropdownMenuItem>}
+    <DropdownMenuItem><button type="button" data-sign-out class="w-full text-left">Sign out</button></DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>
+
+<script>
+  document.querySelectorAll("[data-sign-out]").forEach((el) =>
+    el.addEventListener("click", async () => {
+      await fetch("/api/auth/sign-out", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      location.href = "/sign-in";
+    }),
+  );
+</script>

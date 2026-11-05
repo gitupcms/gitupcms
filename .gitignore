@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+cms/data/
+# Local only: backups, screenshots, generated graph, upstream Pages CMS reference, agent tooling
+backups/
+screenshots/
+graphify-out/
+pagescms/
+.claude/
+.opencode/
+.agents/
+skills-lock.json

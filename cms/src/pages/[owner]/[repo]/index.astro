@@ -1,0 +1,12 @@
+---
+import { createOctokit } from "@/lib/github";
+import { repoAccess } from "@/lib/site";
+
+const { owner, repo } = Astro.params as { owner: string; repo: string };
+let branch: string | null = null;
+try {
+  branch = (await createOctokit(repoAccess(Astro.locals.user, owner, repo).token).repos.get({ owner, repo })).data.default_branch;
+} catch {}
+if (branch) return Astro.redirect(`/${owner}/${repo}/${encodeURIComponent(branch)}`);
+return new Response(`Repository "${owner}/${repo}" not found or not accessible.`, { status: 404 });
+---

@@ -1,0 +1,45 @@
+---
+/**
+ * "Configure site" over the current page. Opened by links to `?configure=<section>`;
+ * the React island loads the config when the dialog first opens.
+ */
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import ConfigureSite from "./ConfigureSite";
+
+interface Props {
+  api: string;
+}
+const section = Astro.url.searchParams.get("configure");
+---
+
+<Dialog id="configure-dialog" defaultOpen={Boolean(section)}>
+  <DialogContent showCloseButton={false} class="flex h-[min(820px,calc(100vh-4rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-6xl">
+    <DialogTitle class="sr-only">Configure site</DialogTitle>
+    <ConfigureSite client:only="react" api={Astro.props.api} section={section} dialogId="configure-dialog" />
+  </DialogContent>
+</Dialog>
+
+<script>
+  const root = document.getElementById("configure-dialog");
+  if (root) {
+    // Links to ?configure=… open the dialog in place, on that section.
+    document.addEventListener("click", (event) => {
+      const a = (event.target as Element).closest<HTMLAnchorElement>('a[href^="?configure="]');
+      if (!a || event.metaKey || event.ctrlKey) return;
+      event.preventDefault();
+      const section = new URLSearchParams(a.getAttribute("href")!.slice(1)).get("configure")!;
+      const p = new URLSearchParams(location.search);
+      p.set("configure", section);
+      history.replaceState(null, "", `?${p}`);
+      document.dispatchEvent(new CustomEvent("configure:section", { detail: section }));
+      root.dispatchEvent(new CustomEvent("dialog:set", { detail: { open: true } }));
+    });
+    // Closing drops ?configure so a reload does not reopen it.
+    root.addEventListener("dialog:change", (event) => {
+      if ((event as CustomEvent).detail.open) return;
+      const p = new URLSearchParams(location.search);
+      p.delete("configure");
+      history.replaceState(null, "", p.size ? `?${p}` : location.pathname);
+    });
+  }
+</script>

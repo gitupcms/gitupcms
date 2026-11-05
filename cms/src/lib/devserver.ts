@@ -1,0 +1,177 @@
+/**
+ * Runs `astro dev` for a site with no deployed URL (e.g. just created from a template),
+ * so the AI Editor can still show it. This executes the repo's own code on this machine,
+ * so it is on under `astro dev` and otherwise only with PREVIEW_RUNNER=1 (self-hosted).
+ */
+import { execFile, spawn, type ChildProcess } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
+import { homedir } from "node:os";
+import { join, resolve } from "node:path";
+import { promisify } from "node:util";
+import type { Site } from "./site";
+
+// Outside the CMS folder, so its own dev watcher and type check never see the copies.
+const ROOT = resolve(process.env.PREVIEW_DIR || join(process.env.XDG_CACHE_HOME || join(homedir(), ".cache"), "wuppycms", "previews"));
+const MAX_RUNNING = 3;
+const SYNC_EVERY = 15_000;
+
+type Runner = {
+  dir: string;
+  state: "starting" | "ready" | "failed";
+  step: string;
+  url?: string;
+  error?: string;
+  proc?: ChildProcess;
+  used: number;
+  synced: number;
+  syncing?: Promise<void>;
+  reported?: boolean;
+};
+
+// Survives module reloads under `astro dev`, so a reload does not start a second server.
+const runners: Map<string, Runner> = ((globalThis as any).__wuppyRunners ??= new Map());
+
+export const devPreviewEnabled = () => (process.env.PREVIEW_RUNNER ? process.env.PREVIEW_RUNNER === "1" : Boolean(import.meta.env.DEV));
+
+const keyOf = (site: Site) => `${site.owner}__${site.repo}__${site.branch}`.toLowerCase().replace(/[^a-z0-9._-]/g, "_");
+
+// The site's code gets no CMS secrets (auth, GitHub, AI keys): only what a build needs.
+const childEnv = () => {
+  const env: Record<string, string> = { NODE_ENV: "development", ASTRO_TELEMETRY_DISABLED: "1" };
+  for (const k of ["PATH", "HOME", "LANG", "TMPDIR", "XDG_CACHE_HOME", "PNPM_HOME", "COREPACK_HOME"]) if (process.env[k]) env[k] = process.env[k]!;
+  return env;
+};
+
+const git = async (site: Site, cwd: string, ...args: string[]) => {
+  const { token } = (await site.octokit.auth()) as { token: string };
+  const auth = Buffer.from(`x-access-token:${token}`).toString("base64");
+  // Token through env, so it never lands in .git/config, the process list or an error message.
+  const env = { ...childEnv(), GIT_TERMINAL_PROMPT: "0", GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "http.extraHeader", GIT_CONFIG_VALUE_0: `Authorization: Basic ${auth}` };
+  await promisify(execFile)("git", args, { cwd, env, maxBuffer: 16 * 1024 * 1024 });
+};
+
+const run = (cmd: string, args: string[], cwd: string) => promisify(execFile)(cmd, args, { cwd, env: childEnv(), maxBuffer: 64 * 1024 * 1024, timeout: 10 * 60_000 });
+
+const installer = (dir: string): [string, string[]] => {
+  // Install scripts are skipped: Astro's dependencies ship prebuilt binaries.
+  if (existsSync(join(dir, "pnpm-lock.yaml"))) return ["pnpm", ["install", "--ignore-scripts"]];
+  if (existsSync(join(dir, "bun.lock")) || existsSync(join(dir, "bun.lockb"))) return ["bun", ["install", "--ignore-scripts"]];
+  if (existsSync(join(dir, "yarn.lock"))) return ["yarn", ["install", "--ignore-scripts"]];
+  return ["npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"]];
+};
+
+const freePort = () =>
+  new Promise<number>((ok, fail) => {
+    const s = createServer().listen(0, "127.0.0.1", () => {
+      const port = (s.address() as { port: number }).port;
+      s.close(() => ok(port));
+    });
+    s.on("error", fail);
+  });
+
+const stop = (key: string) => {
+  runners.get(key)?.proc?.kill();
+  runners.delete(key);
+};
+
+const boot = async (site: Site, r: Runner) => {
+  mkdirSync(ROOT, { recursive: true });
+  r.step = "Downloading the site";
+  if (!existsSync(join(r.dir, ".git"))) {
+    rmSync(r.dir, { recursive: true, force: true });
+    await git(site, ROOT, "clone", "-q", "--depth", "1", "--branch", site.branch, `https://github.com/${site.owner}/${site.repo}.git`, r.dir);
+  } else await git(site, r.dir, "fetch", "-q", "--depth", "1", "origin", site.branch).then(() => git(site, r.dir, "reset", "-q", "--hard", "FETCH_HEAD"));
+  r.synced = Date.now();
+
+  r.step = "Installing dependencies (first time takes a minute)";
+  const [cmd, args] = installer(r.dir);
+  await run(cmd, args, r.dir);
+
+  r.step = "Starting astro dev";
+  const port = await freePort();
+  // localhost, not 127.0.0.1: same site as a CMS on localhost, so Vite serves it images (it blocks cross-site no-cors requests).
+  const url = `http://localhost:${port}`;
+  let log = "";
+  // A CMS that was killed (not exited) leaves its astro dev behind: stop it before starting another.
+  const pidFile = `${r.dir}.pid`;
+  try {
+    process.kill(Number(readFileSync(pidFile, "utf8")));
+  } catch {}
+  const proc = spawn(join(r.dir, "node_modules", ".bin", "astro"), ["dev", "--host", "127.0.0.1", "--port", String(port)], { cwd: r.dir, env: childEnv() });
+  r.proc = proc;
+  if (proc.pid) writeFileSync(pidFile, String(proc.pid));
+  proc.stdout.on("data", (d) => (log = (log + d).slice(-4000)));
+  proc.stderr.on("data", (d) => (log = (log + d).slice(-4000)));
+  proc.on("exit", (code) => {
+    if (![...runners.values()].includes(r)) return;
+    r.state = "failed";
+    r.error = `astro dev stopped (exit ${code}).\n${log.trim().split("\n").slice(-8).join("\n")}`;
+  });
+  for (const started = Date.now(); Date.now() - started < 120_000; await new Promise((ok) => setTimeout(ok, 1000))) {
+    if (r.state === "failed") return;
+    const up = await fetch(url, { signal: AbortSignal.timeout(5000) }).then(
+      () => true,
+      () => false,
+    );
+    if (up) {
+      r.url = url;
+      r.state = "ready";
+      return;
+    }
+  }
+  throw new Error(`astro dev did not answer within 2 minutes.\n${log.trim().split("\n").slice(-8).join("\n")}`);
+};
+
+/** Pulls the branch into the running copy; astro dev hot-reloads the changed files. */
+export const syncDevPreview = (site: Site, force = false) => {
+  const r = runners.get(keyOf(site));
+  if (!r || r.state !== "ready" || (!force && Date.now() - r.synced < SYNC_EVERY)) return r?.syncing ?? Promise.resolve();
+  r.synced = Date.now();
+  const deps = () => ["package.json", "pnpm-lock.yaml", "package-lock.json", "yarn.lock", "bun.lock"].map((f) => (existsSync(join(r.dir, f)) ? readFileSync(join(r.dir, f), "utf8") : "")).join("\0");
+  const before = deps();
+  let head = "";
+  r.syncing = run("git", ["rev-parse", "HEAD"], r.dir)
+    .then((o) => (head = o.stdout.trim()))
+    .then(() => git(site, r.dir, "fetch", "-q", "--depth", "1", "origin", site.branch))
+    .then(() => git(site, r.dir, "reset", "-q", "--hard", "FETCH_HEAD"))
+    // astro dev misses some changes git reset writes (a component's <style> stayed stale): touching them again makes it reload them.
+    // git rewrites a file as delete + add, and only a "change" event drops astro's cached compile.
+    .then(() => new Promise((ok) => setTimeout(ok, 1000)))
+    .then(() => run("git", ["diff", "--name-only", head, "HEAD"], r.dir))
+    .then(({ stdout }) => stdout.split("\n").filter(Boolean).forEach((f) => existsSync(join(r.dir, f)) && utimesSync(join(r.dir, f), new Date(), new Date())))
+    // New or changed packages (a toolbar app, an integration): the next request reinstalls and restarts astro dev.
+    .then(() => void (deps() !== before && stop(keyOf(site))))
+    .catch(() => {})
+    .finally(() => (r.syncing = undefined));
+  return r.syncing;
+};
+
+/** The local dev server's URL once it answers; until then what it is doing, or why it failed. */
+export const devPreview = (site: Site): { url: string } | { step: string } | { error: string } => {
+  const key = keyOf(site);
+  let r = runners.get(key);
+  // A failure is shown once; the next request (the editor's reload button) tries again.
+  if ((r?.state === "failed" && r.reported) || (r && !r.dir.startsWith(ROOT))) stop(key), (r = undefined);
+  if (!r) {
+    // shortcut: the least recently used server is stopped past MAX_RUNNING; no idle timeout yet.
+    if (runners.size >= MAX_RUNNING) stop([...runners].sort((a, b) => a[1].used - b[1].used)[0][0]);
+    r = { dir: join(ROOT, key), state: "starting", step: "Starting", used: Date.now(), synced: 0 };
+    runners.set(key, r);
+    const runner = r;
+    boot(site, r).catch((e) => {
+      runner.state = "failed";
+      runner.error = String(e.stderr || e.message).trim().slice(-1500);
+      runner.proc?.kill();
+    });
+  }
+  r.used = Date.now();
+  if (r.state === "ready") {
+    void syncDevPreview(site);
+    return { url: r.url! };
+  }
+  if (r.state === "failed") return (r.reported = true), { error: r.error ?? "The preview failed to start." };
+  return { step: r.step };
+};
+
+process.once("exit", () => runners.forEach((r) => r.proc?.kill()));

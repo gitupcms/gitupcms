@@ -1,0 +1,57 @@
+{
+  "header": [
+    {
+      "label": "होम",
+      "href": "/"
+    },
+    {
+      "label": "कंपनी",
+      "href": "/about/",
+      "children": [
+        {
+          "label": "हमारे बारे में",
+          "href": "/about/"
+        },
+        {
+          "label": "संपर्क",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "label": "सेवाएँ",
+      "href": "/services/",
+      "type": "services"
+    },
+    {
+      "label": "ब्लॉग",
+      "href": "/blog/"
+    },
+    {
+      "label": "संपर्क",
+      "href": "/contact/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "होम",
+      "href": "/"
+    },
+    {
+      "label": "हमारे बारे में",
+      "href": "/about/"
+    },
+    {
+      "label": "सेवाएँ",
+      "href": "/services/"
+    },
+    {
+      "label": "ब्लॉग",
+      "href": "/blog/"
+    },
+    {
+      "label": "संपर्क",
+      "href": "/contact/"
+    }
+  ]
+}

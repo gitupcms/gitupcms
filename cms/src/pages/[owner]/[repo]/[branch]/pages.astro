@@ -1,0 +1,72 @@
+---
+import Repo from "@/layouts/Repo.astro";
+import PagesBrowser from "@/components/manage/PagesBrowser";
+import { PAGES_COLLECTION } from "@/lib/detect";
+import { lastCommitDates } from "@/lib/github";
+import { knownLanguage } from "@/lib/i18nkit";
+import { readAstroConfig } from "@/lib/configedit";
+import { astroConfig, readJson, routeCollections } from "@/lib/manage";
+import { isPage, pageLanguages, pageName, pageUrl } from "@/lib/menulinks";
+import { PAGE_SETTINGS, routePattern, SEO_COMPONENT, type PageSettings } from "@/lib/pagesettings";
+import { loadSitePage } from "@/lib/site";
+import { devPreviewEnabled } from "@/lib/devserver";
+import { previewUrl } from "@/lib/visual";
+
+const site = await loadSitePage(Astro);
+if (site instanceof Response) return site;
+const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
+const markdown = site.schema.collections.find((c) => c.name === PAGES_COLLECTION);
+// Markdown pages: title and draft from their frontmatter.
+const front = new Map(markdown ? (await site.listEntries(markdown)).map((e) => [e.path, e.data]) : []);
+const routes = await routeCollections(site);
+const settingsFile = await readJson(site, PAGE_SETTINGS);
+const settings: Record<string, PageSettings> = settingsFile.value && typeof settingsFile.value === "object" ? settingsFile.value : {};
+const hasSettings = site.tree.entries.some((e) => e.path === SEO_COMPONENT);
+const siteUrl = await previewUrl(site);
+// Every file Astro makes a page of (https://docs.astro.build/en/basics/astro-pages/).
+const files = site.tree.entries.filter((e) => e.type === "blob" && isPage(e.path));
+const i18n = files.some((e) => /\[/.test(e.path)) ? readAstroConfig((await astroConfig(site)).source ?? "").i18n : null;
+const modified = await lastCommitDates(site.octokit, site.owner, site.repo, site.branch, files);
+const all = files
+  .map((e) => {
+    // The default language's address (prefixed with prefixDefaultLocale) for View, preview and the AI Editor.
+    const url = pageLanguages(e.path, i18n).find((l) => l.default)?.url ?? pageUrl(e.path);
+    const kind = e.path.split(".").pop()!;
+    const dynamic = /\[/.test(url);
+    const collection = routes.get(e.path);
+    const s = settings[routePattern(e.path)] ?? {};
+    const fm = front.get(e.path) ?? {};
+    // Astro's i18n folders (src/pages/fr/about.astro) or a language parameter serving them all.
+    const first = e.path.split("/")[2];
+    const language = /^\[(\.\.\.)?(locale|lang|language)\]$/.test(first) ? "All languages" : e.path.split("/").length > 3 && knownLanguage(first) ? first.toUpperCase() : null;
+    return {
+      path: e.path,
+      url,
+      kind,
+      dynamic,
+      language,
+      collection: collection ? { name: collection.name, label: collection.label } : null,
+      title: s.title || String(fm[markdown?.primary ?? "title"] ?? "") || (collection && dynamic ? `${collection.label} entry` : pageName(e.path)),
+      draft: Boolean(s.draft || fm.draft),
+      author: s.author ?? "",
+      modified: modified.get(e.path) ?? "",
+    };
+  })
+  .sort((a, b) => a.title.localeCompare(b.title));
+
+---
+
+<Repo site={site} title="Pages" crumbs={[{ label: "Pages" }]}>
+  <PagesBrowser
+    client:only="react"
+    pages={all}
+    base={base}
+    siteUrl={siteUrl}
+    api={`/api${base}`}
+    preview={Boolean(siteUrl) || devPreviewEnabled()}
+    canEdit={site.canEdit}
+    newHref={site.canEdit && markdown ? `${base}/collection/${PAGES_COLLECTION}/new` : null}
+    setupApi={!hasSettings && site.canEdit ? `/api${base}/pages` : null}
+    githubBlob={`https://github.com/${site.owner}/${site.repo}/blob/${encodeURIComponent(site.branch)}/`}
+  />
+</Repo>

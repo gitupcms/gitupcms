@@ -1,0 +1,352 @@
+{
+  "nav": {
+    "home": "Home",
+    "company": "Azienda",
+    "about": "Chi siamo",
+    "services": "Servizi",
+    "blog": "Blog",
+    "contact": "Contatti"
+  },
+  "cta": "Richiedi un preventivo",
+  "topbar": "Pianificazione, realizzazione e assistenza per aziende in crescita.",
+  "whatsapp": {
+    "message": "Salve, vorrei saperne di più sui vostri servizi.",
+    "online": "Online",
+    "help": "Serve aiuto?",
+    "ask": "Chiedi su WhatsApp"
+  },
+  "hero": {
+    "eyebrow": "Consulenza · Progetti · Assistenza",
+    "title": "Aiutiamo la tua azienda",
+    "accent": "a crescere con fiducia",
+    "text": "Un piccolo team con grande esperienza. Pianifichiamo, realizziamo e supportiamo i progetti che fanno crescere la tua azienda, nei tempi e nel budget.",
+    "primary": "Preventivo gratuito",
+    "rating": "Centinaia di recensioni a 5 stelle su Google",
+    "panel": "Come lavoriamo",
+    "status": "In linea"
+  },
+  "highlights": [
+    "Prima consulenza gratuita",
+    "Prezzi fissi e trasparenti",
+    "Assistenza dopo il lancio"
+  ],
+  "metrics": [
+    {
+      "value": "12+",
+      "label": "Anni di esperienza"
+    },
+    {
+      "value": "850+",
+      "label": "Progetti consegnati"
+    },
+    {
+      "value": "98%",
+      "label": "Clienti soddisfatti"
+    }
+  ],
+  "services": {
+    "badge": "Cosa facciamo",
+    "title": "Servizi che",
+    "accent": "ti fanno avanzare",
+    "intro": "Tutto ciò che ti serve, dalla prima idea alla gestione quotidiana.",
+    "more": "Scopri di più",
+    "all": "Tutti i servizi",
+    "help": "Non sai da dove iniziare? Troviamo insieme la soluzione giusta.",
+    "details": "dettagli",
+    "count": "servizi"
+  },
+  "pillars": {
+    "badge": "Due modi per aiutarti",
+    "title": "Servizi esperti e",
+    "accent": "guide pratiche",
+    "text": "Scegli ciò che ti serve oggi: l'aiuto concreto del nostro team o guide gratuite da usare in autonomia.",
+    "view": "Vedi",
+    "items": [
+      {
+        "title": "I nostri servizi",
+        "subtitle": "Realizzati insieme a te",
+        "tag": "Team e aziende",
+        "text": "Dalla strategia alla consegna, il nostro team lavora al fianco del tuo fino a lavoro concluso.",
+        "list": "Servizi più richiesti",
+        "bullets": [
+          "Prima chiamata gratuita",
+          "Prezzi fissi",
+          "Un unico referente"
+        ],
+        "action": "Tutti i servizi"
+      },
+      {
+        "title": "Guide e approfondimenti",
+        "subtitle": "Impara al tuo ritmo",
+        "tag": "Risorse gratuite",
+        "text": "Articoli brevi e pratici che rispondono alle domande che riceviamo più spesso.",
+        "list": "Ultimi articoli",
+        "bullets": [
+          "Consigli pratici",
+          "Esempi reali",
+          "Aggiornati spesso"
+        ],
+        "action": "Leggi il blog"
+      }
+    ]
+  },
+  "why": {
+    "badge": "Perché sceglierci",
+    "title": "Perché le aziende lavorano con noi",
+    "text": "Comunicazione chiara, prezzi onesti e un team attento ai tuoi risultati.",
+    "features": [
+      {
+        "title": "Team esperto",
+        "text": "Anni di lavoro sul campo in molti settori."
+      },
+      {
+        "title": "Processo chiaro",
+        "text": "Sai sempre cosa succede dopo e quanto costa."
+      },
+      {
+        "title": "Risposta rapida",
+        "text": "Rispondiamo alla maggior parte delle domande in giornata."
+      },
+      {
+        "title": "Assistenza a lungo termine",
+        "text": "Restiamo al tuo fianco anche dopo il lancio."
+      }
+    ],
+    "stats": [
+      {
+        "value": 12,
+        "suffix": "+",
+        "label": "Anni",
+        "text": "Di esperienza sul campo."
+      },
+      {
+        "value": 850,
+        "suffix": "+",
+        "label": "Progetti",
+        "text": "Consegnati a clienti di ogni dimensione."
+      },
+      {
+        "value": 98,
+        "suffix": "%",
+        "label": "Soddisfazione",
+        "text": "Dei clienti ci consiglierebbe."
+      },
+      {
+        "value": 40,
+        "suffix": "+",
+        "label": "Partner",
+        "text": "Aziende con cui lavoriamo ogni anno."
+      }
+    ]
+  },
+  "process": {
+    "badge": "Come funziona",
+    "title": "Dalla prima chiamata al risultato finale",
+    "text": "Un processo semplice e collaudato che mantiene ogni progetto in carreggiata.",
+    "kicker": "Consulenza gratuita",
+    "center": "Parliamo del tuo progetto",
+    "action": "Scrivici",
+    "steps": [
+      {
+        "title": "Analisi",
+        "text": "Ascoltiamo, facciamo domande e capiamo i tuoi obiettivi."
+      },
+      {
+        "title": "Piano",
+        "text": "Ricevi un piano chiaro con ambito, tempi e prezzo."
+      },
+      {
+        "title": "Realizzazione",
+        "text": "Il nostro team svolge il lavoro e ti tiene aggiornato."
+      },
+      {
+        "title": "Assistenza",
+        "text": "Misuriamo i risultati e continuiamo a migliorare insieme."
+      }
+    ]
+  },
+  "testimonials": {
+    "badge": "Storie dei clienti",
+    "title": "Opinioni vere.",
+    "accent": "Risultati veri.",
+    "text": "Cosa dicono i nostri clienti del lavoro con noi.",
+    "see": "Vedi le recensioni su Google",
+    "source": "Recensione Google",
+    "verified": "Verificata",
+    "prev": "Recensione precedente",
+    "next": "Recensione successiva",
+    "items": [
+      {
+        "name": "Giulia Rossi",
+        "role": "Responsabile operativa",
+        "project": "Consulenza",
+        "quote": "Hanno capito il nostro problema in un incontro e ci hanno dato un piano davvero applicabile."
+      },
+      {
+        "name": "Marco Bianchi",
+        "role": "Fondatore",
+        "project": "Project management",
+        "quote": "Puntuali, nel budget e sempre raggiungibili. Esattamente ciò che ci serviva."
+      },
+      {
+        "name": "Francesca Ricci",
+        "role": "Office manager",
+        "project": "Assistenza",
+        "quote": "Cordiali, veloci e affidabili. Il nostro team si sente in buone mani."
+      }
+    ]
+  },
+  "quote": {
+    "badge": "Preventivo rapido",
+    "title": "Raccontaci il tuo progetto",
+    "accent": "e ricevi un preventivo",
+    "text": "Condividi alcuni dettagli e ti risponderemo con un piano e un prezzo chiari.",
+    "steps": [
+      {
+        "title": "Risposta entro un giorno",
+        "text": "Esaminiamo la richiesta e rispondiamo nello stesso giorno lavorativo."
+      },
+      {
+        "title": "Prezzi fissi e chiari",
+        "text": "Nessun costo nascosto: vedi il prezzo completo prima di iniziare."
+      },
+      {
+        "title": "Senza impegno",
+        "text": "La prima consulenza è sempre gratuita."
+      }
+    ],
+    "hotline": "Linea diretta"
+  },
+  "form": {
+    "eyebrow": "Preventivo gratuito",
+    "title": "Richiedi un preventivo",
+    "text": "Dicci di cosa hai bisogno e ti ricontatteremo a breve.",
+    "name": "Nome e cognome",
+    "namePlaceholder": "Il tuo nome",
+    "phone": "Telefono",
+    "company": "Azienda",
+    "companyPlaceholder": "Nome dell'azienda",
+    "service": "Servizio",
+    "choose": "Scegli un servizio",
+    "details": "Dettagli del progetto",
+    "detailsPlaceholder": "Descrivi brevemente il tuo progetto...",
+    "consent": "Acconsento all'uso dei miei dati per preparare un preventivo.",
+    "send": "Invia tramite WhatsApp",
+    "safe": "I tuoi dati sono al sicuro",
+    "reply": "Risposta media: in giornata",
+    "sent": "Apertura di WhatsApp con la tua richiesta...",
+    "heading": "Nuova richiesta di preventivo"
+  },
+  "blog": {
+    "badge": "Approfondimenti",
+    "title": "Blog",
+    "intro": "Novità, consigli e storie dal nostro team.",
+    "readMore": "Leggi di più",
+    "all": "Tutti gli articoli",
+    "related": "Articoli correlati",
+    "summary": "Riepilogo",
+    "consultTitle": "Hai una domanda su questo argomento?",
+    "consultText": "Scrivici e il nostro team sarà felice di aiutarti.",
+    "consultAction": "Chiedici"
+  },
+  "faq": {
+    "badge": "FAQ",
+    "title": "Domande frequenti",
+    "text": "Risposte rapide alle domande più comuni.",
+    "items": [
+      {
+        "question": "Come si inizia?",
+        "answer": "Scrivici o chiamaci. Fissiamo una prima chiamata gratuita per capire le tue esigenze."
+      },
+      {
+        "question": "Quanto costa un progetto?",
+        "answer": "Dipende dall'ambito. Dopo la prima chiamata ricevi un prezzo fisso per iscritto."
+      },
+      {
+        "question": "Quanto tempo serve?",
+        "answer": "I piccoli progetti richiedono alcune settimane; quelli più grandi vengono pianificati in fasi chiare."
+      },
+      {
+        "question": "Offrite assistenza dopo il progetto?",
+        "answer": "Sì. Piani di assistenza flessibili fanno sì che tu non sia mai solo."
+      }
+    ],
+    "bannerTitle": "Hai una domanda?",
+    "bannerAccent": "Parla con il nostro team.",
+    "bannerText": "Scrivici e ti risponderemo rapidamente."
+  },
+  "ctaBanner": {
+    "eyebrow": "Lavoriamo insieme",
+    "title": "Pronto per il prossimo passo?",
+    "text": "Raccontaci i tuoi obiettivi e ti mostreremo come possiamo aiutarti.",
+    "help": "Serve aiuto?",
+    "call": "Chiamaci"
+  },
+  "about": {
+    "eyebrow": "Azienda",
+    "title": "Chi siamo",
+    "intro": "Siamo un'azienda indipendente che mette al primo posto le persone e la qualità.",
+    "kicker": "Il nostro approccio",
+    "heading": "Trasformiamo problemi complessi in piani chiari.",
+    "body": "Il nostro team riunisce pianificazione, design e ingegneria sotto lo stesso tetto. Prima ascoltiamo, poi costruiamo soluzioni adatte ai tuoi obiettivi e al tuo budget.",
+    "principles": "I nostri principi",
+    "principlesTitle": "Gli stessi quattro principi in ogni progetto.",
+    "band": "Prendiamo insieme la decisione giusta."
+  },
+  "service": {
+    "scope": "Cosa è incluso",
+    "title": "Pianificare bene fin dall'inizio.",
+    "body": "Ogni progetto inizia con una breve analisi di obiettivi, tempi e budget. Poi concordiamo un ambito chiaro, così sai esattamente cosa ottieni.",
+    "checks": "Cosa valutiamo",
+    "checkItems": [
+      "I tuoi obiettivi e come misuriamo il successo",
+      "Strumenti, processi e team attuali",
+      "Tempi, budget e rischi",
+      "Prossimi passi e responsabilità"
+    ],
+    "stepsTitle": "Quattro passi, nessuna sorpresa.",
+    "sideKicker": "Supporto esperto",
+    "sideTitle": "Troviamo l'approccio giusto per te.",
+    "sideText": "Condividi alcuni dettagli e ti invieremo un piano.",
+    "sideList": [
+      "Prima consulenza gratuita",
+      "Ambito e prezzo per iscritto",
+      "Un unico referente"
+    ],
+    "related": "Altri servizi",
+    "relatedTitle": "Servizi correlati.",
+    "formTitle": "Richiedi un preventivo:",
+    "formHeading": "Pianifichiamo insieme il tuo progetto.",
+    "formText": "Chiariamo ambito, tempi e costi, poi ti inviamo un piano semplice."
+  },
+  "contact": {
+    "eyebrow": "Contatti e preventivo",
+    "title": "Contatti",
+    "intro": "Hai una domanda o un progetto in mente? Scrivici e ti risponderemo entro un giorno lavorativo.",
+    "kicker": "Contatti",
+    "heading": "Scrivici un messaggio.",
+    "text": "Raccontaci il tuo progetto e il nostro team ti ricontatterà.",
+    "office": "Il nostro ufficio",
+    "phoneEmail": "Telefono ed e-mail",
+    "hours": "Orari di apertura",
+    "hoursValue": "Lun–Ven: 09:00–18:00",
+    "closed": "Sabato e domenica: chiuso",
+    "phone": "Telefono",
+    "email": "E-mail"
+  },
+  "footer": {
+    "tagline": "Pianifichiamo, realizziamo e supportiamo progetti che fanno crescere le aziende.",
+    "rights": "Tutti i diritti riservati.",
+    "contact": "Contatti e ufficio",
+    "trust": [
+      "Consulenza gratuita",
+      "Prezzi fissi",
+      "Assistenza a lungo termine"
+    ]
+  },
+  "notFound": {
+    "title": "Pagina non trovata",
+    "text": "La pagina che cerchi non esiste o è stata spostata.",
+    "home": "Torna alla home"
+  }
+}

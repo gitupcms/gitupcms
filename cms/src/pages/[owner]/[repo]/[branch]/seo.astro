@@ -1,0 +1,22 @@
+---
+import Repo from "@/layouts/Repo.astro";
+import SeoApp from "@/components/seo/SeoApp";
+import { pluginEnabled } from "@/lib/plugins";
+import { loadSitePage } from "@/lib/site";
+
+const site = await loadSitePage(Astro);
+if (site instanceof Response) return site;
+if (!site.canEdit) return new Response("You have read-only access to this site.", { status: 403 });
+const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
+if (!pluginEnabled(site.owner, site.repo, "seo")) return Astro.redirect(`${base}/plugins`);
+---
+
+<Repo site={site} title="WuppySEO" crumbs={[{ label: "WuppySEO" }]}>
+  <div class="mx-auto flex max-w-6xl flex-col gap-4">
+    <div>
+      <h1 class="text-lg font-medium tracking-tight">WuppySEO</h1>
+      <p class="text-muted-foreground text-sm">Check {site.name} for search and AI visibility, then let the AI write the fixes. Nothing is committed until you approve it, and every change can be undone.</p>
+    </div>
+    <SeoApp client:only="react" api={`/api${base}/seo`} canAdmin={site.canAdmin} />
+  </div>
+</Repo>

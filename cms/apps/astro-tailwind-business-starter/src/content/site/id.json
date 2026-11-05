@@ -1,0 +1,352 @@
+{
+  "nav": {
+    "home": "Beranda",
+    "company": "Perusahaan",
+    "about": "Tentang kami",
+    "services": "Layanan",
+    "blog": "Blog",
+    "contact": "Kontak"
+  },
+  "cta": "Minta penawaran",
+  "topbar": "Perencanaan, pelaksanaan, dan dukungan untuk bisnis yang sedang tumbuh.",
+  "whatsapp": {
+    "message": "Halo, saya ingin tahu lebih banyak tentang layanan Anda.",
+    "online": "Online",
+    "help": "Butuh bantuan?",
+    "ask": "Tanya lewat WhatsApp"
+  },
+  "hero": {
+    "eyebrow": "Konsultasi · Proyek · Dukungan",
+    "title": "Kami membantu bisnis Anda",
+    "accent": "tumbuh dengan percaya diri",
+    "text": "Tim kecil dengan pengalaman besar. Kami merencanakan, menjalankan, dan mendukung proyek yang memajukan bisnis Anda, tepat waktu dan sesuai anggaran.",
+    "primary": "Penawaran gratis",
+    "rating": "Ratusan ulasan bintang 5 di Google",
+    "panel": "Cara kami bekerja",
+    "status": "Sesuai jadwal"
+  },
+  "highlights": [
+    "Konsultasi pertama gratis",
+    "Harga tetap dan transparan",
+    "Dukungan setelah peluncuran"
+  ],
+  "metrics": [
+    {
+      "value": "12+",
+      "label": "Tahun pengalaman"
+    },
+    {
+      "value": "850+",
+      "label": "Proyek selesai"
+    },
+    {
+      "value": "98%",
+      "label": "Klien puas"
+    }
+  ],
+  "services": {
+    "badge": "Apa yang kami lakukan",
+    "title": "Layanan yang",
+    "accent": "membawa Anda maju",
+    "intro": "Semua yang Anda butuhkan, dari ide pertama hingga operasional sehari-hari.",
+    "more": "Selengkapnya",
+    "all": "Lihat semua layanan",
+    "help": "Bingung harus mulai dari mana? Mari temukan solusi yang tepat bersama.",
+    "details": "detail",
+    "count": "layanan"
+  },
+  "pillars": {
+    "badge": "Dua cara kami membantu",
+    "title": "Layanan ahli dan",
+    "accent": "panduan praktis",
+    "text": "Pilih yang Anda butuhkan hari ini: bantuan langsung dari tim kami atau panduan gratis untuk dipakai sendiri.",
+    "view": "Lihat",
+    "items": [
+      {
+        "title": "Layanan kami",
+        "subtitle": "Dikerjakan bersama Anda",
+        "tag": "Tim & perusahaan",
+        "text": "Dari strategi hingga penyelesaian, tim kami bekerja berdampingan dengan tim Anda sampai pekerjaan selesai.",
+        "list": "Layanan populer",
+        "bullets": [
+          "Panggilan pertama gratis",
+          "Harga tetap",
+          "Satu kontak"
+        ],
+        "action": "Lihat semua layanan"
+      },
+      {
+        "title": "Panduan & wawasan",
+        "subtitle": "Belajar sesuai kecepatan Anda",
+        "tag": "Sumber gratis",
+        "text": "Artikel singkat dan praktis yang menjawab pertanyaan yang paling sering kami dengar.",
+        "list": "Artikel terbaru",
+        "bullets": [
+          "Tips praktis",
+          "Contoh nyata",
+          "Diperbarui rutin"
+        ],
+        "action": "Baca blog"
+      }
+    ]
+  },
+  "why": {
+    "badge": "Mengapa kami",
+    "title": "Mengapa bisnis bekerja sama dengan kami",
+    "text": "Komunikasi yang jelas, harga jujur, dan tim yang peduli pada hasil Anda.",
+    "features": [
+      {
+        "title": "Tim berpengalaman",
+        "text": "Bertahun-tahun pengalaman langsung di banyak industri."
+      },
+      {
+        "title": "Proses jelas",
+        "text": "Anda selalu tahu langkah berikutnya dan biayanya."
+      },
+      {
+        "title": "Respons cepat",
+        "text": "Sebagian besar pertanyaan dijawab pada hari kerja yang sama."
+      },
+      {
+        "title": "Dukungan jangka panjang",
+        "text": "Kami tetap mendampingi Anda lama setelah peluncuran."
+      }
+    ],
+    "stats": [
+      {
+        "value": 12,
+        "suffix": "+",
+        "label": "Tahun",
+        "text": "Pengalaman langsung."
+      },
+      {
+        "value": 850,
+        "suffix": "+",
+        "label": "Proyek",
+        "text": "Diselesaikan untuk klien segala ukuran."
+      },
+      {
+        "value": 98,
+        "suffix": "%",
+        "label": "Kepuasan",
+        "text": "Klien akan merekomendasikan kami."
+      },
+      {
+        "value": 40,
+        "suffix": "+",
+        "label": "Mitra",
+        "text": "Perusahaan yang bekerja sama dengan kami setiap tahun."
+      }
+    ]
+  },
+  "process": {
+    "badge": "Cara kerjanya",
+    "title": "Dari panggilan pertama hingga hasil akhir",
+    "text": "Proses sederhana dan teruji yang menjaga setiap proyek tetap di jalurnya.",
+    "kicker": "Konsultasi gratis",
+    "center": "Mari bicarakan proyek Anda",
+    "action": "Kirim pesan",
+    "steps": [
+      {
+        "title": "Penjajakan",
+        "text": "Kami mendengarkan, bertanya, dan memahami tujuan Anda."
+      },
+      {
+        "title": "Rencana",
+        "text": "Anda mendapat rencana jelas berisi cakupan, jadwal, dan harga."
+      },
+      {
+        "title": "Pelaksanaan",
+        "text": "Tim kami mengerjakannya dan terus memberi kabar."
+      },
+      {
+        "title": "Dukungan",
+        "text": "Kami mengukur hasil dan terus berbenah bersama."
+      }
+    ]
+  },
+  "testimonials": {
+    "badge": "Cerita klien",
+    "title": "Ulasan nyata.",
+    "accent": "Hasil nyata.",
+    "text": "Apa kata klien tentang bekerja sama dengan kami.",
+    "see": "Lihat ulasan di Google",
+    "source": "Ulasan Google",
+    "verified": "Terverifikasi",
+    "prev": "Ulasan sebelumnya",
+    "next": "Ulasan berikutnya",
+    "items": [
+      {
+        "name": "Siti Rahmawati",
+        "role": "Manajer operasional",
+        "project": "Konsultasi",
+        "quote": "Mereka memahami masalah kami dalam satu pertemuan dan memberi rencana yang benar-benar bisa kami jalankan."
+      },
+      {
+        "name": "Budi Santoso",
+        "role": "Pendiri",
+        "project": "Manajemen proyek",
+        "quote": "Tepat waktu, sesuai anggaran, dan selalu bisa dihubungi. Persis yang kami butuhkan."
+      },
+      {
+        "name": "Dewi Lestari",
+        "role": "Manajer kantor",
+        "project": "Dukungan",
+        "quote": "Ramah, cepat, dan andal. Tim kami merasa berada di tangan yang tepat."
+      }
+    ]
+  },
+  "quote": {
+    "badge": "Penawaran cepat",
+    "title": "Ceritakan proyek Anda",
+    "accent": "dan dapatkan penawaran",
+    "text": "Bagikan beberapa detail dan kami akan membalas dengan rencana dan harga yang jelas.",
+    "steps": [
+      {
+        "title": "Balasan dalam satu hari",
+        "text": "Kami meninjau permintaan Anda dan membalas pada hari kerja yang sama."
+      },
+      {
+        "title": "Harga tetap yang jelas",
+        "text": "Tanpa biaya tersembunyi: Anda melihat harga lengkap sebelum mulai."
+      },
+      {
+        "title": "Tanpa kewajiban",
+        "text": "Konsultasi pertama selalu gratis."
+      }
+    ],
+    "hotline": "Saluran langsung"
+  },
+  "form": {
+    "eyebrow": "Penawaran gratis",
+    "title": "Minta penawaran",
+    "text": "Beritahu kami kebutuhan Anda dan kami akan segera menghubungi.",
+    "name": "Nama lengkap",
+    "namePlaceholder": "Nama Anda",
+    "phone": "Telepon",
+    "company": "Perusahaan",
+    "companyPlaceholder": "Nama perusahaan",
+    "service": "Layanan",
+    "choose": "Pilih layanan",
+    "details": "Detail proyek",
+    "detailsPlaceholder": "Ceritakan singkat proyek Anda...",
+    "consent": "Saya setuju data saya digunakan untuk menyiapkan penawaran.",
+    "send": "Kirim lewat WhatsApp",
+    "safe": "Data Anda aman",
+    "reply": "Rata-rata balasan: hari yang sama",
+    "sent": "Membuka WhatsApp dengan permintaan Anda...",
+    "heading": "Permintaan penawaran baru"
+  },
+  "blog": {
+    "badge": "Wawasan",
+    "title": "Blog",
+    "intro": "Berita, tips, dan cerita dari tim kami.",
+    "readMore": "Baca selengkapnya",
+    "all": "Semua artikel",
+    "related": "Artikel terkait",
+    "summary": "Ringkasan",
+    "consultTitle": "Ada pertanyaan tentang topik ini?",
+    "consultText": "Kirim pesan dan tim kami siap membantu.",
+    "consultAction": "Tanya kami"
+  },
+  "faq": {
+    "badge": "FAQ",
+    "title": "Pertanyaan yang sering diajukan",
+    "text": "Jawaban singkat untuk pertanyaan yang paling sering kami dengar.",
+    "items": [
+      {
+        "question": "Bagaimana cara memulai?",
+        "answer": "Kirim pesan atau telepon kami. Kami jadwalkan panggilan pertama gratis untuk memahami kebutuhan Anda."
+      },
+      {
+        "question": "Berapa biaya sebuah proyek?",
+        "answer": "Tergantung cakupannya. Setelah panggilan pertama, Anda menerima harga tetap secara tertulis."
+      },
+      {
+        "question": "Berapa lama prosesnya?",
+        "answer": "Proyek kecil memakan beberapa minggu; proyek besar direncanakan dalam tahap yang jelas."
+      },
+      {
+        "question": "Apakah ada dukungan setelah proyek?",
+        "answer": "Ya. Paket dukungan fleksibel memastikan Anda tidak pernah sendirian."
+      }
+    ],
+    "bannerTitle": "Ada pertanyaan?",
+    "bannerAccent": "Bicara dengan tim kami.",
+    "bannerText": "Kirim pesan dan kami akan cepat membalas."
+  },
+  "ctaBanner": {
+    "eyebrow": "Mari bekerja sama",
+    "title": "Siap untuk langkah berikutnya?",
+    "text": "Ceritakan tujuan Anda dan kami tunjukkan bagaimana kami bisa membantu.",
+    "help": "Butuh bantuan?",
+    "call": "Hubungi kami"
+  },
+  "about": {
+    "eyebrow": "Perusahaan",
+    "title": "Tentang kami",
+    "intro": "Kami adalah perusahaan independen yang mengutamakan orang dan kualitas.",
+    "kicker": "Pendekatan kami",
+    "heading": "Kami mengubah masalah rumit menjadi rencana yang jelas.",
+    "body": "Tim kami menyatukan perencanaan, desain, dan rekayasa di bawah satu atap. Kami mendengarkan terlebih dahulu, lalu membangun solusi yang sesuai dengan tujuan dan anggaran Anda.",
+    "principles": "Prinsip kami",
+    "principlesTitle": "Empat prinsip yang sama di setiap proyek.",
+    "band": "Mari ambil keputusan yang tepat bersama."
+  },
+  "service": {
+    "scope": "Apa yang termasuk",
+    "title": "Rencanakan dengan benar sejak awal.",
+    "body": "Setiap proyek dimulai dengan tinjauan singkat atas tujuan, jadwal, dan anggaran Anda. Lalu kami sepakati cakupan yang jelas, sehingga Anda tahu persis apa yang Anda dapatkan.",
+    "checks": "Apa yang kami tinjau",
+    "checkItems": [
+      "Tujuan Anda dan cara kami mengukur keberhasilan",
+      "Alat, proses, dan tim saat ini",
+      "Jadwal, anggaran, dan risiko",
+      "Langkah berikutnya dan pembagian tugas"
+    ],
+    "stepsTitle": "Empat langkah, tanpa kejutan.",
+    "sideKicker": "Dukungan ahli",
+    "sideTitle": "Mari temukan pendekatan yang tepat untuk Anda.",
+    "sideText": "Bagikan beberapa detail dan kami akan kembali dengan sebuah rencana.",
+    "sideList": [
+      "Konsultasi pertama gratis",
+      "Cakupan dan harga tertulis",
+      "Satu kontak"
+    ],
+    "related": "Layanan lainnya",
+    "relatedTitle": "Layanan terkait.",
+    "formTitle": "Dapatkan penawaran:",
+    "formHeading": "Mari rencanakan proyek Anda bersama.",
+    "formText": "Kami memperjelas cakupan, jadwal, dan biaya, lalu mengirimkan rencana sederhana."
+  },
+  "contact": {
+    "eyebrow": "Kontak & penawaran",
+    "title": "Kontak",
+    "intro": "Punya pertanyaan atau rencana proyek? Tulis kepada kami dan kami akan membalas dalam satu hari kerja.",
+    "kicker": "Kontak",
+    "heading": "Kirim pesan kepada kami.",
+    "text": "Ceritakan proyek Anda dan tim kami akan menghubungi Anda.",
+    "office": "Kantor kami",
+    "phoneEmail": "Telepon & email",
+    "hours": "Jam operasional",
+    "hoursValue": "Sen–Jum: 09.00–18.00",
+    "closed": "Sabtu & Minggu: tutup",
+    "phone": "Telepon",
+    "email": "Email"
+  },
+  "footer": {
+    "tagline": "Merencanakan, membangun, dan mendukung proyek yang memajukan bisnis.",
+    "rights": "Hak cipta dilindungi.",
+    "contact": "Kontak & kantor",
+    "trust": [
+      "Konsultasi gratis",
+      "Harga tetap",
+      "Dukungan jangka panjang"
+    ]
+  },
+  "notFound": {
+    "title": "Halaman tidak ditemukan",
+    "text": "Halaman yang Anda cari tidak ada atau telah dipindahkan.",
+    "home": "Kembali ke beranda"
+  }
+}

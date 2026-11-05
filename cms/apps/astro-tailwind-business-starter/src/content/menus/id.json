@@ -1,0 +1,57 @@
+{
+  "header": [
+    {
+      "label": "Beranda",
+      "href": "/"
+    },
+    {
+      "label": "Perusahaan",
+      "href": "/about/",
+      "children": [
+        {
+          "label": "Tentang kami",
+          "href": "/about/"
+        },
+        {
+          "label": "Kontak",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "label": "Layanan",
+      "href": "/services/",
+      "type": "services"
+    },
+    {
+      "label": "Blog",
+      "href": "/blog/"
+    },
+    {
+      "label": "Kontak",
+      "href": "/contact/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Beranda",
+      "href": "/"
+    },
+    {
+      "label": "Tentang kami",
+      "href": "/about/"
+    },
+    {
+      "label": "Layanan",
+      "href": "/services/"
+    },
+    {
+      "label": "Blog",
+      "href": "/blog/"
+    },
+    {
+      "label": "Kontak",
+      "href": "/contact/"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+---
+import Repo from "@/layouts/Repo.astro";
+import MediaLibrary from "@/components/media/MediaLibrary";
+import BucketLibrary from "@/components/media/BucketLibrary";
+import { mediaLibrary } from "@/lib/media";
+import { loadSitePage } from "@/lib/site";
+
+const site = await loadSitePage(Astro);
+if (site instanceof Response) return site;
+const media = site.schema.media.find((m) => m.name === Astro.params.name);
+// R2/S3 libraries linked in Configure site → Media.
+const bucket = media ? null : site.config.libraries.find((l) => l.key === Astro.params.name && typeof l.source === "object");
+if (!media && !bucket) return new Response("Media folder not found.", { status: 404 });
+const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
+const library = media ? await mediaLibrary(site, media) : null;
+---
+
+<Repo site={site} title={media?.label ?? bucket!.name} crumbs={[{ label: media?.label ?? bucket!.name }, { label: media?.input ?? `${bucket!.bucket}/${bucket!.path}` }]}>
+  {
+    media ? (
+      <MediaLibrary
+        client:only="react"
+        api={`/api${base}`}
+        media={media.name}
+        library={library!}
+        canEdit={site.canEdit}
+        base={base}
+        githubBlob={`https://github.com/${site.owner}/${site.repo}/blob/${encodeURIComponent(site.branch)}/`}
+        siteUrl={site.homepage}
+      />
+    ) : (
+      <BucketLibrary client:only="react" api={`/api${base}`} library={bucket!.key} canEdit={site.canEdit} />
+    )
+  }
+</Repo>

@@ -1,0 +1,227 @@
+---
+import Repo from "@/layouts/Repo.astro";
+import MenusEditor from "@/components/manage/MenusEditor";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { FileText, Link2, Newspaper, Plus } from "@lucide/astro";
+import { readBlobs } from "@/lib/github";
+import { locationsFile, MENU_SETTINGS, menuFiles, menuSources, readJson } from "@/lib/manage";
+import { toLocations } from "@/lib/menulocations";
+import { loadSitePage } from "@/lib/site";
+import { routes } from "@/lib/visual";
+
+const site = await loadSitePage(Astro);
+if (site instanceof Response) return site;
+if (!site.canEdit) return new Response("You have read-only access to this site.", { status: 403 });
+const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
+const paths = menuFiles(site);
+const texts = await readBlobs(site.octokit, site.owner, site.repo, site.tree.entries.filter((e) => paths.includes(e.path)));
+const languages = new Intl.DisplayNames(["en"], { type: "language" });
+const nameOf = (stem: string) => {
+  try {
+    const name = languages.of(stem);
+    return name && name !== stem ? `${name} (${stem})` : stem;
+  } catch {
+    return stem;
+  }
+};
+const files = paths.flatMap((path) => {
+  try {
+    const menus = JSON.parse(texts.get(path) ?? "");
+    if (!menus || typeof menus !== "object" || Array.isArray(menus)) return [];
+    return [{ path, name: nameOf(path.split("/").pop()!.replace(/\.json$/, "")), sha: site.sha(path) ?? null, menus }];
+  } catch {
+    return [];
+  }
+});
+const themeKeys = site.schema.collections.find((c) => c.name === "menus")?.fields.map((f) => f.name);
+const loc = locationsFile(site);
+const [saved, settings] = await Promise.all([loc ? readJson(site, loc.path) : { sha: null, value: null }, readJson(site, MENU_SETTINGS)]);
+// No locations file yet: a theme that reads fixed keys (header, footer…) shows the menu of the same name there,
+// i.e. the keys its schema names (z.object({ header, footer })), else every key in the files.
+const locations = {
+  path: loc?.path ?? "",
+  theme: !!loc?.theme,
+  sha: saved.sha,
+  value: saved.sha || loc?.theme ? toLocations(saved.value) : Object.fromEntries([...new Set(themeKeys?.length ? themeKeys : files.flatMap((f) => Object.keys(f.menus)))].map((k) => [k, { menu: k }])),
+};
+const autoAdd = { sha: settings.sha, value: (Array.isArray(settings.value?.autoAdd) ? settings.value.autoAdd : []).filter((k: unknown) => typeof k === "string") };
+const field = "text-muted-foreground text-xs font-medium tracking-wider uppercase";
+const sources = files.length ? await menuSources(site) : { pages: [], collections: [] };
+const sections = [{ name: "Pages", links: sources.pages }, ...sources.collections];
+// Link suggestions: every link the menus already use, plus the site's pages and entries.
+const links = [...new Set([...files.flatMap((f) => Object.values(f.menus).flat().flatMap((i: any) => [i?.href, ...(i?.children ?? []).map((c: any) => c?.href)])), ...routes(site), ...sections.flatMap((s) => s.links.map((l) => l.href))].filter((l) => typeof l === "string"))].sort();
+---
+
+<Repo site={site} title="Menus" crumbs={[{ label: "Menus" }]}>
+  <div class="mx-auto flex max-w-6xl flex-col gap-4">
+    <div>
+      <h1 class="text-lg font-medium tracking-tight">Menus</h1>
+      <p class="text-muted-foreground text-sm">The site's navigation, one file per language. Create menus, then pick which one each display location (header, footer, or your own like sidebar) shows. Links starting with / open in the same language.</p>
+    </div>
+    {
+      files.length ? (
+        // The island's top bar and panels sit in this grid (astro-island is display: contents); the panel is the left column.
+        <div class="grid items-start gap-x-6 gap-y-4 lg:grid-cols-[19rem_minmax(0,1fr)]">
+          <MenusEditor client:only="react" api={`/api${base}`} files={files} links={links} locations={locations} autoAdd={autoAdd} />
+          <aside class="flex flex-col gap-2 lg:col-start-1 lg:row-start-3 in-data-[menu-tab=locations]:hidden" data-menu-sources>
+            <p class="text-muted-foreground text-xs font-medium tracking-wider uppercase">Add menu items</p>
+            <div class="rounded-xl border px-3">
+              <Accordion multiple defaultValue={["Pages"]}>
+                {sections.map((s, i) => {
+                  const Icon = i === 0 ? FileText : Newspaper;
+                  return (
+                    <AccordionItem value={s.name} data-menu-section>
+                      <AccordionTrigger>
+                        <span class="flex items-center gap-2"><Icon class="text-muted-foreground size-4" /> {s.name}</span>
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        {s.links.length ? (
+                          <ul class="flex max-h-60 flex-col gap-2.5 overflow-y-auto py-1 pl-1">
+                            {s.links.map((l) => (
+                              <li data-locale={"locale" in l ? l.locale : undefined}>
+                                <Checkbox data-menu-link data-label={l.label} data-href={l.href} title={l.href}>
+                                  <span class="text-sm">{l.label}</span>
+                                </Checkbox>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p class="text-muted-foreground text-sm">Nothing to add.</p>
+                        )}
+                        <Button size="sm" variant="outline" class="mt-3 w-full" data-menu-add><Plus /> Add to menu</Button>
+                      </AccordionContent>
+                    </AccordionItem>
+                  );
+                })}
+                <AccordionItem value="custom" class="border-b-0">
+                  <AccordionTrigger>
+                    <span class="flex items-center gap-2"><Link2 class="text-muted-foreground size-4" /> Custom link</span>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <form class="flex flex-col gap-2 py-1" data-menu-custom>
+                      <Label for="menu-custom-href">URL</Label>
+                      <Input id="menu-custom-href" name="href" size="sm" required list="menu-links" placeholder="/page/ or https://…" pattern="(/|#|https?://|mailto:|tel:).*" />
+                      <Label for="menu-custom-label">Label</Label>
+                      <Input id="menu-custom-label" name="label" size="sm" required />
+                      <Button type="submit" size="sm" variant="outline" class="mt-1 w-full"><Plus /> Add to menu</Button>
+                    </form>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            </div>
+          </aside>
+        </div>
+      ) : (
+        <p class="text-muted-foreground rounded-lg border border-dashed p-8 text-center text-sm">
+          This site has no menus. A theme gets them from a <code>menus</code> content collection of JSON files, one per language (e.g. <code>src/content/menus/en.json</code>).
+        </p>
+      )
+    }
+  </div>
+
+  <Dialog id="menu-create-dialog">
+    <DialogContent class="sm:max-w-md">
+      <form class="grid gap-4" data-menu-create>
+        <DialogHeader>
+          <DialogTitle>Create a menu</DialogTitle>
+          <DialogDescription>Add links to it after it's created.</DialogDescription>
+        </DialogHeader>
+        <div class="grid gap-2">
+          <Label for="menu-name" class={field}>Menu name</Label>
+          <Input id="menu-name" name="label" required maxlength={80} placeholder="Main menu" autocomplete="off" />
+        </div>
+        <div class="grid gap-2">
+          <Label for="menu-key" class={field}>Key</Label>
+          <Input id="menu-key" name="key" required pattern="[a-z][a-z0-9\-]{0,40}" placeholder="main-menu" autocomplete="off" />
+          <p class="text-muted-foreground text-xs">Lowercase letters, numbers and hyphens. Generated from the name until you edit it.</p>
+        </div>
+        <div class="grid gap-2">
+          <Label for="menu-location" class={field}>Location</Label>
+          <NativeSelect id="menu-location" name="location" class="w-full" />
+        </div>
+        <div class="grid gap-2">
+          <Label for="menu-language" class={field}>Language (optional)</Label>
+          <NativeSelect id="menu-language" name="language" class="w-full">
+            <NativeSelectOption value="">All languages</NativeSelectOption>
+            {files.map((f) => <NativeSelectOption value={f.path}>{f.name}</NativeSelectOption>)}
+          </NativeSelect>
+          <p class="text-muted-foreground text-xs">A language variant replaces the menu with the same key for that language.</p>
+        </div>
+        <p class="text-destructive hidden text-sm" role="alert" data-error></p>
+        <DialogFooter>
+          <DialogClose class="hover:bg-muted static h-9 justify-center rounded-lg border px-4 text-sm font-medium">Cancel</DialogClose>
+          <Button type="submit"><Plus /> Create menu</Button>
+        </DialogFooter>
+      </form>
+    </DialogContent>
+  </Dialog>
+</Repo>
+
+<script>
+  // The panel hands links to MenusEditor (a React island) through window events.
+  const add = (links: { label: string; href: string }[]) => links.length && window.dispatchEvent(new CustomEvent("wuppy:menu-add", { detail: links }));
+  document.addEventListener("click", (e) => {
+    const button = (e.target as Element).closest("[data-menu-add]");
+    if (!button) return;
+    const boxes = [...button.closest("[data-menu-section]")!.querySelectorAll<HTMLInputElement>("[data-menu-link]:checked")].filter((b) => !b.closest("li")!.hidden);
+    add(boxes.map((b) => ({ label: b.dataset.label!, href: b.dataset.href! })));
+    boxes.forEach((b) => (b.checked = false));
+  });
+  document.addEventListener("submit", (e) => {
+    const form = (e.target as Element).closest<HTMLFormElement>("[data-menu-custom]");
+    if (!form) return;
+    e.preventDefault();
+    const data = new FormData(form);
+    add([{ label: String(data.get("label")).trim(), href: String(data.get("href")).trim() }]);
+    form.reset();
+  });
+  // Entries in a language folder show only for that language's menu file; a section without that language shows them all.
+  const filter = () => {
+    const locale = document.body.dataset.menuLocale;
+    for (const section of document.querySelectorAll("[data-menu-section]")) {
+      const items = [...section.querySelectorAll<HTMLElement>("li[data-locale]")];
+      const has = items.some((i) => i.dataset.locale === locale);
+      for (const i of items) i.hidden = has && i.dataset.locale !== locale;
+    }
+  };
+  window.addEventListener("wuppy:menu-locale", filter);
+
+  // "Create a menu" dialog: MenusEditor opens it with the current locations and keys, and gets the result back.
+  const dialog = document.getElementById("menu-create-dialog")!;
+  const form = dialog.querySelector<HTMLFormElement>("[data-menu-create]")!;
+  const error = form.querySelector<HTMLElement>("[data-error]")!;
+  const slug = (s: string) => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/^(?=[^a-z])/, "menu-").slice(0, 41);
+  let keys: string[] = [];
+  let keyEdited = false;
+  window.addEventListener("wuppy:menu-create-open", (e) => {
+    const detail = (e as CustomEvent<{ locations: { value: string; label: string }[]; keys: string[] }>).detail;
+    keys = detail.keys;
+    keyEdited = false;
+    form.reset();
+    error.classList.add("hidden");
+    form.location.replaceChildren(...[{ value: "", label: "Not assigned" }, ...detail.locations].map((l) => new Option(l.label, l.value)));
+    form.location.value = detail.locations[0]?.value ?? "";
+    dialog.dispatchEvent(new CustomEvent("dialog:set", { detail: { open: true } }));
+  });
+  form.addEventListener("input", (e) => {
+    if (e.target === form.key) keyEdited = true;
+    if (e.target === form.label && !keyEdited) form.key.value = slug(form.label.value);
+  });
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    if (keys.includes(data.key)) {
+      error.textContent = `A menu "${data.key}" already exists.`;
+      return error.classList.remove("hidden");
+    }
+    window.dispatchEvent(new CustomEvent("wuppy:menu-create", { detail: data }));
+    dialog.dispatchEvent(new CustomEvent("dialog:set", { detail: { open: false } }));
+  });
+  filter();
+</script>

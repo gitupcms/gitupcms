@@ -1,0 +1,552 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { useStore } from "@nanostores/react";
+import { ArrowUpRight, ChevronDown, ExternalLink, GripVertical, History, ImagePlus, MoreVertical, Plus, Trash2 } from "lucide-react";
+import { SeoPanel, scoreTone, useSeo } from "./SeoPanel";
+import type { Collection, Field } from "@/lib/detect";
+import MarkdownField from "./MarkdownField";
+import { Select } from "@/components/ui/select/react";
+import { $status, $values } from "./store";
+import { slugify, toFieldValue, toRepoPath, type LinkSettings } from "./paths";
+
+// Same token classes as the Bejamas Input/Textarea/NativeSelect, so the island matches the shell.
+const inputClass =
+  "dark:bg-input/30 border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full min-w-0 rounded-lg border bg-transparent px-3 py-1 text-base shadow-xs outline-none transition-[color,box-shadow] focus-visible:ring-3 md:text-sm";
+const textareaClass =
+  "dark:bg-input/30 border-input focus-visible:border-ring focus-visible:ring-ring/50 min-h-24 w-full rounded-lg border bg-transparent px-3 py-2 text-base shadow-xs outline-none focus-visible:ring-3 md:text-sm";
+const buttonClass = "inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border px-3 text-sm font-medium hover:bg-muted disabled:opacity-50";
+const squareButtonClass = "hover:bg-muted inline-flex size-9 shrink-0 items-center justify-center rounded-lg border";
+const iconButtonClass = "hover:bg-muted inline-flex size-6 items-center justify-center rounded";
+const primaryButtonClass =
+  "btn-emphasis inline-flex h-9 items-center justify-center rounded-lg px-4 text-sm font-medium disabled:opacity-50";
+
+type Props = {
+  api: string;
+  listUrl: string;
+  editUrl: string;
+  collection: Collection;
+  entry: { slug: string; sha: string; data: Record<string, any> } | null;
+  references: Record<string, string[]>;
+  media: (LinkSettings & { files: string[] }) | null;
+  /** Media libraries for the image picker (Configure site → Media), the default first. */
+  libraries?: PickerLibrary[];
+  githubUrl?: string;
+  historyUrl?: string;
+  /** https://host of the site, for the search preview and internal links. */
+  siteUrl?: string | null;
+  /** "Fix with AI" is available. */
+  ai?: boolean;
+  /** Theme file that emits JSON-LD, null when none was found. */
+  structuredData?: string | null;
+  /** Viewers: no Save or Delete. */
+  readOnly?: boolean;
+};
+
+const IMAGE_RE = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
+
+const labelOf = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[-_]+/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+
+const emptyValue = (field: Field): any => {
+  if (field.default !== undefined) return field.default;
+  switch (field.type) {
+    case "boolean":
+      return false;
+    case "list":
+      return [];
+    case "object":
+      return Object.fromEntries((field.fields ?? []).map((f) => [f.name, emptyValue(f)]));
+    case "number":
+      return null;
+    default:
+      return "";
+  }
+};
+
+/** `2020-03-16T05:35:07Z` -> `2020-03-16T08:35:07` in the browser's time zone, or null if it is not a timestamp. */
+export const localDateTime = (value: string) => {
+  const date = new Date(value);
+  if (!/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(value) || Number.isNaN(date.getTime())) return null;
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+};
+
+const isEmpty = (v: unknown) => v == null || v === "" || (Array.isArray(v) && v.length === 0);
+
+/** Drops empty optional values so files don't fill up with `key: ""`. */
+const clean = (fields: Field[], data: Record<string, any>) => {
+  const out = { ...data };
+  for (const field of fields) {
+    if (field.type === "object" && out[field.name] && typeof out[field.name] === "object")
+      out[field.name] = clean(field.fields ?? [], out[field.name]);
+    if (!field.required && field.type !== "markdown" && field.type !== "boolean" && isEmpty(out[field.name])) delete out[field.name];
+  }
+  return out;
+};
+
+const missingRequired = (fields: Field[], data: Record<string, any>) =>
+  fields.filter((f) => f.required && f.type !== "boolean" && isEmpty(data[f.name])).map((f) => f.name);
+
+export default function EntryForm({ api, listUrl, editUrl, collection, entry, references, media, libraries, githubUrl, historyUrl, siteUrl = null, ai, structuredData, readOnly }: Props) {
+  const values = useStore($values);
+  const status = useStore($status);
+  const [slug, setSlug] = useState(entry?.slug ?? "");
+  const [slugTouched, setSlugTouched] = useState(Boolean(entry));
+  const [sha, setSha] = useState(entry?.sha ?? "");
+  const [ready, setReady] = useState(false);
+  const [saved, setSaved] = useState("");
+  const [seoOpen, setSeoOpen] = useState(true);
+  const [picker, setPicker] = useState<((path: string) => void) | null>(null);
+  const actions = typeof document !== "undefined" ? document.getElementById("entry-actions") : null;
+  const dirty = ready && JSON.stringify(values) !== saved;
+
+  useEffect(() => {
+    const initial = entry ? { ...entry.data } : Object.fromEntries(collection.fields.map((f) => [f.name, emptyValue(f)]));
+    $values.set(initial);
+    setSaved(JSON.stringify(initial));
+    $status.set({ state: "idle" });
+    setReady(true);
+  }, []);
+
+  // Unsaved edits only live in this tab, so warn before leaving.
+  useEffect(() => {
+    if (!dirty || readOnly) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    addEventListener("beforeunload", warn);
+    return () => removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  // New entries get their filename from the title until the user edits it.
+  useEffect(() => {
+    if (slugTouched || !collection.primary) return;
+    const base = slugify(String(values[collection.primary] ?? ""));
+    setSlug(base ? `${base}.${collection.extension}` : "");
+  }, [values[collection.primary], slugTouched]);
+
+  const entryPath = `${collection.path}/${slug || `new.${collection.extension}`}`;
+  const seo = useSeo(collection, values, slug, siteUrl, structuredData);
+
+  const save = async () => {
+    const missing = missingRequired(collection.fields, values);
+    if (missing.length) return $status.set({ state: "error", message: `Required: ${missing.join(", ")}` });
+    if (!slug) return $status.set({ state: "error", message: "Filename is required." });
+    $status.set({ state: "saving" });
+    const res = await fetch(`${api}/entries`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ collection: collection.name, slug, sha: sha || undefined, data: clean(collection.fields, values) }),
+    });
+    const json = await res.json().catch(() => ({ error: "Unexpected response." }));
+    if (!res.ok) return $status.set({ state: "error", message: json.error });
+    setSaved(JSON.stringify(values));
+    if (!entry) return (location.href = `${editUrl}/${json.data.slug}`);
+    setSha(json.data.sha);
+    // First change sent to review: reload to show the review bar.
+    if (json.data.review && !document.getElementById("review-bar")) return location.reload();
+    $status.set({ state: "saved", message: json.data.review ? "Saved for review." : "Saved and committed." });
+  };
+
+  const remove = async () => {
+    if (!entry || !confirm(`Delete "${entry.slug}"? This commits the deletion to GitHub.`)) return;
+    $status.set({ state: "saving" });
+    const res = await fetch(`${api}/entries`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ collection: collection.name, slug: entry.slug, sha }),
+    });
+    const json = await res.json().catch(() => ({ error: "Unexpected response." }));
+    if (!res.ok) return $status.set({ state: "error", message: json.error });
+    setSaved(JSON.stringify(values));
+    location.href = listUrl;
+  };
+
+  if (!ready) return null;
+
+  /** "+" next to a list's label appends an empty item. */
+  const adder = (field: Field, value: any, onChange: (v: any) => void) =>
+    field.type === "list" && !readOnly
+      ? () => onChange([...(Array.isArray(value) ? value : []), emptyValue({ ...(field.of ?? { name: field.name, type: "string" }), default: undefined })])
+      : undefined;
+
+  const renderField = (field: Field, value: any, onChange: (v: any) => void, id: string, bare = false): ReactNode => {
+    switch (field.type) {
+      case "markdown":
+        return <MarkdownField id={id} label={labelOf(field.name)} value={value ?? ""} onChange={onChange} />;
+      case "text":
+        return <textarea id={id} className={textareaClass} value={value ?? ""} onChange={(e) => onChange(e.target.value)} />;
+      case "number":
+        return (
+          <input id={id} type="number" className={inputClass} value={value ?? ""} onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))} />
+        );
+      case "boolean":
+        return <input id={id} type="checkbox" className="size-4 accent-current" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} />;
+      case "date": {
+        const str = value == null ? "" : String(value);
+        if (/^\d{4}-\d{2}-\d{2}$|^$/.test(str))
+          return <input id={id} type="date" className={inputClass} value={str} onChange={(e) => onChange(e.target.value)} />;
+        const local = localDateTime(str);
+        // Timestamps show in local time and are written back as ISO only when edited.
+        return local ? (
+          <input id={id} type="datetime-local" step={1} className={inputClass} value={local} onChange={(e) => e.target.value && onChange(new Date(e.target.value).toISOString())} />
+        ) : (
+          <input id={id} className={inputClass} value={str} onChange={(e) => onChange(e.target.value)} />
+        );
+      }
+      case "select":
+        return (
+          <Select id={id} className="w-full" value={value ?? ""} onChange={onChange} options={[{ value: "", label: "—" }, ...(field.options ?? []).map((o) => ({ value: o, label: o }))]} />
+        );
+      case "reference": {
+        const options = references[field.collection ?? ""] ?? [];
+        return (
+          <Select
+            id={id}
+            className="w-full"
+            value={value ?? ""}
+            onChange={onChange}
+            options={[{ value: "", label: "—" }, ...(value && !options.includes(value) ? [value] : []), ...options].map((o) => (typeof o === "string" ? { value: o, label: o } : o))}
+          />
+        );
+      }
+      case "image": {
+        const repoPath = typeof value === "string" && value ? toRepoPath(value, entryPath) : null;
+        const preview = repoPath ? `${api}/raw?path=${encodeURIComponent(repoPath)}` : typeof value === "string" ? value : "";
+        const pick = () => setPicker(() => (path: string) => onChange(path));
+        return preview ? (
+          <div className="group relative size-28 overflow-hidden rounded-lg border">
+            <img src={preview} alt={String(value)} title={String(value)} className="size-full object-cover" />
+            <div className="bg-background/90 absolute right-1.5 bottom-1.5 flex rounded-md border shadow-xs">
+              <a href={preview} target="_blank" rel="noreferrer" className={iconButtonClass} aria-label="Open image" title="Open image">
+                <ArrowUpRight className="size-3.5" />
+              </a>
+              <button type="button" className={iconButtonClass} onClick={pick} aria-label="Change image" title="Change image">
+                <ImagePlus className="size-3.5" />
+              </button>
+              <button type="button" className={iconButtonClass} onClick={() => onChange("")} aria-label="Remove image" title="Remove image">
+                <Trash2 className="size-3.5" />
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" id={id} onClick={pick} className="hover:bg-muted text-muted-foreground flex size-28 flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-xs">
+            <ImagePlus className="size-5" />
+            Add image
+          </button>
+        );
+      }
+      case "object":
+        return (
+          <fieldset className={bare ? "flex flex-col gap-4" : "flex flex-col gap-4 rounded-lg border p-4"}>
+            {(field.fields ?? []).map((sub) => (
+              <FieldRow key={sub.name} field={sub} id={`${id}.${sub.name}`} onAdd={adder(sub, value?.[sub.name], (v) => onChange({ ...(value ?? {}), [sub.name]: v }))}>
+                {renderField(sub, value?.[sub.name], (v) => onChange({ ...(value ?? {}), [sub.name]: v }), `${id}.${sub.name}`)}
+              </FieldRow>
+            ))}
+          </fieldset>
+        );
+      case "list": {
+        const items: any[] = Array.isArray(value) ? value : [];
+        const of = field.of ?? { name: field.name, type: "string" };
+        const summary = (item: any) => (of.fields ?? []).map((f) => item?.[f.name]).find((v) => typeof v === "string" && v.trim()) ?? "";
+        return (
+          <ListField
+            items={items}
+            onChange={onChange}
+            label={labelOf(field.name)}
+            summary={of.type === "object" ? summary : undefined}
+            renderItem={(item, i) => renderField(of, item, (v) => onChange(items.map((x, j) => (j === i ? v : x))), `${id}.${i}`, true)}
+          />
+        );
+      }
+      default:
+        return <input id={id} className={inputClass} value={value == null ? "" : String(value)} onChange={(e) => onChange(e.target.value)} />;
+    }
+  };
+
+  const header = (
+    <>
+      {status.message && (
+        <span role="status" className={`hidden max-w-xs truncate text-sm sm:inline ${status.state === "error" ? "text-destructive" : "text-muted-foreground"}`} title={status.message}>
+          {status.message}
+        </span>
+      )}
+      {!collection.data && (
+        <button type="button" className={`${buttonClass} h-9`} onClick={() => setSeoOpen(!seoOpen)} aria-pressed={seoOpen}>
+          SEO <span className={`rounded-full px-1.5 text-xs tabular-nums ${scoreTone(seo.result.score)}`}>{seo.result.score}</span>
+        </button>
+      )}
+      {historyUrl && (
+        <a href={historyUrl} target="_blank" rel="noreferrer" className={squareButtonClass} aria-label="History" title="History">
+          <History className="size-4" />
+        </a>
+      )}
+      {readOnly ? (
+        <span className="text-muted-foreground text-sm">View only</span>
+      ) : (
+        <button type="button" className={primaryButtonClass} onClick={save} disabled={status.state === "saving"}>
+          {status.state === "saving" ? "Saving…" : entry ? "Save" : "Create"}
+        </button>
+      )}
+      {entry && (
+        <details className="relative">
+          <summary className={`${squareButtonClass} cursor-pointer list-none`} aria-label="More actions" title="More actions">
+            <MoreVertical className="size-4" />
+          </summary>
+          <div className="bg-popover text-popover-foreground absolute right-0 z-50 mt-1 flex w-48 flex-col rounded-lg border p-1 shadow-md">
+            {githubUrl && (
+              <a href={githubUrl} target="_blank" rel="noreferrer" className="hover:bg-muted flex items-center gap-2 rounded-md px-2 py-1.5 text-sm">
+                <ExternalLink className="size-4" /> View on GitHub
+              </a>
+            )}
+            {!readOnly && !collection.data && <button type="button" onClick={remove} disabled={status.state === "saving"} className="text-destructive hover:bg-destructive/10 flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm">
+              <Trash2 className="size-4" /> Delete
+            </button>}
+          </div>
+        </details>
+      )}
+    </>
+  );
+
+  return (
+    <>
+      {actions ? createPortal(header, actions) : <div className="mb-4 flex justify-end gap-2">{header}</div>}
+      <div className={seoOpen ? "grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]" : ""}>
+      <form className="mx-auto flex w-full max-w-3xl flex-col gap-6" onSubmit={(e) => (e.preventDefault(), save())}>
+        {status.message && <p role="status" className={`text-sm sm:hidden ${status.state === "error" ? "text-destructive" : "text-muted-foreground"}`}>{status.message}</p>}
+        {!entry && (
+          <div className="flex flex-col gap-2">
+            <label htmlFor="__filename" className="text-sm leading-none font-medium">Filename</label>
+            <input
+              id="__filename"
+              className={inputClass}
+              value={slug}
+              onChange={(e) => {
+                setSlugTouched(true);
+                setSlug(e.target.value);
+              }}
+              placeholder={`my-entry.${collection.extension}`}
+            />
+            <span className="text-muted-foreground text-xs">{collection.path}/{slug}</span>
+          </div>
+        )}
+        {collection.fields.map((field) =>
+          field.type === "markdown" ? (
+            <div key={field.name}>{renderField(field, values[field.name], (v) => $values.setKey(field.name, v), field.name)}</div>
+          ) : (
+            <FieldRow key={field.name} field={field} id={field.name} onAdd={adder(field, values[field.name], (v) => $values.setKey(field.name, v))}>
+              {renderField(field, values[field.name], (v) => $values.setKey(field.name, v), field.name)}
+            </FieldRow>
+          ),
+        )}
+      </form>
+      {seoOpen && (
+        <aside aria-label="SEO" className="min-w-0 border-t pt-6 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+          <SeoPanel seo={seo} readOnly={readOnly} aiApi={ai ? api : undefined} />
+        </aside>
+      )}
+      </div>
+      {picker && (
+        <MediaPicker
+          api={api}
+          libraries={libraries ?? (media ? [{ key: "default", name: "Media", kind: "repo", ...media }] : [])}
+          entryPath={entryPath}
+          onClose={() => setPicker(null)}
+          onPick={(value) => {
+            picker(value);
+            setPicker(null);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+export type PickerLibrary =
+  | (LinkSettings & { key: string; name: string; kind: "repo"; files: string[] })
+  | { key: string; name: string; kind: "bucket" | "url"; base: string };
+
+/**
+ * Image picker in a native <dialog>, one tab per media library: repo files, R2/S3
+ * files (listed and uploaded through the bucket API), or a typed URL.
+ * `onUpload`: repo libraries get an Upload button too (the caller commits the file); typed paths are then left out,
+ * as the caller works with repo files (`onPick`'s second argument).
+ */
+export function MediaPicker({ api, libraries, entryPath, onPick, onClose, onUpload }: { api: string; libraries: PickerLibrary[]; entryPath: string; onPick: (value: string, file?: string) => void; onClose: () => void; onUpload?: (file: File) => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [tab, setTab] = useState(0);
+  const [query, setQuery] = useState("");
+  const [custom, setCustom] = useState("");
+  const [bucket, setBucket] = useState<{ key: string; files: { key: string; url: string }[] | null; error: string }>({ key: "", files: null, error: "" });
+  const [uploading, setUploading] = useState(false);
+  useEffect(() => ref.current?.showModal(), []);
+  const lib = libraries[tab] as PickerLibrary | undefined;
+
+  // Bucket files load when their tab opens.
+  useEffect(() => {
+    if (lib?.kind !== "bucket" || bucket.key === lib.key) return;
+    setBucket({ key: lib.key, files: null, error: "" });
+    fetch(`${api}/bucket?library=${encodeURIComponent(lib.key)}`)
+      .then((r) => r.json())
+      .then((j) => setBucket({ key: lib.key, files: j.data ?? [], error: j.error ?? "" }))
+      .catch((e) => setBucket({ key: lib.key, files: [], error: e.message }));
+  }, [lib?.key]);
+
+  const upload = async (file: File) => {
+    if (lib?.kind !== "bucket") return;
+    setUploading(true);
+    const form = new FormData();
+    form.set("library", lib.key);
+    form.set("file", file);
+    const j = await fetch(`${api}/bucket`, { method: "POST", body: form }).then((r) => r.json()).catch((e) => ({ error: e.message }));
+    setUploading(false);
+    if (j.error) return setBucket((b) => ({ ...b, error: j.error }));
+    onPick(j.data.url);
+  };
+
+  const q = query.toLowerCase();
+  const tiles: { id: string; src: string; label: string; value: string }[] =
+    lib?.kind === "repo"
+      ? lib.files.filter((f) => IMAGE_RE.test(f) && f.toLowerCase().includes(q)).map((f) => ({ id: f, src: `${api}/raw?path=${encodeURIComponent(f)}`, label: f.slice(lib.input.length + 1), value: toFieldValue(f, entryPath, lib) }))
+      : lib?.kind === "bucket"
+        ? (bucket.files ?? []).filter((f) => IMAGE_RE.test(f.key) && f.key.toLowerCase().includes(q)).map((f) => ({ id: f.key, src: f.url, label: f.key, value: f.url }))
+        : [];
+  // "url" libraries may only link inside their prefix.
+  const prefix = lib?.kind === "url" ? lib.base : "";
+  const customError = custom.trim() && prefix && !custom.trim().startsWith(prefix) ? `Links in ${lib!.name} start with ${prefix}` : "";
+
+  return (
+    <dialog ref={ref} onClose={onClose} aria-label="Select an image" className="bg-background text-foreground m-auto w-[min(56rem,calc(100vw-2rem))] rounded-xl border p-0 shadow-lg backdrop:bg-black/50">
+      {libraries.length > 1 && (
+        <div role="tablist" aria-label="Media libraries" className="flex gap-1 overflow-x-auto border-b px-3 pt-3">
+          {libraries.map((l, i) => (
+            <button key={l.key} type="button" role="tab" aria-selected={i === tab} onClick={() => setTab(i)} className={`-mb-px shrink-0 border-b-2 px-3 py-1.5 text-sm ${i === tab ? "border-foreground font-medium" : "text-muted-foreground border-transparent"}`}>
+              {l.name}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="flex items-center gap-2 border-b p-3">
+        {lib?.kind !== "url" && <input className={inputClass} placeholder={`Search ${lib?.name ?? "images"}`} value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search images" autoFocus />}
+        {(lib?.kind === "bucket" || (lib?.kind === "repo" && onUpload)) && (
+          <label className={`${buttonClass} h-9 cursor-pointer`}>
+            {uploading ? "Uploading…" : "Upload"}
+            <input type="file" accept="image/*" className="sr-only" disabled={uploading} onChange={(e) => e.target.files?.[0] && (lib.kind === "repo" ? onUpload!(e.target.files[0]) : upload(e.target.files[0]))} />
+          </label>
+        )}
+        <button type="button" className={`${buttonClass} ml-auto h-9`} onClick={() => ref.current?.close()}>Cancel</button>
+      </div>
+      {lib?.kind !== "url" && (
+        <div className="grid max-h-[60vh] grid-cols-3 gap-2 overflow-y-auto p-3 sm:grid-cols-5">
+          {tiles.map((t) => (
+            <button key={t.id} type="button" onClick={() => onPick(t.value, t.id)} className="hover:ring-ring flex flex-col gap-1 rounded-lg border p-1 text-left hover:ring-2" title={t.id}>
+              <img src={t.src} alt="" loading="lazy" className="aspect-square w-full rounded-md object-cover" />
+              <span className="text-muted-foreground truncate text-xs">{t.label}</span>
+            </button>
+          ))}
+          {lib?.kind === "bucket" && bucket.error && <p role="alert" className="text-destructive col-span-full text-sm">{bucket.error}</p>}
+          {lib?.kind === "bucket" && !bucket.files && !bucket.error ? (
+            <p className="text-muted-foreground col-span-full py-8 text-center text-sm">Loading…</p>
+          ) : (
+            tiles.length === 0 && <p className="text-muted-foreground col-span-full py-8 text-center text-sm">No images found.</p>
+          )}
+        </div>
+      )}
+      {!onUpload && <form className="flex flex-col gap-1 border-t p-3" onSubmit={(e) => (e.preventDefault(), custom.trim() && !customError && onPick(custom.trim()))}>
+        <div className="flex items-center gap-2">
+          {/* Typed values are stored exactly as entered. */}
+          <input className={inputClass} placeholder={prefix ? `${prefix}photo.jpg` : "Or a path / URL, e.g. https://example.com/photo.jpg"} value={custom} onChange={(e) => setCustom(e.target.value)} aria-label="Image path or URL" autoFocus={lib?.kind === "url"} />
+          <button type="submit" className={`${buttonClass} h-9`} disabled={!!customError}>Use</button>
+        </div>
+        {customError && <p className="text-destructive text-xs">{customError}</p>}
+      </form>}
+    </dialog>
+  );
+}
+
+/**
+ * List items in one box: drag the grip (or use arrow keys on it) to reorder, trash to remove.
+ * Object items (e.g. FAQ question + answer) collapse to their first text value.
+ */
+function ListField({ items, onChange, label, summary, renderItem }: { items: any[]; onChange: (v: any[]) => void; label: string; summary?: (item: any) => string; renderItem: (item: any, i: number) => ReactNode }) {
+  const [grab, setGrab] = useState<number | null>(null);
+  const [over, setOver] = useState<number | null>(null);
+  const [open, setOpen] = useState<Set<number>>(() => new Set());
+  const count = useRef(items.length);
+  // A freshly added object item opens so it can be filled in.
+  useEffect(() => {
+    if (items.length > count.current) setOpen((s) => new Set(s).add(items.length - 1));
+    count.current = items.length;
+  }, [items.length]);
+
+  if (!items.length) return null;
+  const move = (from: number, to: number) => {
+    if (to < 0 || to >= items.length || from === to) return;
+    const next = [...items];
+    next.splice(to, 0, next.splice(from, 1)[0]);
+    onChange(next);
+    setOpen(new Set());
+  };
+  const toggle = (i: number, on: boolean) => setOpen((s) => { const n = new Set(s); on ? n.add(i) : n.delete(i); return n; });
+
+  return (
+    <div className="flex flex-col gap-1.5 rounded-lg border p-2">
+      {items.map((item, i) => (
+        <div
+          key={i}
+          draggable={grab === i}
+          onDragStart={(e) => (e.dataTransfer.effectAllowed = "move")}
+          onDragOver={(e) => grab !== null && (e.preventDefault(), setOver(i))}
+          onDrop={(e) => (e.preventDefault(), grab !== null && move(grab, i))}
+          onDragEnd={() => (setGrab(null), setOver(null))}
+          className={`flex items-start gap-1 rounded-lg ${over === i && grab !== i ? "ring-ring/50 ring-2" : ""} ${grab === i ? "opacity-50" : ""}`}
+        >
+          <button
+            type="button"
+            className="text-muted-foreground hover:text-foreground mt-2 cursor-grab rounded active:cursor-grabbing"
+            aria-label={`Move ${label} item ${i + 1} (arrow keys)`}
+            title="Drag to reorder"
+            onPointerDown={() => setGrab(i)}
+            onPointerUp={() => setGrab(null)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowUp" || e.key === "ArrowDown") (e.preventDefault(), move(i, i + (e.key === "ArrowUp" ? -1 : 1)));
+            }}
+          >
+            <GripVertical className="size-4" />
+          </button>
+          <div className="min-w-0 flex-1">
+            {summary ? (
+              <details open={open.has(i)} onToggle={(e) => toggle(i, e.currentTarget.open)} className="group bg-muted/30 rounded-lg border">
+                <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm [&::-webkit-details-marker]:hidden">
+                  <span className={`flex-1 truncate ${summary(item) ? "" : "text-muted-foreground"}`}>{summary(item) || `${label} item ${i + 1}`}</span>
+                  <ChevronDown className="text-muted-foreground size-4 shrink-0 transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="border-t p-3">{renderItem(item, i)}</div>
+              </details>
+            ) : (
+              renderItem(item, i)
+            )}
+          </div>
+          <button type="button" className="text-muted-foreground hover:text-destructive hover:bg-muted mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg" onClick={() => onChange(items.filter((_, j) => j !== i))} aria-label={`Remove ${label} item ${i + 1}`} title="Remove">
+            <Trash2 className="size-4" />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function FieldRow({ field, id, onAdd, children }: { field: Field; id: string; onAdd?: () => void; children: ReactNode }) {
+  const inline = field.type === "boolean";
+  return (
+    <div className={inline ? "flex flex-row-reverse items-center justify-end gap-2" : "flex flex-col gap-2"}>
+      <label htmlFor={id} className="flex items-center text-sm leading-none font-medium">
+        {labelOf(field.name)}
+        {onAdd && (
+          <button type="button" onClick={onAdd} className="hover:bg-muted ml-2 inline-flex size-6 items-center justify-center rounded-md border" aria-label={`Add ${labelOf(field.name)} item`} title="Add item">
+            <Plus className="size-3.5" />
+          </button>
+        )}
+        {field.required && <span className="bg-muted text-muted-foreground ml-2 rounded-full px-2 py-0.5 text-xs font-normal">* Required</span>}
+      </label>
+      {children}
+    </div>
+  );
+}

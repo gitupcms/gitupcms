@@ -1,0 +1,352 @@
+{
+  "nav": {
+    "home": "Home",
+    "company": "Bedrijf",
+    "about": "Over ons",
+    "services": "Diensten",
+    "blog": "Blog",
+    "contact": "Contact"
+  },
+  "cta": "Offerte aanvragen",
+  "topbar": "Planning, uitvoering en ondersteuning voor groeiende bedrijven.",
+  "whatsapp": {
+    "message": "Hallo, ik wil graag meer weten over uw diensten.",
+    "online": "Online",
+    "help": "Hulp nodig?",
+    "ask": "Vraag het via WhatsApp"
+  },
+  "hero": {
+    "eyebrow": "Advies · Projecten · Support",
+    "title": "Wij helpen uw bedrijf",
+    "accent": "met vertrouwen te groeien",
+    "text": "Een klein team met veel ervaring. We plannen, realiseren en ondersteunen de projecten die uw bedrijf vooruit helpen, op tijd en binnen budget.",
+    "primary": "Gratis offerte",
+    "rating": "Honderden 5-sterrenreviews op Google",
+    "panel": "Zo werken wij",
+    "status": "Op schema"
+  },
+  "highlights": [
+    "Gratis eerste gesprek",
+    "Vaste, transparante prijzen",
+    "Ondersteuning na de lancering"
+  ],
+  "metrics": [
+    {
+      "value": "12+",
+      "label": "Jaar ervaring"
+    },
+    {
+      "value": "850+",
+      "label": "Projecten opgeleverd"
+    },
+    {
+      "value": "98%",
+      "label": "Tevreden klanten"
+    }
+  ],
+  "services": {
+    "badge": "Wat we doen",
+    "title": "Diensten die u",
+    "accent": "verder helpen",
+    "intro": "Alles wat u nodig hebt, van het eerste idee tot de dagelijkse praktijk.",
+    "more": "Meer informatie",
+    "all": "Alle diensten",
+    "help": "Weet u niet waar u moet beginnen? Samen vinden we de juiste aanpak.",
+    "details": "details",
+    "count": "diensten"
+  },
+  "pillars": {
+    "badge": "Twee manieren om te helpen",
+    "title": "Deskundige diensten en",
+    "accent": "praktische gidsen",
+    "text": "Kies wat u vandaag nodig hebt: concrete hulp van ons team of gratis gidsen om zelf mee aan de slag te gaan.",
+    "view": "Bekijken",
+    "items": [
+      {
+        "title": "Onze diensten",
+        "subtitle": "Samen met u uitgevoerd",
+        "tag": "Teams & bedrijven",
+        "text": "Van strategie tot oplevering werkt ons team zij aan zij met het uwe tot het werk af is.",
+        "list": "Populaire diensten",
+        "bullets": [
+          "Gratis eerste gesprek",
+          "Vaste prijzen",
+          "Eén aanspreekpunt"
+        ],
+        "action": "Alle diensten"
+      },
+      {
+        "title": "Gidsen & inzichten",
+        "subtitle": "Leer in uw eigen tempo",
+        "tag": "Gratis bronnen",
+        "text": "Korte, praktische artikelen over de vragen die we het vaakst horen.",
+        "list": "Nieuwste artikelen",
+        "bullets": [
+          "Praktische tips",
+          "Echte voorbeelden",
+          "Regelmatig bijgewerkt"
+        ],
+        "action": "Lees de blog"
+      }
+    ]
+  },
+  "why": {
+    "badge": "Waarom wij",
+    "title": "Waarom bedrijven met ons werken",
+    "text": "Heldere communicatie, eerlijke prijzen en een team dat om uw resultaten geeft.",
+    "features": [
+      {
+        "title": "Ervaren team",
+        "text": "Jarenlange praktijkervaring in veel sectoren."
+      },
+      {
+        "title": "Helder proces",
+        "text": "U weet altijd wat er volgt en wat het kost."
+      },
+      {
+        "title": "Snelle reactie",
+        "text": "De meeste vragen beantwoorden we nog dezelfde werkdag."
+      },
+      {
+        "title": "Langdurige ondersteuning",
+        "text": "We blijven lang na de lancering aan uw zijde."
+      }
+    ],
+    "stats": [
+      {
+        "value": 12,
+        "suffix": "+",
+        "label": "Jaar",
+        "text": "Praktijkervaring."
+      },
+      {
+        "value": 850,
+        "suffix": "+",
+        "label": "Projecten",
+        "text": "Opgeleverd voor klanten van elke omvang."
+      },
+      {
+        "value": 98,
+        "suffix": "%",
+        "label": "Tevredenheid",
+        "text": "Van de klanten beveelt ons aan."
+      },
+      {
+        "value": 40,
+        "suffix": "+",
+        "label": "Partners",
+        "text": "Bedrijven waarmee we elk jaar samenwerken."
+      }
+    ]
+  },
+  "process": {
+    "badge": "Hoe het werkt",
+    "title": "Van het eerste gesprek tot het eindresultaat",
+    "text": "Een eenvoudig, beproefd proces dat elk project op koers houdt.",
+    "kicker": "Gratis advies",
+    "center": "Laten we uw project bespreken",
+    "action": "Stuur ons een bericht",
+    "steps": [
+      {
+        "title": "Verkenning",
+        "text": "We luisteren, stellen vragen en begrijpen uw doelen."
+      },
+      {
+        "title": "Plan",
+        "text": "U krijgt een helder plan met scope, planning en prijs."
+      },
+      {
+        "title": "Uitvoering",
+        "text": "Ons team doet het werk en houdt u op de hoogte."
+      },
+      {
+        "title": "Ondersteuning",
+        "text": "We meten de resultaten en blijven samen verbeteren."
+      }
+    ]
+  },
+  "testimonials": {
+    "badge": "Klantverhalen",
+    "title": "Echte feedback.",
+    "accent": "Echte resultaten.",
+    "text": "Wat onze klanten zeggen over de samenwerking.",
+    "see": "Bekijk reviews op Google",
+    "source": "Google-review",
+    "verified": "Geverifieerd",
+    "prev": "Vorige review",
+    "next": "Volgende review",
+    "items": [
+      {
+        "name": "Anouk de Vries",
+        "role": "Operationeel manager",
+        "project": "Advies",
+        "quote": "Ze begrepen ons probleem in één gesprek en gaven ons een plan dat we echt konden volgen."
+      },
+      {
+        "name": "Daan Jansen",
+        "role": "Oprichter",
+        "project": "Projectmanagement",
+        "quote": "Op tijd, binnen budget en altijd bereikbaar. Precies wat we nodig hadden."
+      },
+      {
+        "name": "Lotte Bakker",
+        "role": "Officemanager",
+        "project": "Support",
+        "quote": "Vriendelijk, snel en betrouwbaar. Ons team voelt zich in goede handen."
+      }
+    ]
+  },
+  "quote": {
+    "badge": "Snelle offerte",
+    "title": "Vertel ons over uw project",
+    "accent": "en ontvang een offerte",
+    "text": "Deel een paar details en we reageren met een helder plan en een prijs.",
+    "steps": [
+      {
+        "title": "Reactie binnen een dag",
+        "text": "We bekijken uw aanvraag en reageren dezelfde werkdag."
+      },
+      {
+        "title": "Heldere, vaste prijzen",
+        "text": "Geen verborgen kosten: u ziet de volledige prijs voordat we beginnen."
+      },
+      {
+        "title": "Vrijblijvend",
+        "text": "Het eerste gesprek is altijd gratis."
+      }
+    ],
+    "hotline": "Directe lijn"
+  },
+  "form": {
+    "eyebrow": "Gratis offerte",
+    "title": "Offerte aanvragen",
+    "text": "Vertel ons wat u nodig hebt en we nemen snel contact met u op.",
+    "name": "Volledige naam",
+    "namePlaceholder": "Uw naam",
+    "phone": "Telefoon",
+    "company": "Bedrijf",
+    "companyPlaceholder": "Bedrijfsnaam",
+    "service": "Dienst",
+    "choose": "Kies een dienst",
+    "details": "Projectdetails",
+    "detailsPlaceholder": "Beschrijf uw project kort...",
+    "consent": "Ik ga ermee akkoord dat mijn gegevens worden gebruikt om een offerte op te stellen.",
+    "send": "Versturen via WhatsApp",
+    "safe": "Uw gegevens zijn veilig",
+    "reply": "Gemiddelde reactie: dezelfde dag",
+    "sent": "WhatsApp wordt geopend met uw aanvraag...",
+    "heading": "Nieuwe offerteaanvraag"
+  },
+  "blog": {
+    "badge": "Inzichten",
+    "title": "Blog",
+    "intro": "Nieuws, tips en verhalen van ons team.",
+    "readMore": "Lees meer",
+    "all": "Alle artikelen",
+    "related": "Gerelateerde artikelen",
+    "summary": "Samenvatting",
+    "consultTitle": "Een vraag over dit onderwerp?",
+    "consultText": "Stuur ons een bericht, ons team helpt u graag.",
+    "consultAction": "Vraag het ons"
+  },
+  "faq": {
+    "badge": "FAQ",
+    "title": "Veelgestelde vragen",
+    "text": "Snelle antwoorden op de vragen die we het vaakst horen.",
+    "items": [
+      {
+        "question": "Hoe beginnen we?",
+        "answer": "Stuur ons een bericht of bel ons. We plannen een gratis eerste gesprek om uw behoeften te begrijpen."
+      },
+      {
+        "question": "Wat kost een project?",
+        "answer": "Dat hangt af van de scope. Na het eerste gesprek ontvangt u een vaste prijs op papier."
+      },
+      {
+        "question": "Hoe lang duurt het?",
+        "answer": "Kleine projecten duren een paar weken; grotere plannen we in duidelijke fases."
+      },
+      {
+        "question": "Bieden jullie ondersteuning na het project?",
+        "answer": "Ja. Flexibele supportpakketten zorgen ervoor dat u er nooit alleen voor staat."
+      }
+    ],
+    "bannerTitle": "Een vraag?",
+    "bannerAccent": "Praat met ons team.",
+    "bannerText": "Stuur ons een bericht en we antwoorden snel."
+  },
+  "ctaBanner": {
+    "eyebrow": "Laten we samenwerken",
+    "title": "Klaar voor de volgende stap?",
+    "text": "Vertel ons over uw doelen en we laten zien hoe we kunnen helpen.",
+    "help": "Hulp nodig?",
+    "call": "Bel ons"
+  },
+  "about": {
+    "eyebrow": "Bedrijf",
+    "title": "Over ons",
+    "intro": "Wij zijn een onafhankelijk bedrijf dat mensen en kwaliteit op de eerste plaats zet.",
+    "kicker": "Onze aanpak",
+    "heading": "We maken van complexe problemen heldere plannen.",
+    "body": "Ons team brengt planning, ontwerp en techniek samen onder één dak. We luisteren eerst en bouwen dan oplossingen die passen bij uw doelen en uw budget.",
+    "principles": "Onze principes",
+    "principlesTitle": "Dezelfde vier principes in elk project.",
+    "band": "Laten we samen de juiste beslissing nemen."
+  },
+  "service": {
+    "scope": "Wat is inbegrepen",
+    "title": "Plan het vanaf het begin goed.",
+    "body": "Elk project begint met een korte analyse van uw doelen, planning en budget. Daarna spreken we een heldere scope af, zodat u precies weet wat u krijgt.",
+    "checks": "Waar we naar kijken",
+    "checkItems": [
+      "Uw doelen en hoe we succes meten",
+      "Huidige tools, processen en team",
+      "Planning, budget en risico's",
+      "Volgende stappen en wie wat doet"
+    ],
+    "stepsTitle": "Vier stappen, geen verrassingen.",
+    "sideKicker": "Deskundige ondersteuning",
+    "sideTitle": "Laten we de juiste aanpak voor u vinden.",
+    "sideText": "Deel een paar details en we komen bij u terug met een plan.",
+    "sideList": [
+      "Gratis eerste gesprek",
+      "Scope en prijs op papier",
+      "Eén aanspreekpunt"
+    ],
+    "related": "Meer diensten",
+    "relatedTitle": "Gerelateerde diensten.",
+    "formTitle": "Vraag een offerte aan:",
+    "formHeading": "Laten we samen uw project plannen.",
+    "formText": "We bepalen scope, planning en kosten en sturen u een eenvoudig plan."
+  },
+  "contact": {
+    "eyebrow": "Contact & offerte",
+    "title": "Contact",
+    "intro": "Een vraag of een project in gedachten? Schrijf ons en we antwoorden binnen één werkdag.",
+    "kicker": "Contact",
+    "heading": "Stuur ons een bericht.",
+    "text": "Vertel ons over uw project en ons team neemt contact met u op.",
+    "office": "Ons kantoor",
+    "phoneEmail": "Telefoon & e-mail",
+    "hours": "Openingstijden",
+    "hoursValue": "Ma–vr: 09:00–18:00",
+    "closed": "Zaterdag & zondag: gesloten",
+    "phone": "Telefoon",
+    "email": "E-mail"
+  },
+  "footer": {
+    "tagline": "We plannen, bouwen en ondersteunen projecten die bedrijven vooruit helpen.",
+    "rights": "Alle rechten voorbehouden.",
+    "contact": "Contact & kantoor",
+    "trust": [
+      "Gratis advies",
+      "Vaste prijzen",
+      "Langdurige ondersteuning"
+    ]
+  },
+  "notFound": {
+    "title": "Pagina niet gevonden",
+    "text": "De pagina die u zoekt bestaat niet of is verplaatst.",
+    "home": "Terug naar home"
+  }
+}

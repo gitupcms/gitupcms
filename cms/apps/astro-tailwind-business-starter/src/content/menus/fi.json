@@ -1,0 +1,57 @@
+{
+  "header": [
+    {
+      "label": "Etusivu",
+      "href": "/"
+    },
+    {
+      "label": "Yritys",
+      "href": "/about/",
+      "children": [
+        {
+          "label": "Meistä",
+          "href": "/about/"
+        },
+        {
+          "label": "Yhteystiedot",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "label": "Palvelut",
+      "href": "/services/",
+      "type": "services"
+    },
+    {
+      "label": "Blogi",
+      "href": "/blog/"
+    },
+    {
+      "label": "Yhteystiedot",
+      "href": "/contact/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Etusivu",
+      "href": "/"
+    },
+    {
+      "label": "Meistä",
+      "href": "/about/"
+    },
+    {
+      "label": "Palvelut",
+      "href": "/services/"
+    },
+    {
+      "label": "Blogi",
+      "href": "/blog/"
+    },
+    {
+      "label": "Yhteystiedot",
+      "href": "/contact/"
+    }
+  ]
+}

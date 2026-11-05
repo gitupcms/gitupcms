@@ -1,0 +1,57 @@
+{
+  "header": [
+    {
+      "label": "Domů",
+      "href": "/"
+    },
+    {
+      "label": "Společnost",
+      "href": "/about/",
+      "children": [
+        {
+          "label": "O nás",
+          "href": "/about/"
+        },
+        {
+          "label": "Kontakt",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "label": "Služby",
+      "href": "/services/",
+      "type": "services"
+    },
+    {
+      "label": "Blog",
+      "href": "/blog/"
+    },
+    {
+      "label": "Kontakt",
+      "href": "/contact/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Domů",
+      "href": "/"
+    },
+    {
+      "label": "O nás",
+      "href": "/about/"
+    },
+    {
+      "label": "Služby",
+      "href": "/services/"
+    },
+    {
+      "label": "Blog",
+      "href": "/blog/"
+    },
+    {
+      "label": "Kontakt",
+      "href": "/contact/"
+    }
+  ]
+}

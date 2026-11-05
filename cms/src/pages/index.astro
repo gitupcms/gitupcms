@@ -1,0 +1,477 @@
+---
+import Base from "@/layouts/Base.astro";
+import UserMenu from "@/components/app/UserMenu.astro";
+import SettingsDialog from "@/components/settings/SettingsDialog.astro";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { getGithubToken } from "@/lib/auth";
+import { createOctokit, listAccounts, listRepos } from "@/lib/github";
+import { listTemplates } from "@/lib/templates";
+import { timeAgo } from "@/lib/time";
+import { listMembers, listSites, managedWorkspaces, memberSites } from "@/lib/workspaces";
+import { openPins } from "@/lib/feedback";
+import { lastRun, proposedCount } from "@/lib/seo/store";
+import { ChevronsUpDown, Languages, LayoutTemplate, Search } from "@lucide/astro";
+
+const token = getGithubToken(Astro.locals.user!.id);
+let repos: Awaited<ReturnType<typeof listRepos>> = [];
+let accounts: Awaited<ReturnType<typeof listAccounts>> = [];
+let error: string | null = null;
+// Sites shared with you through workspace invites (the only list for email-only members).
+const shared = memberSites(Astro.locals.user!.id);
+try {
+  if (!token) throw null;
+  const octokit = createOctokit(token);
+  [repos, accounts] = await Promise.all([listRepos(octokit), listAccounts(octokit)]);
+  // Also offer owners of repos you collaborate on, like Pages CMS does with installations.
+  for (const r of repos)
+    if (!accounts.some((a) => a.login === r.owner.login)) accounts.push({ login: r.owner.login, type: "Organization" });
+} catch (e: any) {
+  error = e?.message ?? null;
+}
+const templates = listTemplates();
+// The agency view: every client site of the workspaces you manage, with what's waiting on each.
+const pushed = new Map(repos.map((r) => [`${r.owner.login}/${r.name}`.toLowerCase(), r.pushed_at]));
+const workspaces = managedWorkspaces(Astro.locals.user!.id)
+  .map((w) => {
+    const people = listMembers(w.id);
+    const sites = listSites(w.id).map((x) => {
+      const feedback = openPins(x.owner, x.repo);
+      const seo = proposedCount(x.owner, x.repo);
+      const score = lastRun(x.owner, x.repo)?.score ?? null;
+      const members = people.filter((m) => !m.sites || m.sites.some((s) => s.toLowerCase() === `${x.owner}/${x.repo}`.toLowerCase())).length;
+      return { ...x, feedback, seo, score, members, pushedAt: pushed.get(`${x.owner}/${x.repo}`.toLowerCase()) ?? null };
+    });
+    return { ...w, people: people.length, sites, waiting: sites.reduce((n, x) => n + x.feedback + x.seo, 0) };
+  })
+  .filter((w) => w.sites.length);
+const avatar = (login: string) => `https://github.com/${login}.png?size=48`;
+const PER_ACCOUNT = 5;
+---
+
+<Base title="Projects">
+  <header class="flex h-14 items-center justify-between border-b px-4 md:px-6">
+    <span class="font-semibold">WuppyCMS</span>
+    <UserMenu />
+  </header>
+  <main class="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-screen-sm flex-col justify-center gap-8 p-4 md:p-6">
+    {error && <Alert variant="destructive"><AlertTitle>Could not load repositories</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
+
+    {
+      workspaces.map((w) => (
+        <section class="flex flex-col gap-3">
+          <div class="flex items-center gap-2">
+            <h2 class="text-lg font-medium tracking-tight">{w.name}</h2>
+            <span class="text-muted-foreground truncate text-sm">· {w.sites.length} site{w.sites.length === 1 ? "" : "s"} · {w.people} {w.people === 1 ? "person" : "people"}{w.waiting > 0 && ` · ${w.waiting} waiting`}</span>
+            <Button as="a" href={`?settings=members&workspace=${w.id}`} variant="outline" size="sm" class="ml-auto">Invite a client</Button>
+          </div>
+          <ul class="divide-y rounded-lg border">
+            {w.sites.map((x) => (
+              <li>
+                <a href={`/${x.owner}/${x.repo}`} class="hover:bg-muted/50 flex items-center gap-3 px-3 py-2.5 text-sm">
+                  <span class="bg-muted flex size-7 shrink-0 items-center justify-center rounded-md border text-xs font-semibold uppercase">{x.repo[0]}</span>
+                  <span class="min-w-0 truncate font-medium">{x.repo}</span>
+                  {x.feedback > 0 && <span class="shrink-0 rounded-full border border-violet-500/40 bg-violet-500/10 px-2 text-xs text-violet-700 dark:text-violet-300">{x.feedback} feedback</span>}
+                  {x.seo > 0 && <span class="shrink-0 rounded-full border border-sky-500/40 bg-sky-500/10 px-2 text-xs text-sky-700 dark:text-sky-300">{x.seo} SEO to approve</span>}
+                  {x.score !== null && <span class="text-muted-foreground shrink-0 text-xs tabular-nums">SEO {x.score}</span>}
+                  <span class="text-muted-foreground ml-auto shrink-0 text-xs">{x.members > 0 ? `${x.members} with access · ` : "No client invited · "}{x.pushedAt ? `updated ${timeAgo(x.pushedAt)}` : x.owner}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+    <section class="flex flex-col gap-4" data-recent hidden>
+      <h2 class="text-lg font-medium tracking-tight">Recently visited</h2>
+      <ul class="divide-y rounded-lg border" data-recent-list></ul>
+      <template data-recent-item>
+        <li class="flex items-center gap-2 px-3 py-2 text-sm">
+          <img class="size-6 rounded" alt="" data-avatar />
+          <span class="truncate font-medium" data-name></span>
+          <span class="text-muted-foreground truncate" data-time></span>
+          <Button as="a" variant="outline" size="sm" class="ml-auto" data-open>Open</Button>
+        </li>
+      </template>
+    </section>
+
+    {
+      token ? (
+        <>
+    <section class="flex flex-col gap-4">
+      <h2 class="text-lg font-medium tracking-tight">Open a project</h2>
+      <div class="flex gap-2">
+        <DropdownMenu>
+          <DropdownMenuTrigger class="border-input dark:bg-input/30 hover:bg-muted flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-foreground text-sm font-medium">
+            <img src={accounts[0] ? avatar(accounts[0].login) : ""} alt="" class="size-6 rounded" data-account-avatar />
+            <span data-account-label>{accounts[0]?.login}</span>
+            <ChevronsUpDown class="text-muted-foreground size-4" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            {
+              accounts.map((a) => (
+                <DropdownMenuItem data-account={a.login}>
+                  <img src={avatar(a.login)} alt="" class="size-6 rounded" />
+                  {a.login}
+                </DropdownMenuItem>
+              ))
+            }
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <div class="relative flex-1">
+          <Search class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+          <Input type="search" placeholder="Search repositories by name" class="w-full pl-9!" data-filter aria-label="Search repositories by name" />
+        </div>
+      </div>
+      <ul class="divide-y rounded-lg border" data-list>
+        {
+          repos.map((r) => (
+            <li class="flex items-center gap-2 px-3 py-2 text-sm" data-owner={r.owner.login} data-name={r.name.toLowerCase()} hidden>
+              <span class="truncate font-medium">{r.name}</span>
+              <span class="text-muted-foreground truncate">{timeAgo(r.pushed_at)}</span>
+              <Button as="a" href={`/${r.owner.login}/${r.name}`} variant="outline" size="sm" class="ml-auto">Open</Button>
+            </li>
+          ))
+        }
+        <li class="text-muted-foreground px-3 py-6 text-center text-sm" data-empty hidden>No repositories found.</li>
+      </ul>
+    </section>
+
+    {
+      templates.length > 0 && (
+        <section class="flex flex-col gap-4">
+          <h2 class="text-lg font-medium tracking-tight">Create from a template</h2>
+          <div class="grid grid-cols-2 gap-6 sm:grid-cols-3">
+            {templates.map((t) => (
+              <Dialog>
+                <DialogTrigger asChild>
+                  <button type="button" class="hover:bg-muted focus-visible:ring-ring w-full overflow-hidden rounded-md border text-left transition-colors focus-visible:ring-2 focus-visible:outline-none">
+                    {t.thumbnail ? (
+                      <img src={t.thumbnail} alt={`Preview for ${t.name}`} class="aspect-video w-full object-cover object-top" />
+                    ) : (
+                      <div class="bg-muted flex aspect-video items-center justify-center"><LayoutTemplate class="text-muted-foreground size-8" /></div>
+                    )}
+                    <div class="flex items-center gap-2 border-t px-3 py-2 text-sm">
+                      <svg class="size-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.358 20.162c-1.186-1.07-1.532-3.316-1.038-4.944.856 1.026 2.043 1.352 3.272 1.535 1.897.283 3.76.177 5.522-.678.202-.098.388-.229.608-.36.166.473.209.95.151 1.437-.14 1.185-.738 2.1-1.688 2.794-.38.277-.782.525-1.175.787-1.205.804-1.531 1.747-1.078 3.119l.044.148a3.158 3.158 0 0 1-1.407-1.188 3.31 3.31 0 0 1-.544-1.815c-.004-.32-.004-.642-.048-.958-.106-.769-.472-1.113-1.161-1.133-.707-.02-1.267.411-1.415 1.09-.012.053-.028.104-.045.165h.002zm-5.961-4.445s3.24-1.575 6.49-1.575l2.451-7.565c.092-.366.36-.614.662-.614.302 0 .57.248.662.614l2.45 7.565c3.85 0 6.491 1.575 6.491 1.575L16.088.727C15.93.285 15.663 0 15.303 0H8.697c-.36 0-.615.285-.784.727l-5.516 14.99z" /></svg>
+                      <span class="truncate font-medium">{t.name}</span>
+                    </div>
+                  </button>
+                </DialogTrigger>
+                <DialogContent class="sm:max-w-[520px]">
+                  <form class="grid gap-4" data-template-form data-template={t.id}>
+                    <DialogHeader>
+                      <DialogTitle>Copy template</DialogTitle>
+                      <DialogDescription>This creates a new public repository with the files of "{t.name}" under the selected account.</DialogDescription>
+                    </DialogHeader>
+                    <div class="grid grid-cols-4 items-center gap-4">
+                      <Label for={`owner-${t.id}`} class="justify-end">Account</Label>
+                      <Select name="owner" defaultValue={accounts[0]?.login} class="col-span-3 w-full">
+                        <SelectTrigger id={`owner-${t.id}`} class="w-full"><SelectValue /></SelectTrigger>
+                        <SelectContent>{accounts.map((a) => <SelectItem value={a.login}>{a.login}</SelectItem>)}</SelectContent>
+                      </Select>
+                    </div>
+                    <div class="grid grid-cols-4 items-start gap-4">
+                      <Label for={`name-${t.id}`} class="h-9 justify-end">Name</Label>
+                      <div class="col-span-3">
+                        <Input id={`name-${t.id}`} name="name" required value={t.suggested} pattern="[A-Za-z0-9._\-]{1,100}" />
+                      </div>
+                    </div>
+                    {/* Same layout as Configure site → Languages. */}
+                    <fieldset class="flex flex-col gap-3 border-t pt-4" data-i18n data-lang={t.lang ?? "en"} data-languages={t.languages?.join(" ")}>
+                      <legend class="sr-only">Languages</legend>
+                      <div class="bg-muted/40 flex items-center gap-3 rounded-xl border px-4 py-3 text-sm" data-i18n-fields hidden>
+                        <span class="bg-background rounded-md border px-2 py-0.5 font-mono text-xs uppercase" data-summary-code></span>
+                        <span class="font-medium" data-summary-name></span>
+                        <span class="text-muted-foreground">default</span>
+                        <span class="text-muted-foreground ml-auto font-mono text-xs" data-summary-path></span>
+                      </div>
+                      <label class="flex items-start gap-3 rounded-xl border p-4 text-sm">
+                        <input type="checkbox" class="mt-0.5 size-4 accent-current" data-i18n-on />
+                        <span class="flex flex-col gap-0.5">
+                          <span class="font-medium">Manage content by locale</span>
+                          <span class="text-muted-foreground text-xs">
+                            {t.languages
+                              ? `Keeps several of the template's ${t.languages.length} languages, with a language switcher and hreflang tags.`
+                              : "Turns on Astro's i18n routing, with a language switcher and hreflang tags. Pages not translated yet fall back to the default locale."}
+                          </span>
+                        </span>
+                      </label>
+                      <div class="flex flex-col gap-4 rounded-xl border p-4" data-i18n-fields hidden>
+                        <div class="flex flex-col gap-1.5 text-sm font-medium">
+                          <span id={`locales-label-${t.id}`}>Locales</span>
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="contents" data-chips></span>
+                            <Input size="sm" class="w-32 text-xs" placeholder="Add, e.g. de" list={t.languages ? `language-codes-${t.id}` : "language-codes"} aria-labelledby={`locales-label-${t.id}`} data-chip-input />
+                          </div>
+                        </div>
+                        <div class="flex flex-col gap-1.5 text-sm font-medium" data-default-box>
+                          <Label for={`default-${t.id}`} data-default-label>Default locale</Label>
+                          <Select defaultValue={t.lang ?? "en"} class="w-full" data-default data-mount-strategy="eager">
+                            <SelectTrigger id={`default-${t.id}`} class="w-full"><SelectValue /></SelectTrigger>
+                            <SelectContent><SelectItem value={t.lang ?? "en"}>{t.lang ?? "en"}</SelectItem></SelectContent>
+                          </Select>
+                        </div>
+                        <label class="flex items-center gap-2 text-sm">
+                          <input type="checkbox" class="size-4 accent-current" data-prefix /> Include the default locale in the path
+                        </label>
+                      </div>
+                      {t.languages && <datalist id={`language-codes-${t.id}`}>{t.languages.map((c) => <option value={c} />)}</datalist>}
+                    </fieldset>
+                    <p class="text-destructive hidden text-sm font-medium" data-error></p>
+                    <DialogFooter>
+                      <DialogClose class="hover:bg-muted static h-9 justify-center rounded-lg border px-4 text-sm font-medium">Cancel</DialogClose>
+                      <Button type="submit">Create copy</Button>
+                    </DialogFooter>
+                  </form>
+                </DialogContent>
+              </Dialog>
+            ))}
+          </div>
+        </section>
+      )
+    }
+        </>
+      ) : null
+    }
+    {
+      (shared.length > 0 || !token) && (
+        <section class="flex flex-col gap-4">
+          <h2 class="text-lg font-medium tracking-tight">Shared with you</h2>
+          {shared.length ? (
+            <ul class="divide-y rounded-lg border">
+              {shared.map((r) => (
+                <li class="flex items-center gap-2 px-3 py-2 text-sm">
+                  <img src={avatar(r.owner)} alt="" class="size-6 rounded" />
+                  <span class="truncate font-medium">{r.repo}</span>
+                  <span class="text-muted-foreground truncate capitalize">{r.role}</span>
+                  <Button as="a" href={`/${r.owner}/${r.repo}`} variant="outline" size="sm" class="ml-auto">Open</Button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="text-muted-foreground text-sm">No sites yet. Ask a workspace admin for an invite link.</p>
+          )}
+        </section>
+      )
+    }
+  </main>
+  <datalist id="language-codes">
+  {["en", "de", "fr", "es", "it", "pt", "pt-br", "nl", "tr", "ru", "uk", "pl", "ar", "ja", "ko", "zh-hans", "zh-hant", "sv", "da", "nb", "fi", "cs", "el", "he", "hi", "id", "th", "vi"].map((c) => <option value={c} />)}
+</datalist>
+  <SettingsDialog />
+</Base>
+
+<script define:vars={{ PER_ACCOUNT }}>
+  /**
+   * The languages picked in a template form. Null leaves a single-language template as it is; a
+   * multilingual template always gets them, so it keeps only the picked language(s).
+   */
+  const languages = (form) => {
+    const box = form.querySelector("[data-i18n]");
+    if (!box) return null;
+    const on = box.querySelector("[data-i18n-on]").checked;
+    const defaultLocale = box.querySelector("[data-default]").dataset.value;
+    if (!box.dataset.languages && (!on || box.locales.length < 2)) return null;
+    return { locales: on ? box.locales : [defaultLocale], defaultLocale, prefixDefaultLocale: on && box.querySelector("[data-prefix]").checked };
+  };
+  // Open a project: account switcher + search (GitHub users only).
+  let account = document.querySelector("[data-account-label]")?.textContent ?? "";
+  const input = document.querySelector("[data-filter]");
+  const render = () => {
+    const q = input.value.trim().toLowerCase();
+    let shown = 0;
+    document.querySelectorAll("[data-list] li[data-owner]").forEach((li) => {
+      const match = li.dataset.owner === account && li.dataset.name.includes(q);
+      li.hidden = !match || (!q && shown >= PER_ACCOUNT);
+      if (!li.hidden) shown++;
+    });
+    document.querySelector("[data-empty]").hidden = shown > 0;
+  };
+  input?.addEventListener("input", render);
+  document.querySelectorAll("[data-account]").forEach((item) =>
+    item.addEventListener("click", () => {
+      account = item.dataset.account;
+      document.querySelector("[data-account-label]").textContent = account;
+      document.querySelector("[data-account-avatar]").src = `https://github.com/${account}.png?size=48`;
+      document.querySelectorAll("[data-slot=select][data-name=owner]").forEach((s) => s.dispatchEvent(new CustomEvent("select:set", { detail: { value: account } })));
+      render();
+    }),
+  );
+  if (input) render();
+
+  // Recently visited (stored by the repo layout, like Pages CMS's tracker).
+  const visits = JSON.parse(localStorage.getItem("latestVisits") || "[]").slice(0, 3);
+  if (visits.length) {
+    const list = document.querySelector("[data-recent-list]");
+    const tpl = document.querySelector("[data-recent-item]");
+    const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+    const ago = (ts) => {
+      const s = ts - Date.now() / 1000;
+      const [unit, size] = [["day", 86400], ["hour", 3600], ["minute", 60]].find(([, n]) => Math.abs(s) >= n) ?? ["second", 1];
+      return rtf.format(Math.round(s / size), unit);
+    };
+    for (const v of visits) {
+      const li = tpl.content.firstElementChild.cloneNode(true);
+      li.querySelector("[data-avatar]").src = `https://github.com/${v.owner}.png?size=48`;
+      li.querySelector("[data-name]").textContent = v.repo;
+      li.querySelector("[data-time]").textContent = ago(v.timestamp);
+      li.querySelector("[data-open]").href = `/${v.owner}/${v.repo}/${encodeURIComponent(v.branch)}`;
+      list.append(li);
+    }
+    document.querySelector("[data-recent]").hidden = false;
+  }
+
+  // Template languages: chips for locales, the default picked from them (as in Configure site → Languages).
+  const LOCALE = /^[a-z]{2}(-([a-z]{4}|[a-z]{2}|\d{3}))?$/;
+  // Same list as checkLocale() in src/lib/i18nkit.ts.
+  const MISTAKES = { jp: "ja", cn: "zh-cn", eng: "en", ger: "de", gr: "el", dk: "da", cz: "cs", ua: "uk", "en-uk": "en-gb" };
+  const languageName = (code) => {
+    try {
+      return new Intl.DisplayNames(["en"], { type: "language" }).of(code) ?? code;
+    } catch {
+      return code;
+    }
+  };
+  document.querySelectorAll("[data-i18n]").forEach((box) => {
+    const chips = box.querySelector("[data-chips]");
+    const input = box.querySelector("[data-chip-input]");
+    const select = box.querySelector("[data-default]");
+    // The Select's list can be portaled while open: keep the nodes, and clone the server-rendered item for new options.
+    const content = select.querySelector("[data-slot=select-content]");
+    const item = content.querySelector("[data-slot=select-item]").cloneNode(true);
+    const prefix = box.querySelector("[data-prefix]");
+    const on = box.querySelector("[data-i18n-on]");
+    // A multilingual template offers its own languages only, and always asks for the site's language.
+    const available = box.dataset.languages?.split(" ");
+    const defaultBox = box.querySelector("[data-default-box]");
+    const prefixRow = defaultBox.nextElementSibling;
+    let locales = [box.dataset.lang];
+    const current = () => select.dataset.value ?? locales[0];
+    const summary = () => {
+      const def = current();
+      box.querySelector("[data-summary-code]").textContent = def;
+      box.querySelector("[data-summary-name]").textContent = languageName(def);
+      box.querySelector("[data-summary-path]").textContent = prefix.checked ? `/${def}/hello` : "/hello";
+    };
+    const render = () => {
+      chips.replaceChildren(
+        ...locales.map((l) => {
+          const chip = document.createElement("span");
+          chip.className = "bg-muted inline-flex items-center gap-1 rounded-full py-0.5 pr-1 pl-2.5 text-xs";
+          const name = document.createElement("span");
+          name.className = "text-muted-foreground";
+          name.textContent = languageName(l);
+          chip.append(`${l} `, name);
+          if (l !== current()) {
+            const x = document.createElement("button");
+            x.type = "button";
+            x.className = "hover:bg-background rounded-full px-1";
+            x.textContent = "×";
+            x.setAttribute("aria-label", `Remove ${l}`);
+            x.onclick = () => ((locales = locales.filter((c) => c !== l)), render());
+            chip.append(x);
+          }
+          return chip;
+        }),
+      );
+      content.querySelectorAll("[data-slot=select-item]").forEach((i) => i.remove());
+      content.append(
+        ...(available && !on.checked ? available : locales).map((l) => {
+          const option = item.cloneNode(true);
+          option.dataset.value = l;
+          option.removeAttribute("data-selected");
+          option.querySelector("[data-slot=select-item-text]").textContent = `${l} — ${languageName(l)}`;
+          return option;
+        }),
+      );
+      select.dispatchEvent(new CustomEvent("select:set", { detail: { value: locales.includes(current()) ? current() : locales[0] } }));
+      box.locales = locales;
+      summary();
+    };
+    const add = () => {
+      const code = input.value.trim().toLowerCase().replace(/_/g, "-").replace(/,$/, "");
+      if (!code) return;
+      const problem = MISTAKES[code]
+        ? `"${code}" is not a language code. Use "${MISTAKES[code]}".`
+        : !LOCALE.test(code)
+          ? "Use a language code like de, pt-br or zh-hant."
+          : available && !available.includes(code) && `This template has no content in "${code}". Pick one of: ${available.join(", ")}.`;
+      if (problem) return input.setCustomValidity(problem), input.reportValidity();
+      input.setCustomValidity("");
+      if (!locales.includes(code)) locales.push(code);
+      input.value = "";
+      render();
+    };
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === ",") (e.preventDefault(), add());
+      else if (e.key === "Backspace" && !input.value) {
+        const last = locales.findLast((l) => l !== current());
+        if (last) (locales = locales.filter((l) => l !== last)), render();
+      }
+    });
+    input.addEventListener("blur", add);
+    // The default locale can't be removed: re-render the chips when it changes. With one language, the pick is it.
+    select.addEventListener("select:change", () => {
+      if (!on.checked) locales = [current()];
+      render();
+    });
+    prefix.addEventListener("change", summary);
+    const toggle = () => {
+      box.querySelectorAll("[data-i18n-fields]").forEach((el) => (el.hidden = !on.checked));
+      if (available) {
+        // The language picker stays visible: it's the site's language, or the default of several.
+        if (on.checked) prefixRow.before(defaultBox);
+        else on.closest("label").after(defaultBox);
+        box.querySelector("[data-default-label]").textContent = on.checked ? "Default locale" : "Language";
+        if (!on.checked) locales = [current()];
+        render();
+      }
+    };
+    on.addEventListener("change", toggle);
+    render();
+    toggle();
+  });
+
+  // Create from a template.
+  document.querySelectorAll("[data-template-form]").forEach((form) =>
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = form.querySelector("button[type=submit]");
+      const error = form.querySelector("[data-error]");
+      button.disabled = true;
+      button.textContent = "Creating…";
+      error.classList.add("hidden");
+      const data = Object.fromEntries(new FormData(form));
+      const res = await fetch("/api/templates", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ template: form.dataset.template, owner: data.owner, name: data.name, i18n: languages(form) }),
+      });
+      const json = await res.json().catch(() => ({ error: "Unexpected response." }));
+      if (res.ok) return (location.href = `/${json.data.owner}/${json.data.repo}/${encodeURIComponent(json.data.branch)}`);
+      error.textContent = json.error;
+      error.classList.remove("hidden");
+      button.disabled = false;
+      button.textContent = "Create copy";
+    }),
+  );
+</script>

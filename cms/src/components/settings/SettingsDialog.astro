@@ -1,0 +1,140 @@
+---
+/**
+ * Workspace settings as a dialog over the current page. Opened by links to
+ * `?settings=<section>` (and `&workspace=<id>`); the URL keeps the open section
+ * so a reload after an action lands back in the same place.
+ */
+import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { managedWorkspaces } from "@/lib/workspaces";
+import { Building2, Check, ChevronsUpDown, Database, Folder, Settings, Users, X } from "@lucide/astro";
+import General from "./General.astro";
+import Members from "./Members.astro";
+import InviteDialog from "./InviteDialog.astro";
+import Websites from "./Websites.astro";
+import Integrations from "./Integrations.astro";
+import IntegrationDialog from "./IntegrationDialog.astro";
+
+interface Props {
+  /** Workspace to show when the URL does not pick one (e.g. the current site's). */
+  workspaceId?: string;
+}
+const user = Astro.locals.user!;
+const workspaces = managedWorkspaces(user.id);
+const wanted = Astro.url.searchParams.get("workspace") ?? Astro.props.workspaceId;
+const workspace = workspaces.find((w) => w.id === wanted) ?? workspaces[0];
+const sections = [
+  { id: "general", label: "General", icon: Settings },
+  { id: "members", label: "Members", icon: Users },
+  { id: "websites", label: "Websites", icon: Folder },
+  { id: "integrations", label: "Integrations", icon: Database },
+];
+const requested = Astro.url.searchParams.get("settings");
+const open = sections.find((s) => s.id === requested)?.id ?? null;
+const link = (section: string, id = workspace?.id) => `?settings=${section}&workspace=${id}`;
+---
+
+{
+  workspace && (
+    <>
+      <Dialog id="settings-dialog" data-workspace={workspace.id} defaultOpen={Boolean(open)}>
+        <DialogContent showCloseButton={false} class="flex h-[min(800px,calc(100vh-4rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl md:flex-row">
+          <aside class="bg-sidebar flex shrink-0 flex-col border-b md:w-60 md:border-r md:border-b-0">
+            <div class="flex h-14 shrink-0 items-center border-b px-2">
+              <DropdownMenu>
+                <DropdownMenuTrigger variant="ghost" class="hover:bg-muted text-foreground flex h-9 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-sm font-semibold" aria-label="Switch workspace">
+                  <Building2 class="size-4 shrink-0" />
+                  <span class="truncate">{workspace.name}</span>
+                  <ChevronsUpDown class="text-muted-foreground ml-auto size-4 shrink-0" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" class="w-56">
+                  <DropdownMenuLabel>Workspaces</DropdownMenuLabel>
+                  {workspaces.map((w) => (
+                    <DropdownMenuItem>
+                      <a href={link(open ?? "general", w.id)} data-reload class="flex w-full min-w-0 items-center gap-2">
+                        <Building2 class="size-4 shrink-0" />
+                        <span class="truncate">{w.name}</span>
+                        {w.id === workspace.id && <Check class="ml-auto size-4" />}
+                      </a>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+            <nav class="flex gap-0.5 overflow-x-auto p-2 text-sm md:flex-col" aria-label="Settings sections">
+              <p class="text-muted-foreground hidden px-2 pt-2 pb-1 text-xs font-medium tracking-wide uppercase md:block">Workspace</p>
+              {sections.map((s) => (
+                <a
+                  href={link(s.id)}
+                  data-settings-tab={s.id}
+                  aria-current={s.id === (open ?? "general") ? "page" : undefined}
+                  class="hover:bg-sidebar-accent aria-[current=page]:bg-sidebar-accent flex shrink-0 items-center gap-2 rounded-lg px-2 py-2 font-medium outline-none"
+                >
+                  <s.icon class="size-4" />
+                  {s.label}
+                </a>
+              ))}
+            </nav>
+          </aside>
+          <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+            <header class="flex h-14 shrink-0 items-center border-b px-6">
+              <DialogTitle class="text-lg font-semibold" data-settings-title>{sections.find((s) => s.id === (open ?? "general"))!.label}</DialogTitle>
+              <DialogClose class="hover:bg-muted static ml-auto inline-flex size-8 items-center justify-center rounded-md" aria-label="Close settings"><X class="size-4" /></DialogClose>
+            </header>
+            <div class="min-h-0 flex-1 overflow-y-auto p-6">
+              <section data-settings-section="general" hidden={(open ?? "general") !== "general"}><General workspace={workspace} /></section>
+              <section data-settings-section="members" hidden={open !== "members"}><Members workspace={workspace} /></section>
+              <section data-settings-section="websites" hidden={open !== "websites"}><Websites workspace={workspace} /></section>
+              <section data-settings-section="integrations" hidden={open !== "integrations"}><Integrations workspace={workspace} /></section>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+      <InviteDialog workspace={workspace} />
+      <IntegrationDialog workspace={workspace} />
+    </>
+  )
+}
+
+<script>
+  const root = document.getElementById("settings-dialog");
+  if (root) {
+    const setOpen = (el: Element, open: boolean) => el.dispatchEvent(new CustomEvent("dialog:set", { detail: { open } }));
+    const params = () => new URLSearchParams(location.search);
+    const show = (section: string) => {
+      document.querySelectorAll<HTMLElement>("[data-settings-section]").forEach((s) => (s.hidden = s.dataset.settingsSection !== section));
+      document.querySelectorAll<HTMLElement>("[data-settings-tab]").forEach((t) => {
+        if (t.dataset.settingsTab === section) {
+          t.setAttribute("aria-current", "page");
+          document.querySelector("[data-settings-title]")!.textContent = t.textContent!.trim();
+        } else t.removeAttribute("aria-current");
+      });
+      const p = params();
+      p.set("settings", section);
+      if (!p.has("workspace")) p.set("workspace", root.dataset.workspace!);
+      history.replaceState(null, "", `?${p}`);
+    };
+
+    // Any link to ?settings=… on the page (sidebar, user menu, tabs) opens it in place; workspace switches reload.
+    document.addEventListener("click", (event) => {
+      const a = (event.target as Element).closest<HTMLAnchorElement>('a[href^="?settings="]');
+      if (!a || a.hasAttribute("data-reload") || event.metaKey || event.ctrlKey) return;
+      const target = new URLSearchParams(a.getAttribute("href")!.slice(1));
+      event.preventDefault();
+      show(target.get("settings")!);
+      setOpen(root, true);
+    });
+    // Closing drops ?settings from the URL so a reload does not reopen it.
+    root.addEventListener("dialog:change", (event) => {
+      if ((event as CustomEvent).detail.open) return;
+      const p = params();
+      p.delete("settings");
+      p.delete("workspace");
+      history.replaceState(null, "", p.size ? `?${p}` : location.pathname);
+    });
+    // Popups (invite, integration) live outside the settings dialog so their buttons don't close it.
+    document.querySelectorAll<HTMLElement>("[data-open-dialog]").forEach((b) =>
+      b.addEventListener("click", () => setOpen(document.getElementById(b.dataset.openDialog!)!, true)),
+    );
+  }
+</script>

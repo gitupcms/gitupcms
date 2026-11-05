@@ -1,0 +1,64 @@
+---
+import Repo from "@/layouts/Repo.astro";
+import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
+import { enabledPlugins, PLUGINS } from "@/lib/plugins";
+import { loadSitePage } from "@/lib/site";
+import { MessageSquare, SearchCheck } from "@lucide/astro";
+
+const site = await loadSitePage(Astro);
+if (site instanceof Response) return site;
+if (!site.canAdmin) return new Response("Only admins of this site can manage plugins.", { status: 403 });
+const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
+const on = enabledPlugins(site.owner, site.repo);
+const ICONS = { comments: MessageSquare, seo: SearchCheck };
+---
+
+<Repo site={site} title="Plugins" crumbs={[{ label: "Plugins" }]}>
+  <div class="mx-auto flex max-w-3xl flex-col gap-4">
+    <div>
+      <h1 class="text-lg font-medium tracking-tight">Plugins</h1>
+      <p class="text-muted-foreground text-sm">Features you switch on for this site. Each one adds its page to the sidebar. Turning one off hides it and keeps its data.</p>
+    </div>
+    <ul class="flex flex-col gap-3">
+      {
+        PLUGINS.map((p) => {
+          const Icon = ICONS[p.id];
+          return (
+            <li class="flex items-start gap-3 rounded-lg border p-4">
+              <span class="bg-muted flex size-9 shrink-0 items-center justify-center rounded-lg">
+                <Icon class="size-4" />
+              </span>
+              <div class="flex min-w-0 flex-1 flex-col gap-1">
+                <label for={`plugin-${p.id}`} class="text-sm font-medium">
+                  {p.name}
+                </label>
+                <p class="text-muted-foreground text-sm">{p.description}</p>
+                {on.has(p.id) && (
+                  <Button as="a" href={`${base}/${p.id}`} variant="outline" size="sm" class="mt-1 self-start">
+                    Open {p.name}
+                  </Button>
+                )}
+                <p role="alert" class="text-destructive text-sm empty:hidden" data-plugin-error={p.id} />
+              </div>
+              <Switch id={`plugin-${p.id}`} defaultChecked={on.has(p.id)} data-plugin={p.id} aria-label={`${p.name} plugin`} />
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</Repo>
+
+<script define:vars={{ api: `/api${base}/plugins` }}>
+  document.querySelectorAll("[data-plugin]").forEach((el) =>
+    el.addEventListener("switch:change", async (e) => {
+      const plugin = el.dataset.plugin;
+      const error = document.querySelector(`[data-plugin-error="${plugin}"]`);
+      error.textContent = "";
+      const res = await fetch(api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plugin, enabled: e.detail.checked }) });
+      if (res.ok) return location.reload();
+      error.textContent = (await res.json().catch(() => ({}))).error ?? "Something went wrong.";
+    }),
+  );
+</script>

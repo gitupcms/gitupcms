@@ -1,0 +1,352 @@
+{
+  "nav": {
+    "home": "Trang chủ",
+    "company": "Công ty",
+    "about": "Về chúng tôi",
+    "services": "Dịch vụ",
+    "blog": "Blog",
+    "contact": "Liên hệ"
+  },
+  "cta": "Nhận báo giá",
+  "topbar": "Lập kế hoạch, triển khai và hỗ trợ cho doanh nghiệp đang phát triển.",
+  "whatsapp": {
+    "message": "Xin chào, tôi muốn tìm hiểu thêm về dịch vụ của bạn.",
+    "online": "Trực tuyến",
+    "help": "Cần hỗ trợ?",
+    "ask": "Hỏi qua WhatsApp"
+  },
+  "hero": {
+    "eyebrow": "Tư vấn · Dự án · Hỗ trợ",
+    "title": "Chúng tôi giúp doanh nghiệp của bạn",
+    "accent": "phát triển vững vàng",
+    "text": "Một đội ngũ nhỏ với kinh nghiệm lớn. Chúng tôi lập kế hoạch, triển khai và hỗ trợ những dự án đưa doanh nghiệp của bạn tiến lên, đúng hạn và trong ngân sách.",
+    "primary": "Báo giá miễn phí",
+    "rating": "Hàng trăm đánh giá 5 sao trên Google",
+    "panel": "Cách chúng tôi làm việc",
+    "status": "Đúng tiến độ"
+  },
+  "highlights": [
+    "Tư vấn lần đầu miễn phí",
+    "Giá cố định, minh bạch",
+    "Hỗ trợ sau khi ra mắt"
+  ],
+  "metrics": [
+    {
+      "value": "12+",
+      "label": "Năm kinh nghiệm"
+    },
+    {
+      "value": "850+",
+      "label": "Dự án đã bàn giao"
+    },
+    {
+      "value": "98%",
+      "label": "Khách hàng hài lòng"
+    }
+  ],
+  "services": {
+    "badge": "Chúng tôi làm gì",
+    "title": "Dịch vụ giúp bạn",
+    "accent": "tiến lên phía trước",
+    "intro": "Mọi thứ bạn cần, từ ý tưởng đầu tiên đến vận hành hằng ngày.",
+    "more": "Tìm hiểu thêm",
+    "all": "Xem tất cả dịch vụ",
+    "help": "Chưa biết bắt đầu từ đâu? Hãy cùng tìm giải pháp phù hợp.",
+    "details": "chi tiết",
+    "count": "dịch vụ"
+  },
+  "pillars": {
+    "badge": "Hai cách chúng tôi hỗ trợ",
+    "title": "Dịch vụ chuyên gia và",
+    "accent": "hướng dẫn thực tế",
+    "text": "Chọn điều bạn cần hôm nay: sự hỗ trợ trực tiếp từ đội ngũ của chúng tôi hoặc các hướng dẫn miễn phí để tự áp dụng.",
+    "view": "Xem",
+    "items": [
+      {
+        "title": "Dịch vụ của chúng tôi",
+        "subtitle": "Cùng bạn thực hiện",
+        "tag": "Đội nhóm & doanh nghiệp",
+        "text": "Từ chiến lược đến bàn giao, đội ngũ của chúng tôi sát cánh cùng bạn cho đến khi công việc hoàn tất.",
+        "list": "Dịch vụ phổ biến",
+        "bullets": [
+          "Cuộc gọi đầu miễn phí",
+          "Giá cố định",
+          "Một đầu mối liên hệ"
+        ],
+        "action": "Xem tất cả dịch vụ"
+      },
+      {
+        "title": "Hướng dẫn & góc nhìn",
+        "subtitle": "Học theo nhịp của bạn",
+        "tag": "Tài nguyên miễn phí",
+        "text": "Những bài viết ngắn, thực tế trả lời các câu hỏi chúng tôi thường gặp nhất.",
+        "list": "Bài viết mới nhất",
+        "bullets": [
+          "Mẹo thực tế",
+          "Ví dụ thực tế",
+          "Cập nhật thường xuyên"
+        ],
+        "action": "Đọc blog"
+      }
+    ]
+  },
+  "why": {
+    "badge": "Vì sao chọn chúng tôi",
+    "title": "Vì sao doanh nghiệp làm việc với chúng tôi",
+    "text": "Giao tiếp rõ ràng, giá cả trung thực và một đội ngũ quan tâm đến kết quả của bạn.",
+    "features": [
+      {
+        "title": "Đội ngũ giàu kinh nghiệm",
+        "text": "Nhiều năm làm việc thực tế trong nhiều ngành."
+      },
+      {
+        "title": "Quy trình rõ ràng",
+        "text": "Bạn luôn biết bước tiếp theo là gì và chi phí bao nhiêu."
+      },
+      {
+        "title": "Phản hồi nhanh",
+        "text": "Phần lớn câu hỏi được trả lời ngay trong ngày làm việc."
+      },
+      {
+        "title": "Hỗ trợ lâu dài",
+        "text": "Chúng tôi đồng hành cùng bạn rất lâu sau khi ra mắt."
+      }
+    ],
+    "stats": [
+      {
+        "value": 12,
+        "suffix": "+",
+        "label": "Năm",
+        "text": "Kinh nghiệm thực tế."
+      },
+      {
+        "value": 850,
+        "suffix": "+",
+        "label": "Dự án",
+        "text": "Bàn giao cho khách hàng mọi quy mô."
+      },
+      {
+        "value": 98,
+        "suffix": "%",
+        "label": "Hài lòng",
+        "text": "Khách hàng sẵn sàng giới thiệu chúng tôi."
+      },
+      {
+        "value": 40,
+        "suffix": "+",
+        "label": "Đối tác",
+        "text": "Doanh nghiệp hợp tác với chúng tôi mỗi năm."
+      }
+    ]
+  },
+  "process": {
+    "badge": "Cách thức hoạt động",
+    "title": "Từ cuộc gọi đầu tiên đến kết quả cuối cùng",
+    "text": "Quy trình đơn giản, đã được kiểm chứng giúp mọi dự án đi đúng hướng.",
+    "kicker": "Tư vấn miễn phí",
+    "center": "Hãy trao đổi về dự án của bạn",
+    "action": "Nhắn tin cho chúng tôi",
+    "steps": [
+      {
+        "title": "Tìm hiểu",
+        "text": "Chúng tôi lắng nghe, đặt câu hỏi và hiểu mục tiêu của bạn."
+      },
+      {
+        "title": "Kế hoạch",
+        "text": "Bạn nhận được kế hoạch rõ ràng với phạm vi, tiến độ và giá."
+      },
+      {
+        "title": "Triển khai",
+        "text": "Đội ngũ của chúng tôi thực hiện và cập nhật thường xuyên cho bạn."
+      },
+      {
+        "title": "Hỗ trợ",
+        "text": "Chúng tôi đo lường kết quả và cùng nhau tiếp tục cải thiện."
+      }
+    ]
+  },
+  "testimonials": {
+    "badge": "Câu chuyện khách hàng",
+    "title": "Phản hồi thật.",
+    "accent": "Kết quả thật.",
+    "text": "Khách hàng nói gì về việc làm việc với chúng tôi.",
+    "see": "Xem đánh giá trên Google",
+    "source": "Đánh giá Google",
+    "verified": "Đã xác minh",
+    "prev": "Đánh giá trước",
+    "next": "Đánh giá tiếp theo",
+    "items": [
+      {
+        "name": "Nguyễn Thu Hà",
+        "role": "Quản lý vận hành",
+        "project": "Tư vấn",
+        "quote": "Họ hiểu vấn đề của chúng tôi chỉ sau một buổi họp và đưa ra kế hoạch mà chúng tôi thực sự làm theo được."
+      },
+      {
+        "name": "Trần Minh Quân",
+        "role": "Nhà sáng lập",
+        "project": "Quản lý dự án",
+        "quote": "Đúng hạn, đúng ngân sách và luôn liên lạc được. Đúng những gì chúng tôi cần."
+      },
+      {
+        "name": "Lê Thị Mai",
+        "role": "Quản lý văn phòng",
+        "project": "Hỗ trợ",
+        "quote": "Thân thiện, nhanh chóng và đáng tin cậy. Đội ngũ của chúng tôi cảm thấy rất yên tâm."
+      }
+    ]
+  },
+  "quote": {
+    "badge": "Báo giá nhanh",
+    "title": "Kể cho chúng tôi về dự án",
+    "accent": "và nhận báo giá",
+    "text": "Chia sẻ vài chi tiết, chúng tôi sẽ phản hồi với kế hoạch và mức giá rõ ràng.",
+    "steps": [
+      {
+        "title": "Phản hồi trong một ngày",
+        "text": "Chúng tôi xem xét yêu cầu và phản hồi ngay trong ngày làm việc."
+      },
+      {
+        "title": "Giá cố định rõ ràng",
+        "text": "Không chi phí ẩn: bạn thấy toàn bộ giá trước khi bắt đầu."
+      },
+      {
+        "title": "Không ràng buộc",
+        "text": "Buổi tư vấn đầu tiên luôn miễn phí."
+      }
+    ],
+    "hotline": "Đường dây trực tiếp"
+  },
+  "form": {
+    "eyebrow": "Báo giá miễn phí",
+    "title": "Yêu cầu báo giá",
+    "text": "Cho chúng tôi biết bạn cần gì, chúng tôi sẽ sớm liên hệ.",
+    "name": "Họ và tên",
+    "namePlaceholder": "Tên của bạn",
+    "phone": "Điện thoại",
+    "company": "Công ty",
+    "companyPlaceholder": "Tên công ty",
+    "service": "Dịch vụ",
+    "choose": "Chọn dịch vụ",
+    "details": "Chi tiết dự án",
+    "detailsPlaceholder": "Mô tả ngắn gọn dự án của bạn...",
+    "consent": "Tôi đồng ý cho sử dụng thông tin của mình để lập báo giá.",
+    "send": "Gửi qua WhatsApp",
+    "safe": "Dữ liệu của bạn được bảo mật",
+    "reply": "Phản hồi trung bình: trong ngày",
+    "sent": "Đang mở WhatsApp với yêu cầu của bạn...",
+    "heading": "Yêu cầu báo giá mới"
+  },
+  "blog": {
+    "badge": "Góc nhìn",
+    "title": "Blog",
+    "intro": "Tin tức, mẹo và câu chuyện từ đội ngũ của chúng tôi.",
+    "readMore": "Đọc tiếp",
+    "all": "Tất cả bài viết",
+    "related": "Bài viết liên quan",
+    "summary": "Tóm tắt",
+    "consultTitle": "Bạn có câu hỏi về chủ đề này?",
+    "consultText": "Gửi tin nhắn cho chúng tôi, đội ngũ sẵn lòng hỗ trợ.",
+    "consultAction": "Hỏi chúng tôi"
+  },
+  "faq": {
+    "badge": "Hỏi đáp",
+    "title": "Câu hỏi thường gặp",
+    "text": "Câu trả lời nhanh cho những câu hỏi phổ biến nhất.",
+    "items": [
+      {
+        "question": "Chúng ta bắt đầu thế nào?",
+        "answer": "Gửi tin nhắn hoặc gọi cho chúng tôi. Chúng tôi sẽ sắp xếp một cuộc gọi đầu miễn phí để hiểu nhu cầu của bạn."
+      },
+      {
+        "question": "Một dự án tốn bao nhiêu?",
+        "answer": "Tùy vào phạm vi. Sau cuộc gọi đầu tiên, bạn nhận được mức giá cố định bằng văn bản."
+      },
+      {
+        "question": "Mất bao lâu?",
+        "answer": "Dự án nhỏ mất vài tuần; dự án lớn được lên kế hoạch theo các giai đoạn rõ ràng."
+      },
+      {
+        "question": "Có hỗ trợ sau dự án không?",
+        "answer": "Có. Các gói hỗ trợ linh hoạt đảm bảo bạn không bao giờ đơn độc."
+      }
+    ],
+    "bannerTitle": "Bạn có câu hỏi?",
+    "bannerAccent": "Trò chuyện với đội ngũ của chúng tôi.",
+    "bannerText": "Gửi tin nhắn, chúng tôi sẽ trả lời nhanh chóng."
+  },
+  "ctaBanner": {
+    "eyebrow": "Hãy cùng hợp tác",
+    "title": "Sẵn sàng cho bước tiếp theo?",
+    "text": "Chia sẻ mục tiêu của bạn, chúng tôi sẽ cho bạn thấy cách chúng tôi có thể giúp.",
+    "help": "Cần hỗ trợ?",
+    "call": "Gọi cho chúng tôi"
+  },
+  "about": {
+    "eyebrow": "Công ty",
+    "title": "Về chúng tôi",
+    "intro": "Chúng tôi là một công ty độc lập đặt con người và chất lượng lên hàng đầu.",
+    "kicker": "Cách tiếp cận",
+    "heading": "Chúng tôi biến vấn đề phức tạp thành kế hoạch rõ ràng.",
+    "body": "Đội ngũ của chúng tôi kết hợp lập kế hoạch, thiết kế và kỹ thuật dưới một mái nhà. Chúng tôi lắng nghe trước, sau đó xây dựng giải pháp phù hợp với mục tiêu và ngân sách của bạn.",
+    "principles": "Nguyên tắc của chúng tôi",
+    "principlesTitle": "Bốn nguyên tắc giống nhau trong mọi dự án.",
+    "band": "Hãy cùng nhau đưa ra quyết định đúng đắn."
+  },
+  "service": {
+    "scope": "Bao gồm những gì",
+    "title": "Lập kế hoạch đúng ngay từ đầu.",
+    "body": "Mỗi dự án bắt đầu bằng việc xem xét ngắn gọn mục tiêu, tiến độ và ngân sách của bạn. Sau đó chúng tôi thống nhất phạm vi rõ ràng để bạn biết chính xác mình sẽ nhận được gì.",
+    "checks": "Chúng tôi xem xét",
+    "checkItems": [
+      "Mục tiêu của bạn và cách đo lường thành công",
+      "Công cụ, quy trình và đội ngũ hiện tại",
+      "Tiến độ, ngân sách và rủi ro",
+      "Bước tiếp theo và phân công"
+    ],
+    "stepsTitle": "Bốn bước, không bất ngờ.",
+    "sideKicker": "Hỗ trợ chuyên gia",
+    "sideTitle": "Hãy tìm cách tiếp cận phù hợp với bạn.",
+    "sideText": "Chia sẻ vài chi tiết, chúng tôi sẽ quay lại với một kế hoạch.",
+    "sideList": [
+      "Tư vấn lần đầu miễn phí",
+      "Phạm vi và giá bằng văn bản",
+      "Một đầu mối liên hệ"
+    ],
+    "related": "Dịch vụ khác",
+    "relatedTitle": "Dịch vụ liên quan.",
+    "formTitle": "Nhận báo giá:",
+    "formHeading": "Hãy cùng lên kế hoạch cho dự án của bạn.",
+    "formText": "Chúng tôi làm rõ phạm vi, tiến độ và chi phí, rồi gửi bạn một kế hoạch đơn giản."
+  },
+  "contact": {
+    "eyebrow": "Liên hệ & báo giá",
+    "title": "Liên hệ",
+    "intro": "Bạn có câu hỏi hoặc ý tưởng dự án? Hãy viết cho chúng tôi, chúng tôi sẽ trả lời trong vòng một ngày làm việc.",
+    "kicker": "Liên hệ",
+    "heading": "Gửi tin nhắn cho chúng tôi.",
+    "text": "Kể về dự án của bạn, đội ngũ chúng tôi sẽ liên hệ lại.",
+    "office": "Văn phòng",
+    "phoneEmail": "Điện thoại & email",
+    "hours": "Giờ làm việc",
+    "hoursValue": "Thứ 2–Thứ 6: 09:00–18:00",
+    "closed": "Thứ 7 & Chủ nhật: nghỉ",
+    "phone": "Điện thoại",
+    "email": "Email"
+  },
+  "footer": {
+    "tagline": "Lập kế hoạch, xây dựng và hỗ trợ những dự án đưa doanh nghiệp tiến lên.",
+    "rights": "Bảo lưu mọi quyền.",
+    "contact": "Liên hệ & văn phòng",
+    "trust": [
+      "Tư vấn miễn phí",
+      "Giá cố định",
+      "Hỗ trợ lâu dài"
+    ]
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang",
+    "text": "Trang bạn tìm không tồn tại hoặc đã được di chuyển.",
+    "home": "Về trang chủ"
+  }
+}

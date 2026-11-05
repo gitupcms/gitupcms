@@ -1,0 +1,109 @@
+---
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { PROVIDERS } from "@/lib/integrations";
+import type { managedWorkspaces } from "@/lib/workspaces";
+import { KeyRound } from "@lucide/astro";
+
+interface Props {
+  workspace: ReturnType<typeof managedWorkspaces>[number];
+}
+const { workspace } = Astro.props;
+const api = `/api/workspaces/${workspace.id}/integrations`;
+---
+
+<Dialog id="integration-dialog">
+  <DialogContent class="sm:max-w-xl">
+    <form class="grid gap-4" data-integration-form>
+      <DialogHeader>
+        <DialogTitle>Add media integration</DialogTitle>
+        <DialogDescription>Credentials are encrypted and stored on the workspace. Site configs only reference the integration key.</DialogDescription>
+      </DialogHeader>
+      <div class="grid gap-2">
+        <Label for="provider">Provider</Label>
+        <Select name="provider" defaultValue="r2" class="w-full">
+          <SelectTrigger id="provider" class="w-full"><SelectValue /></SelectTrigger>
+          <SelectContent>{Object.entries(PROVIDERS).map(([value, label]) => <SelectItem value={value}>{label}</SelectItem>)}</SelectContent>
+        </Select>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-2">
+          <Label for="integration-name">Display name</Label>
+          <Input id="integration-name" name="name" required maxlength="60" placeholder="Marketing R2" />
+        </div>
+        <div class="grid gap-2">
+          <Label for="integration-key">Integration key</Label>
+          <Input id="integration-key" name="key" required pattern="[a-z0-9][a-z0-9\-]{0,39}" placeholder="marketing-r2" />
+        </div>
+      </div>
+      <div class="grid gap-2" data-only="r2">
+        <Label for="account-id">Account ID</Label>
+        <Input id="account-id" name="accountId" placeholder="Cloudflare account ID" pattern="[a-fA-F0-9]{32}" />
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-2">
+          <Label for="access-key-id">Access key ID</Label>
+          <Input id="access-key-id" name="accessKeyId" required autocomplete="off" />
+        </div>
+        <div class="grid gap-2">
+          <Label for="secret-access-key">Secret access key</Label>
+          <Input id="secret-access-key" name="secretAccessKey" type="password" required autocomplete="new-password" />
+        </div>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="hidden gap-2" data-only="s3">
+          <Label for="region">Region</Label>
+          <Input id="region" name="region" placeholder="us-east-1" />
+        </div>
+        <div class="grid gap-2">
+          <Label for="endpoint">Endpoint</Label>
+          <Input id="endpoint" name="endpoint" type="url" placeholder="Optional" />
+        </div>
+      </div>
+      <p class="text-destructive hidden text-sm" role="alert" data-error></p>
+      <DialogFooter>
+        <DialogClose class="hover:bg-muted static h-9 justify-center rounded-lg border px-4 text-sm font-medium">Cancel</DialogClose>
+        <Button type="submit" disabled data-save><KeyRound /> Save integration</Button>
+      </DialogFooter>
+    </form>
+  </DialogContent>
+</Dialog>
+
+<script define:vars={{ api }}>
+  const form = document.querySelector("[data-integration-form]");
+  const save = form.querySelector("[data-save]");
+  const error = form.querySelector("[data-error]");
+  const provider = form.querySelector("[data-slot=select][data-name=provider]");
+  const syncProvider = () => {
+    form.querySelectorAll("[data-only]").forEach((el) => {
+      const on = el.dataset.only === provider.dataset.value;
+      el.classList.toggle("hidden", !on);
+      el.classList.toggle("grid", on);
+      el.querySelector("input").required = on && el.dataset.only === "r2";
+    });
+  };
+  provider.addEventListener("select:change", () => (syncProvider(), form.dispatchEvent(new Event("input"))));
+  syncProvider();
+  // The key follows the display name until it is edited.
+  let keyEdited = false;
+  form.key.addEventListener("input", () => (keyEdited = true));
+  const name = form.elements.namedItem("name");
+  name.addEventListener("input", () => {
+    if (!keyEdited) form.key.value = name.value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+  });
+  form.addEventListener("input", () => (save.disabled = !form.checkValidity()));
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    save.disabled = true;
+    error.classList.add("hidden");
+    const res = await fetch(api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+    if (res.ok) return location.reload();
+    error.textContent = (await res.json().catch(() => ({}))).error ?? "Could not save the integration.";
+    error.classList.remove("hidden");
+    save.disabled = false;
+  });
+</script>

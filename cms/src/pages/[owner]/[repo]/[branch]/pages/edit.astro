@@ -1,0 +1,51 @@
+---
+import { queryValue } from "@/components/manage/PagesBrowser";
+import Repo from "@/layouts/Repo.astro";
+import PageSettingsEditor from "@/components/manage/PageSettingsEditor";
+import { readAstroConfig } from "@/lib/configedit";
+import { PAGES_COLLECTION } from "@/lib/detect";
+import { astroConfig, readJson } from "@/lib/manage";
+import { isPage, pageLanguages, pageName, pageUrl } from "@/lib/menulinks";
+import { PAGE_SETTINGS, routePattern, SEO_COMPONENT } from "@/lib/pagesettings";
+import { loadSitePage, pickerLibraries } from "@/lib/site";
+import { devPreviewEnabled } from "@/lib/devserver";
+import { previewUrl } from "@/lib/visual";
+
+const site = await loadSitePage(Astro);
+if (site instanceof Response) return site;
+const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
+const path = Astro.url.searchParams.get("file") ?? "";
+if (!isPage(path) || !site.tree.entries.some((e) => e.type === "blob" && e.path === path)) return new Response("Page not found.", { status: 404 });
+const route = routePattern(path);
+const url = pageUrl(path);
+// Without the wuppy components (a site that didn't start from the starter) the editor offers the setup pull request;
+// settings saved before it is merged create the file and wait for it.
+const hasSettings = site.tree.entries.some((e) => e.path === SEO_COMPONENT);
+const file = await readJson(site, PAGE_SETTINGS);
+const value = file.value && typeof file.value === "object" ? (file.value[route] ?? {}) : {};
+const markdown = site.schema.collections.find((c) => c.name === PAGES_COLLECTION);
+const isMarkdown = markdown && /\.mdx?$/.test(path);
+const title = isMarkdown ? String((await site.listEntries(markdown)).find((e) => e.path === path)?.data[markdown.primary] ?? "") || pageName(path) : pageName(path);
+const siteUrl = await previewUrl(site);
+// A page with a language parameter serves every language in astro.config's i18n: its texts are set per language.
+const languages = /\[/.test(path) ? pageLanguages(path, readAstroConfig((await astroConfig(site)).source ?? "").i18n) : [];
+const defaultUrl = languages.find((l) => l.default)?.url ?? url;
+---
+
+<Repo site={site} title={title} crumbs={[{ label: "Pages", href: `${base}/pages?page=${queryValue(path)}` }, { label: `Editing "${value.title || title}"` }]}>
+  <PageSettingsEditor
+    client:only="react"
+    api={`/api${base}`}
+    route={route}
+    file={{ sha: file.sha, value }}
+    defaults={{ title, url: defaultUrl }}
+    siteUrl={siteUrl && !/\[/.test(url) ? siteUrl : null}
+    languages={languages}
+    preview={!/\[/.test(url) && (Boolean(siteUrl) || devPreviewEnabled())}
+    contentHref={isMarkdown ? `${base}/collection/${PAGES_COLLECTION}/edit/${path.slice("src/pages/".length)}` : null}
+    visualHref={`${base}/editor?path=${encodeURIComponent(defaultUrl)}`}
+    libraries={pickerLibraries(site)}
+    readOnly={!site.canEdit}
+    setupApi={!hasSettings && site.canEdit ? `/api${base}/pages` : null}
+  />
+</Repo>

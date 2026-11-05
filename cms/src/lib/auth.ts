@@ -1,0 +1,60 @@
+import { betterAuth, type BetterAuthOptions } from "better-auth";
+import { getMigrations } from "better-auth/db/migration";
+import { emailOTP } from "better-auth/plugins/email-otp";
+import { db } from "./db";
+import { sendEmail } from "./email";
+import { canReceiveCode } from "./workspaces";
+
+const env = (name: string) => process.env[name] ?? import.meta.env[name];
+
+const options = {
+  baseURL: env("BETTER_AUTH_URL") || "http://localhost:4321",
+  secret: env("BETTER_AUTH_SECRET"),
+  database: db,
+  user: {
+    additionalFields: {
+      githubUsername: { type: "string", required: false, input: false },
+    },
+  },
+  socialProviders: {
+    github: {
+      clientId: env("GITHUB_CLIENT_ID") as string,
+      clientSecret: env("GITHUB_CLIENT_SECRET") as string,
+      // `repo` to read and commit, `read:org` to list orgs, `workflow` so templates can include .github/workflows.
+      scope: ["repo", "user:email", "read:org", "workflow"],
+      mapProfileToUser: (profile) => ({
+        name: profile.name ?? profile.login,
+        image: profile.avatar_url ?? null,
+        githubUsername: profile.login,
+      }),
+    },
+  },
+  plugins: [
+    emailOTP({
+      otpLength: 6,
+      expiresIn: 600,
+      allowedAttempts: 5,
+      // Only members, or people who opened a valid invite link (cookie set by /invite/[token]),
+      // get a code, so the email form is not an open sign-up.
+      sendVerificationOTP: async ({ email, otp, type }, ctx) => {
+        const invite = ctx?.request?.headers.get("cookie")?.match(/(?:^|;\s*)wuppy_invite=([\w-]+)/)?.[1] ?? null;
+        if (type !== "sign-in" || !canReceiveCode(email, invite)) return;
+        await sendEmail({
+          to: email,
+          subject: `Your WuppyCMS sign-in code: ${otp}`,
+          text: `Your sign-in code is ${otp}\n\nIt expires in 10 minutes. If you did not ask for it, ignore this email.`,
+        });
+      },
+    }),
+  ],
+} satisfies BetterAuthOptions;
+
+// Creates/updates the auth tables in SQLite on boot, before Better Auth checks the schema.
+await (await getMigrations(options)).runMigrations();
+
+export const auth = betterAuth(options);
+
+export const getGithubToken = (userId: string) =>
+  (db.prepare("SELECT accessToken FROM account WHERE userId = ? AND providerId = 'github'").get(userId) as
+    | { accessToken: string | null }
+    | undefined)?.accessToken ?? null;

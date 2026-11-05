@@ -1,0 +1,57 @@
+{
+  "header": [
+    {
+      "label": "Hjem",
+      "href": "/"
+    },
+    {
+      "label": "Selskapet",
+      "href": "/about/",
+      "children": [
+        {
+          "label": "Om oss",
+          "href": "/about/"
+        },
+        {
+          "label": "Kontakt",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "label": "Tjenester",
+      "href": "/services/",
+      "type": "services"
+    },
+    {
+      "label": "Blogg",
+      "href": "/blog/"
+    },
+    {
+      "label": "Kontakt",
+      "href": "/contact/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Hjem",
+      "href": "/"
+    },
+    {
+      "label": "Om oss",
+      "href": "/about/"
+    },
+    {
+      "label": "Tjenester",
+      "href": "/services/"
+    },
+    {
+      "label": "Blogg",
+      "href": "/blog/"
+    },
+    {
+      "label": "Kontakt",
+      "href": "/contact/"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+---
+import Repo from "@/layouts/Repo.astro";
+import EntryForm from "@/components/editor/EntryForm";
+import { editorProps, loadSitePage, structuredDataFile } from "@/lib/site";
+
+const site = await loadSitePage(Astro);
+if (site instanceof Response) return site;
+const collection = site.schema.collections.find((c) => c.name === Astro.params.name);
+if (!site.canEdit) return new Response("You have read-only access to this site.", { status: 403 });
+if (!collection) return new Response("Collection not found.", { status: 404 });
+// Site data is one file: open it straight away.
+if (collection.data) return Astro.redirect(`/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}/collection/${collection.name}/edit/${collection.pattern}`);
+const props = editorProps(site, collection, null);
+---
+
+<Repo site={site} title={`New ${collection.label}`} crumbs={[{ label: collection.label, href: props.listUrl }, { label: "New entry" }]}>
+  <div slot="actions" id="entry-actions" class="flex items-center gap-2"></div>
+  <EntryForm client:only="react" {...props} structuredData={await structuredDataFile(site)} />
+</Repo>

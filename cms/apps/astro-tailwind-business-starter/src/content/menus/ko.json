@@ -1,0 +1,57 @@
+{
+  "header": [
+    {
+      "label": "홈",
+      "href": "/"
+    },
+    {
+      "label": "회사",
+      "href": "/about/",
+      "children": [
+        {
+          "label": "회사 소개",
+          "href": "/about/"
+        },
+        {
+          "label": "문의하기",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "label": "서비스",
+      "href": "/services/",
+      "type": "services"
+    },
+    {
+      "label": "블로그",
+      "href": "/blog/"
+    },
+    {
+      "label": "문의하기",
+      "href": "/contact/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "홈",
+      "href": "/"
+    },
+    {
+      "label": "회사 소개",
+      "href": "/about/"
+    },
+    {
+      "label": "서비스",
+      "href": "/services/"
+    },
+    {
+      "label": "블로그",
+      "href": "/blog/"
+    },
+    {
+      "label": "문의하기",
+      "href": "/contact/"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+---
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { listInvites, listMembers, workspaceOwner, type managedWorkspaces, type Scope } from "@/lib/workspaces";
+import { timeAgo } from "@/lib/time";
+import { Copy, Crown, Link2, Trash2, UserPlus } from "@lucide/astro";
+
+interface Props {
+  workspace: ReturnType<typeof managedWorkspaces>[number];
+}
+const { workspace } = Astro.props;
+const owner = workspaceOwner(workspace.id);
+const members = listMembers(workspace.id);
+const invites = listInvites(workspace.id);
+const api = `/api/workspaces/${workspace.id}`;
+const label = (role: string) => role[0].toUpperCase() + role.slice(1);
+const scope = (s: Scope) => (s ? s.join(", ") : "All sites");
+const initial = (name: string) => name.trim()[0]?.toUpperCase() ?? "?";
+---
+
+<div class="flex flex-col gap-6">
+    <div class="flex items-center justify-between gap-4">
+      <p class="text-muted-foreground text-sm">Manage team members and invitations for {workspace.name}</p>
+      <Button size="sm" data-open-dialog="invite-dialog"><UserPlus /> Invite</Button>
+    </div>
+
+    <ul class="divide-y rounded-lg border">
+      <li class="flex items-center gap-3 p-3">
+        <img src={owner?.image ?? `https://github.com/${owner?.login}.png?size=64`} alt="" class="size-9 rounded-full" />
+        <div class="min-w-0">
+          <p class="truncate text-sm font-medium">{owner?.login ?? owner?.name}</p>
+          <p class="text-muted-foreground truncate text-xs">{owner?.email}</p>
+        </div>
+        <Badge shape="pill" class="ml-auto bg-amber-200 text-amber-900"><Crown /> Owner</Badge>
+      </li>
+      {
+        members.map((m) => (
+          <li class="flex items-center gap-3 p-3">
+            {m.image ? (
+              <img src={m.image} alt="" class="size-9 rounded-full" />
+            ) : (
+              <span class="bg-muted flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-medium">{initial(m.name || m.email)}</span>
+            )}
+            <div class="min-w-0">
+              <p class="truncate text-sm font-medium">{m.name || m.email}</p>
+              <p class="text-muted-foreground truncate text-xs">{m.email} · {scope(m.sites)}</p>
+            </div>
+            <Badge variant="secondary" shape="pill" class="ml-auto">{label(m.role)}</Badge>
+            <Button variant="ghost" size="icon-sm" aria-label={`Remove ${m.email}`} data-remove-member={m.userId} data-name={m.email}><Trash2 /></Button>
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      invites.length > 0 && (
+        <section class="flex flex-col gap-3">
+          <h2 class="text-sm font-medium">Pending invite links</h2>
+          <ul class="divide-y rounded-lg border">
+            {invites.map((i) => (
+              <li class="flex items-center gap-3 p-3">
+                <Link2 class="text-muted-foreground size-4 shrink-0" />
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-medium">{label(i.role)} · {scope(i.sites)}</p>
+                  <p class="text-muted-foreground text-xs">Created {timeAgo(i.createdAt)} · expires {new Date(i.expiresAt * 1000).toLocaleDateString("en", { month: "short", day: "numeric" })}</p>
+                </div>
+                <Button variant="ghost" size="icon-sm" class="ml-auto" aria-label="Copy invite link" data-copy={`/invite/${i.token}`}><Copy /></Button>
+                <Button variant="ghost" size="icon-sm" aria-label="Revoke invite link" data-revoke={i.token}><Trash2 /></Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+
+<script define:vars={{ api }}>
+  const send = async (path, method, body) => {
+    const res = await fetch(api + path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const json = await res.json().catch(() => ({ error: "Unexpected response." }));
+    if (!res.ok) throw new Error(json.error);
+    return json.data;
+  };
+  const copy = (path) => navigator.clipboard.writeText(new URL(path, location.origin).href);
+  document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", () => copy(b.dataset.copy)));
+  const act = (selector, confirmText, run) =>
+    document.querySelectorAll(selector).forEach((button) =>
+      button.addEventListener("click", async () => {
+        if (!confirm(confirmText(button))) return;
+        button.disabled = true;
+        try {
+          await run(button);
+          location.reload();
+        } catch (e) {
+          alert(e.message);
+          button.disabled = false;
+        }
+      }),
+    );
+  act("[data-remove-member]", (b) => `Remove ${b.dataset.name}? They lose access right away.`, (b) => send("/members", "DELETE", { userId: b.dataset.removeMember }));
+  act("[data-revoke]", () => "Revoke this invite link? It stops working right away.", (b) => send("/invites", "DELETE", { token: b.dataset.revoke }));
+</script>

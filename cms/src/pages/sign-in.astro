@@ -1,0 +1,94 @@
+---
+import Base from "@/layouts/Base.astro";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
+const redirect = Astro.url.searchParams.get("redirect");
+// Only same-site paths, so the sign-in link cannot bounce users to another site.
+const callbackURL = redirect?.startsWith("/") && !redirect.startsWith("//") ? redirect : "/";
+const email = Astro.url.searchParams.get("email") ?? "";
+const expired = Astro.url.searchParams.has("expired");
+---
+
+<Base title="Sign in">
+  <div class="flex min-h-screen items-center justify-center p-4">
+    <Card class="w-full max-w-sm">
+      <CardHeader>
+        <CardTitle>WuppyCMS</CardTitle>
+        <CardDescription>The zero-config CMS for Astro sites. Sign in to edit the content of your sites.</CardDescription>
+      </CardHeader>
+      <CardContent class="flex flex-col gap-4">
+        {expired && <p class="text-destructive text-sm" role="alert">GitHub no longer accepts your sign-in (the token was revoked or expired). Sign in with GitHub again.</p>}
+        <Button class="w-full" data-github data-callback={callbackURL}>Sign in with GitHub</Button>
+        <div class="text-muted-foreground flex items-center gap-3 text-xs">
+          <span class="bg-border h-px flex-1"></span>or with an invitation<span class="bg-border h-px flex-1"></span>
+        </div>
+        <form class="flex flex-col gap-2" data-email-form>
+          <Label for="email">Email</Label>
+          <Input id="email" name="email" type="email" required autocomplete="email" placeholder="name@example.com" value={email} />
+          <Button type="submit" variant="outline" class="w-full">Send me a code</Button>
+        </form>
+        <form class="hidden flex-col gap-2" data-code-form data-callback={callbackURL}>
+          <Label for="otp">Code</Label>
+          <Input id="otp" name="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="123456" />
+          <p class="text-muted-foreground text-xs" data-sent></p>
+          <Button type="submit" class="w-full">Sign in</Button>
+        </form>
+        <p class="text-destructive hidden text-sm" role="alert" data-error></p>
+      </CardContent>
+    </Card>
+  </div>
+</Base>
+
+<script>
+  const error = document.querySelector<HTMLElement>("[data-error]")!;
+  const showError = (message: string) => {
+    error.textContent = message;
+    error.classList.toggle("hidden", !message);
+  };
+  const post = async (url: string, body: unknown) => {
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    return { ok: res.ok, data: await res.json().catch(() => null) };
+  };
+
+  const github = document.querySelector<HTMLButtonElement>("[data-github]")!;
+  github.addEventListener("click", async () => {
+    github.disabled = true;
+    const { data } = await post("/api/auth/sign-in/social", { provider: "github", callbackURL: github.dataset.callback });
+    if (data?.url) return (location.href = data.url);
+    showError(data?.message ?? "Sign in failed. Check GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET.");
+    github.disabled = false;
+  });
+
+  // Workspace members without GitHub: email -> one-time code -> session.
+  const emailForm = document.querySelector<HTMLFormElement>("[data-email-form]")!;
+  const codeForm = document.querySelector<HTMLFormElement>("[data-code-form]")!;
+  let email = "";
+  emailForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = emailForm.querySelector("button")!;
+    button.disabled = true;
+    email = (emailForm.elements.namedItem("email") as HTMLInputElement).value.trim().toLowerCase();
+    const { ok, data } = await post("/api/auth/email-otp/send-verification-otp", { email, type: "sign-in" });
+    button.disabled = false;
+    if (!ok) return showError(data?.message ?? "Could not send the code.");
+    showError("");
+    // Same message whether or not the email was invited, so the form does not reveal who has access.
+    codeForm.querySelector("[data-sent]")!.textContent = `If ${email} was invited, a 6-digit code is on its way. It expires in 10 minutes.`;
+    emailForm.classList.add("hidden");
+    codeForm.classList.replace("hidden", "flex");
+    (codeForm.elements.namedItem("otp") as HTMLInputElement).focus();
+  });
+  codeForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = codeForm.querySelector("button")!;
+    button.disabled = true;
+    const otp = (codeForm.elements.namedItem("otp") as HTMLInputElement).value.trim();
+    const { ok, data } = await post("/api/auth/sign-in/email-otp", { email, otp });
+    if (ok) return (location.href = codeForm.dataset.callback!);
+    showError(data?.message ?? "That code did not work. Try again.");
+    button.disabled = false;
+  });
+</script>

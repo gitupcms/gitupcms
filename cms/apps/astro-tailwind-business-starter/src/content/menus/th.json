@@ -1,0 +1,57 @@
+{
+  "header": [
+    {
+      "label": "หน้าแรก",
+      "href": "/"
+    },
+    {
+      "label": "บริษัท",
+      "href": "/about/",
+      "children": [
+        {
+          "label": "เกี่ยวกับเรา",
+          "href": "/about/"
+        },
+        {
+          "label": "ติดต่อเรา",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "label": "บริการ",
+      "href": "/services/",
+      "type": "services"
+    },
+    {
+      "label": "บล็อก",
+      "href": "/blog/"
+    },
+    {
+      "label": "ติดต่อเรา",
+      "href": "/contact/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "หน้าแรก",
+      "href": "/"
+    },
+    {
+      "label": "เกี่ยวกับเรา",
+      "href": "/about/"
+    },
+    {
+      "label": "บริการ",
+      "href": "/services/"
+    },
+    {
+      "label": "บล็อก",
+      "href": "/blog/"
+    },
+    {
+      "label": "ติดต่อเรา",
+      "href": "/contact/"
+    }
+  ]
+}

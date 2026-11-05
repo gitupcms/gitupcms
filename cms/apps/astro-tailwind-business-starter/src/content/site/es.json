@@ -1,0 +1,352 @@
+{
+  "nav": {
+    "home": "Inicio",
+    "company": "Empresa",
+    "about": "Sobre nosotros",
+    "services": "Servicios",
+    "blog": "Blog",
+    "contact": "Contacto"
+  },
+  "cta": "Pedir presupuesto",
+  "topbar": "Planificación, ejecución y soporte para empresas en crecimiento.",
+  "whatsapp": {
+    "message": "Hola, me gustaría saber más sobre sus servicios.",
+    "online": "En línea",
+    "help": "¿Necesita ayuda?",
+    "ask": "Preguntar por WhatsApp"
+  },
+  "hero": {
+    "eyebrow": "Consultoría · Proyectos · Soporte",
+    "title": "Ayudamos a su empresa",
+    "accent": "a crecer con confianza",
+    "text": "Un equipo pequeño con gran experiencia. Planificamos, ejecutamos y damos soporte a los proyectos que impulsan su empresa, a tiempo y dentro del presupuesto.",
+    "primary": "Presupuesto gratis",
+    "rating": "Cientos de reseñas de 5 estrellas en Google",
+    "panel": "Cómo trabajamos",
+    "status": "En plazo"
+  },
+  "highlights": [
+    "Primera consulta gratuita",
+    "Precios fijos y transparentes",
+    "Soporte tras el lanzamiento"
+  ],
+  "metrics": [
+    {
+      "value": "12+",
+      "label": "Años de experiencia"
+    },
+    {
+      "value": "850+",
+      "label": "Proyectos entregados"
+    },
+    {
+      "value": "98%",
+      "label": "Clientes satisfechos"
+    }
+  ],
+  "services": {
+    "badge": "Qué hacemos",
+    "title": "Servicios que",
+    "accent": "le hacen avanzar",
+    "intro": "Todo lo que necesita, desde la primera idea hasta el día a día.",
+    "more": "Más información",
+    "all": "Ver todos los servicios",
+    "help": "¿No sabe por dónde empezar? Encontremos juntos la mejor opción.",
+    "details": "detalles",
+    "count": "servicios"
+  },
+  "pillars": {
+    "badge": "Dos formas de ayudar",
+    "title": "Servicios expertos y",
+    "accent": "guías prácticas",
+    "text": "Elija lo que necesita hoy: ayuda directa de nuestro equipo o guías gratuitas para avanzar por su cuenta.",
+    "view": "Ver",
+    "items": [
+      {
+        "title": "Nuestros servicios",
+        "subtitle": "Hechos junto a usted",
+        "tag": "Equipos y empresas",
+        "text": "De la estrategia a la entrega, nuestro equipo trabaja junto al suyo hasta terminar el trabajo.",
+        "list": "Servicios populares",
+        "bullets": [
+          "Primera llamada gratis",
+          "Precios fijos",
+          "Un único contacto"
+        ],
+        "action": "Ver todos los servicios"
+      },
+      {
+        "title": "Guías y consejos",
+        "subtitle": "Aprenda a su ritmo",
+        "tag": "Recursos gratuitos",
+        "text": "Artículos breves y prácticos que responden a las preguntas que más escuchamos.",
+        "list": "Últimos artículos",
+        "bullets": [
+          "Consejos prácticos",
+          "Ejemplos reales",
+          "Actualizado con frecuencia"
+        ],
+        "action": "Leer el blog"
+      }
+    ]
+  },
+  "why": {
+    "badge": "Por qué elegirnos",
+    "title": "Por qué las empresas trabajan con nosotros",
+    "text": "Comunicación clara, precios honestos y un equipo comprometido con sus resultados.",
+    "features": [
+      {
+        "title": "Equipo con experiencia",
+        "text": "Años de trabajo práctico en muchos sectores."
+      },
+      {
+        "title": "Proceso claro",
+        "text": "Siempre sabe qué viene después y cuánto cuesta."
+      },
+      {
+        "title": "Respuesta rápida",
+        "text": "La mayoría de las preguntas se responden el mismo día hábil."
+      },
+      {
+        "title": "Soporte a largo plazo",
+        "text": "Seguimos a su lado mucho después del lanzamiento."
+      }
+    ],
+    "stats": [
+      {
+        "value": 12,
+        "suffix": "+",
+        "label": "Años",
+        "text": "De experiencia práctica."
+      },
+      {
+        "value": 850,
+        "suffix": "+",
+        "label": "Proyectos",
+        "text": "Entregados a clientes de todos los tamaños."
+      },
+      {
+        "value": 98,
+        "suffix": "%",
+        "label": "Satisfacción",
+        "text": "De los clientes nos recomendarían."
+      },
+      {
+        "value": 40,
+        "suffix": "+",
+        "label": "Socios",
+        "text": "Empresas con las que trabajamos cada año."
+      }
+    ]
+  },
+  "process": {
+    "badge": "Cómo funciona",
+    "title": "De la primera llamada al resultado final",
+    "text": "Un proceso sencillo y probado que mantiene cada proyecto en marcha.",
+    "kicker": "Consulta gratuita",
+    "center": "Hablemos de su proyecto",
+    "action": "Escríbanos",
+    "steps": [
+      {
+        "title": "Descubrimiento",
+        "text": "Escuchamos, preguntamos y entendemos sus objetivos."
+      },
+      {
+        "title": "Plan",
+        "text": "Recibe un plan claro con alcance, plazos y precio."
+      },
+      {
+        "title": "Ejecución",
+        "text": "Nuestro equipo hace el trabajo y le mantiene informado."
+      },
+      {
+        "title": "Soporte",
+        "text": "Medimos los resultados y seguimos mejorando juntos."
+      }
+    ]
+  },
+  "testimonials": {
+    "badge": "Opiniones de clientes",
+    "title": "Opiniones reales.",
+    "accent": "Resultados reales.",
+    "text": "Lo que dicen nuestros clientes de trabajar con nosotros.",
+    "see": "Ver reseñas en Google",
+    "source": "Reseña de Google",
+    "verified": "Verificada",
+    "prev": "Reseña anterior",
+    "next": "Reseña siguiente",
+    "items": [
+      {
+        "name": "Lucía García",
+        "role": "Directora de operaciones",
+        "project": "Consultoría",
+        "quote": "Entendieron nuestro problema en una reunión y nos dieron un plan que pudimos seguir de verdad."
+      },
+      {
+        "name": "Javier López",
+        "role": "Fundador",
+        "project": "Gestión de proyectos",
+        "quote": "A tiempo, dentro del presupuesto y siempre disponibles. Justo lo que necesitábamos."
+      },
+      {
+        "name": "Marta Sánchez",
+        "role": "Responsable de oficina",
+        "project": "Soporte",
+        "quote": "Amables, rápidos y fiables. Nuestro equipo se siente en buenas manos."
+      }
+    ]
+  },
+  "quote": {
+    "badge": "Presupuesto rápido",
+    "title": "Cuéntenos su proyecto",
+    "accent": "y reciba un presupuesto",
+    "text": "Comparta algunos detalles y le responderemos con un plan y un precio claros.",
+    "steps": [
+      {
+        "title": "Respuesta en un día",
+        "text": "Revisamos su solicitud y respondemos el mismo día hábil."
+      },
+      {
+        "title": "Precios fijos y claros",
+        "text": "Sin costes ocultos: ve el precio completo antes de empezar."
+      },
+      {
+        "title": "Sin compromiso",
+        "text": "La primera consulta siempre es gratuita."
+      }
+    ],
+    "hotline": "Línea directa"
+  },
+  "form": {
+    "eyebrow": "Presupuesto gratis",
+    "title": "Solicitar presupuesto",
+    "text": "Díganos qué necesita y le contactaremos en breve.",
+    "name": "Nombre completo",
+    "namePlaceholder": "Su nombre",
+    "phone": "Teléfono",
+    "company": "Empresa",
+    "companyPlaceholder": "Nombre de la empresa",
+    "service": "Servicio",
+    "choose": "Elija un servicio",
+    "details": "Detalles del proyecto",
+    "detailsPlaceholder": "Cuéntenos brevemente su proyecto...",
+    "consent": "Acepto que mis datos se usen para preparar un presupuesto.",
+    "send": "Enviar por WhatsApp",
+    "safe": "Sus datos están seguros",
+    "reply": "Respuesta media: el mismo día",
+    "sent": "Abriendo WhatsApp con su solicitud...",
+    "heading": "Nueva solicitud de presupuesto"
+  },
+  "blog": {
+    "badge": "Ideas",
+    "title": "Blog",
+    "intro": "Noticias, consejos e historias de nuestro equipo.",
+    "readMore": "Leer más",
+    "all": "Todos los artículos",
+    "related": "Artículos relacionados",
+    "summary": "Resumen",
+    "consultTitle": "¿Tiene alguna pregunta sobre este tema?",
+    "consultText": "Envíenos un mensaje y nuestro equipo le ayudará con gusto.",
+    "consultAction": "Pregúntenos"
+  },
+  "faq": {
+    "badge": "Preguntas frecuentes",
+    "title": "Preguntas frecuentes",
+    "text": "Respuestas rápidas a las preguntas más habituales.",
+    "items": [
+      {
+        "question": "¿Cómo empezamos?",
+        "answer": "Envíenos un mensaje o llámenos. Programamos una primera llamada gratuita para entender sus necesidades."
+      },
+      {
+        "question": "¿Cuánto cuesta un proyecto?",
+        "answer": "Depende del alcance. Tras la primera llamada recibe un precio fijo por escrito."
+      },
+      {
+        "question": "¿Cuánto tiempo lleva?",
+        "answer": "Los proyectos pequeños llevan unas semanas; los grandes se planifican en fases claras."
+      },
+      {
+        "question": "¿Ofrecen soporte después del proyecto?",
+        "answer": "Sí. Nuestros planes de soporte flexibles garantizan que nunca esté solo."
+      }
+    ],
+    "bannerTitle": "¿Tiene alguna pregunta?",
+    "bannerAccent": "Hable con nuestro equipo.",
+    "bannerText": "Envíenos un mensaje y le responderemos rápido."
+  },
+  "ctaBanner": {
+    "eyebrow": "Trabajemos juntos",
+    "title": "¿Listo para dar el siguiente paso?",
+    "text": "Cuéntenos sus objetivos y le mostraremos cómo podemos ayudar.",
+    "help": "¿Necesita ayuda?",
+    "call": "Llámenos"
+  },
+  "about": {
+    "eyebrow": "Empresa",
+    "title": "Sobre nosotros",
+    "intro": "Somos una empresa independiente que pone a las personas y la calidad en primer lugar.",
+    "kicker": "Nuestro enfoque",
+    "heading": "Convertimos problemas complejos en planes claros.",
+    "body": "Nuestro equipo reúne planificación, diseño e ingeniería bajo un mismo techo. Primero escuchamos y después creamos soluciones que se ajustan a sus objetivos y a su presupuesto.",
+    "principles": "Nuestros principios",
+    "principlesTitle": "Los mismos cuatro principios en cada proyecto.",
+    "band": "Tomemos juntos la decisión correcta."
+  },
+  "service": {
+    "scope": "Qué incluye",
+    "title": "Planifíquelo bien desde el principio.",
+    "body": "Cada proyecto empieza con una breve revisión de sus objetivos, plazos y presupuesto. Después acordamos un alcance claro, para que sepa exactamente qué obtiene.",
+    "checks": "Qué revisamos",
+    "checkItems": [
+      "Sus objetivos y cómo medimos el éxito",
+      "Herramientas, procesos y equipo actuales",
+      "Plazos, presupuesto y riesgos",
+      "Próximos pasos y responsables"
+    ],
+    "stepsTitle": "Cuatro pasos, sin sorpresas.",
+    "sideKicker": "Apoyo experto",
+    "sideTitle": "Encontremos el enfoque adecuado para usted.",
+    "sideText": "Comparta algunos detalles y le enviaremos un plan.",
+    "sideList": [
+      "Primera consulta gratuita",
+      "Alcance y precio por escrito",
+      "Un único contacto"
+    ],
+    "related": "Más servicios",
+    "relatedTitle": "Servicios relacionados.",
+    "formTitle": "Pida presupuesto:",
+    "formHeading": "Planifiquemos juntos su proyecto.",
+    "formText": "Aclaramos alcance, plazos y coste, y le enviamos un plan sencillo."
+  },
+  "contact": {
+    "eyebrow": "Contacto y presupuesto",
+    "title": "Contacto",
+    "intro": "¿Tiene una pregunta o un proyecto en mente? Escríbanos y le responderemos en un día hábil.",
+    "kicker": "Contacto",
+    "heading": "Envíenos un mensaje.",
+    "text": "Cuéntenos su proyecto y nuestro equipo se pondrá en contacto con usted.",
+    "office": "Nuestra oficina",
+    "phoneEmail": "Teléfono y correo",
+    "hours": "Horario",
+    "hoursValue": "Lun–Vie: 09:00–18:00",
+    "closed": "Sábado y domingo: cerrado",
+    "phone": "Teléfono",
+    "email": "Correo electrónico"
+  },
+  "footer": {
+    "tagline": "Planificamos, construimos y apoyamos proyectos que hacen avanzar a las empresas.",
+    "rights": "Todos los derechos reservados.",
+    "contact": "Contacto y oficina",
+    "trust": [
+      "Consulta gratuita",
+      "Precios fijos",
+      "Soporte a largo plazo"
+    ]
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "text": "La página que busca no existe o se ha movido.",
+    "home": "Volver al inicio"
+  }
+}

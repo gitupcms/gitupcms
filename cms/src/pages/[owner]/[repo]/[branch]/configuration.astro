@@ -1,0 +1,5 @@
+---
+// Configuration is a dialog now ("Configure site"); old links land on it.
+const { owner, repo, branch } = Astro.params;
+return Astro.redirect(`/${owner}/${repo}/${encodeURIComponent(branch!)}?configure=site`);
+---

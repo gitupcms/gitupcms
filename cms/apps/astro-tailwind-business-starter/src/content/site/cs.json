@@ -1,0 +1,352 @@
+{
+  "nav": {
+    "home": "Domů",
+    "company": "Společnost",
+    "about": "O nás",
+    "services": "Služby",
+    "blog": "Blog",
+    "contact": "Kontakt"
+  },
+  "cta": "Získat nabídku",
+  "topbar": "Plánování, realizace a podpora pro rostoucí firmy.",
+  "whatsapp": {
+    "message": "Dobrý den, rád bych se dozvěděl více o vašich službách.",
+    "online": "Online",
+    "help": "Potřebujete pomoc?",
+    "ask": "Zeptejte se na WhatsAppu"
+  },
+  "hero": {
+    "eyebrow": "Poradenství · Projekty · Podpora",
+    "title": "Pomáháme vaší firmě",
+    "accent": "růst s jistotou",
+    "text": "Malý tým s velkými zkušenostmi. Plánujeme, realizujeme a podporujeme projekty, které posouvají vaši firmu vpřed – včas a v rámci rozpočtu.",
+    "primary": "Nabídka zdarma",
+    "rating": "Stovky 5hvězdičkových recenzí na Googlu",
+    "panel": "Jak pracujeme",
+    "status": "Podle plánu"
+  },
+  "highlights": [
+    "První konzultace zdarma",
+    "Pevné, transparentní ceny",
+    "Podpora po spuštění"
+  ],
+  "metrics": [
+    {
+      "value": "12+",
+      "label": "Let zkušeností"
+    },
+    {
+      "value": "850+",
+      "label": "Dokončených projektů"
+    },
+    {
+      "value": "98%",
+      "label": "Spokojených klientů"
+    }
+  ],
+  "services": {
+    "badge": "Co děláme",
+    "title": "Služby, které vás",
+    "accent": "posunou dál",
+    "intro": "Vše, co potřebujete, od prvního nápadu po každodenní provoz.",
+    "more": "Více informací",
+    "all": "Všechny služby",
+    "help": "Nevíte, kde začít? Najdeme společně to pravé řešení.",
+    "details": "podrobnosti",
+    "count": "služby"
+  },
+  "pillars": {
+    "badge": "Dva způsoby, jak pomáháme",
+    "title": "Odborné služby a",
+    "accent": "praktické návody",
+    "text": "Vyberte si, co dnes potřebujete: konkrétní pomoc našeho týmu, nebo bezplatné návody pro samostatnou práci.",
+    "view": "Zobrazit",
+    "items": [
+      {
+        "title": "Naše služby",
+        "subtitle": "Realizované spolu s vámi",
+        "tag": "Týmy a firmy",
+        "text": "Od strategie po dodání pracuje náš tým bok po boku s vaším, dokud není práce hotová.",
+        "list": "Oblíbené služby",
+        "bullets": [
+          "První hovor zdarma",
+          "Pevné ceny",
+          "Jedna kontaktní osoba"
+        ],
+        "action": "Všechny služby"
+      },
+      {
+        "title": "Návody a postřehy",
+        "subtitle": "Učte se vlastním tempem",
+        "tag": "Bezplatné zdroje",
+        "text": "Krátké, praktické články, které odpovídají na nejčastější otázky.",
+        "list": "Nejnovější články",
+        "bullets": [
+          "Praktické tipy",
+          "Skutečné příklady",
+          "Pravidelně aktualizováno"
+        ],
+        "action": "Číst blog"
+      }
+    ]
+  },
+  "why": {
+    "badge": "Proč my",
+    "title": "Proč s námi firmy spolupracují",
+    "text": "Jasná komunikace, férové ceny a tým, kterému záleží na vašich výsledcích.",
+    "features": [
+      {
+        "title": "Zkušený tým",
+        "text": "Roky praxe v mnoha oborech."
+      },
+      {
+        "title": "Jasný postup",
+        "text": "Vždy víte, co bude následovat a kolik to stojí."
+      },
+      {
+        "title": "Rychlá odpověď",
+        "text": "Na většinu dotazů odpovídáme ještě týž pracovní den."
+      },
+      {
+        "title": "Dlouhodobá podpora",
+        "text": "Zůstáváme s vámi dlouho po spuštění."
+      }
+    ],
+    "stats": [
+      {
+        "value": 12,
+        "suffix": "+",
+        "label": "Let",
+        "text": "Praktických zkušeností."
+      },
+      {
+        "value": 850,
+        "suffix": "+",
+        "label": "Projektů",
+        "text": "Dodaných klientům všech velikostí."
+      },
+      {
+        "value": 98,
+        "suffix": "%",
+        "label": "Spokojenost",
+        "text": "Klientů by nás doporučilo."
+      },
+      {
+        "value": 40,
+        "suffix": "+",
+        "label": "Partnerů",
+        "text": "Firem, se kterými každoročně spolupracujeme."
+      }
+    ]
+  },
+  "process": {
+    "badge": "Jak to funguje",
+    "title": "Od prvního hovoru po konečný výsledek",
+    "text": "Jednoduchý, osvědčený postup, který udrží každý projekt na správné cestě.",
+    "kicker": "Konzultace zdarma",
+    "center": "Pojďme mluvit o vašem projektu",
+    "action": "Napište nám",
+    "steps": [
+      {
+        "title": "Analýza",
+        "text": "Nasloucháme, ptáme se a chápeme vaše cíle."
+      },
+      {
+        "title": "Plán",
+        "text": "Dostanete jasný plán s rozsahem, harmonogramem a cenou."
+      },
+      {
+        "title": "Realizace",
+        "text": "Náš tým odvede práci a průběžně vás informuje."
+      },
+      {
+        "title": "Podpora",
+        "text": "Měříme výsledky a společně se dál zlepšujeme."
+      }
+    ]
+  },
+  "testimonials": {
+    "badge": "Příběhy klientů",
+    "title": "Skutečná zpětná vazba.",
+    "accent": "Skutečné výsledky.",
+    "text": "Co říkají naši klienti o spolupráci s námi.",
+    "see": "Zobrazit recenze na Googlu",
+    "source": "Recenze Google",
+    "verified": "Ověřeno",
+    "prev": "Předchozí recenze",
+    "next": "Další recenze",
+    "items": [
+      {
+        "name": "Tereza Nováková",
+        "role": "Provozní manažerka",
+        "project": "Poradenství",
+        "quote": "Pochopili náš problém na jedné schůzce a dali nám plán, podle kterého jsme opravdu mohli postupovat."
+      },
+      {
+        "name": "Jan Svoboda",
+        "role": "Zakladatel",
+        "project": "Projektové řízení",
+        "quote": "Včas, v rozpočtu a vždy k zastižení. Přesně to, co jsme potřebovali."
+      },
+      {
+        "name": "Lucie Dvořáková",
+        "role": "Office manažerka",
+        "project": "Podpora",
+        "quote": "Přátelští, rychlí a spolehliví. Náš tým se cítí v dobrých rukou."
+      }
+    ]
+  },
+  "quote": {
+    "badge": "Rychlá nabídka",
+    "title": "Řekněte nám o svém projektu",
+    "accent": "a získejte nabídku",
+    "text": "Sdělte nám pár podrobností a odpovíme jasným plánem a cenou.",
+    "steps": [
+      {
+        "title": "Odpověď do jednoho dne",
+        "text": "Vaši poptávku projdeme a odpovíme týž pracovní den."
+      },
+      {
+        "title": "Jasné pevné ceny",
+        "text": "Žádné skryté náklady: celou cenu znáte ještě před začátkem."
+      },
+      {
+        "title": "Nezávazně",
+        "text": "První konzultace je vždy zdarma."
+      }
+    ],
+    "hotline": "Přímá linka"
+  },
+  "form": {
+    "eyebrow": "Nabídka zdarma",
+    "title": "Požádat o nabídku",
+    "text": "Řekněte nám, co potřebujete, a brzy se vám ozveme.",
+    "name": "Celé jméno",
+    "namePlaceholder": "Vaše jméno",
+    "phone": "Telefon",
+    "company": "Firma",
+    "companyPlaceholder": "Název firmy",
+    "service": "Služba",
+    "choose": "Vyberte službu",
+    "details": "Podrobnosti projektu",
+    "detailsPlaceholder": "Stručně popište svůj projekt...",
+    "consent": "Souhlasím s použitím mých údajů pro přípravu nabídky.",
+    "send": "Odeslat přes WhatsApp",
+    "safe": "Vaše údaje jsou v bezpečí",
+    "reply": "Průměrná odpověď: týž den",
+    "sent": "Otevírá se WhatsApp s vaší poptávkou...",
+    "heading": "Nová poptávka"
+  },
+  "blog": {
+    "badge": "Postřehy",
+    "title": "Blog",
+    "intro": "Novinky, tipy a příběhy našeho týmu.",
+    "readMore": "Číst dál",
+    "all": "Všechny články",
+    "related": "Související články",
+    "summary": "Shrnutí",
+    "consultTitle": "Máte k tématu otázku?",
+    "consultText": "Napište nám a náš tým vám rád pomůže.",
+    "consultAction": "Zeptejte se nás"
+  },
+  "faq": {
+    "badge": "FAQ",
+    "title": "Časté dotazy",
+    "text": "Rychlé odpovědi na nejčastější otázky.",
+    "items": [
+      {
+        "question": "Jak začneme?",
+        "answer": "Napište nám nebo zavolejte. Domluvíme si první konzultaci zdarma, abychom pochopili vaše potřeby."
+      },
+      {
+        "question": "Kolik projekt stojí?",
+        "answer": "Záleží na rozsahu. Po první konzultaci dostanete pevnou cenu písemně."
+      },
+      {
+        "question": "Jak dlouho to trvá?",
+        "answer": "Malé projekty trvají několik týdnů; větší plánujeme v jasných fázích."
+      },
+      {
+        "question": "Nabízíte podporu po projektu?",
+        "answer": "Ano. Flexibilní balíčky podpory zajistí, že nikdy nezůstanete sami."
+      }
+    ],
+    "bannerTitle": "Máte otázku?",
+    "bannerAccent": "Promluvte si s naším týmem.",
+    "bannerText": "Napište nám a rychle odpovíme."
+  },
+  "ctaBanner": {
+    "eyebrow": "Pojďme spolupracovat",
+    "title": "Připraveni na další krok?",
+    "text": "Řekněte nám o svých cílech a ukážeme vám, jak můžeme pomoci.",
+    "help": "Potřebujete pomoc?",
+    "call": "Zavolejte nám"
+  },
+  "about": {
+    "eyebrow": "Společnost",
+    "title": "O nás",
+    "intro": "Jsme nezávislá společnost, pro kterou jsou lidé a kvalita na prvním místě.",
+    "kicker": "Náš přístup",
+    "heading": "Ze složitých problémů děláme jasné plány.",
+    "body": "Náš tým spojuje plánování, design a inženýrství pod jednou střechou. Nejprve nasloucháme a pak stavíme řešení, která odpovídají vašim cílům a rozpočtu.",
+    "principles": "Naše zásady",
+    "principlesTitle": "Stejné čtyři zásady v každém projektu.",
+    "band": "Udělejme společně správné rozhodnutí."
+  },
+  "service": {
+    "scope": "Co je zahrnuto",
+    "title": "Naplánujte to správně od začátku.",
+    "body": "Každý projekt začíná krátkou revizí vašich cílů, harmonogramu a rozpočtu. Pak se dohodneme na jasném rozsahu, abyste přesně věděli, co dostanete.",
+    "checks": "Na co se díváme",
+    "checkItems": [
+      "Vaše cíle a jak měříme úspěch",
+      "Současné nástroje, procesy a tým",
+      "Harmonogram, rozpočet a rizika",
+      "Další kroky a kdo co dělá"
+    ],
+    "stepsTitle": "Čtyři kroky, žádná překvapení.",
+    "sideKicker": "Odborná podpora",
+    "sideTitle": "Najděme pro vás ten správný přístup.",
+    "sideText": "Sdělte nám pár podrobností a ozveme se s plánem.",
+    "sideList": [
+      "První konzultace zdarma",
+      "Rozsah a cena písemně",
+      "Jedna kontaktní osoba"
+    ],
+    "related": "Další služby",
+    "relatedTitle": "Související služby.",
+    "formTitle": "Získejte nabídku:",
+    "formHeading": "Naplánujme váš projekt společně.",
+    "formText": "Ujasníme rozsah, harmonogram a náklady a pošleme vám jednoduchý plán."
+  },
+  "contact": {
+    "eyebrow": "Kontakt a nabídka",
+    "title": "Kontakt",
+    "intro": "Máte otázku nebo projekt? Napište nám a odpovíme do jednoho pracovního dne.",
+    "kicker": "Kontakt",
+    "heading": "Pošlete nám zprávu.",
+    "text": "Řekněte nám o svém projektu a náš tým se vám ozve.",
+    "office": "Naše kancelář",
+    "phoneEmail": "Telefon a e-mail",
+    "hours": "Otevírací doba",
+    "hoursValue": "Po–pá: 09:00–18:00",
+    "closed": "Sobota a neděle: zavřeno",
+    "phone": "Telefon",
+    "email": "E-mail"
+  },
+  "footer": {
+    "tagline": "Plánujeme, stavíme a podporujeme projekty, které posouvají firmy vpřed.",
+    "rights": "Všechna práva vyhrazena.",
+    "contact": "Kontakt a kancelář",
+    "trust": [
+      "Konzultace zdarma",
+      "Pevné ceny",
+      "Dlouhodobá podpora"
+    ]
+  },
+  "notFound": {
+    "title": "Stránka nenalezena",
+    "text": "Stránka, kterou hledáte, neexistuje nebo byla přesunuta.",
+    "home": "Zpět na úvod"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "header": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Azienda",
+      "href": "/about/",
+      "children": [
+        {
+          "label": "Chi siamo",
+          "href": "/about/"
+        },
+        {
+          "label": "Contatti",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "label": "Servizi",
+      "href": "/services/",
+      "type": "services"
+    },
+    {
+      "label": "Blog",
+      "href": "/blog/"
+    },
+    {
+      "label": "Contatti",
+      "href": "/contact/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Chi siamo",
+      "href": "/about/"
+    },
+    {
+      "label": "Servizi",
+      "href": "/services/"
+    },
+    {
+      "label": "Blog",
+      "href": "/blog/"
+    },
+    {
+      "label": "Contatti",
+      "href": "/contact/"
+    }
+  ]
+}

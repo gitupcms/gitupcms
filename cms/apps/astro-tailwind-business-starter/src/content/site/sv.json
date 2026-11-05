@@ -1,0 +1,352 @@
+{
+  "nav": {
+    "home": "Hem",
+    "company": "Företaget",
+    "about": "Om oss",
+    "services": "Tjänster",
+    "blog": "Blogg",
+    "contact": "Kontakt"
+  },
+  "cta": "Begär offert",
+  "topbar": "Planering, genomförande och support för växande företag.",
+  "whatsapp": {
+    "message": "Hej, jag vill veta mer om era tjänster.",
+    "online": "Online",
+    "help": "Behöver du hjälp?",
+    "ask": "Fråga på WhatsApp"
+  },
+  "hero": {
+    "eyebrow": "Rådgivning · Projekt · Support",
+    "title": "Vi hjälper ditt företag",
+    "accent": "att växa med trygghet",
+    "text": "Ett litet team med stor erfarenhet. Vi planerar, genomför och stöttar projekten som tar ditt företag framåt – i tid och inom budget.",
+    "primary": "Gratis offert",
+    "rating": "Hundratals 5-stjärniga omdömen på Google",
+    "panel": "Så arbetar vi",
+    "status": "Enligt plan"
+  },
+  "highlights": [
+    "Kostnadsfritt första samtal",
+    "Fasta, tydliga priser",
+    "Support efter lansering"
+  ],
+  "metrics": [
+    {
+      "value": "12+",
+      "label": "Års erfarenhet"
+    },
+    {
+      "value": "850+",
+      "label": "Levererade projekt"
+    },
+    {
+      "value": "98%",
+      "label": "Nöjda kunder"
+    }
+  ],
+  "services": {
+    "badge": "Vad vi gör",
+    "title": "Tjänster som",
+    "accent": "tar dig framåt",
+    "intro": "Allt du behöver, från första idén till vardagen.",
+    "more": "Läs mer",
+    "all": "Alla tjänster",
+    "help": "Osäker på var du ska börja? Vi hittar rätt lösning tillsammans.",
+    "details": "detaljer",
+    "count": "tjänster"
+  },
+  "pillars": {
+    "badge": "Två sätt att hjälpa",
+    "title": "Experttjänster och",
+    "accent": "praktiska guider",
+    "text": "Välj det du behöver i dag: konkret hjälp från vårt team eller kostnadsfria guider att använda på egen hand.",
+    "view": "Visa",
+    "items": [
+      {
+        "title": "Våra tjänster",
+        "subtitle": "Görs tillsammans med dig",
+        "tag": "Team & företag",
+        "text": "Från strategi till leverans arbetar vårt team sida vid sida med ditt tills jobbet är klart.",
+        "list": "Populära tjänster",
+        "bullets": [
+          "Gratis första samtal",
+          "Fasta priser",
+          "En kontaktperson"
+        ],
+        "action": "Alla tjänster"
+      },
+      {
+        "title": "Guider & insikter",
+        "subtitle": "Lär dig i egen takt",
+        "tag": "Gratis resurser",
+        "text": "Korta, praktiska artiklar som besvarar de frågor vi oftast får.",
+        "list": "Senaste artiklarna",
+        "bullets": [
+          "Praktiska tips",
+          "Verkliga exempel",
+          "Uppdateras regelbundet"
+        ],
+        "action": "Läs bloggen"
+      }
+    ]
+  },
+  "why": {
+    "badge": "Varför välja oss",
+    "title": "Varför företag arbetar med oss",
+    "text": "Tydlig kommunikation, ärliga priser och ett team som bryr sig om dina resultat.",
+    "features": [
+      {
+        "title": "Erfaret team",
+        "text": "Många års praktiskt arbete i flera branscher."
+      },
+      {
+        "title": "Tydlig process",
+        "text": "Du vet alltid vad som händer härnäst och vad det kostar."
+      },
+      {
+        "title": "Snabbt svar",
+        "text": "De flesta frågor besvaras samma arbetsdag."
+      },
+      {
+        "title": "Långsiktig support",
+        "text": "Vi finns kvar långt efter lanseringen."
+      }
+    ],
+    "stats": [
+      {
+        "value": 12,
+        "suffix": "+",
+        "label": "År",
+        "text": "Av praktisk erfarenhet."
+      },
+      {
+        "value": 850,
+        "suffix": "+",
+        "label": "Projekt",
+        "text": "Levererade till kunder av alla storlekar."
+      },
+      {
+        "value": 98,
+        "suffix": "%",
+        "label": "Nöjdhet",
+        "text": "Av kunderna rekommenderar oss."
+      },
+      {
+        "value": 40,
+        "suffix": "+",
+        "label": "Partner",
+        "text": "Företag vi samarbetar med varje år."
+      }
+    ]
+  },
+  "process": {
+    "badge": "Så fungerar det",
+    "title": "Från första samtalet till slutresultatet",
+    "text": "En enkel, beprövad process som håller varje projekt på rätt spår.",
+    "kicker": "Gratis rådgivning",
+    "center": "Låt oss prata om ditt projekt",
+    "action": "Skriv till oss",
+    "steps": [
+      {
+        "title": "Kartläggning",
+        "text": "Vi lyssnar, ställer frågor och förstår dina mål."
+      },
+      {
+        "title": "Plan",
+        "text": "Du får en tydlig plan med omfattning, tidsplan och pris."
+      },
+      {
+        "title": "Genomförande",
+        "text": "Vårt team gör jobbet och håller dig uppdaterad."
+      },
+      {
+        "title": "Support",
+        "text": "Vi mäter resultaten och fortsätter förbättra tillsammans."
+      }
+    ]
+  },
+  "testimonials": {
+    "badge": "Kundberättelser",
+    "title": "Verklig feedback.",
+    "accent": "Verkliga resultat.",
+    "text": "Vad våra kunder säger om att arbeta med oss.",
+    "see": "Se omdömen på Google",
+    "source": "Google-omdöme",
+    "verified": "Verifierad",
+    "prev": "Föregående omdöme",
+    "next": "Nästa omdöme",
+    "items": [
+      {
+        "name": "Emma Lindqvist",
+        "role": "Driftchef",
+        "project": "Rådgivning",
+        "quote": "De förstod vårt problem på ett möte och gav oss en plan vi faktiskt kunde följa."
+      },
+      {
+        "name": "Johan Andersson",
+        "role": "Grundare",
+        "project": "Projektledning",
+        "quote": "I tid, inom budget och alltid nåbara. Precis vad vi behövde."
+      },
+      {
+        "name": "Sara Nilsson",
+        "role": "Kontorschef",
+        "project": "Support",
+        "quote": "Vänliga, snabba och pålitliga. Vårt team känner sig i trygga händer."
+      }
+    ]
+  },
+  "quote": {
+    "badge": "Snabb offert",
+    "title": "Berätta om ditt projekt",
+    "accent": "och få en offert",
+    "text": "Dela några detaljer så svarar vi med en tydlig plan och ett pris.",
+    "steps": [
+      {
+        "title": "Svar inom en dag",
+        "text": "Vi går igenom din förfrågan och svarar samma arbetsdag."
+      },
+      {
+        "title": "Tydliga fasta priser",
+        "text": "Inga dolda kostnader: du ser hela priset innan vi börjar."
+      },
+      {
+        "title": "Utan förpliktelse",
+        "text": "Det första samtalet är alltid kostnadsfritt."
+      }
+    ],
+    "hotline": "Direktnummer"
+  },
+  "form": {
+    "eyebrow": "Gratis offert",
+    "title": "Begär offert",
+    "text": "Berätta vad du behöver så hör vi av oss inom kort.",
+    "name": "Fullständigt namn",
+    "namePlaceholder": "Ditt namn",
+    "phone": "Telefon",
+    "company": "Företag",
+    "companyPlaceholder": "Företagsnamn",
+    "service": "Tjänst",
+    "choose": "Välj en tjänst",
+    "details": "Projektdetaljer",
+    "detailsPlaceholder": "Beskriv ditt projekt kort...",
+    "consent": "Jag godkänner att mina uppgifter används för att ta fram en offert.",
+    "send": "Skicka via WhatsApp",
+    "safe": "Dina uppgifter är säkra",
+    "reply": "Genomsnittligt svar: samma dag",
+    "sent": "Öppnar WhatsApp med din förfrågan...",
+    "heading": "Ny offertförfrågan"
+  },
+  "blog": {
+    "badge": "Insikter",
+    "title": "Blogg",
+    "intro": "Nyheter, tips och berättelser från vårt team.",
+    "readMore": "Läs mer",
+    "all": "Alla artiklar",
+    "related": "Relaterade artiklar",
+    "summary": "Sammanfattning",
+    "consultTitle": "Har du en fråga om ämnet?",
+    "consultText": "Skicka ett meddelande så hjälper vårt team dig gärna.",
+    "consultAction": "Fråga oss"
+  },
+  "faq": {
+    "badge": "Vanliga frågor",
+    "title": "Vanliga frågor",
+    "text": "Snabba svar på de frågor vi oftast får.",
+    "items": [
+      {
+        "question": "Hur kommer vi igång?",
+        "answer": "Skicka ett meddelande eller ring oss. Vi bokar ett kostnadsfritt första samtal för att förstå dina behov."
+      },
+      {
+        "question": "Vad kostar ett projekt?",
+        "answer": "Det beror på omfattningen. Efter första samtalet får du ett fast pris skriftligt."
+      },
+      {
+        "question": "Hur lång tid tar det?",
+        "answer": "Små projekt tar några veckor; större planeras i tydliga faser."
+      },
+      {
+        "question": "Erbjuder ni support efter projektet?",
+        "answer": "Ja. Flexibla supportavtal gör att du aldrig står ensam."
+      }
+    ],
+    "bannerTitle": "Har du en fråga?",
+    "bannerAccent": "Prata med vårt team.",
+    "bannerText": "Skicka ett meddelande så svarar vi snabbt."
+  },
+  "ctaBanner": {
+    "eyebrow": "Låt oss arbeta tillsammans",
+    "title": "Redo för nästa steg?",
+    "text": "Berätta om dina mål så visar vi hur vi kan hjälpa till.",
+    "help": "Behöver du hjälp?",
+    "call": "Ring oss"
+  },
+  "about": {
+    "eyebrow": "Företaget",
+    "title": "Om oss",
+    "intro": "Vi är ett oberoende företag som sätter människor och kvalitet först.",
+    "kicker": "Vårt arbetssätt",
+    "heading": "Vi gör komplexa problem till tydliga planer.",
+    "body": "Vårt team samlar planering, design och teknik under ett tak. Vi lyssnar först och bygger sedan lösningar som passar dina mål och din budget.",
+    "principles": "Våra principer",
+    "principlesTitle": "Samma fyra principer i varje projekt.",
+    "band": "Låt oss fatta rätt beslut tillsammans."
+  },
+  "service": {
+    "scope": "Vad som ingår",
+    "title": "Planera rätt från början.",
+    "body": "Varje projekt börjar med en kort genomgång av dina mål, din tidsplan och budget. Sedan kommer vi överens om en tydlig omfattning, så att du vet exakt vad du får.",
+    "checks": "Vad vi tittar på",
+    "checkItems": [
+      "Dina mål och hur vi mäter framgång",
+      "Nuvarande verktyg, processer och team",
+      "Tidsplan, budget och risker",
+      "Nästa steg och vem som gör vad"
+    ],
+    "stepsTitle": "Fyra steg, inga överraskningar.",
+    "sideKicker": "Expertstöd",
+    "sideTitle": "Låt oss hitta rätt upplägg för dig.",
+    "sideText": "Dela några detaljer så återkommer vi med en plan.",
+    "sideList": [
+      "Kostnadsfritt första samtal",
+      "Skriftlig omfattning och pris",
+      "En kontaktperson"
+    ],
+    "related": "Fler tjänster",
+    "relatedTitle": "Relaterade tjänster.",
+    "formTitle": "Få en offert:",
+    "formHeading": "Låt oss planera ditt projekt tillsammans.",
+    "formText": "Vi klargör omfattning, tidsplan och kostnad och skickar dig en enkel plan."
+  },
+  "contact": {
+    "eyebrow": "Kontakt & offert",
+    "title": "Kontakt",
+    "intro": "Har du en fråga eller ett projekt i tankarna? Skriv till oss så svarar vi inom en arbetsdag.",
+    "kicker": "Kontakt",
+    "heading": "Skicka ett meddelande.",
+    "text": "Berätta om ditt projekt så hör vårt team av sig.",
+    "office": "Vårt kontor",
+    "phoneEmail": "Telefon & e-post",
+    "hours": "Öppettider",
+    "hoursValue": "Mån–fre: 09:00–18:00",
+    "closed": "Lördag & söndag: stängt",
+    "phone": "Telefon",
+    "email": "E-post"
+  },
+  "footer": {
+    "tagline": "Vi planerar, bygger och stöttar projekt som tar företag framåt.",
+    "rights": "Alla rättigheter förbehållna.",
+    "contact": "Kontakt & kontor",
+    "trust": [
+      "Gratis rådgivning",
+      "Fasta priser",
+      "Långsiktig support"
+    ]
+  },
+  "notFound": {
+    "title": "Sidan hittades inte",
+    "text": "Sidan du letar efter finns inte eller har flyttats.",
+    "home": "Tillbaka till startsidan"
+  }
+}

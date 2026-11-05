@@ -1,0 +1,29 @@
+---
+import Repo from "@/layouts/Repo.astro";
+import VisualEditor from "@/components/visual/VisualEditor";
+import { aiEnabled } from "@/lib/ai";
+import { hasLocaleSiblings } from "@/lib/i18nkit";
+import { devPreviewEnabled } from "@/lib/devserver";
+import { loadSitePage, pickerLibraries } from "@/lib/site";
+import { previewUrl, routes } from "@/lib/visual";
+
+const site = await loadSitePage(Astro);
+if (site instanceof Response) return site;
+const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
+---
+
+<Repo site={site} title="AI Editor" crumbs={[{ label: "AI Editor" }]}>
+  <VisualEditor
+    client:only="react"
+    api={`/api${base}`}
+    previewUrl={await previewUrl(site)}
+    localPreview={devPreviewEnabled()}
+    routes={routes(site)}
+    files={site.tree.entries.filter((e) => e.type === "blob").map((e) => e.path)}
+    canEdit={site.canEdit}
+    canAdmin={site.canAdmin}
+    ai={aiEnabled() && site.canEdit}
+    libraries={pickerLibraries(site).filter((l) => l.kind === "repo")}
+    translatable={aiEnabled() && site.canEdit && hasLocaleSiblings(site.tree.entries.map((e) => e.path))}
+  />
+</Repo>

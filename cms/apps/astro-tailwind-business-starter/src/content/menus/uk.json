@@ -1,0 +1,57 @@
+{
+  "header": [
+    {
+      "label": "Головна",
+      "href": "/"
+    },
+    {
+      "label": "Компанія",
+      "href": "/about/",
+      "children": [
+        {
+          "label": "Про нас",
+          "href": "/about/"
+        },
+        {
+          "label": "Контакти",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "label": "Послуги",
+      "href": "/services/",
+      "type": "services"
+    },
+    {
+      "label": "Блог",
+      "href": "/blog/"
+    },
+    {
+      "label": "Контакти",
+      "href": "/contact/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Головна",
+      "href": "/"
+    },
+    {
+      "label": "Про нас",
+      "href": "/about/"
+    },
+    {
+      "label": "Послуги",
+      "href": "/services/"
+    },
+    {
+      "label": "Блог",
+      "href": "/blog/"
+    },
+    {
+      "label": "Контакти",
+      "href": "/contact/"
+    }
+  ]
+}

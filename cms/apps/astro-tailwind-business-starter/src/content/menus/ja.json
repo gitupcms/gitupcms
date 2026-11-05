@@ -1,0 +1,57 @@
+{
+  "header": [
+    {
+      "label": "ホーム",
+      "href": "/"
+    },
+    {
+      "label": "会社情報",
+      "href": "/about/",
+      "children": [
+        {
+          "label": "私たちについて",
+          "href": "/about/"
+        },
+        {
+          "label": "お問い合わせ",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "label": "サービス",
+      "href": "/services/",
+      "type": "services"
+    },
+    {
+      "label": "ブログ",
+      "href": "/blog/"
+    },
+    {
+      "label": "お問い合わせ",
+      "href": "/contact/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "ホーム",
+      "href": "/"
+    },
+    {
+      "label": "私たちについて",
+      "href": "/about/"
+    },
+    {
+      "label": "サービス",
+      "href": "/services/"
+    },
+    {
+      "label": "ブログ",
+      "href": "/blog/"
+    },
+    {
+      "label": "お問い合わせ",
+      "href": "/contact/"
+    }
+  ]
+}

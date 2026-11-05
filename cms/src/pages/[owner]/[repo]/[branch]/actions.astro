@@ -1,0 +1,67 @@
+---
+import Repo from "@/layouts/Repo.astro";
+import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { loadSitePage } from "@/lib/site";
+import { timeAgo } from "@/lib/time";
+
+const site = await loadSitePage(Astro);
+if (site instanceof Response) return site;
+if (!site.canAdmin) return new Response("Only people with push access to this repository can see its actions.", { status: 403 });
+let runs: Awaited<ReturnType<typeof site.octokit.actions.listWorkflowRunsForRepo>>["data"]["workflow_runs"] = [];
+let error: string | null = null;
+try {
+  runs = (await site.octokit.actions.listWorkflowRunsForRepo({ owner: site.owner, repo: site.repo, branch: site.branch, per_page: 30 })).data.workflow_runs;
+} catch (e: any) {
+  error = e.message;
+}
+const state = (run: (typeof runs)[number]) => {
+  if (run.status !== "completed") return { label: run.status?.replace("_", " ") ?? "queued", variant: "secondary" as const };
+  if (run.conclusion === "success") return { label: "success", variant: "default" as const };
+  if (run.conclusion === "failure" || run.conclusion === "timed_out") return { label: run.conclusion.replace("_", " "), variant: "destructive" as const };
+  return { label: run.conclusion ?? "done", variant: "outline" as const };
+};
+---
+
+<Repo site={site} title="Actions" crumbs={[{ label: "Actions" }]}>
+  <div class="mx-auto flex max-w-4xl flex-col gap-4">
+    <div>
+      <h1 class="text-lg font-medium tracking-tight">Actions</h1>
+      <p class="text-muted-foreground text-sm">Recent GitHub Actions runs on <code>{site.branch}</code>, for example the build and deploy started by a save.</p>
+    </div>
+    {error && <Alert variant="destructive"><AlertTitle>Could not load runs</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
+    <div class="rounded-lg border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Run</TableHead>
+            <TableHead class="w-28">Status</TableHead>
+            <TableHead class="hidden w-32 md:table-cell">Started</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {
+            runs.map((run) => (
+              <TableRow>
+                <TableCell class="max-w-0">
+                  <a href={run.html_url} target="_blank" rel="noreferrer" class="block truncate font-medium hover:underline">{run.display_title}</a>
+                  <span class="text-muted-foreground block truncate text-xs">{run.name} · #{run.run_number} · {run.event} · {run.actor?.login}</span>
+                </TableCell>
+                <TableCell><Badge variant={state(run).variant} class="capitalize">{state(run).label}</Badge></TableCell>
+                <TableCell class="text-muted-foreground hidden md:table-cell">{timeAgo(run.run_started_at ?? run.created_at)}</TableCell>
+              </TableRow>
+            ))
+          }
+          {
+            !error && runs.length === 0 && (
+              <TableRow>
+                <TableCell colspan="3" class="text-muted-foreground py-8 text-center">No workflow runs on this branch.</TableCell>
+              </TableRow>
+            )
+          }
+        </TableBody>
+      </Table>
+    </div>
+  </div>
+</Repo>

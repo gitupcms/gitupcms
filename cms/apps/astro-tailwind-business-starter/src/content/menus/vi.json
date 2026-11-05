@@ -1,0 +1,57 @@
+{
+  "header": [
+    {
+      "label": "Trang chủ",
+      "href": "/"
+    },
+    {
+      "label": "Công ty",
+      "href": "/about/",
+      "children": [
+        {
+          "label": "Về chúng tôi",
+          "href": "/about/"
+        },
+        {
+          "label": "Liên hệ",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "label": "Dịch vụ",
+      "href": "/services/",
+      "type": "services"
+    },
+    {
+      "label": "Blog",
+      "href": "/blog/"
+    },
+    {
+      "label": "Liên hệ",
+      "href": "/contact/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Trang chủ",
+      "href": "/"
+    },
+    {
+      "label": "Về chúng tôi",
+      "href": "/about/"
+    },
+    {
+      "label": "Dịch vụ",
+      "href": "/services/"
+    },
+    {
+      "label": "Blog",
+      "href": "/blog/"
+    },
+    {
+      "label": "Liên hệ",
+      "href": "/contact/"
+    }
+  ]
+}

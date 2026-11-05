@@ -1,0 +1,352 @@
+{
+  "nav": {
+    "home": "Hjem",
+    "company": "Selskapet",
+    "about": "Om oss",
+    "services": "Tjenester",
+    "blog": "Blogg",
+    "contact": "Kontakt"
+  },
+  "cta": "Be om tilbud",
+  "topbar": "Planlegging, gjennomføring og støtte for bedrifter i vekst.",
+  "whatsapp": {
+    "message": "Hei, jeg vil gjerne vite mer om tjenestene deres.",
+    "online": "Pålogget",
+    "help": "Trenger du hjelp?",
+    "ask": "Spør på WhatsApp"
+  },
+  "hero": {
+    "eyebrow": "Rådgivning · Prosjekter · Støtte",
+    "title": "Vi hjelper bedriften din",
+    "accent": "å vokse trygt",
+    "text": "Et lite team med stor erfaring. Vi planlegger, leverer og støtter prosjektene som tar bedriften din videre – i tide og innenfor budsjett.",
+    "primary": "Gratis tilbud",
+    "rating": "Hundrevis av 5-stjerners anmeldelser på Google",
+    "panel": "Slik jobber vi",
+    "status": "I rute"
+  },
+  "highlights": [
+    "Gratis første samtale",
+    "Faste, åpne priser",
+    "Støtte etter lansering"
+  ],
+  "metrics": [
+    {
+      "value": "12+",
+      "label": "Års erfaring"
+    },
+    {
+      "value": "850+",
+      "label": "Leverte prosjekter"
+    },
+    {
+      "value": "98%",
+      "label": "Fornøyde kunder"
+    }
+  ],
+  "services": {
+    "badge": "Hva vi gjør",
+    "title": "Tjenester som",
+    "accent": "tar deg videre",
+    "intro": "Alt du trenger, fra den første ideen til hverdagen.",
+    "more": "Les mer",
+    "all": "Se alle tjenester",
+    "help": "Usikker på hvor du skal begynne? Vi finner riktig løsning sammen.",
+    "details": "detaljer",
+    "count": "tjenester"
+  },
+  "pillars": {
+    "badge": "To måter vi hjelper på",
+    "title": "Eksperttjenester og",
+    "accent": "praktiske guider",
+    "text": "Velg det du trenger i dag: konkret hjelp fra teamet vårt eller gratis guider du kan bruke selv.",
+    "view": "Se",
+    "items": [
+      {
+        "title": "Våre tjenester",
+        "subtitle": "Gjort sammen med deg",
+        "tag": "Team og bedrifter",
+        "text": "Fra strategi til levering jobber teamet vårt side om side med ditt til jobben er gjort.",
+        "list": "Populære tjenester",
+        "bullets": [
+          "Gratis første samtale",
+          "Faste priser",
+          "Én kontaktperson"
+        ],
+        "action": "Se alle tjenester"
+      },
+      {
+        "title": "Guider og innsikt",
+        "subtitle": "Lær i ditt eget tempo",
+        "tag": "Gratis ressurser",
+        "text": "Korte, praktiske artikler som svarer på spørsmålene vi oftest får.",
+        "list": "Nyeste artikler",
+        "bullets": [
+          "Praktiske tips",
+          "Ekte eksempler",
+          "Oppdateres jevnlig"
+        ],
+        "action": "Les bloggen"
+      }
+    ]
+  },
+  "why": {
+    "badge": "Hvorfor velge oss",
+    "title": "Hvorfor bedrifter jobber med oss",
+    "text": "Tydelig kommunikasjon, ærlige priser og et team som bryr seg om resultatene dine.",
+    "features": [
+      {
+        "title": "Erfarent team",
+        "text": "Mange års praktisk arbeid i mange bransjer."
+      },
+      {
+        "title": "Tydelig prosess",
+        "text": "Du vet alltid hva som skjer videre og hva det koster."
+      },
+      {
+        "title": "Rask respons",
+        "text": "De fleste spørsmål besvares samme arbeidsdag."
+      },
+      {
+        "title": "Langsiktig støtte",
+        "text": "Vi er med deg lenge etter lanseringen."
+      }
+    ],
+    "stats": [
+      {
+        "value": 12,
+        "suffix": "+",
+        "label": "År",
+        "text": "Med praktisk erfaring."
+      },
+      {
+        "value": 850,
+        "suffix": "+",
+        "label": "Prosjekter",
+        "text": "Levert til kunder av alle størrelser."
+      },
+      {
+        "value": 98,
+        "suffix": "%",
+        "label": "Tilfredshet",
+        "text": "Av kundene vil anbefale oss."
+      },
+      {
+        "value": 40,
+        "suffix": "+",
+        "label": "Partnere",
+        "text": "Bedrifter vi samarbeider med hvert år."
+      }
+    ]
+  },
+  "process": {
+    "badge": "Slik fungerer det",
+    "title": "Fra første samtale til ferdig resultat",
+    "text": "En enkel, velprøvd prosess som holder hvert prosjekt på sporet.",
+    "kicker": "Gratis rådgivning",
+    "center": "La oss snakke om prosjektet ditt",
+    "action": "Send oss en melding",
+    "steps": [
+      {
+        "title": "Kartlegging",
+        "text": "Vi lytter, stiller spørsmål og forstår målene dine."
+      },
+      {
+        "title": "Plan",
+        "text": "Du får en tydelig plan med omfang, tidsplan og pris."
+      },
+      {
+        "title": "Gjennomføring",
+        "text": "Teamet vårt gjør jobben og holder deg oppdatert."
+      },
+      {
+        "title": "Støtte",
+        "text": "Vi måler resultatene og fortsetter å forbedre sammen."
+      }
+    ]
+  },
+  "testimonials": {
+    "badge": "Kundehistorier",
+    "title": "Ekte tilbakemeldinger.",
+    "accent": "Ekte resultater.",
+    "text": "Hva kundene våre sier om samarbeidet.",
+    "see": "Se anmeldelser på Google",
+    "source": "Google-anmeldelse",
+    "verified": "Bekreftet",
+    "prev": "Forrige anmeldelse",
+    "next": "Neste anmeldelse",
+    "items": [
+      {
+        "name": "Ingrid Hansen",
+        "role": "Driftsleder",
+        "project": "Rådgivning",
+        "quote": "De forsto problemet vårt på ett møte og ga oss en plan vi faktisk kunne følge."
+      },
+      {
+        "name": "Lars Johansen",
+        "role": "Gründer",
+        "project": "Prosjektledelse",
+        "quote": "I tide, innenfor budsjett og alltid tilgjengelige. Akkurat det vi trengte."
+      },
+      {
+        "name": "Nora Olsen",
+        "role": "Kontorleder",
+        "project": "Støtte",
+        "quote": "Vennlige, raske og pålitelige. Teamet vårt føler seg i gode hender."
+      }
+    ]
+  },
+  "quote": {
+    "badge": "Raskt tilbud",
+    "title": "Fortell oss om prosjektet ditt",
+    "accent": "og få et tilbud",
+    "text": "Del noen detaljer, så svarer vi med en tydelig plan og pris.",
+    "steps": [
+      {
+        "title": "Svar innen én dag",
+        "text": "Vi går gjennom forespørselen og svarer samme arbeidsdag."
+      },
+      {
+        "title": "Tydelige faste priser",
+        "text": "Ingen skjulte kostnader: du ser hele prisen før vi starter."
+      },
+      {
+        "title": "Uforpliktende",
+        "text": "Den første samtalen er alltid gratis."
+      }
+    ],
+    "hotline": "Direktelinje"
+  },
+  "form": {
+    "eyebrow": "Gratis tilbud",
+    "title": "Be om tilbud",
+    "text": "Fortell oss hva du trenger, så tar vi kontakt snart.",
+    "name": "Fullt navn",
+    "namePlaceholder": "Navnet ditt",
+    "phone": "Telefon",
+    "company": "Bedrift",
+    "companyPlaceholder": "Bedriftens navn",
+    "service": "Tjeneste",
+    "choose": "Velg en tjeneste",
+    "details": "Prosjektdetaljer",
+    "detailsPlaceholder": "Beskriv prosjektet ditt kort...",
+    "consent": "Jeg godtar at opplysningene mine brukes til å lage et tilbud.",
+    "send": "Send via WhatsApp",
+    "safe": "Dataene dine er trygge",
+    "reply": "Gjennomsnittlig svar: samme dag",
+    "sent": "Åpner WhatsApp med forespørselen din...",
+    "heading": "Ny tilbudsforespørsel"
+  },
+  "blog": {
+    "badge": "Innsikt",
+    "title": "Blogg",
+    "intro": "Nyheter, tips og historier fra teamet vårt.",
+    "readMore": "Les mer",
+    "all": "Alle artikler",
+    "related": "Relaterte artikler",
+    "summary": "Sammendrag",
+    "consultTitle": "Har du et spørsmål om temaet?",
+    "consultText": "Send oss en melding, så hjelper teamet vårt deg gjerne.",
+    "consultAction": "Spør oss"
+  },
+  "faq": {
+    "badge": "FAQ",
+    "title": "Ofte stilte spørsmål",
+    "text": "Raske svar på spørsmålene vi oftest får.",
+    "items": [
+      {
+        "question": "Hvordan kommer vi i gang?",
+        "answer": "Send oss en melding eller ring. Vi avtaler en gratis første samtale for å forstå behovene dine."
+      },
+      {
+        "question": "Hva koster et prosjekt?",
+        "answer": "Det avhenger av omfanget. Etter første samtale får du en fast pris skriftlig."
+      },
+      {
+        "question": "Hvor lang tid tar det?",
+        "answer": "Små prosjekter tar noen uker; større planlegges i tydelige faser."
+      },
+      {
+        "question": "Tilbyr dere støtte etter prosjektet?",
+        "answer": "Ja. Fleksible støtteavtaler sørger for at du aldri står alene."
+      }
+    ],
+    "bannerTitle": "Har du et spørsmål?",
+    "bannerAccent": "Snakk med teamet vårt.",
+    "bannerText": "Send oss en melding, så svarer vi raskt."
+  },
+  "ctaBanner": {
+    "eyebrow": "La oss jobbe sammen",
+    "title": "Klar for neste steg?",
+    "text": "Fortell oss om målene dine, så viser vi hvordan vi kan hjelpe.",
+    "help": "Trenger du hjelp?",
+    "call": "Ring oss"
+  },
+  "about": {
+    "eyebrow": "Selskapet",
+    "title": "Om oss",
+    "intro": "Vi er et uavhengig selskap som setter mennesker og kvalitet først.",
+    "kicker": "Vår tilnærming",
+    "heading": "Vi gjør komplekse problemer til tydelige planer.",
+    "body": "Teamet vårt samler planlegging, design og teknikk under ett tak. Vi lytter først og bygger deretter løsninger som passer målene og budsjettet ditt.",
+    "principles": "Våre prinsipper",
+    "principlesTitle": "De samme fire prinsippene i hvert prosjekt.",
+    "band": "La oss ta den riktige beslutningen sammen."
+  },
+  "service": {
+    "scope": "Hva som er inkludert",
+    "title": "Planlegg riktig fra start.",
+    "body": "Hvert prosjekt starter med en kort gjennomgang av mål, tidsplan og budsjett. Deretter avtaler vi et tydelig omfang, så du vet nøyaktig hva du får.",
+    "checks": "Hva vi ser på",
+    "checkItems": [
+      "Målene dine og hvordan vi måler suksess",
+      "Nåværende verktøy, prosesser og team",
+      "Tidsplan, budsjett og risiko",
+      "Neste steg og hvem som gjør hva"
+    ],
+    "stepsTitle": "Fire steg, ingen overraskelser.",
+    "sideKicker": "Eksperthjelp",
+    "sideTitle": "La oss finne riktig tilnærming for deg.",
+    "sideText": "Del noen detaljer, så kommer vi tilbake med en plan.",
+    "sideList": [
+      "Gratis første samtale",
+      "Skriftlig omfang og pris",
+      "Én kontaktperson"
+    ],
+    "related": "Flere tjenester",
+    "relatedTitle": "Relaterte tjenester.",
+    "formTitle": "Få et tilbud:",
+    "formHeading": "La oss planlegge prosjektet ditt sammen.",
+    "formText": "Vi avklarer omfang, tidsplan og kostnad, og sender deg en enkel plan."
+  },
+  "contact": {
+    "eyebrow": "Kontakt og tilbud",
+    "title": "Kontakt",
+    "intro": "Har du et spørsmål eller et prosjekt i tankene? Skriv til oss, så svarer vi innen én arbeidsdag.",
+    "kicker": "Kontakt",
+    "heading": "Send oss en melding.",
+    "text": "Fortell oss om prosjektet ditt, så tar teamet vårt kontakt.",
+    "office": "Kontoret vårt",
+    "phoneEmail": "Telefon og e-post",
+    "hours": "Åpningstider",
+    "hoursValue": "Man–fre: 09:00–18:00",
+    "closed": "Lørdag og søndag: stengt",
+    "phone": "Telefon",
+    "email": "E-post"
+  },
+  "footer": {
+    "tagline": "Vi planlegger, bygger og støtter prosjekter som tar bedrifter videre.",
+    "rights": "Alle rettigheter forbeholdt.",
+    "contact": "Kontakt og kontor",
+    "trust": [
+      "Gratis rådgivning",
+      "Faste priser",
+      "Langsiktig støtte"
+    ]
+  },
+  "notFound": {
+    "title": "Fant ikke siden",
+    "text": "Siden du leter etter finnes ikke eller er flyttet.",
+    "home": "Tilbake til forsiden"
+  }
+}

@@ -1,0 +1,119 @@
+---
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { listSites, ROLES, type managedWorkspaces } from "@/lib/workspaces";
+import { Copy } from "@lucide/astro";
+
+interface Props {
+  workspace: ReturnType<typeof managedWorkspaces>[number];
+}
+const { workspace } = Astro.props;
+const sites = listSites(workspace.id);
+const api = `/api/workspaces/${workspace.id}`;
+const label = (role: string) => role[0].toUpperCase() + role.slice(1);
+---
+
+<Dialog id="invite-dialog">
+  <DialogContent class="sm:max-w-lg">
+    <form class="grid gap-4" data-invite-form>
+      <DialogHeader>
+        <DialogTitle>Create Invite Link</DialogTitle>
+        <DialogDescription>Generate a shareable link to invite team members to this workspace</DialogDescription>
+      </DialogHeader>
+      <div class="grid gap-2">
+        <Label for="role">Role</Label>
+        <Select name="role" defaultValue="editor" class="w-full">
+          <SelectTrigger id="role" class="w-full"><SelectValue /></SelectTrigger>
+          <SelectContent>{Object.keys(ROLES).map((r) => <SelectItem value={r}>{label(r)}</SelectItem>)}</SelectContent>
+        </Select>
+        <p class="text-muted-foreground text-xs" data-role-hint>{ROLES.editor}</p>
+      </div>
+      <div class="grid gap-2">
+        <Label for="scope">Scope</Label>
+        <Select name="scope" defaultValue="all" class="w-full">
+          <SelectTrigger id="scope" class="w-full"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All sites</SelectItem>
+            <SelectItem value="selected" disabled={!sites.length}>Selected sites</SelectItem>
+          </SelectContent>
+        </Select>
+        <p class="text-muted-foreground text-xs">Limit this invite to selected sites when needed</p>
+        <fieldset class="hidden max-h-48 flex-col gap-2 overflow-y-auto rounded-lg border p-3" data-sites>
+          <legend class="sr-only">Sites</legend>
+          {sites.map((s) => <Checkbox name="sites" value={`${s.owner}/${s.repo}`}>{s.owner}/{s.repo}</Checkbox>)}
+        </fieldset>
+      </div>
+      <div class="grid gap-2">
+        <Label for="days">Expires in (days)</Label>
+        <Input id="days" name="days" type="number" min="1" max="30" value="7" required />
+      </div>
+      <p class="text-destructive hidden text-sm" role="alert" data-error></p>
+      <DialogFooter>
+        <DialogClose class="hover:bg-muted static h-9 justify-center rounded-lg border px-4 text-sm font-medium">Cancel</DialogClose>
+        <Button type="submit">Generate Link</Button>
+      </DialogFooter>
+    </form>
+    <div class="hidden gap-4" data-invite-result>
+      <DialogHeader>
+        <DialogTitle>Invite link ready</DialogTitle>
+        <DialogDescription>Anyone with this link can join until it expires. They sign in with GitHub or with a code sent to their email.</DialogDescription>
+      </DialogHeader>
+      <div class="flex gap-2">
+        <Input readonly aria-label="Invite link" data-invite-url class="flex-1" />
+        <Button variant="outline" size="icon" aria-label="Copy link" data-copy-result><Copy /></Button>
+      </div>
+      <DialogFooter><Button data-done>Done</Button></DialogFooter>
+    </div>
+  </DialogContent>
+</Dialog>
+
+<script define:vars={{ api, ROLES }}>
+
+  const form = document.querySelector("[data-invite-form]");
+  const error = form.querySelector("[data-error]");
+  const sitesBox = form.querySelector("[data-sites]");
+  // Bejamas Select roots keep their value in data-value and emit select:change.
+  const role = form.querySelector("[data-slot=select][data-name=role]");
+  const scope = form.querySelector("[data-slot=select][data-name=scope]");
+  role.addEventListener("select:change", (e) => (form.querySelector("[data-role-hint]").textContent = ROLES[e.detail.value]));
+  scope.addEventListener("select:change", (e) => {
+    sitesBox.classList.toggle("hidden", e.detail.value !== "selected");
+    sitesBox.classList.toggle("flex", e.detail.value === "selected");
+  });
+
+  const send = async (path, method, body) => {
+    const res = await fetch(api + path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const json = await res.json().catch(() => ({ error: "Unexpected response." }));
+    if (!res.ok) throw new Error(json.error);
+    return json.data;
+  };
+  const copy = (path) => navigator.clipboard.writeText(new URL(path, location.origin).href);
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = form.querySelector("button[type=submit]");
+    const sites = scope.dataset.value === "selected" ? [...form.querySelectorAll("input[name=sites]:checked")].map((i) => i.value) : null;
+    if (sites && !sites.length) return error.classList.remove("hidden"), (error.textContent = "Pick at least one site.");
+    button.disabled = true;
+    try {
+      const { token } = await send("/invites", "POST", { role: role.dataset.value, sites, days: Number(form.days.value) });
+      const result = document.querySelector("[data-invite-result]");
+      result.querySelector("[data-invite-url]").value = new URL(`/invite/${token}`, location.origin).href;
+      form.classList.add("hidden");
+      result.classList.replace("hidden", "grid");
+    } catch (e) {
+      error.textContent = e.message;
+      error.classList.remove("hidden");
+      button.disabled = false;
+    }
+  });
+  document.querySelector("[data-copy-result]").addEventListener("click", (e) => {
+    e.preventDefault();
+    navigator.clipboard.writeText(document.querySelector("[data-invite-url]").value);
+  });
+  document.querySelector("[data-done]").addEventListener("click", () => location.reload());
+</script>
