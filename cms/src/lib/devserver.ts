@@ -96,12 +96,31 @@ const sandboxed = (dir: string, role: string, cmd: string[], port?: number): [st
 /** Removes a container a killed CMS left behind (no-op without one). */
 const removeContainer = (dir: string, role: string) => (IMAGE ? run("docker", ["rm", "-f", containerName(dir, role)], ROOT).catch(() => {}) : Promise.resolve());
 
-// A stop or restart kills the CMS without an "exit" event and dockerd keeps its containers: remove this preview folder's once at start.
+// A stop or restart (a deploy) kills the CMS without an "exit" event and dockerd keeps its containers.
+// Running `astro dev` containers are taken over by the next request for their site, so a deploy or F5 does not restart the preview; the rest are removed.
+const adoptable = new Set<string>();
 const leftovers = IMAGE
-  ? run("docker", ["ps", "-aq", "--filter", `label=wuppycms.previews=${ROOT}`], process.cwd())
-      .then(async ({ stdout }) => void (stdout.trim() && (await run("docker", ["rm", "-f", ...stdout.trim().split("\n")], process.cwd()))))
+  ? run("docker", ["ps", "-a", "--filter", `label=wuppycms.previews=${ROOT}`, "--format", "{{.Names}} {{.State}}"], process.cwd())
+      .then(async ({ stdout }) => {
+        const all = stdout.trim().split("\n").filter(Boolean).map((l) => l.split(" "));
+        all.filter(([name, state]) => name.endsWith("-dev") && state === "running").forEach(([name]) => adoptable.add(name));
+        const rest = all.map(([name]) => name).filter((name) => !adoptable.has(name));
+        if (rest.length) await run("docker", ["rm", "-f", ...rest], process.cwd());
+        // Nobody opened these sites again: free their memory.
+        setTimeout(() => adoptable.size && run("docker", ["rm", "-f", ...adoptable], process.cwd()).catch(() => {}).finally(() => adoptable.clear()), 10 * 60_000).unref();
+      })
       .catch(() => {})
   : Promise.resolve();
+
+/** The URL of this site's `astro dev` container left running by the previous CMS process, if it still answers. */
+const adopt = async (dir: string) => {
+  const name = containerName(dir, "dev");
+  if (!adoptable.delete(name)) return;
+  const port = await run("docker", ["port", name, String(SITE_PORT)], ROOT).then(({ stdout }) => /:(\d+)\s*$/m.exec(stdout)?.[1], () => undefined);
+  const url = port && `http://localhost:${port}`;
+  if (url && (await fetch(url, { signal: AbortSignal.timeout(5000) }).then(() => true, () => false))) return url;
+  await removeContainer(dir, "dev");
+};
 
 /** Runs the installer and moves `r.progress` from 15 to 85 while it works. */
 const install = (r: Runner) =>
@@ -145,13 +164,25 @@ const freePort = () =>
   });
 
 const stop = (key: string) => {
-  runners.get(key)?.proc?.kill();
+  const r = runners.get(key);
+  r?.proc?.kill();
+  // An adopted container has no child process here.
+  if (r && !r.proc) void removeContainer(r.dir, "dev");
   runners.delete(key);
 };
 
 const boot = async (site: Site, r: Runner) => {
   mkdirSync(ROOT, { recursive: true });
   await leftovers;
+  const adopted = IMAGE && (await adopt(r.dir));
+  if (adopted) {
+    // synced stays 0: the next request pulls the branch into it.
+    // shortcut: nothing notices if an adopted container dies later (the frame shows "Could not reach"); watch it with `docker wait` if that happens.
+    r.url = adopted;
+    r.progress = 100;
+    r.state = "ready";
+    return;
+  }
   r.step = "Downloading the site";
   r.progress = 5;
   if (!existsSync(join(r.dir, ".git"))) {
