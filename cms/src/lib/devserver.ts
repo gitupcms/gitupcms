@@ -2,12 +2,13 @@
  * Runs `astro dev` for a site with no deployed URL (e.g. just created from a template),
  * so the AI Editor can still show it. This executes the repo's own code on this machine,
  * so it is on under `astro dev` and otherwise only with PREVIEW_RUNNER=1 (self-hosted).
+ * With PREVIEW_DOCKER=<node image> the install and `astro dev` run in a locked-down container instead of on the host.
  */
 import { execFile, spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import type { Site } from "./site";
 
@@ -15,6 +16,8 @@ import type { Site } from "./site";
 const ROOT = resolve(process.env.PREVIEW_DIR || join(process.env.XDG_CACHE_HOME || join(homedir(), ".cache"), "wuppycms", "previews"));
 const MAX_RUNNING = 3;
 const SYNC_EVERY = 15_000;
+const IMAGE = process.env.PREVIEW_DOCKER;
+const SITE_PORT = 4321;
 
 type Runner = {
   dir: string;
@@ -57,16 +60,54 @@ const run = (cmd: string, args: string[], cwd: string) => promisify(execFile)(cm
 
 const installer = (dir: string): [string, string[]] => {
   // Install scripts are skipped: Astro's dependencies ship prebuilt binaries.
-  if (existsSync(join(dir, "pnpm-lock.yaml"))) return ["pnpm", ["install", "--ignore-scripts", "--reporter=append-only"]];
-  if (existsSync(join(dir, "bun.lock")) || existsSync(join(dir, "bun.lockb"))) return ["bun", ["install", "--ignore-scripts"]];
-  if (existsSync(join(dir, "yarn.lock"))) return ["yarn", ["install", "--ignore-scripts"]];
+  // In the container pnpm and yarn come from corepack (in the node image); shortcut: bun sites install with npm there, add bun to the image if one needs it.
+  if (existsSync(join(dir, "pnpm-lock.yaml"))) return IMAGE ? ["corepack", ["pnpm", "install", "--ignore-scripts", "--reporter=append-only"]] : ["pnpm", ["install", "--ignore-scripts", "--reporter=append-only"]];
+  if (!IMAGE && (existsSync(join(dir, "bun.lock")) || existsSync(join(dir, "bun.lockb")))) return ["bun", ["install", "--ignore-scripts"]];
+  if (existsSync(join(dir, "yarn.lock"))) return IMAGE ? ["corepack", ["yarn", "install", "--ignore-scripts"]] : ["yarn", ["install", "--ignore-scripts"]];
   return ["npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"]];
 };
+
+const containerName = (dir: string, role: string) => `wuppy-${basename(dir)}-${role}`;
+
+/**
+ * `docker run` for one command of the site: only its folder is mounted (plus its own home for package caches), as the CMS's
+ * uid, read-only root, no capabilities, capped memory/CPU/processes, port published on the host's loopback only.
+ * Block the cloud metadata address on the host (DOCKER-USER chain), the containers can reach the internet for npm.
+ */
+export const dockerArgs = (image: string, dir: string, role: string, cmd: string[], port?: number) => {
+  const home = `${dir}.home`;
+  mkdirSync(home, { recursive: true });
+  return [
+    "run", "--rm", "--init", "--name", containerName(dir, role), "--label", `wuppycms.previews=${ROOT}`,
+    "--user", `${process.getuid?.() ?? 1000}:${process.getgid?.() ?? 1000}`,
+    "--read-only", "--tmpfs", "/tmp", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+    "--memory", "1g", "--cpus", "1", "--pids-limit", "512",
+    "-v", `${dir}:/site`, "-v", `${home}:/home/site`, "-w", "/site",
+    "-e", "HOME=/home/site", "-e", "NODE_ENV=development", "-e", "ASTRO_TELEMETRY_DISABLED=1", "-e", "COREPACK_ENABLE_DOWNLOAD_PROMPT=0",
+    ...(port ? ["-p", `127.0.0.1:${port}:${SITE_PORT}`] : []),
+    image, ...cmd,
+  ];
+};
+
+/** The command for `cmd` in the site's folder: as is, or inside the container. */
+const sandboxed = (dir: string, role: string, cmd: string[], port?: number): [string, string[]] =>
+  IMAGE ? ["docker", dockerArgs(IMAGE, dir, role, cmd, port)] : [cmd[0], cmd.slice(1)];
+
+/** Removes a container a killed CMS left behind (no-op without one). */
+const removeContainer = (dir: string, role: string) => (IMAGE ? run("docker", ["rm", "-f", containerName(dir, role)], ROOT).catch(() => {}) : Promise.resolve());
+
+// A stop or restart kills the CMS without an "exit" event and dockerd keeps its containers: remove this preview folder's once at start.
+const leftovers = IMAGE
+  ? run("docker", ["ps", "-aq", "--filter", `label=wuppycms.previews=${ROOT}`], process.cwd())
+      .then(async ({ stdout }) => void (stdout.trim() && (await run("docker", ["rm", "-f", ...stdout.trim().split("\n")], process.cwd()))))
+      .catch(() => {})
+  : Promise.resolve();
 
 /** Runs the installer and moves `r.progress` from 15 to 85 while it works. */
 const install = (r: Runner) =>
   new Promise<void>((ok, fail) => {
-    const [cmd, args] = installer(r.dir);
+    const tool = installer(r.dir);
+    const [cmd, args] = sandboxed(r.dir, "install", tool.flat());
     const proc = spawn(cmd, args, { cwd: r.dir, env: childEnv() });
     const started = Date.now();
     let total = 0;
@@ -90,7 +131,7 @@ const install = (r: Runner) =>
       clearInterval(tick);
       clearTimeout(timeout);
       if (code === 0) return ok(void bump(85));
-      fail(Object.assign(new Error(`${cmd} install failed (exit ${code})`), { stderr: log }));
+      fail(Object.assign(new Error(`${tool[1][0] === "install" ? tool[0] : tool[1][0]} install failed (exit ${code})`), { stderr: log }));
     });
   });
 
@@ -110,6 +151,7 @@ const stop = (key: string) => {
 
 const boot = async (site: Site, r: Runner) => {
   mkdirSync(ROOT, { recursive: true });
+  await leftovers;
   r.step = "Downloading the site";
   r.progress = 5;
   if (!existsSync(join(r.dir, ".git"))) {
@@ -120,6 +162,7 @@ const boot = async (site: Site, r: Runner) => {
 
   r.step = "Installing dependencies (first time takes a minute)";
   r.progress = 15;
+  await removeContainer(r.dir, "install");
   await install(r);
 
   r.step = "Starting astro dev";
@@ -133,7 +176,13 @@ const boot = async (site: Site, r: Runner) => {
   try {
     process.kill(Number(readFileSync(pidFile, "utf8")));
   } catch {}
-  const proc = spawn(join(r.dir, "node_modules", ".bin", "astro"), ["dev", "--host", "127.0.0.1", "--port", String(port)], { cwd: r.dir, env: childEnv() });
+  await removeContainer(r.dir, "dev");
+  // Astro 7's dev lock names a pid; every fresh container reuses the same pids, so a stale one looks alive.
+  rmSync(join(r.dir, ".astro", "dev.json"), { force: true });
+  const [cmd, args] = IMAGE
+    ? sandboxed(r.dir, "dev", ["node_modules/.bin/astro", "dev", "--host", "0.0.0.0", "--port", String(SITE_PORT)], port)
+    : [join(r.dir, "node_modules", ".bin", "astro"), ["dev", "--host", "127.0.0.1", "--port", String(port)]];
+  const proc = spawn(cmd, args, { cwd: r.dir, env: childEnv() });
   r.proc = proc;
   if (proc.pid) writeFileSync(pidFile, String(proc.pid));
   proc.stdout.on("data", (d) => (log = (log + d).slice(-4000)));
