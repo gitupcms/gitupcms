@@ -43,7 +43,7 @@ const MediaPicker = lazy(() => import("@/components/editor/EntryForm").then((m) 
 /** localPreview: with no preview URL the server runs `astro dev` for the repo itself. */
 type Props = { api: string; previewUrl: string | null; localPreview: boolean; routes: string[]; canEdit: boolean; canAdmin: boolean; ai: boolean; files: string[]; translatable: boolean; libraries: PickerLibrary[] };
 
-type Pick = { el: Element; label: string; html: string; text: string; source?: string };
+type Pick = { el: Element; label: string; html: string; text: string; source?: string; /** Where new content the request adds goes. */ position: "before" | "after" };
 type TextEdit = { el: HTMLElement; page: string; from: string; to: string; source?: string; error?: string };
 type Proposal = {
   summary: string;
@@ -161,7 +161,7 @@ const describe = (el: Element): Pick => {
   [clone, ...clone.querySelectorAll("*")].forEach((n) => [...n.attributes].filter((a) => a.name.startsWith("data-wuppy") || a.name === "contenteditable").forEach((a) => n.removeAttribute(a.name)));
   const text = norm(el.textContent);
   const alt = el.getAttribute("alt") || el.getAttribute("aria-label") || "";
-  return { el, html: clone.outerHTML.slice(0, 3000), text: text.slice(0, 300), source: sourceOf(el), label: `${el.tagName.toLowerCase()} · ${(text || alt || "(no text)").slice(0, 60)}` };
+  return { el, html: clone.outerHTML.slice(0, 3000), text: text.slice(0, 300), source: sourceOf(el), label: `${el.tagName.toLowerCase()} · ${(text || alt || "(no text)").slice(0, 60)}`, position: "after" };
 };
 
 const post = async (url: string, body: unknown, method = "POST") => {
@@ -559,16 +559,17 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
       }
       const tpl = p.el.ownerDocument.createElement("template");
       tpl.innerHTML = h;
-      const node = tpl.content.firstElementChild;
-      if (!node) return;
+      // Several elements when the request adds something before or after the selection.
+      const nodes = [...tpl.content.children];
+      if (!nodes.length) return;
       // Attached images are not on the site yet: show them from memory.
-      for (const img of [node, ...node.querySelectorAll("img, source")])
+      for (const img of nodes.flatMap((n) => [n, ...n.querySelectorAll("img, source")]))
         for (const attr of ["src", "srcset"]) {
           const hit = images.find((i) => img.getAttribute(attr)?.includes(i.url));
           if (hit) img.setAttribute(attr, hit.data);
         }
-      p.el.replaceWith(node);
-      undo.push(() => node.replaceWith(p.el));
+      p.el.replaceWith(...nodes);
+      undo.push(() => (nodes[0].replaceWith(p.el), nodes.slice(1).forEach((n) => n.remove())));
     });
     return () => undo.reverse().forEach((u) => u());
   };
@@ -593,7 +594,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
           action: "ai",
           instruction: text,
           page: state.current.path,
-          elements: picked.map(({ html, text, source }) => ({ html, text, source })),
+          elements: picked.map(({ html, text, source, position }) => ({ html, text, source, position })),
           attachments: images,
           translate,
         }),
@@ -889,6 +890,16 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
                   <div key={p.label + p.html.length} className="flex items-center gap-2 rounded-lg border border-violet-500/40 bg-violet-500/10 px-2 py-1.5 text-xs">
                     <MousePointerClick className="size-3.5 shrink-0 text-violet-500" />
                     <span className="min-w-0 flex-1 truncate">{p.label}</span>
+                    <select
+                      aria-label="Where new content goes"
+                      title="Where new content goes"
+                      value={p.position}
+                      onChange={(e) => setPicks((all) => all.map((q) => (q === p ? { ...q, position: e.target.value === "before" ? "before" : "after" } : q)))}
+                      className="h-6 shrink-0 rounded-md border bg-background px-1 text-xs"
+                    >
+                      <option value="after">After</option>
+                      <option value="before">Before</option>
+                    </select>
                     <button type="button" aria-label="Unselect" onClick={() => togglePick(p.el)} className="text-muted-foreground hover:text-foreground">
                       <X className="size-3.5" />
                     </button>

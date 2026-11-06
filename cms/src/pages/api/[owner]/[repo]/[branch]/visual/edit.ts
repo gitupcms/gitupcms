@@ -15,7 +15,7 @@ import { COMPONENT_PATH, componentSource, siteByRepo } from "@/lib/comments";
 import { pluginEnabled } from "@/lib/plugins";
 import { astroImports, bodyTag, insertComponent, missingProps, moveBlock, pageBlocks, setBlockProp, containerClass, pageComponent } from "@/lib/blocks";
 
-type Element = { html?: string; text?: string; source?: string };
+type Element = { html?: string; text?: string; source?: string; position?: string };
 type Attachment = { name?: string; data?: string };
 
 const MAX_IMAGE = 5 * 1024 * 1024;
@@ -117,7 +117,7 @@ Rules:
 - "search" is copied exactly from the given file and occurs once in it. Keep it short but unique.
 - To create a new file (e.g. a component), use an empty "search" and a new path under src/.
 - Only edit the files given (or new ones under src/). Keep the existing code style, Tailwind classes and content language.
-- "html" has one entry per selected element: its new outerHTML for a live preview, or "" if it was removed.`;
+- "html" has one entry per selected element: its new outerHTML for a live preview (with any element added before or after it, in page order), or "" if it was removed.`;
 
 /** { instruction, page, elements } -> proposed edits with the new file contents. Nothing is committed. */
 const proposeAi = async (site: Site, body: any, emit: Emit) => {
@@ -151,7 +151,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     `Page: ${page}`,
     `Request: ${instruction}`,
     elements.length
-      ? `Selected elements:\n${elements.map((e, i) => `#${i + 1}${e.source ? ` (rendered by ${repoPathOf(site, str(e.source, 1000)) ?? e.source})` : ""}:\n${str(e.html, 3000)}`).join("\n\n")}`
+      ? `Selected elements:\n${elements.map((e, i) => `#${i + 1}${e.source ? ` (rendered by ${repoPathOf(site, str(e.source, 1000)) ?? e.source})` : ""}${e.position === "before" || e.position === "after" ? `; anything the request adds goes right ${e.position} this element` : ""}:\n${str(e.html, 3000)}`).join("\n\n")}`
       : "No element selected: the request is about the whole page.",
     attachments.length ? `Attached images (shown to you; saved to the site when the change is applied), use these URLs for them:\n${attachments.map((a: { url: string }, i: number) => `#${i + 1}: ${a.url}`).join("\n")}` : "",
     `Files:\n${files.map((p) => `--- ${p}\n${contents.get(p)}`).join("\n\n")}`,
