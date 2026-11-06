@@ -1,0 +1,82 @@
+/**
+ * Instant preview: the AI Editor renders the current page in the browser instead of on a preview server.
+ * The renderer (instant/renderer.ts, built to /instant/renderer.js) runs in a sandboxed iframe with an opaque origin,
+ * so the site's code can't reach the CMS's cookies or API; this side only feeds it the repo's source and gets HTML back.
+ */
+type Source = { sha: string; files: Record<string, string>; paths: string[] };
+type Call = (req: unknown) => Promise<{ pathname: string; html: string }>;
+
+// Runs inside the frame: loads the renderer from the posted code and answers one render at a time (it keeps per-render state).
+const BOOT = `<script type="module">
+let kit, queue = Promise.resolve();
+onmessage = ({ data }) => {
+  queue = queue.then(async () => {
+    try {
+      if (data.type === "boot") {
+        kit = await import(URL.createObjectURL(new Blob([data.code], { type: "text/javascript" })));
+        await kit.boot(data.wasm);
+        parent.postMessage({ id: data.id, ok: true }, "*");
+      } else parent.postMessage({ id: data.id, ok: true, value: await kit.render(data.req) }, "*");
+    } catch (e) {
+      console.error(e);
+      parent.postMessage({ id: data.id, ok: false, error: String(e && e.message || e) }, "*");
+    }
+  });
+};
+</script>`;
+
+let host: Promise<Call> | null = null;
+const start = () =>
+  (host ??= (async () => {
+    const [code, wasm] = await Promise.all([
+      fetch("/instant/renderer.js").then((r) => (r.ok ? r.text() : Promise.reject(new Error("The instant preview isn't built on this server (pnpm build:instant).")))),
+      fetch("/instant/astro.wasm").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("The instant preview isn't built on this server (pnpm build:instant).")))),
+    ]);
+    const frame = document.createElement("iframe");
+    frame.sandbox.add("allow-scripts");
+    frame.hidden = true;
+    frame.title = "Instant preview renderer";
+    frame.srcdoc = BOOT;
+    await new Promise((resolve) => ((frame.onload = resolve), document.body.append(frame)));
+    const pending = new Map<number, { resolve: (v: any) => void; reject: (e: Error) => void }>();
+    let next = 0;
+    addEventListener("message", (e) => {
+      if (e.source !== frame.contentWindow) return;
+      const p = pending.get(e.data?.id);
+      if (!p) return;
+      pending.delete(e.data.id);
+      e.data.ok ? p.resolve(e.data.value) : p.reject(new Error(e.data.error));
+    });
+    const send = (msg: Record<string, unknown>, transfer: Transferable[] = []) =>
+      new Promise<any>((resolve, reject) => {
+        const id = next++;
+        pending.set(id, { resolve, reject });
+        frame.contentWindow!.postMessage({ ...msg, id }, "*", transfer);
+      });
+    await send({ type: "boot", code, wasm }, [wasm]);
+    return (req: unknown) => send({ type: "render", req });
+  })().catch((e) => ((host = null), Promise.reject(e))));
+
+const sources = new Map<string, Promise<Source>>();
+const loadSource = (api: string, fresh: boolean) => {
+  if (fresh || !sources.has(api))
+    sources.set(
+      api,
+      fetch(`${api}/visual/source`)
+        .then(async (r) => ((await r.json()) as { data?: Source; error?: string }))
+        .then((r) => r.data ?? Promise.reject(new Error(r.error ?? "Couldn't read the site's files.")))
+        .catch((e) => (sources.delete(api), Promise.reject(e))),
+    );
+  return sources.get(api)!;
+};
+
+/** Renders `pathname` with `overrides` (path -> content, e.g. an AI proposal) on top of the repo; `fresh` re-reads the repo. */
+export const instantRender = async (api: string, pathname: string, overrides: Record<string, string>, fresh: boolean) => {
+  const [call, source] = await Promise.all([start(), loadSource(api, fresh)]);
+  return call({
+    pathname,
+    files: { ...source.files, ...overrides },
+    paths: [...new Set([...source.paths, ...Object.keys(overrides)])],
+    raw: `${location.origin}${api}/raw?path=`,
+  });
+};

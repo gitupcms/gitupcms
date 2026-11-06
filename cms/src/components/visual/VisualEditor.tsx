@@ -24,10 +24,12 @@ import {
   Undo2,
   WandSparkles,
   X,
+  Zap,
 } from "lucide-react";
 import { button, inputClass, sectionLabel } from "@/components/ui/island";
 import { encodeImage } from "@/components/media/encode";
 import { timeAgo } from "@/lib/time";
+import { instantRender } from "@/lib/instant";
 import CodeView from "./CodeView";
 import RunView, { type Run } from "./RunView";
 import ComponentsPanel, { drawComments, post as postJson, setLook, type Inserted } from "./ComponentsPanel";
@@ -223,8 +225,21 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
       Translate to other languages
     </label>
   );
-  const [settings, setSettings] = useState(!initialPreview && !localPreview && canAdmin);
+  const [settings, setSettings] = useState(!initialPreview && !localPreview && canAdmin && localStorage.getItem("wuppy-instant") !== "1");
   const [loading, setLoading] = useState(true);
+  // Instant preview: the page is rendered in this browser (src/lib/instant.ts), with unsaved AI changes on top.
+  const [instant, setInstantState] = useState(() => localStorage.getItem("wuppy-instant") === "1");
+  const [instantDoc, setInstantDoc] = useState<string | null>(null);
+  const [instantError, setInstantError] = useState("");
+  const [overrides, setOverrides] = useState<Record<string, string>>({});
+  const keepScroll = useRef<number | null>(null);
+  const setInstant = (on: boolean) => {
+    localStorage.setItem("wuppy-instant", on ? "1" : "0");
+    setInstantError("");
+    setInstantDoc(null);
+    setLoading(true);
+    setInstantState(on);
+  };
 
   // Listeners in the frame read the latest state through refs.
   const state = useRef({ mode, picks, edits, path });
@@ -255,6 +270,21 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
     setSrc((s) => ({ path: p, key: s.key + 1 }));
   };
   const say = (m: Message) => setMessages((all) => [...all, m]);
+
+  // A new page or a reload re-reads the repo; new AI changes only re-render, keeping the scroll position.
+  const rendered = useRef<unknown>(null);
+  useEffect(() => {
+    if (!instant) return void (rendered.current = null);
+    const fresh = rendered.current !== src;
+    rendered.current = src;
+    if (!fresh) keepScroll.current = frame.current?.contentWindow?.scrollY ?? null;
+    let stale = false;
+    setInstantError("");
+    instantRender(api, src.path, overrides, fresh)
+      .then((r) => !stale && setInstantDoc(r.html))
+      .catch((e: Error) => !stale && (setInstantError(e.message), setLoading(false)));
+    return () => void (stale = true);
+  }, [instant, src, overrides]);
 
   // Hover outlines belong to the current mode only.
   useEffect(() => {
@@ -324,6 +354,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
     }
     const current = d.querySelector('meta[name="wuppy-path"]')?.getAttribute("content");
     if (current) setPath(current), setAddress(current);
+    if (keepScroll.current != null) d.defaultView?.scrollTo({ top: keepScroll.current, behavior: "instant" }), (keepScroll.current = null);
     setLoads((n) => n + 1);
     const style = d.createElement("style");
     style.textContent = STYLE;
@@ -588,7 +619,14 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
       if (!res) throw new Error("The answer was cut off. Try again.");
       const mime = (path: string) => ({ svg: "image/svg+xml", jpg: "image/jpeg" })[path.split(".").pop()!] ?? `image/${path.split(".").pop()}`;
       const shown = res.files.filter((f) => f.binary).map((f) => ({ url: f.url!, data: `data:${mime(f.path)};base64,${f.content}` }));
-      const revert = res.files.length ? previewHtml(picked, res.html, shown) : undefined;
+      // Instant: the page re-renders with the proposed files; otherwise the server's HTML replaces the picked elements.
+      const changed = Object.fromEntries(res.files.filter((f) => !f.binary).map((f) => [f.path, f.content]));
+      const revert = !res.files.length
+        ? undefined
+        : instant && Object.keys(changed).length
+          ? (setOverrides((o) => ({ ...o, ...changed })),
+            () => setOverrides((o) => Object.fromEntries(Object.entries(o).filter(([p, c]) => changed[p] !== c))))
+          : previewHtml(picked, res.html, shown);
       clearPicks();
       say({
         role: "assistant",
@@ -633,6 +671,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
     setProposal(i, { state: "undoing" });
     try {
       await post(`${api}/visual/edit`, { action: "undo", files: m.undo, message: m.proposal?.summary || m.text });
+      if (instant) m.revert?.();
       setProposal(i, { state: "undone", revert: undefined });
       reload();
     } catch (err: any) {
@@ -933,6 +972,15 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
           <button type="button" aria-label="Reload" title="Reload" className={button("ghost", "icon")} onClick={reload}>
             <RotateCw />
           </button>
+          <button
+            type="button"
+            aria-pressed={instant}
+            title="Render the page in this browser: AI changes show at once, no preview server"
+            onClick={() => setInstant(!instant)}
+            className={button(instant ? "primary" : "outline", "sm")}
+          >
+            <Zap /> Instant
+          </button>
           <form className="min-w-40 flex-1" onSubmit={(e) => (e.preventDefault(), go(address))}>
             <input aria-label="Page" list="wuppy-routes" className={`${inputClass} h-8`} value={address} onChange={(e) => setAddress(e.target.value)} onBlur={() => address !== path && go(address)} />
             <datalist id="wuppy-routes">{routes.map((r) => <option key={r} value={r} />)}</datalist>
@@ -978,7 +1026,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
 
         {/* Hidden, not unmounted: picks and text edits live in the frame. */}
         <div className={`relative min-h-0 flex-1 justify-center overflow-auto p-3 ${view === "code" ? "hidden" : "flex"}`}>
-          {preview || localPreview ? (
+          {preview || localPreview || instant ? (
             <>
               {replace && (
                 <Suspense fallback={null}>
@@ -1021,15 +1069,26 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
                   </div>
                 </form>
               )}
+              {instant && instantError && (
+                <div role="alert" className="bg-background absolute top-6 left-6 z-10 grid max-w-md gap-2 rounded-xl border p-3 text-sm shadow-lg">
+                  <p className="font-medium">The instant preview can't render this page.</p>
+                  <p className="text-muted-foreground max-h-40 overflow-auto text-xs wrap-anywhere whitespace-pre-wrap">{instantError}</p>
+                  {(preview || localPreview) && (
+                    <button type="button" className={`${button("outline", "sm")} justify-self-start`} onClick={() => setInstant(false)}>
+                      Use the preview server
+                    </button>
+                  )}
+                </div>
+              )}
               {layers && canEdit && <LayersPanel api={`${api}/visual/edit`} page={path} doc={doc} refresh={loads} onMoved={moved} onClose={() => setLayers(false)} />}
               {feedback && <FeedbackPanel api={api} page={path} doc={doc} refresh={loads} go={go} onClose={() => setFeedback(false)} />}
               {components && canEdit && <ComponentsPanel api={`${api}/visual/edit`} page={path} doc={doc} refresh={loads} onInserted={inserted} onClose={() => setComponents(false)} />}
               <iframe
-                key={src.key}
+                key={instant ? "instant" : src.key}
                 ref={frame}
                 title="Site preview"
                 sandbox="allow-same-origin"
-                src={`${api}/visual/preview?path=${encodeURIComponent(src.path)}`}
+                {...(instant ? { srcDoc: instantDoc ?? "" } : { src: `${api}/visual/preview?path=${encodeURIComponent(src.path)}` })}
                 onLoad={onLoad}
                 className="bg-background h-full rounded-lg border shadow-sm transition-[width]"
                 style={{ width: width ? `${width}px` : "100%", maxWidth: "100%" }}
