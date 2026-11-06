@@ -12,6 +12,11 @@ export const placementHint = (position: unknown) =>
     ? `the user wants something new added right ${position.toUpperCase()} this element, as its sibling (not inside it, not elsewhere on the page)`
     : "the user may change this element itself, or add something; if they add something without saying where, put it right after this element";
 
+const topElements = (html: string) => (parseFragment(html) as unknown as Node).childNodes?.filter((n) => n.tagName) ?? [];
+
+/** Whether the AI's preview html for a selected element has something new beside it (more top-level elements than before). */
+export const addsBeside = (originalHtml: string, newHtml: string) => topElements(newHtml).length > Math.max(1, topElements(originalHtml).length);
+
 /**
  * Checks the AI's preview html for one selected element against the placement the user picked.
  * One top-level element means it was changed in place (or something was added inside it): nothing to check.
@@ -19,9 +24,8 @@ export const placementHint = (position: unknown) =>
  */
 export const placementError = (originalHtml: string, newHtml: string, position: unknown): string | null => {
   if (position !== "before" && position !== "after") return null;
-  const top = (html: string) => (parseFragment(html) as unknown as Node).childNodes?.filter((n) => n.tagName) ?? [];
-  const [original] = top(originalHtml);
-  const nodes = top(newHtml);
+  const [original] = topElements(originalHtml);
+  const nodes = topElements(newHtml);
   if (!original || nodes.length < 2) return null;
   const text = norm(textOf(original));
   const same = nodes.map((n, i) => ({ n, i })).filter(({ n }) => n.tagName === original.tagName);

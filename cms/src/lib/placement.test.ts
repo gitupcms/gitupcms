@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { placementError } from "./placement.ts";
+import { addsBeside, placementError } from "./placement.ts";
 
 const p = '<p class="lead">Have a question?</p>';
 
@@ -22,4 +22,10 @@ test("the selected element is found by its text among siblings with the same tag
   assert.ok(placementError(p, `<p>New line</p>${p}`, "after"));
   // Changed text, but the only <p>: still recognised.
   assert.ok(placementError(p, `<a>Home</a><p>Any question?</p>`, "after"));
+});
+
+test("addsBeside tells an addition next to the element from an in-place change", () => {
+  assert.equal(addsBeside(p, '<p class="lead font-bold">Have a question?</p>'), false);
+  assert.equal(addsBeside(p, `${p}\n<a href="/">Home</a>`), true);
+  assert.equal(addsBeside(p, ""), false);
 });

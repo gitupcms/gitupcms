@@ -8,7 +8,7 @@ import { commitFiles, HttpError, readBlobs, type Change } from "@/lib/github";
 import { commitForReview, reviewMode } from "@/lib/review";
 import { loadSite, requireEditor, type Site } from "@/lib/site";
 import { applyEdit, replaceText, textSources } from "@/lib/textedit";
-import { placementError, placementHint } from "@/lib/placement";
+import { addsBeside, placementError, placementHint } from "@/lib/placement";
 import { freePath } from "@/lib/media";
 import { isEditable, locateText, repoPathOf, routeFile } from "@/lib/visual";
 import { countImageRefs, IMAGE_FILE, imageFileOf, swapImageRef } from "@/lib/imageref";
@@ -16,7 +16,7 @@ import { COMPONENT_PATH, componentSource, siteByRepo } from "@/lib/comments";
 import { pluginEnabled } from "@/lib/plugins";
 import { astroImports, bodyTag, insertComponent, missingProps, moveBlock, pageBlocks, setBlockProp, containerClass, pageComponent } from "@/lib/blocks";
 
-type Element = { html?: string; text?: string; source?: string; position?: string };
+type Element = { html?: string; text?: string; source?: string; line?: number; position?: string };
 type Attachment = { name?: string; data?: string };
 
 const MAX_IMAGE = 5 * 1024 * 1024;
@@ -118,6 +118,7 @@ Rules:
 - "search" is copied exactly from the given file and occurs once in it. Keep it short but unique.
 - To create a new file (e.g. a component), use an empty "search" and a new path under src/.
 - Only edit the files given (or new ones under src/). Keep the existing code style, Tailwind classes and content language.
+- Something added next to a selected element is written in the file that renders it ("rendered by"), right at that element. If that file is a shared component and only this page should get the addition, give the component a <slot /> or an optional prop at that spot and pass the content from the page.
 - "html" has one entry per selected element: its new outerHTML for a live preview (with any element added before or after it, in page order), or "" if it was removed.`;
 
 /** { instruction, page, elements } -> proposed edits with the new file contents. Nothing is committed. */
@@ -152,7 +153,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     `Page: ${page}`,
     `Request: ${instruction}`,
     elements.length
-      ? `Selected elements:\n${elements.map((e, i) => `#${i + 1}${e.source ? ` (rendered by ${repoPathOf(site, str(e.source, 1000)) ?? e.source})` : ""}; ${placementHint(e.position)}:\n${str(e.html, 3000)}`).join("\n\n")}`
+      ? `Selected elements:\n${elements.map((e, i) => `#${i + 1}${e.source ? ` (rendered by ${repoPathOf(site, str(e.source, 1000)) ?? e.source}${Number(e.line) > 0 ? ` line ${Number(e.line)}` : ""})` : ""}; ${placementHint(e.position)}:\n${str(e.html, 3000)}`).join("\n\n")}`
       : "No element selected: the request is about the whole page.",
     attachments.length ? `Attached images (shown to you; saved to the site when the change is applied), use these URLs for them:\n${attachments.map((a: { url: string }, i: number) => `#${i + 1}: ${a.url}`).join("\n")}` : "",
     `Files:\n${files.map((p) => `--- ${p}\n${contents.get(p)}`).join("\n\n")}`,
@@ -177,7 +178,18 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   };
   // An addition on the wrong side of a selected element (the picked Before/After) is sent back once to be fixed.
   const misplaced = (answer: any) =>
-    elements.map((e, i) => placementError(str(e.html, 3000), Array.isArray(answer.html) ? str(answer.html[i], 50_000) : "", e.position)).filter((m): m is string => !!m);
+    elements.flatMap((e, i) => {
+      const html = Array.isArray(answer.html) ? str(answer.html[i], 50_000) : "";
+      const side = placementError(str(e.html, 3000), html, e.position);
+      if (side) return [side];
+      // The preview html is the AI's claim: an addition only lands next to the element when the file rendering it changes.
+      // shortcut: checks the file, not the line within it; compare edit offsets with e.line if additions still land elsewhere in that file.
+      const source = e.source ? repoPathOf(site, str(e.source, 1000)) : null;
+      const edited = (Array.isArray(answer.edits) ? answer.edits : []).some((x: any) => str(x?.path, 300).replace(/^\/+/, "") === source);
+      return source && addsBeside(str(e.html, 3000), html) && !edited
+        ? [`Selected element #${i + 1} is rendered by ${source}${Number(e.line) > 0 ? ` line ${Number(e.line)}` : ""}, but no edit changes that file, so the addition would not render next to it. Write it there (with a <slot /> or optional prop if only this page should get it).`]
+        : [];
+    });
   let parsed: any = parse(reply);
   let wrong = misplaced(parsed);
   if (wrong.length) {

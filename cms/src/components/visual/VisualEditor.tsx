@@ -43,7 +43,7 @@ const MediaPicker = lazy(() => import("@/components/editor/EntryForm").then((m) 
 /** localPreview: with no preview URL the server runs `astro dev` for the repo itself. */
 type Props = { api: string; previewUrl: string | null; localPreview: boolean; routes: string[]; canEdit: boolean; canAdmin: boolean; ai: boolean; files: string[]; translatable: boolean; libraries: PickerLibrary[] };
 
-type Pick = { el: Element; label: string; html: string; text: string; source?: string; /** Where an addition goes: picked by the user, or "" to let the request say (after by default). */ position: "" | "before" | "after" };
+type Pick = { el: Element; label: string; html: string; text: string; source?: string; /** Line of the tag in `source`. */ line?: number; /** Where an addition goes: picked by the user, or "" to let the request say (after by default). */ position: "" | "before" | "after" };
 type TextEdit = { el: HTMLElement; page: string; from: string; to: string; source?: string; error?: string };
 type Proposal = {
   summary: string;
@@ -161,7 +161,8 @@ const describe = (el: Element): Pick => {
   [clone, ...clone.querySelectorAll("*")].forEach((n) => [...n.attributes].filter((a) => a.name.startsWith("data-wuppy") || a.name === "contenteditable").forEach((a) => n.removeAttribute(a.name)));
   const text = norm(el.textContent);
   const alt = el.getAttribute("alt") || el.getAttribute("aria-label") || "";
-  return { el, html: clone.outerHTML.slice(0, 3000), text: text.slice(0, 300), source: sourceOf(el), label: `${el.tagName.toLowerCase()} · ${(text || alt || "(no text)").slice(0, 60)}`, position: "" };
+  const line = Number(el.closest("[data-astro-source-loc]")?.getAttribute("data-astro-source-loc")?.split(":")[0]) || undefined;
+  return { el, html: clone.outerHTML.slice(0, 3000), text: text.slice(0, 300), source: sourceOf(el), line, label: `${el.tagName.toLowerCase()} · ${(text || alt || "(no text)").slice(0, 60)}`, position: "" };
 };
 
 const post = async (url: string, body: unknown, method = "POST") => {
@@ -594,7 +595,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
           action: "ai",
           instruction: text,
           page: state.current.path,
-          elements: picked.map(({ html, text, source, position }) => ({ html, text, source, position })),
+          elements: picked.map(({ html, text, source, line, position }) => ({ html, text, source, line, position })),
           attachments: images,
           translate,
         }),
