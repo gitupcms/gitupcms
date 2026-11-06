@@ -27,6 +27,24 @@ export const countText = (content: string, text: string) => {
   return Math.max(...VARIANTS.map((v) => content.match(pattern(v.encode(t)))?.length ?? 0));
 };
 
+/** How often `text` is a whole value: a quoted string, an element's whole text or a YAML value (`title: Contact`). */
+export const countWholeText = (content: string, text: string) => {
+  const t = normalize(text);
+  if (t.length < 2) return 0;
+  return Math.max(...VARIANTS.map((v) => content.match(new RegExp(`(?:["'>]|:[ \\t])[ \\t]*${pattern(v.encode(t)).source}[ \\t]*(?=["'<]|$)`, "gm"))?.length ?? 0));
+};
+
+/**
+ * Where a selected element's text likely comes from. Short texts ("Contact") occur in many files, so files that hold it
+ * as a whole value (a JSON string, an element's text) come first, those of the page's language (/en/ -> en.json, en/) before others.
+ */
+export const textSources = (located: { path: string; count: number; whole: number }[], page: string) => {
+  const locale = /^\/([a-z]{2}(?:-[a-z]{2,4})?)(?:\/|$)/i.exec(page)?.[1]?.toLowerCase();
+  const ofLocale = (p: string) => Boolean(locale && new RegExp(`(^|/)${locale}(\\.|/)`, "i").test(p));
+  const whole = located.filter((r) => r.whole > 0).sort((a, b) => Number(ofLocale(b.path)) - Number(ofLocale(a.path)) || a.count - b.count);
+  return whole.length ? whole.slice(0, 3).map((r) => r.path) : located.slice(0, 2).map((r) => r.path);
+};
+
 /**
  * Replaces the single occurrence of `from` with `to`, encoded like the match.
  * Returns null when `from` is missing or ambiguous in this file.

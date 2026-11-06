@@ -7,7 +7,7 @@ import { translateChanges } from "@/lib/translate";
 import { commitFiles, HttpError, readBlobs, type Change } from "@/lib/github";
 import { commitForReview, reviewMode } from "@/lib/review";
 import { loadSite, requireEditor, type Site } from "@/lib/site";
-import { applyEdit, replaceText } from "@/lib/textedit";
+import { applyEdit, replaceText, textSources } from "@/lib/textedit";
 import { freePath } from "@/lib/media";
 import { isEditable, locateText, repoPathOf, routeFile } from "@/lib/visual";
 import { countImageRefs, IMAGE_FILE, imageFileOf, swapImageRef } from "@/lib/imageref";
@@ -134,7 +134,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   for (const el of elements) {
     if (el.source) add(repoPathOf(site, str(el.source, 1000)));
     const text = str(el.text, 300).trim();
-    if (text.length >= 3) (await locateText(site, text)).slice(0, 2).forEach((r) => add(r.path));
+    if (text.length >= 3) textSources(await locateText(site, text), page).forEach(add);
   }
   add(routeFile(site, page));
   emit({ type: "step", index: 1 });

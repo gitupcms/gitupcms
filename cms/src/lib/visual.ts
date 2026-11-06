@@ -3,7 +3,7 @@ import { db } from "./db";
 import { extensionOf, type TreeEntry } from "./detect";
 import { HttpError, readBlobs } from "./github";
 import type { Site } from "./site";
-import { countText } from "./textedit";
+import { countText, countWholeText } from "./textedit";
 
 const SOURCE_EXT = new Set(["astro", "tsx", "jsx", "ts", "js", "mjs", "md", "mdx", "mdoc", "json", "yaml", "yml", "html", "svelte", "vue"]);
 const MAX_SOURCE = 256 * 1024;
@@ -79,7 +79,7 @@ export const repoPathOf = (site: Site, file: string) => {
 export const locateText = async (site: Site, text: string, files: TreeEntry[] = sourceFiles(site)) => {
   const contents = await readBlobs(site.octokit, site.owner, site.repo, files);
   return files
-    .map((f) => ({ path: f.path, count: countText(contents.get(f.path) ?? "", text) }))
+    .map((f) => ({ path: f.path, count: countText(contents.get(f.path) ?? "", text), whole: countWholeText(contents.get(f.path) ?? "", text) }))
     .filter((r) => r.count > 0)
     .sort((a, b) => a.count - b.count);
 };
