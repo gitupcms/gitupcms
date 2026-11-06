@@ -773,7 +773,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
           {!messages.length && (
             <div className="text-muted-foreground grid min-w-0 grid-cols-1 gap-2 text-sm">
               <p>{canEdit ? "Pick elements on the page and describe a change, or switch to Edit content to change text in place (click an image there to replace it)." : "You can browse the site preview and ask for changes: open Feedback, select an element and say what should change."}</p>
-              {canEdit && !ai && <p className="text-xs">AI is off. Set AI_API_KEY on the server (9router Gemini Flash by default) to ask for changes.</p>}
+              {canEdit && !ai && <p className="text-xs">AI is off. Set AI_API_KEY on the server (9router DeepSeek Flash by default) to ask for changes.</p>}
             </div>
           )}
           {messages.map((m, i) =>

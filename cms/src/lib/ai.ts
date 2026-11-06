@@ -9,12 +9,12 @@ try {
 // process.env in production, import.meta.env for .env under `astro dev`.
 const env = (name: string): string | undefined => process.env[name] || import.meta.env[name] || undefined;
 
-/** Defaults to 9router's Gemini Flash; on as soon as a key or another endpoint is set. */
+/** Defaults to 9router's DeepSeek Flash (OpenCode Go) at high reasoning; on as soon as a key or another endpoint is set. */
 const config = () => {
   const key = env("AI_API_KEY");
   const base = env("AI_BASE_URL");
   if (!key && !base) return null;
-  return { base: (base ?? "http://localhost:20128/v1").replace(/\/$/, ""), model: env("AI_MODEL") ?? "ag/gemini-3.8-flash-high", key };
+  return { base: (base ?? "http://localhost:20128/v1").replace(/\/$/, ""), model: env("AI_MODEL") ?? "ocg/deepseek-v4.1-flash", effort: env("AI_REASONING_EFFORT") ?? "high", key };
 };
 
 export const aiEnabled = () => Boolean(config());
@@ -36,7 +36,7 @@ export const complete = async (system: string, user: string, { timeoutMs = 120_0
   const res = await fetch(`${c.base}/chat/completions`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(c.key ? { Authorization: `Bearer ${c.key}` } : {}) },
-    body: JSON.stringify({ model: c.model, stream: true, messages: [{ role: "system", content: system }, { role: "user", content }] }),
+    body: JSON.stringify({ model: c.model, ...(c.effort !== "none" ? { reasoning_effort: c.effort } : {}), stream: true, messages: [{ role: "system", content: system }, { role: "user", content }] }),
     signal: AbortSignal.timeout(timeoutMs),
   }).catch((e) => {
     throw new HttpError(`AI request failed: ${e.message}`, 502);
