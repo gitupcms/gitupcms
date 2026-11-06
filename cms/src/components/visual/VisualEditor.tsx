@@ -798,7 +798,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
                 {m.run && <RunView run={m.run} />}
                 <p className={`wrap-anywhere ${m.error ? "text-destructive" : ""}`}>{m.text}</p>
                 {m.proposal?.files.map((f) => (
-                  <details key={f.path} className="rounded-lg border text-xs">
+                  <details key={f.path} open={Boolean(f.sha) && !f.binary} className="rounded-lg border text-xs">
                     <summary className="cursor-pointer px-2 py-1.5 font-mono break-all">
                       {f.path} <span className="text-muted-foreground">· {f.binary ? "new image" : f.sha ? `${f.edits.length} edit(s)` : "new file"}</span>
                     </summary>
