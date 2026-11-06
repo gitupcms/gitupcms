@@ -17,3 +17,4 @@ pagescms/
 .opencode/
 .agents/
 skills-lock.json
+docs/.blume/.cache/
