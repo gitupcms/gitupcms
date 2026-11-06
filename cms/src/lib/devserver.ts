@@ -79,6 +79,8 @@ export const dockerArgs = (image: string, dir: string, role: string, cmd: string
   mkdirSync(home, { recursive: true });
   return [
     "run", "--rm", "--init", "--name", containerName(dir, role), "--label", `wuppycms.previews=${ROOT}`,
+    // A CMS restart must not pass its SIGTERM on to `astro dev`: the next CMS takes the container over (see adopt).
+    ...(role === "dev" ? ["--sig-proxy=false"] : []),
     "--user", `${process.getuid?.() ?? 1000}:${process.getgid?.() ?? 1000}`,
     "--read-only", "--tmpfs", "/tmp", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
     "--memory", "1g", "--cpus", "1", "--pids-limit", "512",
@@ -166,8 +168,8 @@ const freePort = () =>
 const stop = (key: string) => {
   const r = runners.get(key);
   r?.proc?.kill();
-  // An adopted container has no child process here.
-  if (r && !r.proc) void removeContainer(r.dir, "dev");
+  // Killing `docker run` leaves the container running (no sig-proxy), and an adopted one has no child process here.
+  if (r) void removeContainer(r.dir, "dev");
   runners.delete(key);
 };
 
