@@ -43,7 +43,7 @@ const MediaPicker = lazy(() => import("@/components/editor/EntryForm").then((m) 
 /** localPreview: with no preview URL the server runs `astro dev` for the repo itself. */
 type Props = { api: string; previewUrl: string | null; localPreview: boolean; routes: string[]; canEdit: boolean; canAdmin: boolean; ai: boolean; files: string[]; translatable: boolean; libraries: PickerLibrary[] };
 
-type Pick = { el: Element; label: string; html: string; text: string; source?: string; /** Where new content the request adds goes. */ position: "before" | "after" };
+type Pick = { el: Element; label: string; html: string; text: string; source?: string; /** Where an addition goes: picked by the user, or "" to let the request say (after by default). */ position: "" | "before" | "after" };
 type TextEdit = { el: HTMLElement; page: string; from: string; to: string; source?: string; error?: string };
 type Proposal = {
   summary: string;
@@ -161,7 +161,7 @@ const describe = (el: Element): Pick => {
   [clone, ...clone.querySelectorAll("*")].forEach((n) => [...n.attributes].filter((a) => a.name.startsWith("data-wuppy") || a.name === "contenteditable").forEach((a) => n.removeAttribute(a.name)));
   const text = norm(el.textContent);
   const alt = el.getAttribute("alt") || el.getAttribute("aria-label") || "";
-  return { el, html: clone.outerHTML.slice(0, 3000), text: text.slice(0, 300), source: sourceOf(el), label: `${el.tagName.toLowerCase()} · ${(text || alt || "(no text)").slice(0, 60)}`, position: "after" };
+  return { el, html: clone.outerHTML.slice(0, 3000), text: text.slice(0, 300), source: sourceOf(el), label: `${el.tagName.toLowerCase()} · ${(text || alt || "(no text)").slice(0, 60)}`, position: "" };
 };
 
 const post = async (url: string, body: unknown, method = "POST") => {
@@ -891,14 +891,15 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
                     <MousePointerClick className="size-3.5 shrink-0 text-violet-500" />
                     <span className="min-w-0 flex-1 truncate">{p.label}</span>
                     <select
-                      aria-label="Where new content goes"
-                      title="Where new content goes"
+                      aria-label="Where something new goes"
+                      title="Change: edit this element (an addition goes after it). Add before / Add after: put new content on that side."
                       value={p.position}
-                      onChange={(e) => setPicks((all) => all.map((q) => (q === p ? { ...q, position: e.target.value === "before" ? "before" : "after" } : q)))}
+                      onChange={(e) => setPicks((all) => all.map((q) => (q === p ? { ...q, position: e.target.value === "before" || e.target.value === "after" ? e.target.value : "" } : q)))}
                       className="h-6 shrink-0 rounded-md border bg-background px-1 text-xs"
                     >
-                      <option value="after">After</option>
-                      <option value="before">Before</option>
+                      <option value="">Change</option>
+                      <option value="before">Add before</option>
+                      <option value="after">Add after</option>
                     </select>
                     <button type="button" aria-label="Unselect" onClick={() => togglePick(p.el)} className="text-muted-foreground hover:text-foreground">
                       <X className="size-3.5" />

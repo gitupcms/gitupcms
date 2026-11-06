@@ -8,6 +8,7 @@ import { commitFiles, HttpError, readBlobs, type Change } from "@/lib/github";
 import { commitForReview, reviewMode } from "@/lib/review";
 import { loadSite, requireEditor, type Site } from "@/lib/site";
 import { applyEdit, replaceText, textSources } from "@/lib/textedit";
+import { placementError, placementHint } from "@/lib/placement";
 import { freePath } from "@/lib/media";
 import { isEditable, locateText, repoPathOf, routeFile } from "@/lib/visual";
 import { countImageRefs, IMAGE_FILE, imageFileOf, swapImageRef } from "@/lib/imageref";
@@ -112,7 +113,7 @@ const saveText = async (site: Site, body: any) => {
 
 const SYSTEM = `You edit the source code of an Astro website (.astro, .tsx/.jsx React islands, Markdown and JSON/YAML content).
 Reply with JSON only, no prose and no code fences:
-{"summary": "one sentence, in the user's language", "edits": [{"path": "...", "search": "...", "replace": "..."}], "html": ["..."]}
+{"summary": "one sentence, in the same language as the Request", "edits": [{"path": "...", "search": "...", "replace": "..."}], "html": ["..."]}
 Rules:
 - "search" is copied exactly from the given file and occurs once in it. Keep it short but unique.
 - To create a new file (e.g. a component), use an empty "search" and a new path under src/.
@@ -151,7 +152,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     `Page: ${page}`,
     `Request: ${instruction}`,
     elements.length
-      ? `Selected elements:\n${elements.map((e, i) => `#${i + 1}${e.source ? ` (rendered by ${repoPathOf(site, str(e.source, 1000)) ?? e.source})` : ""}${e.position === "before" || e.position === "after" ? `; anything the request adds goes right ${e.position} this element` : ""}:\n${str(e.html, 3000)}`).join("\n\n")}`
+      ? `Selected elements:\n${elements.map((e, i) => `#${i + 1}${e.source ? ` (rendered by ${repoPathOf(site, str(e.source, 1000)) ?? e.source})` : ""}; ${placementHint(e.position)}:\n${str(e.html, 3000)}`).join("\n\n")}`
       : "No element selected: the request is about the whole page.",
     attachments.length ? `Attached images (shown to you; saved to the site when the change is applied), use these URLs for them:\n${attachments.map((a: { url: string }, i: number) => `#${i + 1}: ${a.url}`).join("\n")}` : "",
     `Files:\n${files.map((p) => `--- ${p}\n${contents.get(p)}`).join("\n\n")}`,
@@ -167,15 +168,26 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     onContent: () => writing || ((writing = true), emit({ type: "step", index: 3 })),
   });
   emit({ type: "step", index: 4 });
-  let parsed: any;
-  try {
-    parsed = JSON.parse(reply.slice(reply.indexOf("{"), reply.lastIndexOf("}") + 1));
-  } catch {
-    throw new HttpError("The AI answer was not valid JSON. Try again.", 502);
+  const parse = (text: string) => {
+    try {
+      return JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
+    } catch {
+      throw new HttpError("The AI answer was not valid JSON. Try again.", 502);
+    }
+  };
+  // An addition on the wrong side of a selected element (the picked Before/After) is sent back once to be fixed.
+  const misplaced = (answer: any) =>
+    elements.map((e, i) => placementError(str(e.html, 3000), Array.isArray(answer.html) ? str(answer.html[i], 50_000) : "", e.position)).filter((m): m is string => !!m);
+  let parsed: any = parse(reply);
+  let wrong = misplaced(parsed);
+  if (wrong.length) {
+    emit({ type: "action", label: "Moving the addition to the chosen side of the selection" });
+    parsed = parse(await complete(SYSTEM, `${prompt}\n\nYour previous answer:\n${reply}\n\nProblem: ${wrong.join(" ")}\nAnswer again with the full JSON.`, { timeoutMs: 300_000, images: attachments.map((a: { data: string }) => a.data) }));
+    wrong = misplaced(parsed);
   }
 
   const next = new Map<string, { content: string; sha: string | null; edits: { search: string; replace: string }[] }>();
-  const errors: string[] = [];
+  const errors: string[] = [...wrong];
   for (const e of Array.isArray(parsed.edits) ? parsed.edits : []) {
     const path = str(e.path, 300).replace(/^\/+/, "");
     const search = typeof e.search === "string" ? e.search : "";

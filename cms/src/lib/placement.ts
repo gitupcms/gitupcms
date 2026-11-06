@@ -1,0 +1,34 @@
+import { parseFragment } from "parse5";
+
+export type Position = "before" | "after";
+
+type Node = { nodeName: string; tagName?: string; childNodes?: Node[]; value?: string };
+const textOf = (n: Node): string => (n.nodeName === "#text" ? (n.value ?? "") : (n.childNodes ?? []).map(textOf).join(""));
+const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
+
+/** The prompt line for a selected element: what the user wants done with it. */
+export const placementHint = (position: unknown) =>
+  position === "before" || position === "after"
+    ? `the user wants something new added right ${position.toUpperCase()} this element, as its sibling (not inside it, not elsewhere on the page)`
+    : "the user may change this element itself, or add something; if they add something without saying where, put it right after this element";
+
+/**
+ * Checks the AI's preview html for one selected element against the placement the user picked.
+ * One top-level element means it was changed in place (or something was added inside it): nothing to check.
+ * Otherwise the selected element (same tag, closest text) must come first for "after" and last for "before".
+ */
+export const placementError = (originalHtml: string, newHtml: string, position: unknown): string | null => {
+  if (position !== "before" && position !== "after") return null;
+  const top = (html: string) => (parseFragment(html) as unknown as Node).childNodes?.filter((n) => n.tagName) ?? [];
+  const [original] = top(originalHtml);
+  const nodes = top(newHtml);
+  if (!original || nodes.length < 2) return null;
+  const text = norm(textOf(original));
+  const same = nodes.map((n, i) => ({ n, i })).filter(({ n }) => n.tagName === original.tagName);
+  // shortcut: matches by tag and text, so a selected element whose tag and text both changed is not found and passes unchecked.
+  const match = same.find(({ n }) => norm(textOf(n)) === text) ?? (same.length === 1 ? same[0] : undefined);
+  if (!match) return null;
+  const want = position === "after" ? 0 : nodes.length - 1;
+  if (match.i === want) return null;
+  return `The new content must go right ${position} the selected <${original.tagName}>${text ? ` ("${text.slice(0, 60)}")` : ""}, but your answer puts it on the other side. Move it in the source so it renders ${position} that element, and give the html in page order.`;
+};
