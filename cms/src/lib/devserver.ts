@@ -20,6 +20,8 @@ type Runner = {
   dir: string;
   state: "starting" | "ready" | "failed";
   step: string;
+  /** 0–100 for the whole start: download, install, astro dev. */
+  progress: number;
   url?: string;
   error?: string;
   proc?: ChildProcess;
@@ -34,7 +36,7 @@ const runners: Map<string, Runner> = ((globalThis as any).__wuppyRunners ??= new
 
 export const devPreviewEnabled = () => (process.env.PREVIEW_RUNNER ? process.env.PREVIEW_RUNNER === "1" : Boolean(import.meta.env.DEV));
 
-const keyOf = (site: Site) => `${site.owner}__${site.repo}__${site.branch}`.toLowerCase().replace(/[^a-z0-9._-]/g, "_");
+const keyOf = (site: Pick<Site, "owner" | "repo" | "branch">) => `${site.owner}__${site.repo}__${site.branch}`.toLowerCase().replace(/[^a-z0-9._-]/g, "_");
 
 // The site's code gets no CMS secrets (auth, GitHub, AI keys): only what a build needs.
 const childEnv = () => {
@@ -55,11 +57,42 @@ const run = (cmd: string, args: string[], cwd: string) => promisify(execFile)(cm
 
 const installer = (dir: string): [string, string[]] => {
   // Install scripts are skipped: Astro's dependencies ship prebuilt binaries.
-  if (existsSync(join(dir, "pnpm-lock.yaml"))) return ["pnpm", ["install", "--ignore-scripts"]];
+  if (existsSync(join(dir, "pnpm-lock.yaml"))) return ["pnpm", ["install", "--ignore-scripts", "--reporter=append-only"]];
   if (existsSync(join(dir, "bun.lock")) || existsSync(join(dir, "bun.lockb"))) return ["bun", ["install", "--ignore-scripts"]];
   if (existsSync(join(dir, "yarn.lock"))) return ["yarn", ["install", "--ignore-scripts"]];
   return ["npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"]];
 };
+
+/** Runs the installer and moves `r.progress` from 15 to 85 while it works. */
+const install = (r: Runner) =>
+  new Promise<void>((ok, fail) => {
+    const [cmd, args] = installer(r.dir);
+    const proc = spawn(cmd, args, { cwd: r.dir, env: childEnv() });
+    const started = Date.now();
+    let total = 0;
+    let log = "";
+    const bump = (n: number) => (r.progress = Math.max(r.progress, Math.min(85, Math.round(n))));
+    // shortcut: real counts only from pnpm ("Packages: +N" / "resolved N", "added N"); other installers get a time-based estimate.
+    const tick = setInterval(() => bump(15 + 60 * (1 - Math.exp(-(Date.now() - started) / 45_000))), 1000);
+    const read = (d: Buffer) => {
+      const text = String(d);
+      log = (log + text).slice(-4000);
+      // "Packages: +N" can come after the first progress lines; until then "resolved N" (the lockfile's count) stands in.
+      total = Number(/Packages: \+(\d+)/.exec(text)?.[1] ?? 0) || total || Number([...text.matchAll(/resolved (\d+)/g)].pop()?.[1] ?? 0);
+      const added = [...text.matchAll(/added (\d+)/g)].pop()?.[1];
+      if (total && added) bump(15 + (70 * Number(added)) / total);
+    };
+    proc.stdout.on("data", read);
+    proc.stderr.on("data", read);
+    const timeout = setTimeout(() => proc.kill(), 10 * 60_000);
+    proc.on("error", fail);
+    proc.on("close", (code) => {
+      clearInterval(tick);
+      clearTimeout(timeout);
+      if (code === 0) return ok(void bump(85));
+      fail(Object.assign(new Error(`${cmd} install failed (exit ${code})`), { stderr: log }));
+    });
+  });
 
 const freePort = () =>
   new Promise<number>((ok, fail) => {
@@ -78,6 +111,7 @@ const stop = (key: string) => {
 const boot = async (site: Site, r: Runner) => {
   mkdirSync(ROOT, { recursive: true });
   r.step = "Downloading the site";
+  r.progress = 5;
   if (!existsSync(join(r.dir, ".git"))) {
     rmSync(r.dir, { recursive: true, force: true });
     await git(site, ROOT, "clone", "-q", "--depth", "1", "--branch", site.branch, `https://github.com/${site.owner}/${site.repo}.git`, r.dir);
@@ -85,10 +119,11 @@ const boot = async (site: Site, r: Runner) => {
   r.synced = Date.now();
 
   r.step = "Installing dependencies (first time takes a minute)";
-  const [cmd, args] = installer(r.dir);
-  await run(cmd, args, r.dir);
+  r.progress = 15;
+  await install(r);
 
   r.step = "Starting astro dev";
+  r.progress = 90;
   const port = await freePort();
   // localhost, not 127.0.0.1: same site as a CMS on localhost, so Vite serves it images (it blocks cross-site no-cors requests).
   const url = `http://localhost:${port}`;
@@ -116,6 +151,7 @@ const boot = async (site: Site, r: Runner) => {
     );
     if (up) {
       r.url = url;
+      r.progress = 100;
       r.state = "ready";
       return;
     }
@@ -148,7 +184,7 @@ export const syncDevPreview = (site: Site, force = false) => {
 };
 
 /** The local dev server's URL once it answers; until then what it is doing, or why it failed. */
-export const devPreview = (site: Site): { url: string } | { step: string } | { error: string } => {
+export const devPreview = (site: Site): { url: string } | { step: string; progress: number } | { error: string } => {
   const key = keyOf(site);
   let r = runners.get(key);
   // A failure is shown once; the next request (the editor's reload button) tries again.
@@ -156,7 +192,7 @@ export const devPreview = (site: Site): { url: string } | { step: string } | { e
   if (!r) {
     // shortcut: the least recently used server is stopped past MAX_RUNNING; no idle timeout yet.
     if (runners.size >= MAX_RUNNING) stop([...runners].sort((a, b) => a[1].used - b[1].used)[0][0]);
-    r = { dir: join(ROOT, key), state: "starting", step: "Starting", used: Date.now(), synced: 0 };
+    r = { dir: join(ROOT, key), state: "starting", step: "Starting", progress: 0, used: Date.now(), synced: 0 };
     runners.set(key, r);
     const runner = r;
     boot(site, r).catch((e) => {
@@ -171,7 +207,15 @@ export const devPreview = (site: Site): { url: string } | { step: string } | { e
     return { url: r.url! };
   }
   if (r.state === "failed") return (r.reported = true), { error: r.error ?? "The preview failed to start." };
-  return { step: r.step };
+  return { step: r.step, progress: r.progress };
+};
+
+/** What a running start is doing, without starting one (for the new-site dialog). */
+export const devPreviewStatus = (site: Pick<Site, "owner" | "repo" | "branch">) => {
+  const r = runners.get(keyOf(site));
+  if (!r) return null;
+  if (r.state === "failed") return { error: r.error ?? "The preview failed to start." };
+  return { step: r.state === "ready" ? "Ready" : r.step, progress: r.progress, ready: r.state === "ready" };
 };
 
 process.once("exit", () => runners.forEach((r) => r.proc?.kill()));

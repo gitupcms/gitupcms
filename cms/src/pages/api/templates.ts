@@ -1,8 +1,10 @@
 import type { APIRoute } from "astro";
 import { json } from "@/lib/api";
 import { getGithubToken } from "@/lib/auth";
+import { devPreview, devPreviewEnabled, devPreviewStatus } from "@/lib/devserver";
 import { createOctokit, HttpError } from "@/lib/github";
 import { checkLocale } from "@/lib/i18nkit";
+import type { Site } from "@/lib/site";
 import { createFromTemplate, type TemplateI18n } from "@/lib/templates";
 
 /** Languages picked for the new site (one keeps a multilingual template in that language); null leaves the template as it is. */
@@ -28,5 +30,18 @@ export const POST: APIRoute = ({ request, locals }) =>
     const i18n = parseI18n(body.i18n);
     const octokit = createOctokit(token);
     const { data: me } = await octokit.users.getAuthenticated();
-    return createFromTemplate(octokit, { template: String(body.template), owner: String(body.owner || me.login), name: body.name, login: me.login, token, i18n });
+    const created = await createFromTemplate(octokit, { template: String(body.template), owner: String(body.owner || me.login), name: body.name, login: me.login, token, i18n });
+    // Download and install now, so the AI Editor opens on a running site; the dialog polls GET for progress.
+    // devPreview only reads owner, repo, branch and octokit before the site has a tree.
+    const preview = devPreviewEnabled();
+    if (preview) devPreview({ ...created, octokit } as unknown as Site);
+    return { ...created, preview };
+  });
+
+/** Progress of the new site's preview start: ?owner=&repo=&branch=. Never starts one. */
+export const GET: APIRoute = ({ url, locals }) =>
+  json(async () => {
+    if (!locals.user || !getGithubToken(locals.user.id)) throw new HttpError("Not signed in.", 401);
+    const [owner, repo, branch] = ["owner", "repo", "branch"].map((k) => url.searchParams.get(k) ?? "");
+    return devPreviewStatus({ owner, repo, branch });
   });

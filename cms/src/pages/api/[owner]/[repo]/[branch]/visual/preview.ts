@@ -28,7 +28,7 @@ export const GET: APIRoute = async (ctx) => {
   let base = await previewUrl(site);
   if (!base && devPreviewEnabled()) {
     const dev = devPreview(site);
-    if ("step" in dev) return page(`${dev.step}…`, 200, true);
+    if ("step" in dev) return page(`${dev.step}… ${dev.progress}%`, 200, true);
     if ("error" in dev) return page(`The site could not start:\n\n${dev.error}\n\nPress reload to try again, or set a preview URL.`, 502);
     base = dev.url;
   }

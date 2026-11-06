@@ -236,6 +236,15 @@ const PER_ACCOUNT = 5;
                       </div>
                       {t.languages && <datalist id={`language-codes-${t.id}`}>{t.languages.map((c) => <option value={c} />)}</datalist>}
                     </fieldset>
+                    <div class="hidden flex-col gap-2" data-progress>
+                      <div class="flex items-center justify-between gap-3 text-sm">
+                        <span data-progress-step>Creating the repository</span>
+                        <span class="text-muted-foreground tabular-nums" data-progress-value>0%</span>
+                      </div>
+                      <div class="bg-muted h-2 overflow-hidden rounded-full" role="progressbar" aria-label="Setting up the site" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progress-bar>
+                        <div class="bg-primary h-full w-0 transition-[width] duration-500" data-progress-fill></div>
+                      </div>
+                    </div>
                     <p class="text-destructive hidden text-sm font-medium" data-error></p>
                     <DialogFooter>
                       <DialogClose class="hover:bg-muted static h-9 justify-center rounded-lg border px-4 text-sm font-medium">Cancel</DialogClose>
@@ -457,9 +466,19 @@ const PER_ACCOUNT = 5;
       event.preventDefault();
       const button = form.querySelector("button[type=submit]");
       const error = form.querySelector("[data-error]");
+      const progress = form.querySelector("[data-progress]");
+      const show = (step, value) => {
+        const pct = Math.round(value);
+        progress.classList.replace("hidden", "flex");
+        form.querySelector("[data-progress-step]").textContent = step;
+        form.querySelector("[data-progress-value]").textContent = `${pct}%`;
+        form.querySelector("[data-progress-fill]").style.width = `${pct}%`;
+        form.querySelector("[data-progress-bar]").setAttribute("aria-valuenow", String(pct));
+      };
       button.disabled = true;
       button.textContent = "Creating…";
       error.classList.add("hidden");
+      show("Creating the repository", 3);
       const data = Object.fromEntries(new FormData(form));
       const res = await fetch("/api/templates", {
         method: "POST",
@@ -467,7 +486,30 @@ const PER_ACCOUNT = 5;
         body: JSON.stringify({ template: form.dataset.template, owner: data.owner, name: data.name, i18n: languages(form) }),
       });
       const json = await res.json().catch(() => ({ error: "Unexpected response." }));
-      if (res.ok) return (location.href = `/${json.data.owner}/${json.data.repo}/${encodeURIComponent(json.data.branch)}`);
+      if (res.ok) {
+        const { owner, repo, branch, preview } = json.data;
+        const site = `/${owner}/${repo}/${encodeURIComponent(branch)}`;
+        if (!preview) return (location.href = site);
+        // The server downloads and installs the new site now, so the AI Editor opens on a running preview.
+        show("Downloading the site", 10);
+        for (;;) {
+          await new Promise((ok) => setTimeout(ok, 1000));
+          const st = await fetch(`/api/templates?${new URLSearchParams({ owner, repo, branch })}`)
+            .then((r) => r.json())
+            .then((r) => r.data)
+            .catch(() => undefined);
+          if (st === undefined) continue; // a network blip: ask again
+          if (!st || st.ready) return show("Ready", 100), (location.href = `${site}/editor`);
+          if (st.error) {
+            error.innerHTML = "";
+            error.append(`The site was created, but its preview did not start: ${st.error.slice(-300)} `, Object.assign(document.createElement("a"), { href: site, className: "underline", textContent: "Open the site" }));
+            error.classList.remove("hidden");
+            return;
+          }
+          show(st.step, 10 + st.progress * 0.9);
+        }
+      }
+      progress.classList.replace("flex", "hidden");
       error.textContent = json.error;
       error.classList.remove("hidden");
       button.disabled = false;

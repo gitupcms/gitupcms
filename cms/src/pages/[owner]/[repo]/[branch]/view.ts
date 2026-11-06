@@ -28,6 +28,6 @@ export const GET: APIRoute = async (ctx) => {
   if (!devPreviewEnabled()) return page("This site has no address yet.\n\nSet the Website field of the GitHub repo (or the Preview URL in the AI Editor) once it is deployed.", 404);
   const dev = devPreview(site);
   if ("url" in dev) return ctx.redirect(at(dev.url), 302);
-  if ("step" in dev) return page(`The site is not deployed yet, so it is starting here.\n\n${dev.step}…`, 200, true);
+  if ("step" in dev) return page(`The site is not deployed yet, so it is starting here.\n\n${dev.step}… ${dev.progress}%`, 200, true);
   return page(`The site could not start:\n\n${dev.error}\n\nReload to try again.`, 502);
 };
