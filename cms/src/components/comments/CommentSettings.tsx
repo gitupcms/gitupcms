@@ -243,7 +243,7 @@ export default function CommentSettings({ api, confirmName }: { api: string; con
             <input className={`${inputClass} h-9`} placeholder="You're receiving this because you commented on this site." maxLength={300} value={s.footerText ?? ""} onChange={(e) => set("footerText", e.target.value)} />
           </Field>
         </div>
-        <p className={hint}>SMTP server: left empty, emails go through this CMS's own email (RESEND_API_KEY), or the server log without it.</p>
+        <p className={hint}>SMTP server: left empty, emails go through this CMS's own email (SMTP_URL), or the server log without it.</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field title="SMTP host">
             <input className={`${inputClass} h-9`} placeholder="smtp.example.com" value={s.smtpHost ?? ""} onChange={(e) => set("smtpHost", e.target.value)} />
