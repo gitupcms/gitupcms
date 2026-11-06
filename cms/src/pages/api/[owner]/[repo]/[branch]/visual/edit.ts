@@ -8,15 +8,15 @@ import { commitFiles, HttpError, readBlobs, type Change } from "@/lib/github";
 import { commitForReview, reviewMode } from "@/lib/review";
 import { loadSite, requireEditor, type Site } from "@/lib/site";
 import { applyEdit, replaceText, textSources } from "@/lib/textedit";
-import { addsBeside, placementError, placementHint } from "@/lib/placement";
+import { addsBeside, placementError, placementHint, renderingComponents } from "@/lib/placement";
 import { freePath } from "@/lib/media";
-import { isEditable, locateText, repoPathOf, routeFile } from "@/lib/visual";
+import { isEditable, locateText, repoPathOf, routeFile, sourceFiles } from "@/lib/visual";
 import { countImageRefs, IMAGE_FILE, imageFileOf, swapImageRef } from "@/lib/imageref";
 import { COMPONENT_PATH, componentSource, siteByRepo } from "@/lib/comments";
 import { pluginEnabled } from "@/lib/plugins";
 import { astroImports, bodyTag, insertComponent, missingProps, moveBlock, pageBlocks, setBlockProp, containerClass, pageComponent } from "@/lib/blocks";
 
-type Element = { html?: string; text?: string; source?: string; line?: number; position?: string };
+type Element = { html?: string; text?: string; source?: string; line?: number; position?: string; /** Our guess at its component when there is no source. */ likely?: string };
 type Attachment = { name?: string; data?: string };
 
 const MAX_IMAGE = 5 * 1024 * 1024;
@@ -117,7 +117,9 @@ Reply with JSON only, no prose and no code fences:
 Rules:
 - "search" is copied exactly from the given file and occurs once in it. Keep it short but unique.
 - To create a new file (e.g. a component), use an empty "search" and a new path under src/.
+- If the change belongs in a file you were not given (for example the component that renders a selected element), reply only {"need": ["src/..."]} with up to 3 paths from "Other files"; you will get them and answer again.
 - Only edit the files given (or new ones under src/). Keep the existing code style, Tailwind classes and content language.
+- A request about a selected element is about that spot: if what it asks for already exists elsewhere on the page, move it there instead of answering that nothing is needed.
 - Something added next to a selected element is written in the file that renders it ("rendered by"), right at that element. If that file is a shared component and only this page should get the addition, give the component a <slot /> or an optional prop at that spot and pass the content from the page.
 - "html" has one entry per selected element: its new outerHTML for a live preview (with any element added before or after it, in page order), or "" if it was removed.`;
 
@@ -138,7 +140,16 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     const text = str(el.text, 300).trim();
     if (text.length >= 3) textSources(await locateText(site, text), page).forEach(add);
   }
-  add(routeFile(site, page));
+  const route = routeFile(site, page);
+  if (route && elements.some((e) => !e.source)) {
+    // No source attribute: the route's components that contain the element's tag go first.
+    const src = (await read(site, [route])).get(route) ?? "";
+    const imported = astroImports(route, src).filter((p) => site.sha(p));
+    const components = [...(await read(site, imported))].map(([p, c]) => [p, c ?? ""] as [string, string]);
+    elements.forEach((e) => !e.source && (e.likely = renderingComponents(components, str(e.html, 3000), str(e.text, 300))[0]));
+    paths.unshift(...new Set(elements.flatMap((e) => (e.likely && !paths.includes(e.likely) ? [e.likely] : []))));
+  }
+  add(route);
   emit({ type: "step", index: 1 });
   const contents = await read(site, paths.slice(0, 6));
   let budget = 160_000;
@@ -149,20 +160,24 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   files.forEach((p) => emit({ type: "action", label: `Read ${p}` }));
   attachments.forEach((a: { path: string }) => emit({ type: "action", label: `Looked at the attached image (${a.path.split("/").pop()})` }));
 
-  const prompt = [
+  // Paths only: the AI asks for the ones it needs (a selection's component when the preview has no source attributes).
+  const others = () => sourceFiles(site).map((e) => e.path).filter((p) => !files.includes(p)).slice(0, 400);
+  const promptFor = () => [
     `Page: ${page}`,
     `Request: ${instruction}`,
     elements.length
-      ? `Selected elements:\n${elements.map((e, i) => `#${i + 1}${e.source ? ` (rendered by ${repoPathOf(site, str(e.source, 1000)) ?? e.source}${Number(e.line) > 0 ? ` line ${Number(e.line)}` : ""})` : ""}; ${placementHint(e.position)}:\n${str(e.html, 3000)}`).join("\n\n")}`
+      ? `Selected elements:\n${elements.map((e, i) => `#${i + 1}${e.source ? ` (rendered by ${repoPathOf(site, str(e.source, 1000)) ?? e.source}${Number(e.line) > 0 ? ` line ${Number(e.line)}` : ""})` : e.likely ? ` (probably rendered by ${e.likely})` : ""}; ${placementHint(e.position)}:\n${str(e.html, 3000)}`).join("\n\n")}`
       : "No element selected: the request is about the whole page.",
     attachments.length ? `Attached images (shown to you; saved to the site when the change is applied), use these URLs for them:\n${attachments.map((a: { url: string }, i: number) => `#${i + 1}: ${a.url}`).join("\n")}` : "",
     `Files:\n${files.map((p) => `--- ${p}\n${contents.get(p)}`).join("\n\n")}`,
+    `Other files (not shown; ask with "need"):\n${others().join("\n")}`,
   ].join("\n\n");
+  let prompt = promptFor();
 
   // Code edits on thinking models can take minutes.
   emit({ type: "step", index: 2 });
   let writing = false;
-  const reply = await complete(SYSTEM, prompt, {
+  let reply = await complete(SYSTEM, prompt, {
     timeoutMs: 300_000,
     images: attachments.map((a: { data: string }) => a.data),
     onReasoning: (text) => emit({ type: "thought", text }),
@@ -191,6 +206,14 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
         : [];
     });
   let parsed: any = parse(reply);
+  const need = Array.isArray(parsed.need) && !(Array.isArray(parsed.edits) && parsed.edits.length) ? parsed.need.map((p: unknown) => str(p, 300).replace(/^\/+/, "")).filter((p: string) => isEditable(p) && site.sha(p) && !files.includes(p)).slice(0, 3) : [];
+  if (need.length) {
+    const more = await read(site, need);
+    for (const [path, content] of more) if (content != null && (budget -= content.length) >= 0) contents.set(path, content), files.push(path), emit({ type: "action", label: `Read ${path}` });
+    prompt = promptFor();
+    reply = await complete(SYSTEM, prompt, { timeoutMs: 300_000, images: attachments.map((a: { data: string }) => a.data), onReasoning: (text) => emit({ type: "thought", text }) });
+    parsed = parse(reply);
+  }
   let wrong = misplaced(parsed);
   if (wrong.length) {
     emit({ type: "action", label: "Moving the addition to the chosen side of the selection" });

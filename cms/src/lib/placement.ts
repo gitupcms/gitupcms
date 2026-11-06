@@ -36,3 +36,18 @@ export const placementError = (originalHtml: string, newHtml: string, position: 
   if (match.i === want) return null;
   return `The new content must go right ${position} the selected <${original.tagName}>${text ? ` ("${text.slice(0, 60)}")` : ""}, but your answer puts it on the other side. Move it in the source so it renders ${position} that element, and give the html in page order.`;
 };
+
+/**
+ * Without a source attribute (astro dev of Astro 7 does not add them): the imported components that can render
+ * the selected element, i.e. that contain its tag; the ones with its text written out first, then the fewest such tags.
+ */
+export const renderingComponents = (components: [path: string, src: string][], html: string, text: string) => {
+  const tag = /^\s*<([a-z][a-z0-9-]*)/i.exec(html)?.[1]?.toLowerCase();
+  if (!tag) return [];
+  const count = (src: string) => src.match(new RegExp(`<${tag}[\\s>/]`, "gi"))?.length ?? 0;
+  const has = (src: string) => Boolean(text.trim() && src.includes(text.trim()));
+  return components
+    .filter(([, src]) => count(src) > 0)
+    .sort(([, a], [, b]) => Number(has(b)) - Number(has(a)) || count(a) - count(b))
+    .map(([path]) => path);
+};
