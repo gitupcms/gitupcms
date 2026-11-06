@@ -58,3 +58,31 @@ export const getGithubToken = (userId: string) =>
   (db.prepare("SELECT accessToken FROM account WHERE userId = ? AND providerId = 'github'").get(userId) as
     | { accessToken: string | null }
     | undefined)?.accessToken ?? null;
+
+const refreshing = new Map<string, Promise<unknown>>();
+
+/**
+ * GitHub OAuth apps with expiring user tokens (8 h): refreshes the tokens of these users (the signed-in user and the
+ * workspace owners whose token they use) that expire within a minute. Better Auth stores the new pair.
+ */
+export const refreshGithubTokens = async (userIds: string[]) => {
+  const soon = new Date(Date.now() + 60_000).toISOString();
+  const due = userIds.flatMap((userId) => {
+    const row = db.prepare("SELECT id, accessTokenExpiresAt AS at FROM account WHERE userId = ? AND providerId = 'github' AND refreshToken IS NOT NULL").get(userId) as { id: string; at: string | null } | undefined;
+    return row?.at && new Date(row.at).toISOString() < soon ? [{ userId, accountId: row.id }] : [];
+  });
+  // One refresh per account at a time: GitHub refresh tokens work once.
+  await Promise.all(
+    due.map((body) => {
+      if (!refreshing.has(body.accountId))
+        refreshing.set(
+          body.accountId,
+          auth.api
+            .getAccessToken({ body })
+            .catch((e) => console.error("[auth] GitHub token refresh failed:", e?.message ?? e))
+            .finally(() => refreshing.delete(body.accountId)),
+        );
+      return refreshing.get(body.accountId);
+    }),
+  );
+};

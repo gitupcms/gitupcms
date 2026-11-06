@@ -1,5 +1,6 @@
 import { defineMiddleware } from "astro:middleware";
-import { auth } from "@/lib/auth";
+import { auth, refreshGithubTokens } from "@/lib/auth";
+import { db } from "@/lib/db";
 import { HttpError } from "@/lib/github";
 // WuppySEO's scheduled site checks run in the server process.
 import "@/lib/seo/schedule";
@@ -20,6 +21,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (!session && !OPTIONAL.some((p) => pathname.startsWith(p))) {
     if (pathname.startsWith("/api/")) return Response.json({ error: "Not signed in." }, { status: 401 });
     return context.redirect(`/sign-in?redirect=${encodeURIComponent(pathname + context.url.search)}`);
+  }
+  if (session) {
+    const owners = (db.prepare("SELECT workspace_id AS id FROM member WHERE user_id = ?").all(session.user.id) as { id: string }[]).map((m) => m.id);
+    await refreshGithubTokens([session.user.id, ...owners]);
   }
   try {
     return await next();
