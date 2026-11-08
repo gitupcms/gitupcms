@@ -22,6 +22,7 @@ const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
     files={site.tree.entries.filter((e) => e.type === "blob").map((e) => e.path)}
     canEdit={site.canEdit}
     canAdmin={site.canAdmin}
+    deploy={Boolean(process.env.CLOUDFLARE_CLIENT_ID) && devPreviewEnabled() && site.canEdit}
     ai={aiEnabled() && site.canEdit}
     libraries={pickerLibraries(site).filter((l) => l.kind === "repo")}
     translatable={aiEnabled() && site.canEdit && hasLocaleSiblings(site.tree.entries.map((e) => e.path))}

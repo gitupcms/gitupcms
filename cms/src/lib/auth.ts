@@ -1,6 +1,7 @@
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { getMigrations } from "better-auth/db/migration";
 import { emailOTP } from "better-auth/plugins/email-otp";
+import { genericOAuth } from "better-auth/plugins/generic-oauth";
 import { db } from "./db";
 import { sendEmail } from "./email";
 import { canReceiveCode } from "./workspaces";
@@ -29,7 +30,34 @@ const options = {
       }),
     },
   },
+  account: {
+    // Connecting Cloudflare (to deploy) links that login to the signed-in user, whatever email it has.
+    accountLinking: { trustedProviders: ["cloudflare"], allowDifferentEmails: true },
+  },
   plugins: [
+    // Cloudflare OAuth client (Manage account > OAuth clients), redirect URL <BETTER_AUTH_URL>/api/auth/callback/cloudflare.
+    ...(env("CLOUDFLARE_CLIENT_ID")
+      ? [
+          genericOAuth({
+            config: [
+              {
+                providerId: "cloudflare",
+                clientId: env("CLOUDFLARE_CLIENT_ID") as string,
+                clientSecret: env("CLOUDFLARE_CLIENT_SECRET") as string,
+                authorizationUrl: "https://dash.cloudflare.com/oauth2/auth",
+                tokenUrl: "https://dash.cloudflare.com/oauth2/token",
+                userInfoUrl: "https://dash.cloudflare.com/oauth2/userinfo",
+                // offline_access: a refresh token, so a deploy works after the 1-hour access token expires.
+                scopes: ["openid", "email", "offline_access", "account-settings.read", "workers-scripts.write"],
+                authentication: "basic",
+                pkce: true,
+                // Only for deploying: never creates a WuppyCMS user.
+                disableSignUp: true,
+              },
+            ],
+          }),
+        ]
+      : []),
     emailOTP({
       otpLength: 6,
       expiresIn: 600,

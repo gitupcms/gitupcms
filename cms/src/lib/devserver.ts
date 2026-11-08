@@ -85,7 +85,7 @@ export const dockerArgs = (image: string, dir: string, role: string, cmd: string
     "--read-only", "--tmpfs", "/tmp", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
     "--memory", "1g", "--cpus", "1", "--pids-limit", "512",
     "-v", `${dir}:/site`, "-v", `${home}:/home/site`, "-w", "/site",
-    "-e", "HOME=/home/site", "-e", "NODE_ENV=development", "-e", "ASTRO_TELEMETRY_DISABLED=1", "-e", "COREPACK_ENABLE_DOWNLOAD_PROMPT=0",
+    "-e", "HOME=/home/site", "-e", `NODE_ENV=${role === "build" ? "production" : "development"}`, "-e", "ASTRO_TELEMETRY_DISABLED=1", "-e", "COREPACK_ENABLE_DOWNLOAD_PROMPT=0",
     ...(port ? ["-p", `127.0.0.1:${port}:${SITE_PORT}`] : []),
     image, ...cmd,
   ];
@@ -125,7 +125,7 @@ const adopt = async (dir: string) => {
 };
 
 /** Runs the installer and moves `r.progress` from 15 to 85 while it works. */
-const install = (r: Runner) =>
+const install = (r: Pick<Runner, "dir" | "progress">) =>
   new Promise<void>((ok, fail) => {
     const tool = installer(r.dir);
     const [cmd, args] = sandboxed(r.dir, "install", tool.flat());
@@ -173,6 +173,14 @@ const stop = (key: string) => {
   runners.delete(key);
 };
 
+/** Clones the branch into `dir`, or resets the copy there to its latest commit. */
+const pull = async (site: Site, dir: string) => {
+  if (!existsSync(join(dir, ".git"))) {
+    rmSync(dir, { recursive: true, force: true });
+    await git(site, ROOT, "clone", "-q", "--depth", "1", "--branch", site.branch, `https://github.com/${site.owner}/${site.repo}.git`, dir);
+  } else await git(site, dir, "fetch", "-q", "--depth", "1", "origin", site.branch).then(() => git(site, dir, "reset", "-q", "--hard", "FETCH_HEAD"));
+};
+
 const boot = async (site: Site, r: Runner) => {
   mkdirSync(ROOT, { recursive: true });
   await leftovers;
@@ -187,10 +195,7 @@ const boot = async (site: Site, r: Runner) => {
   }
   r.step = "Downloading the site";
   r.progress = 5;
-  if (!existsSync(join(r.dir, ".git"))) {
-    rmSync(r.dir, { recursive: true, force: true });
-    await git(site, ROOT, "clone", "-q", "--depth", "1", "--branch", site.branch, `https://github.com/${site.owner}/${site.repo}.git`, r.dir);
-  } else await git(site, r.dir, "fetch", "-q", "--depth", "1", "origin", site.branch).then(() => git(site, r.dir, "reset", "-q", "--hard", "FETCH_HEAD"));
+  await pull(site, r.dir);
   r.synced = Date.now();
 
   r.step = "Installing dependencies (first time takes a minute)";
@@ -290,6 +295,35 @@ export const devPreview = (site: Site): { url: string } | { step: string; progre
   }
   if (r.state === "failed") return (r.reported = true), { error: r.error ?? "The preview failed to start." };
   return { step: r.step, progress: r.progress };
+};
+
+/**
+ * `astro build` of the branch in its own copy (the preview's keeps running `astro dev`), sandboxed like the preview.
+ * Returns the output folder. `r` reports the step and progress.
+ */
+export const buildSite = async (site: Site, r: { step: string; progress: number }) => {
+  const dir = join(ROOT, `${keyOf(site)}--build`);
+  mkdirSync(ROOT, { recursive: true });
+  await leftovers;
+  r.step = "Downloading the site";
+  r.progress = 5;
+  await pull(site, dir);
+  r.step = "Installing dependencies";
+  r.progress = 15;
+  await removeContainer(dir, "install");
+  const progress = { dir, progress: 15 };
+  const tick = setInterval(() => (r.progress = progress.progress), 1000);
+  await install(progress).finally(() => clearInterval(tick));
+  r.step = "Building the site";
+  r.progress = 85;
+  // shortcut: assumes Astro's default outDir (dist); read outDir from astro.config if a site changes it.
+  rmSync(join(dir, "dist"), { recursive: true, force: true });
+  await removeContainer(dir, "build");
+  const [cmd, args] = IMAGE ? sandboxed(dir, "build", ["node_modules/.bin/astro", "build"]) : [join(dir, "node_modules", ".bin", "astro"), ["build"]];
+  await promisify(execFile)(cmd, args, { cwd: dir, env: { ...childEnv(), NODE_ENV: "production" }, maxBuffer: 64 * 1024 * 1024, timeout: 10 * 60_000 }).catch((e) => {
+    throw Object.assign(new Error("astro build failed."), { stderr: `astro build failed:\n${`${e.stdout ?? ""}${e.stderr ?? ""}`.trim().split("\n").slice(-15).join("\n")}` });
+  });
+  return join(dir, "dist");
 };
 
 /** What a running start is doing, without starting one (for the new-site dialog). */

@@ -35,13 +35,14 @@ import RunView, { type Run } from "./RunView";
 import ComponentsPanel, { drawComments, post as postJson, setLook, type Inserted } from "./ComponentsPanel";
 import LayersPanel from "./LayersPanel";
 import FeedbackPanel from "./FeedbackPanel";
+import DeployButton from "./DeployButton";
 import type { PickerLibrary } from "@/components/editor/EntryForm";
 
 // Only loaded when an image is replaced: EntryForm brings the Markdown editor along.
 const MediaPicker = lazy(() => import("@/components/editor/EntryForm").then((m) => ({ default: m.MediaPicker })));
 
 /** localPreview: with no preview URL the server runs `astro dev` for the repo itself. */
-type Props = { api: string; previewUrl: string | null; localPreview: boolean; routes: string[]; canEdit: boolean; canAdmin: boolean; ai: boolean; files: string[]; translatable: boolean; libraries: PickerLibrary[] };
+type Props = { api: string; previewUrl: string | null; localPreview: boolean; routes: string[]; canEdit: boolean; canAdmin: boolean; /** Cloudflare deploy is set up on this server. */ deploy: boolean; ai: boolean; files: string[]; translatable: boolean; libraries: PickerLibrary[] };
 
 type Pick = { el: Element; label: string; html: string; text: string; source?: string; /** Line of the tag in `source`. */ line?: number; /** Where an addition goes: picked by the user, or "" to let the request say (after by default). */ position: "" | "before" | "after" };
 type TextEdit = { el: HTMLElement; page: string; from: string; to: string; source?: string; error?: string };
@@ -172,7 +173,7 @@ const post = async (url: string, body: unknown, method = "POST") => {
   return json.data;
 };
 
-export default function VisualEditor({ api, previewUrl: initialPreview, localPreview, routes, canEdit, canAdmin, ai, files, translatable, libraries }: Props) {
+export default function VisualEditor({ api, previewUrl: initialPreview, localPreview, routes, canEdit, canAdmin, deploy, ai, files, translatable, libraries }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [preview, setPreview] = useState(initialPreview);
   // ?path=/about/ opens that page (links from the Pages screen).
@@ -1020,6 +1021,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
               <button type="button" disabled={!edits.length || publishing} onClick={publish} className={button("primary", "sm")}>
                 {publishing ? <Loader2 className="animate-spin" /> : null} Publish{edits.length ? ` (${edits.length})` : ""}
               </button>
+              {deploy && <DeployButton api={api} onDone={(text, error) => say({ role: "assistant", text, error })} />}
             </>
           )}
           {view === "preview" && (
