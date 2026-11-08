@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { assetManifest, workerName } from "./cloudflare.ts";
+import { assetManifest, redirectRules, workerName } from "./cloudflare.ts";
 
 test("workerName turns a repo name into a valid Worker name", () => {
   assert.equal(workerName("My_Site.v2"), "my-site-v2");
@@ -25,6 +25,21 @@ test("assetManifest lists every file with wrangler's hash, minus the skipped one
     assert.equal(m["/index.html"].hash, "337ed087de5d5b2753ad3a2e8a3d81db");
     assert.equal(m["/en/index.html"].hash, m["/index.html"].hash);
     assert.equal(m["/index.html"].size, 11);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("redirectRules turns Astro's meta-refresh pages into HTTP redirects", () => {
+  const dir = mkdtempSync(join(tmpdir(), "wuppy-redirects-"));
+  const page = (to: string) => `<!doctype html><title>Redirecting to: ${to}</title><meta http-equiv="refresh" content="2;url=${to}"><body><a href="${to}">x</a></body>`;
+  try {
+    mkdirSync(join(dir, "old"));
+    mkdirSync(join(dir, "en"));
+    writeFileSync(join(dir, "index.html"), page("/en/"));
+    writeFileSync(join(dir, "old", "index.html"), page("/new/"));
+    writeFileSync(join(dir, "en", "index.html"), "<!doctype html><title>Home</title><h1>Redirecting to: nowhere</h1>");
+    assert.deepEqual(redirectRules(dir).sort(), ["/ /en/ 302", "/old /new/ 301", "/old/ /new/ 301"]);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

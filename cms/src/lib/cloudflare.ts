@@ -46,6 +46,23 @@ export const assetManifest = (dir: string, skip: string[] = []) => {
   return manifest;
 };
 
+/**
+ * Astro writes a redirect (config `redirects`, or `/` to the default locale) as a small page with a meta refresh.
+ * As `_redirects` rules they become real HTTP redirects: no "Redirecting from / to /en/" page for 2 seconds.
+ */
+export const redirectRules = (dir: string) =>
+  filesIn(dir)
+    .filter((path) => path.endsWith(".html"))
+    .flatMap((path) => {
+      const html = readFileSync(join(dir, path), "utf8");
+      const to = html.length < 2048 && /<title>Redirecting to:/.test(html) ? /<meta http-equiv="refresh" content="\d+;url=([^"]+)"/.exec(html)?.[1] : undefined;
+      if (!to) return [];
+      const from = path.replace(/index\.html$/, "").replace(/\.html$/, "");
+      // The locale redirect at / stays temporary, like Astro's own on a server; configured redirects are permanent.
+      const status = from === "/" ? 302 : 301;
+      return [`${from} ${to} ${status}`, ...(from.length > 1 && from.endsWith("/") ? [`${from.slice(0, -1)} ${to} ${status}`] : [])];
+    });
+
 // Assets are served before the Worker runs; it only sees requests no file matches.
 const WORKER = "export default { fetch: (request, env) => env.ASSETS.fetch(request) };\n";
 
@@ -65,7 +82,10 @@ export const deployToWorkers = async (token: string, dist: string, name: string,
 
   // _headers and _redirects are routing rules on Workers, not files to serve.
   const rules = Object.fromEntries(["_headers", "_redirects"].filter((f) => existsSync(join(dist, f))).map((f) => [f, readFileSync(join(dist, f), "utf8")]));
-  const manifest = assetManifest(dist, Object.keys(rules).map((f) => `/${f}`));
+  // The site's own rules first: the first match wins.
+  const pages = redirectRules(dist).join("\n");
+  if (pages) rules._redirects = [rules._redirects, pages].filter(Boolean).join("\n");
+  const manifest = assetManifest(dist, ["/_headers", "/_redirects"]);
   const pathOf = new Map(Object.entries(manifest).map(([path, { hash }]) => [hash, path]));
   step("Checking which files changed");
   const session = (await cf(token, `${base}/scripts/${name}/assets-upload-session`, { method: "POST", body: JSON.stringify({ manifest }) })) as { jwt: string; buckets: string[][] };
