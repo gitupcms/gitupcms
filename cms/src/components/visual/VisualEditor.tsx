@@ -243,7 +243,8 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
   const [settings, setSettings] = useState(!initialPreview && !localPreview && canAdmin && localStorage.getItem("wuppy-instant") === "0");
   const [loading, setLoading] = useState(true);
   // Instant preview: the page is rendered in this browser (src/lib/instant.ts), with unsaved AI changes on top.
-  const [instant, setInstantState] = useState(() => localStorage.getItem("wuppy-instant") !== "0"); // On unless turned off: renders in the browser, no preview server.
+  // Renders in the browser, no preview server. On unless turned off, or the live preview (scripts running) is available.
+  const [instant, setInstantState] = useState(() => (localStorage.getItem("wuppy-instant") ?? (livePreview && (initialPreview || localPreview) ? "0" : "1")) !== "0");
   const [instantDoc, setInstantDoc] = useState<string | null>(null);
   const [instantError, setInstantError] = useState("");
   const [overrides, setOverrides] = useState<Record<string, string>>({});
