@@ -46,9 +46,14 @@ const options = {
                 clientSecret: env("CLOUDFLARE_CLIENT_SECRET") as string,
                 authorizationUrl: "https://dash.cloudflare.com/oauth2/auth",
                 tokenUrl: "https://dash.cloudflare.com/oauth2/token",
-                userInfoUrl: "https://dash.cloudflare.com/oauth2/userinfo",
                 // offline_access: a refresh token, so a deploy works after the 1-hour access token expires.
-                scopes: ["openid", "email", "offline_access", "account-settings.read", "workers-scripts.write"],
+                scopes: ["offline_access", "user-details.read", "account-settings.read", "workers-scripts.write"],
+                // The API's /user (user-details.read), not OIDC userinfo: the client has no openid scope.
+                getUserInfo: async (tokens) => {
+                  const res = await fetch("https://api.cloudflare.com/client/v4/user", { headers: { authorization: `Bearer ${tokens.accessToken}` } });
+                  const user = res.ok ? ((await res.json()).result as { id: string; email: string } | null) : null;
+                  return user && { id: user.id, email: user.email, emailVerified: true };
+                },
                 authentication: "basic",
                 pkce: true,
                 // Only for deploying: never creates a WuppyCMS user.
