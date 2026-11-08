@@ -42,7 +42,7 @@ import type { PickerLibrary } from "@/components/editor/EntryForm";
 const MediaPicker = lazy(() => import("@/components/editor/EntryForm").then((m) => ({ default: m.MediaPicker })));
 
 /** localPreview: with no preview URL the server runs `astro dev` for the repo itself. */
-type Props = { api: string; previewUrl: string | null; localPreview: boolean; routes: string[]; canEdit: boolean; canAdmin: boolean; /** Cloudflare deploy is set up on this server. */ deploy: boolean; ai: boolean; files: string[]; translatable: boolean; libraries: PickerLibrary[] };
+type Props = { api: string; previewUrl: string | null; localPreview: boolean; /** Scripts run in the preview, on its own subdomain (src/lib/previewproxy.ts). */ livePreview?: boolean; routes: string[]; canEdit: boolean; canAdmin: boolean; /** Cloudflare deploy is set up on this server. */ deploy: boolean; ai: boolean; files: string[]; translatable: boolean; libraries: PickerLibrary[] };
 
 type Pick = { el: Element; label: string; html: string; text: string; source?: string; /** Line of the tag in `source`. */ line?: number; /** Where an addition goes: picked by the user, or "" to let the request say (after by default). */ position: "" | "before" | "after" };
 type TextEdit = { el: HTMLElement; page: string; from: string; to: string; source?: string; error?: string };
@@ -173,7 +173,20 @@ const post = async (url: string, body: unknown, method = "POST") => {
   return json.data;
 };
 
-export default function VisualEditor({ api, previewUrl: initialPreview, localPreview, routes, canEdit, canAdmin, deploy, ai, files, translatable, libraries }: Props) {
+/** A copy of a live page (src/lib/previewproxy.ts) to edit: scripts out (the frame's sandbox blocks them too), assets from the preview. */
+const snapshotDoc = (html: string, url: string, path: string) => {
+  const d = new DOMParser().parseFromString(html, "text/html");
+  d.querySelectorAll("script, base, meta[http-equiv]").forEach((e) => e.remove());
+  const meta = (attrs: Record<string, string>, tag = "meta") => Object.assign(d.createElement(tag), attrs);
+  d.head.prepend(
+    Object.assign(meta({}), { httpEquiv: "Content-Security-Policy", content: "script-src 'none'; object-src 'none'; form-action 'none'" }),
+    meta({ href: url }, "base"),
+    meta({ name: "wuppy-path", content: path }),
+  );
+  return `<!doctype html>${d.documentElement.outerHTML}`;
+};
+
+export default function VisualEditor({ api, previewUrl: initialPreview, localPreview, livePreview, routes, canEdit, canAdmin, deploy, ai, files, translatable, libraries }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [preview, setPreview] = useState(initialPreview);
   // ?path=/about/ opens that page (links from the Pages screen).
@@ -235,6 +248,43 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
   const [instantError, setInstantError] = useState("");
   const [overrides, setOverrides] = useState<Record<string, string>>({});
   const keepScroll = useRef<number | null>(null);
+
+  // Live preview: the page runs in `liveFrame` with its scripts (menus, carousels), on another origin. Selecting,
+  // editing and the panels need its DOM, so they work on a copy of the page as it is now, shown in `frame`.
+  const live = Boolean(livePreview) && !instant;
+  const needDom = mode !== "browse" || layers || components || feedback;
+  const needs = useRef(needDom);
+  needs.current = needDom;
+  const liveFrame = useRef<HTMLIFrameElement>(null);
+  const [snapshot, setSnapshot] = useState<string | null>(null);
+  const asked = useRef(0);
+  const askSnapshot = () => liveFrame.current?.contentWindow?.postMessage({ wuppy: "snapshot", id: ++asked.current }, "*");
+  useEffect(() => {
+    if (!live) return;
+    const onMessage = (e: MessageEvent) => {
+      const m = e.data;
+      if (e.source !== liveFrame.current?.contentWindow || m?.wuppy !== true) return;
+      if (m.type === "page" && typeof m.path === "string") {
+        setPath(m.path), setAddress(m.path), setLoading(false);
+        if (needs.current) askSnapshot(); // a reload or hot update while editing: a fresh copy
+      } else if (m.type === "snapshot" && m.id === asked.current && typeof m.html === "string") {
+        keepScroll.current = Number(m.scrollY) || 0;
+        setSnapshot(snapshotDoc(m.html, String(m.url), String(m.path)));
+      }
+    };
+    addEventListener("message", onMessage);
+    return () => removeEventListener("message", onMessage);
+  }, [live]);
+  useEffect(() => {
+    if (!live) return;
+    if (needDom) askSnapshot();
+    else setSnapshot(null);
+  }, [live, needDom]);
+  const onLiveLoad = () => {
+    // Same-origin only while the CMS answers (starting the dev server); the site's own pages read as null.
+    if (liveFrame.current?.contentDocument?.querySelector('meta[name="wuppy-wait"]')) return void setTimeout(() => setSrc((s) => ({ ...s, key: s.key + 1 })), 2000);
+    setLoading(false);
+  };
   const setInstant = (on: boolean) => {
     localStorage.setItem("wuppy-instant", on ? "1" : "0");
     setInstantError("");
@@ -357,6 +407,12 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
     const current = d.querySelector('meta[name="wuppy-path"]')?.getAttribute("content");
     if (current) setPath(current), setAddress(current);
     if (keepScroll.current != null) d.defaultView?.scrollTo({ top: keepScroll.current, behavior: "instant" }), (keepScroll.current = null);
+    // A live page's copy: its scrolled carousels and boxes.
+    d.querySelectorAll<HTMLElement>("[data-wuppy-scroll]").forEach((el) => {
+      const [left, top] = el.dataset.wuppyScroll!.split(",").map(Number);
+      el.scrollTo({ left, top, behavior: "instant" });
+      el.removeAttribute("data-wuppy-scroll");
+    });
     setLoads((n) => n + 1);
     const style = d.createElement("style");
     style.textContent = STYLE;
@@ -1098,16 +1154,30 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
               {layers && canEdit && <LayersPanel api={`${api}/visual/edit`} page={path} doc={doc} refresh={loads} onMoved={moved} onClose={() => setLayers(false)} />}
               {feedback && <FeedbackPanel api={api} page={path} doc={doc} refresh={loads} go={go} onClose={() => setFeedback(false)} />}
               {components && canEdit && <ComponentsPanel api={`${api}/visual/edit`} page={path} doc={doc} refresh={loads} onInserted={inserted} onClose={() => setComponents(false)} />}
-              <iframe
-                key={instant ? "instant" : src.key}
-                ref={frame}
-                title="Site preview"
-                sandbox="allow-same-origin"
-                {...(instant ? { srcDoc: instantDoc ?? "" } : { src: `${api}/visual/preview?path=${encodeURIComponent(src.path)}` })}
-                onLoad={onLoad}
-                className="bg-background h-full rounded-lg border shadow-sm transition-[width]"
-                style={{ width: width ? `${width}px` : "100%", maxWidth: "100%" }}
-              />
+              {live && (
+                <iframe
+                  key={`live-${src.key}`}
+                  ref={liveFrame}
+                  title="Site preview"
+                  sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+                  src={`${api}/visual/frame?path=${encodeURIComponent(src.path)}`}
+                  onLoad={onLiveLoad}
+                  className={`bg-background h-full rounded-lg border shadow-sm transition-[width] ${snapshot ? "invisible absolute" : ""}`}
+                  style={{ width: width ? `${width}px` : "100%", maxWidth: "100%" }}
+                />
+              )}
+              {(!live || snapshot) && (
+                <iframe
+                  key={instant ? "instant" : live ? "snapshot" : src.key}
+                  ref={frame}
+                  title={live ? "Site preview (editing copy)" : "Site preview"}
+                  sandbox="allow-same-origin"
+                  {...(instant || live ? { srcDoc: (instant ? instantDoc : snapshot) ?? "" } : { src: `${api}/visual/preview?path=${encodeURIComponent(src.path)}` })}
+                  onLoad={onLoad}
+                  className="bg-background h-full rounded-lg border shadow-sm transition-[width]"
+                  style={{ width: width ? `${width}px` : "100%", maxWidth: "100%" }}
+                />
+              )}
               {loading && (
                 <div className="text-muted-foreground absolute inset-0 grid place-items-center text-sm">
                   <Loader2 className="size-5 animate-spin" />
