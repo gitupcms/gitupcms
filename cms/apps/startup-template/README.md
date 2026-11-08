@@ -1,0 +1,37 @@
+# Startup Template
+
+A code-first startup marketing template for WuppyCMS. It uses Astro, Tailwind CSS v4, bejamas/ui
+and the WuppyCMS content wiring.
+
+The template is English-only by default. Add a locale to `i18n` in `astro.config.mjs` and a matching
+`src/content/site/<locale>.json` when a project needs translations.
+
+## Content
+
+| Collection | Files | What it holds |
+| --- | --- | --- |
+| `site` | `src/content/site/<locale>.json` | Hero, sections, navigation menus, testimonials, pricing, FAQ, footer and page labels |
+| `settings` | `src/content/settings/site.json` | Company name, phone, email, address and socials |
+| `features` | `src/content/features/<locale>/<slug>.md` | Feature pages |
+| `agents` | `src/content/agents/<locale>/<slug>.md` | Agent and MCP pages |
+| `audiences` | `src/content/audiences/<locale>/<slug>.md` | Use-case pages |
+| `frameworks` | `src/content/frameworks/<locale>/<slug>.md` | Framework guides |
+| `comparisons` | `src/content/comparisons/<locale>/<slug>.md` | Comparison pages |
+| `docs` | `src/content/docs/<locale>/<slug>.md` | Documentation |
+| `glossary` | `src/content/glossary/<locale>/<slug>.md` | Glossary entries |
+| `prompts` | `src/content/prompts/<locale>/<slug>.md` | Prompt library |
+| `tools` | `src/content/tools/<locale>/<slug>.md` | Small utilities |
+| `changelog` | `src/content/changelog/<locale>/<slug>.md` | Release notes |
+| `posts` | `src/content/posts/<locale>/<slug>.md` | Blog posts |
+
+Images live in `src/assets/site-images/` and are rendered through `SiteImage.astro`. Brand icons come
+from `astro-icon` and the Simple Icons set.
+
+## Commands
+
+```sh
+pnpm install
+pnpm dev
+pnpm build
+pnpm check
+```

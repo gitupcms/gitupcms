@@ -1,0 +1,17 @@
+---
+import DetailPage from "@/components/site/DetailPage.astro";
+import { localePaths, siteText } from "@/lib/i18n";
+
+export const getStaticPaths = localePaths;
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const page = t.pages!.extension;
+---
+
+<DetailPage locale={locale} title={page.title} description={page.intro} label={page.label}>
+  <p>{page.intro}</p>
+  <h2>What it does</h2>
+  <p>Open a repository or a content file on GitHub. The extension opens the same content in Startup, with the fields and the review flow your team already uses.</p>
+  <h2>How to install it</h2>
+  <p>This starter ships a placeholder page. Replace it with the real extension listing and install link when the extension is published.</p>
+</DetailPage>

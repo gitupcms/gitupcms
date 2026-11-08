@@ -1,0 +1,142 @@
+---
+import { Badge } from "@/ui/badge";
+import { Button } from "@/ui/button";
+import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "@/ui/avatar";
+import { Icon } from "astro-icon/components";
+import SiteImage from "@/components/SiteImage.astro";
+import { href } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+  data: any;
+}
+
+const { locale, data } = Astro.props;
+const primaryHref = data.primaryHref?.startsWith("/") ? href(locale, data.primaryHref) : data.primaryHref;
+const secondaryHref = data.secondaryHref?.startsWith("/") ? href(locale, data.secondaryHref) : data.secondaryHref;
+const badgeHref = data.badgeHref?.startsWith("/") ? href(locale, data.badgeHref) : data.badgeHref;
+const mockup = data.mockup;
+---
+
+<section class="px-3 pb-3 pt-2">
+  <div class="grid min-h-[700px] items-center gap-14 overflow-hidden rounded-xl bg-white px-6 py-16 shadow-[0_1px_5px_-4px_rgba(36,36,36,0.7),0_4px_8px_rgba(36,36,36,0.05)] lg:grid-cols-[500px_1fr] lg:py-20 lg:pl-16 lg:pr-0">
+    <div>
+      <Badge
+        as="a"
+        href={badgeHref}
+        variant="outline"
+        shape="pill"
+        class="inline-flex w-fit items-center gap-1.5 rounded-full border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700"
+      >
+        <span class="rounded-full bg-accent px-1.5 text-[10px] font-semibold text-neutral-900">{data.badge}</span>
+        {data.badgeText}
+        <Icon name="lucide:arrow-right" class="size-3" aria-hidden="true" />
+      </Badge>
+
+      <h1 class="mt-5 max-w-[500px] font-heading text-[44px] font-medium leading-[1.1] tracking-[-0.025em] text-[#242424] sm:text-[64px]">
+        {data.title} {data.titleAccent}
+      </h1>
+
+      <p class="mt-5 max-w-[500px] text-[16px] leading-[1.5] text-[#898989]">
+        {data.description}
+      </p>
+
+      <div class="mt-7 flex flex-wrap gap-3">
+        <Button as="a" href={primaryHref} class="btn-emphasis h-10 rounded-xl px-4 text-[13px] font-semibold shadow-none">
+          {data.primaryLabel}
+          <Icon name="lucide:arrow-right" class="size-3.5" aria-hidden="true" />
+        </Button>
+        <Button
+          as="a"
+          href={secondaryHref}
+          variant="outline"
+          class="h-10 rounded-xl border-neutral-200 bg-white px-4 text-[13px] font-medium text-neutral-900 shadow-none hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-900"
+        >
+          <span class="flex -space-x-1" aria-hidden="true">
+            {data.secondaryIcons?.map((item: any) => (
+              <span class="grid size-5 place-items-center rounded-full bg-[#f7f4ee] ring-1 ring-white">
+                <Icon name={item.icon} class="size-3 text-neutral-700" />
+              </span>
+            ))}
+          </span>
+          {data.secondaryLabel}
+          <Icon name="lucide:arrow-right" class="size-3.5" aria-hidden="true" />
+        </Button>
+      </div>
+
+      <p class="mt-4 text-[14px] text-[#898989]">{data.note}</p>
+    </div>
+
+    <div class="min-w-0">
+      <div class="w-full max-w-[554px] rounded-xl border border-neutral-200 bg-neutral-50 text-left text-[13px] text-neutral-800">
+        <div class="flex items-center border-b border-neutral-200 bg-white px-6 py-3">
+          {mockup.steps.map((step: string, index: number) => (
+            <>
+              <div class="flex shrink-0 items-center gap-2">
+                <span class="grid size-8 place-items-center rounded-lg border border-neutral-200 bg-white">
+                  {index === 0 && <Icon name="lucide:sparkles" class="size-4 text-neutral-700" aria-hidden="true" />}
+                  {index === 1 && (
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" class="size-4" aria-hidden="true">
+                      <rect x="0.5" y="0.5" width="23" height="23" rx="3.5" fill="var(--primary)"></rect>
+                      <path d="M17 4H20L7 20H4L17 4Z" fill="var(--primary-foreground)"></path>
+                    </svg>
+                  )}
+                  {index === 2 && <Icon name="simple-icons:cloudflare" class="size-4" aria-hidden="true" />}
+                  {index === 3 && <Icon name="lucide:globe" class="size-4 text-neutral-700" aria-hidden="true" />}
+                </span>
+                <span class="text-[12px] font-semibold text-neutral-900">{step}</span>
+              </div>
+              {index < mockup.steps.length - 1 && (
+                <div class="relative mx-2 h-0.5 flex-1 overflow-hidden rounded-full bg-neutral-200">
+                  <span class:list={["absolute inset-0 origin-left rounded-full bg-accent-strong", index < 2 ? "scale-x-100" : "scale-x-[0.55]"]}></span>
+                </div>
+              )}
+            </>
+          ))}
+        </div>
+        <div class="relative p-5">
+          <p class="mb-3 flex items-center gap-2 text-[15px] font-semibold tracking-tight text-neutral-900">
+            {mockup.agentsTitle}
+            <span class="ml-auto flex items-center gap-1.5">
+              {data.secondaryIcons?.map((item: any) => <Icon name={item.icon} class="size-4" aria-hidden="true" />)}
+            </span>
+          </p>
+          <div class="flex h-[350px] flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white">
+            <div class="flex items-center gap-2 border-b border-neutral-200 px-3 py-2.5">
+              <Icon name="lucide:sparkles" class="size-4 text-neutral-400" aria-hidden="true" />
+              <span class="min-h-[1.4em] flex-1 text-neutral-700">{mockup.inputLabel}</span>
+              <span class="grid size-6 place-items-center rounded-full bg-neutral-900 text-[11px] text-white">↑</span>
+            </div>
+            <div class="flex-1 bg-[#f7f4ee] p-6">
+              <div class="flex h-full flex-col rounded-md bg-white p-4">
+                <div class="flex justify-between gap-4 text-[11px] text-neutral-500">
+                  <span class="font-semibold text-neutral-900">{mockup.siteBrand}</span>
+                  <span>{mockup.siteNav}</span>
+                </div>
+                <p class="mt-8 font-logo text-[28px] leading-tight text-neutral-900">{mockup.siteHeadline}</p>
+                <p class="mt-2 text-[12.5px] text-neutral-600">{mockup.siteText}</p>
+                <span class="mt-4 inline-flex w-fit rounded-md bg-neutral-900 px-3 py-1.5 text-[11.5px] font-medium text-white">{mockup.siteCta}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4 text-[13px] text-neutral-500">
+        <AvatarGroup class="-space-x-1.5">
+          {
+            data.avatars?.map((avatar: { name: string; image: string }) => (
+              <Avatar class="size-7 ring-2 ring-white">
+                <AvatarImage>
+                  <SiteImage src={avatar.image} alt={avatar.name} width={28} height={28} quality="low" />
+                </AvatarImage>
+                <AvatarFallback>{avatar.name.slice(0, 1)}</AvatarFallback>
+              </Avatar>
+            ))
+          }
+        </AvatarGroup>
+        <span>{data.avatarsLabel}</span>
+      </div>
+    </div>
+  </div>
+</section>

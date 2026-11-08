@@ -1,0 +1,29 @@
+---
+import DetailPage from "@/components/site/DetailPage.astro";
+import { render } from "astro:content";
+import { entryPaths } from "@/lib/collections";
+import { siteText } from "@/lib/i18n";
+
+export const getStaticPaths = () => entryPaths("posts");
+const { locale, entry } = Astro.props;
+const t = await siteText(locale);
+const { Content } = await render(entry);
+const title = entry.data.title;
+const description = entry.data.description;
+const label = entry.data.category;
+const badge = undefined;
+const meta = new Date(entry.data.publishedAt).toLocaleDateString(locale, { month: "long", day: "numeric", year: "numeric" }) + (entry.data.readingTime ? ` · ${entry.data.readingTime}` : "");
+const ctas: any[] = [];
+---
+
+<DetailPage
+  locale={locale}
+  title={title}
+  description={description}
+  label={label}
+  badge={badge}
+  meta={meta}
+  ctas={ctas}
+>
+  <Content />
+</DetailPage>

@@ -1,0 +1,73 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "bejamas/tailwind.css";
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-logo: var(--font-display);
+  --font-heading: var(--font-display);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-light: var(--accent-light);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-border: var(--accent-border);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+}
+
+:root {
+  --background: oklch(100% 0 0);
+  --foreground: oklch(14.5% 0 0);
+  --primary: oklch(57.72% 0.2324 260);
+  --primary-foreground: oklch(1 0 0);
+  --accent: color-mix(in oklch, var(--primary), white 86%);
+  --accent-light: color-mix(in oklch, var(--primary), white 58%);
+  --accent-strong: var(--primary);
+  --accent-border: color-mix(in oklch, var(--primary), white 58%);
+  --accent-foreground: color-mix(in oklch, var(--primary), black 42%);
+  --border: oklch(92.2% 0 0);
+  --ring: color-mix(in oklch, var(--primary), white 45%);
+}
+
+.dark {
+  --background: oklch(14.5% 0 0);
+  --foreground: oklch(98.5% 0 0);
+  --primary: oklch(51.948% 0.2324 260);
+  --primary-foreground: oklch(1 0 0);
+  --accent: color-mix(in oklch, var(--primary), white 18%);
+  --accent-light: color-mix(in oklch, var(--primary), white 55%);
+  --accent-strong: color-mix(in oklch, var(--primary), white 18%);
+  --accent-border: color-mix(in oklch, var(--primary), white 32%);
+  --accent-foreground: oklch(98.5% 0 0);
+  --border: oklch(100% 0 0 / 0.1);
+  --ring: color-mix(in oklch, var(--primary), white 35%);
+}
+
+[data-slot="button"][data-variant="default"],
+.btn-emphasis {
+  --btn: var(--primary);
+  color: var(--primary-foreground);
+  background-color: var(--btn);
+  background-image: linear-gradient(to bottom, color-mix(in oklch, var(--btn), white 15%), var(--btn));
+  box-shadow:
+    inset 0 1px 0 0 color-mix(in oklch, var(--btn), white 30%),
+    0 0 0 1px color-mix(in oklch, var(--btn), black 10%);
+}
+
+[data-slot="button"][data-variant="default"]:hover:not(:disabled),
+.btn-emphasis:hover:not(:disabled) {
+  background-image: linear-gradient(to bottom, color-mix(in oklch, var(--btn), white 30%), var(--btn));
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}

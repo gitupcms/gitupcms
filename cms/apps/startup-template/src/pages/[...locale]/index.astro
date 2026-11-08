@@ -1,0 +1,42 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Hero from "@/components/site/Hero.astro";
+import LogoMarquee from "@/components/site/LogoMarquee.astro";
+import HowItWorks from "@/components/site/HowItWorks.astro";
+import ControlPlane from "@/components/site/ControlPlane.astro";
+import Workflow from "@/components/site/Workflow.astro";
+import ChangeRequests from "@/components/site/ChangeRequests.astro";
+import Integrations from "@/components/site/Integrations.astro";
+import Seo from "@/components/site/Seo.astro";
+import Testimonials from "@/components/site/Testimonials.astro";
+import FounderStory from "@/components/site/FounderStory.astro";
+import Agencies from "@/components/site/Agencies.astro";
+import Cost from "@/components/site/Cost.astro";
+import Pricing from "@/components/site/Pricing.astro";
+import Faq from "@/components/site/Faq.astro";
+import Cta from "@/components/site/Cta.astro";
+import { localePaths, siteText } from "@/lib/i18n";
+
+export const getStaticPaths = localePaths;
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const home = t.home!;
+---
+
+<Layout locale={locale} translated={[locale]}>
+  <Hero locale={locale} data={home.hero} />
+  <LogoMarquee data={home.marquee} />
+  <HowItWorks locale={locale} data={home.how} />
+  <ControlPlane data={home.control} />
+  <Workflow data={home.workflow} />
+  <ChangeRequests data={home.changeRequests} />
+  <Integrations data={home.integrations} />
+  <Seo data={home.seo} />
+  <Testimonials data={t.testimonials!} />
+  <FounderStory locale={locale} data={home.founder} />
+  <Agencies locale={locale} data={home.agencies} />
+  <Cost locale={locale} data={home.cost} />
+  <Pricing locale={locale} data={home.pricing} />
+  <Faq data={home.faq} />
+  <Cta locale={locale} data={home.cta} />
+</Layout>

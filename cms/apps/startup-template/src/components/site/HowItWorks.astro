@@ -1,0 +1,124 @@
+---
+import { Badge } from "@/ui/badge";
+import { Button } from "@/ui/button";
+import { Card } from "@/ui/card";
+import { Avatar, AvatarFallback } from "@/ui/avatar";
+import { Icon } from "astro-icon/components";
+import SectionIntro from "@/components/site/SectionIntro.astro";
+import SiteImage from "@/components/SiteImage.astro";
+import { href } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+  data: any;
+}
+const { locale, data } = Astro.props;
+const one = data.stepOne;
+const two = data.stepTwo;
+const three = data.stepThree;
+const secondaryHref = one.secondaryHref?.startsWith("/") ? href(locale, one.secondaryHref) : one.secondaryHref;
+---
+
+<section class="border-t border-neutral-200 px-6 py-24 sm:py-32 lg:px-16">
+  <div class="mx-auto max-w-[1070px]">
+    <SectionIntro label={data.label} title={data.title} intro={data.intro} icon="lucide:sparkles" />
+
+    <Card class="mt-16 grid gap-10 rounded-2xl border border-neutral-200 bg-white p-6 text-left shadow-none ring-0 sm:p-8 lg:grid-cols-2 lg:items-center lg:gap-x-5">
+      <div class="min-w-0">
+        <Badge variant="secondary" class="w-fit rounded-md bg-neutral-100 px-2 py-0.5 font-mono text-xs font-normal text-neutral-500">{one.number}</Badge>
+        <h3 class="mt-4 text-2xl font-semibold tracking-tight text-neutral-900">{one.title}</h3>
+        <p class="mt-2 text-[15px] leading-relaxed text-neutral-500">{one.text}</p>
+        <ul class="mt-6 space-y-2 text-[14px] text-neutral-600">
+          {
+            one.bullets.map((bullet: string) => (
+              <li class="flex items-start gap-2">
+                <Icon name="lucide:check" class="mt-0.5 size-4 shrink-0 text-neutral-400" aria-hidden="true" />
+                <span>{bullet}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="mt-8 flex flex-col items-start gap-3">
+          <Button
+            data-copy={one.prompt}
+            class="btn-emphasis group/copy h-9 rounded-lg px-3.5 text-[13px] font-medium shadow-none"
+          >
+            <span class="contents group-data-[copied=true]/copy:hidden">
+              <Icon name="lucide:copy" class="size-4" aria-hidden="true" />
+              {one.copyLabel}
+            </span>
+            <span class="hidden items-center gap-2 group-data-[copied=true]/copy:inline-flex">
+              <Icon name="lucide:check" class="size-4" aria-hidden="true" />
+              {one.copiedLabel}
+            </span>
+          </Button>
+          <a class="inline-flex flex-wrap items-center gap-1.5 text-[13px] font-medium text-neutral-500 transition-colors hover:text-neutral-900" href={secondaryHref}>
+            {one.secondaryPrefix}
+            <code class="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[12px] text-neutral-800">{one.secondaryCode}</code>
+            {one.secondarySuffix}
+            <Icon name="lucide:arrow-right" class="size-3.5" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+      <div class="min-w-0">
+        <SiteImage
+          src={one.visual}
+          alt={one.visualAlt}
+          widths={[492, 720, 984]}
+          sizes="(min-width: 1024px) 492px, 100vw"
+          width={492}
+          height={521}
+          class="w-full rounded-xl"
+        />
+      </div>
+    </Card>
+
+    <div class="mt-5 grid gap-5 text-left md:grid-cols-2">
+      <Card class="flex min-w-0 flex-col rounded-2xl border border-neutral-200 bg-white p-6 shadow-none ring-0 sm:p-8">
+        <Badge variant="secondary" class="w-fit rounded-md bg-neutral-100 px-2 py-0.5 font-mono text-xs font-normal text-neutral-500">{two.number}</Badge>
+        <h3 class="mt-4 text-lg font-semibold tracking-tight text-neutral-900">{two.title}</h3>
+        <p class="mt-1 text-[15px] leading-relaxed text-neutral-500">{two.text}</p>
+        <div class="mt-8 space-y-2.5 rounded-xl border border-neutral-200 bg-neutral-50 p-5 text-[12px]">
+          {
+            two.invites.map((invite: any) => (
+              <div class="flex items-center gap-3">
+                <Avatar class="size-7">
+                  <AvatarFallback class={`${invite.color} text-[11px] font-semibold text-white`}>{invite.initials}</AvatarFallback>
+                </Avatar>
+                <span class="min-w-0 flex-1 truncate text-neutral-700">{invite.email}</span>
+                <Badge variant="outline" class="rounded-full bg-white text-[11px] font-medium text-neutral-500">{invite.role}</Badge>
+              </div>
+            ))
+          }
+          <div class="flex items-center justify-between border-t border-neutral-200 pt-3">
+            <span class="flex items-center gap-2 font-medium text-neutral-700">
+              <Icon name="lucide:bot" class="size-4 text-neutral-400" aria-hidden="true" />
+              {two.agentsLabel}
+            </span>
+            <Badge variant="outline" class="rounded-full bg-white text-[11px] font-medium text-neutral-500">{two.agentBadge}</Badge>
+          </div>
+        </div>
+      </Card>
+
+      <Card class="flex min-w-0 flex-col rounded-2xl border border-neutral-200 bg-white p-6 shadow-none ring-0 sm:p-8">
+        <Badge variant="secondary" class="w-fit rounded-md bg-neutral-100 px-2 py-0.5 font-mono text-xs font-normal text-neutral-500">{three.number}</Badge>
+        <h3 class="mt-4 text-lg font-semibold tracking-tight text-neutral-900">{three.title}</h3>
+        <p class="mt-1 text-[15px] leading-relaxed text-neutral-500">{three.text}</p>
+        <div class="mt-8 flex flex-1 flex-col justify-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-5 text-[12px]">
+          <div class="flex items-center gap-2">
+            <span class="size-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+            <span class="font-medium text-neutral-800">{three.previewLabel}</span>
+            <Badge variant="outline" class="ml-auto rounded-full bg-white text-[11px] font-medium text-neutral-500">{three.previewUrl}</Badge>
+          </div>
+          <div class="flex flex-wrap gap-2 text-[11px] text-neutral-500">
+            {three.hosts.map((host: string) => <span class="rounded-md border border-neutral-200 bg-white px-2 py-1">{host}</span>)}
+          </div>
+          <Button variant="outline" class="mt-1 h-8 w-fit rounded-lg border-neutral-200 bg-white text-[12px] font-medium text-neutral-800 shadow-none hover:bg-neutral-100">
+            {three.actionLabel}
+            <Icon name="lucide:arrow-up-right" class="size-3.5" aria-hidden="true" />
+          </Button>
+        </div>
+      </Card>
+    </div>
+  </div>
+</section>

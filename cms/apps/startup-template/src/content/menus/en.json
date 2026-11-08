@@ -1,0 +1,111 @@
+{
+  "header": [
+    {
+      "label": "Product",
+      "href": "/features/visual-editor/",
+      "type": "mega",
+      "children": [
+        {
+          "label": "Visual editor",
+          "href": "/features/visual-editor/"
+        },
+        {
+          "label": "Editorial workflow",
+          "href": "/features/editorial-workflow/"
+        },
+        {
+          "label": "Change requests",
+          "href": "/features/change-requests/"
+        }
+      ]
+    },
+    {
+      "label": "Use cases",
+      "href": "/for/",
+      "type": "mega",
+      "children": [
+        {
+          "label": "Agencies",
+          "href": "/for-agencies/"
+        },
+        {
+          "label": "Freelancers",
+          "href": "/for-freelancers/"
+        },
+        {
+          "label": "Startups",
+          "href": "/for-startups/"
+        },
+        {
+          "label": "Solo builders",
+          "href": "/for-solo-builders/"
+        }
+      ]
+    },
+    {
+      "label": "Resources",
+      "href": "/blog/",
+      "type": "mega",
+      "children": [
+        {
+          "label": "Blog",
+          "href": "/blog/"
+        },
+        {
+          "label": "Prompt library",
+          "href": "/prompts/"
+        },
+        {
+          "label": "Glossary",
+          "href": "/glossary/"
+        },
+        {
+          "label": "Compare",
+          "href": "/compare/"
+        },
+        {
+          "label": "Free tools",
+          "href": "/tools/"
+        }
+      ]
+    },
+    {
+      "label": "Docs",
+      "href": "/docs/"
+    },
+    {
+      "label": "Pricing",
+      "href": "/#pricing"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Docs",
+      "href": "/docs/"
+    },
+    {
+      "label": "Visual editor",
+      "href": "/features/visual-editor/"
+    },
+    {
+      "label": "Editorial workflow",
+      "href": "/features/editorial-workflow/"
+    },
+    {
+      "label": "Change requests",
+      "href": "/features/change-requests/"
+    },
+    {
+      "label": "Agents and MCP",
+      "href": "/features/agents/"
+    },
+    {
+      "label": "Pricing",
+      "href": "/#pricing"
+    },
+    {
+      "label": "Changelog",
+      "href": "/changelog/"
+    }
+  ]
+}

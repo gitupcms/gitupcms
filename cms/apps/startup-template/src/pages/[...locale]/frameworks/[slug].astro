@@ -1,0 +1,32 @@
+---
+import DetailPage from "@/components/site/DetailPage.astro";
+import { render } from "astro:content";
+import { entryPaths } from "@/lib/collections";
+import { siteText } from "@/lib/i18n";
+
+export const getStaticPaths = () => entryPaths("frameworks");
+const { locale, entry } = Astro.props;
+const t = await siteText(locale);
+const { Content } = await render(entry);
+const title = entry.data.heroTitle;
+const description = entry.data.heroText;
+const label = entry.data.badge;
+const badge = undefined;
+const meta = entry.data.command;
+const ctas = [
+  { label: entry.data.primaryLabel, href: "/contact/", primary: true },
+  { label: entry.data.secondaryLabel, href: "/docs/agents/", primary: false },
+];
+---
+
+<DetailPage
+  locale={locale}
+  title={title}
+  description={description}
+  label={label}
+  badge={badge}
+  meta={meta}
+  ctas={ctas}
+>
+  <Content />
+</DetailPage>

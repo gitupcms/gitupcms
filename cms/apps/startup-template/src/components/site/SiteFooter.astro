@@ -1,0 +1,67 @@
+---
+import Brand from "@/components/site/Brand.astro";
+import { LinkGroup, LinkGroupItem, LinkGroupList, LinkGroupTitle } from "@/ui/link-group";
+import { href, menu, menuHref, settings, siteText } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const footer = t.footer!;
+const s = await settings();
+const footerMenu = (await menu(locale, "footer")).map((link) => ({
+  ...link,
+  href: menuHref(locale, link.href),
+}));
+const columns = [
+  { title: footer.menuTitle, links: footerMenu },
+  ...(footer.columns ?? []),
+];
+const legal = (footer.legal ?? []).map((link: any) => ({
+  ...link,
+  href: menuHref(locale, link.href),
+}));
+const homeHref = href(locale, "/");
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-neutral-200 bg-[#f4f4f4]">
+  <div class="mx-auto max-w-[1070px] px-8 py-16 lg:px-16">
+    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16">
+      <div>
+        <Brand href={homeHref} textClass="text-[24px]" />
+        <p class="mt-5 max-w-sm text-sm leading-relaxed text-neutral-500">{footer.tagline}</p>
+      </div>
+      <div class="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+        {
+          columns.map((column) => (
+            <LinkGroup class="gap-3">
+              <LinkGroupTitle class="text-[13px] font-semibold text-neutral-900">{column.title}</LinkGroupTitle>
+              <LinkGroupList class="gap-2">
+                {column.links.map((link: any) => (
+                  <LinkGroupItem class="[&_a]:text-[13px] [&_a]:text-neutral-500 [&_a]:hover:text-neutral-900 [&_a]:hover:no-underline">
+                    <a href={link.href}>{link.label}</a>
+                  </LinkGroupItem>
+                ))}
+              </LinkGroupList>
+            </LinkGroup>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="mt-14 flex flex-col gap-4 border-t border-neutral-200 pt-6 text-[12px] text-neutral-500 sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} {s.brand}. {footer.rights}</p>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <span>{footer.madeBy}</span>
+        {
+          legal.map((link: any) => (
+            <a class="transition-colors hover:text-neutral-900" href={link.href}>{link.label}</a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</footer>

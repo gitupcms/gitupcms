@@ -1,0 +1,135 @@
+---
+import SectionIntro from "@/components/site/SectionIntro.astro";
+import { Badge } from "@/ui/badge";
+import { Button } from "@/ui/button";
+import { Card } from "@/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/ui/table";
+import { Icon } from "astro-icon/components";
+import { href } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+  data: any;
+}
+const { locale, data } = Astro.props;
+const founding = data.founding;
+const ctaHref = founding.ctaHref?.startsWith("/") ? href(locale, founding.ctaHref) : founding.ctaHref;
+const bars = ["h-[18%]", "h-[24%]", "h-[30%]", "h-[36%]", "h-[42%]", "h-[48%]", "h-[54%]", "h-[60%]", "h-[66%]", "h-[72%]", "h-[80%]", "h-[88%]"];
+---
+
+<section class="border-t border-neutral-200 px-6 py-24 sm:py-32 lg:px-16">
+  <div class="mx-auto max-w-[1070px]">
+    <SectionIntro label={data.label} title={data.title} intro={data.intro} icon="lucide:sparkles" />
+
+    <div class="mt-16 grid gap-8 rounded-2xl bg-neutral-950 p-6 text-white sm:p-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+      <div>
+        <Badge class="rounded-full bg-accent px-3 py-1 text-[11px] font-semibold text-neutral-900">
+          <Icon name="lucide:check" class="size-3" aria-hidden="true" />
+          {founding.badge}
+        </Badge>
+        <h3 class="mt-6 font-heading text-[38px] font-medium leading-tight tracking-[-0.02em] text-white sm:text-[44px]">
+          {founding.price}
+          <span class="mt-1 block text-neutral-400">{founding.title}</span>
+        </h3>
+        <p class="mt-5 max-w-xl text-[14px] leading-relaxed text-neutral-400">{founding.text}</p>
+        <ul class="mt-7 grid gap-x-8 gap-y-3 text-[13px] text-neutral-200 sm:grid-cols-2">
+          {
+            founding.features.map((feature: string) => (
+              <li class="flex items-start gap-2">
+                <Icon name="lucide:check" class="mt-0.5 size-3.5 shrink-0 text-accent-light" aria-hidden="true" />
+                <span>{feature}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <Button as="a" href={ctaHref} class="btn-emphasis mt-8 h-10 rounded-xl px-5 text-[13px] font-semibold shadow-none">
+          {founding.ctaLabel}
+          <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" />
+        </Button>
+      </div>
+
+      <div class="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+        <div class="flex items-center justify-between gap-4">
+          <p class="text-[12px] text-neutral-400">{founding.teamLabel}</p>
+          <p class="text-[15px] font-semibold text-white">{founding.teamPrice}</p>
+        </div>
+        <div class="mt-8 flex h-36 items-end gap-1.5" aria-hidden="true">
+          {
+            bars.map((height, index) => (
+              <div
+                class:list={[
+                  "flex-1 rounded-sm",
+                  height,
+                  index < 3 ? "bg-accent-light" : "bg-neutral-700",
+                ]}
+              ></div>
+            ))
+          }
+        </div>
+        <div class="mt-3 flex items-center justify-between text-[10px] text-neutral-500">
+          <span>{founding.chartStart}</span>
+          <span>{founding.chartEnd}</span>
+        </div>
+        <p class="mt-5 text-[12px] leading-relaxed text-neutral-400">{founding.teamNote}</p>
+      </div>
+    </div>
+
+    <div class="mt-12 text-center">
+      <Badge variant="outline" shape="pill" class="rounded-full border-neutral-200 bg-white px-3 py-1 text-[11px] font-medium text-neutral-500">
+        {data.monthlyLabel}
+      </Badge>
+    </div>
+
+    <Card class="mt-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-none ring-0 sm:p-8">
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          data.plans.map((plan: any) => {
+            const planHref = plan.ctaHref?.startsWith("/") ? href(locale, plan.ctaHref) : plan.ctaHref;
+            return (
+              <div class:list={["flex flex-col rounded-xl p-4", plan.featured ? "bg-neutral-50 ring-1 ring-neutral-200" : ""]}>
+                <h3 class="text-[13px] font-semibold text-neutral-900">{plan.name}</h3>
+                <p class="mt-4 text-[30px] font-semibold tracking-tight text-neutral-900">
+                  {plan.price}
+                  {plan.period && <span class="ml-1 text-[11px] font-normal text-neutral-500">{plan.period}</span>}
+                </p>
+                <p class="mt-2 min-h-[2.75rem] text-[12px] leading-relaxed text-neutral-500">{plan.description}</p>
+                <Button
+                  as="a"
+                  href={planHref}
+                  variant={plan.featured ? "default" : "outline"}
+                  class:list={[
+                    "mt-6 h-9 w-full rounded-lg text-[12px] font-medium shadow-none",
+                    plan.featured
+                      ? "btn-emphasis"
+                      : "border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-50",
+                  ]}
+                >
+                  {plan.ctaLabel}
+                </Button>
+              </div>
+            );
+          })
+        }
+      </div>
+    </Card>
+
+    <div class="mt-4 rounded-2xl border border-neutral-200 bg-white">
+      <Table class="min-w-[760px] text-[12px]">
+        <TableHeader>
+          <TableRow class="border-neutral-200 text-neutral-900 hover:bg-transparent">
+            <TableHead class="px-5 py-4 text-left font-medium">{data.table.featureLabel}</TableHead>
+            {data.plans.map((plan: any) => <TableHead class="px-4 py-4 text-center font-semibold">{plan.name}</TableHead>)}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {data.table.rows.map((row: any) => (
+            <TableRow class="border-neutral-100">
+              <TableHead class="px-5 py-3 text-left font-normal text-neutral-500">{row.label}</TableHead>
+              {row.values.map((value: string) => <TableCell class="px-4 py-3 text-center text-neutral-600">{value}</TableCell>)}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  </div>
+</section>

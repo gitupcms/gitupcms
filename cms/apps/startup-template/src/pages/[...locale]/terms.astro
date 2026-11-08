@@ -1,0 +1,13 @@
+---
+import DetailPage from "@/components/site/DetailPage.astro";
+import { localePaths, siteText } from "@/lib/i18n";
+
+export const getStaticPaths = localePaths;
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const page = t.pages!.terms;
+---
+
+<DetailPage locale={locale} title={page.title} description={page.intro} label={page.label} meta={page.updated}>
+  {page.paragraphs.map((paragraph: string) => <p>{paragraph}</p>)}
+</DetailPage>

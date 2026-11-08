@@ -1,0 +1,14 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import FounderStory from "@/components/site/FounderStory.astro";
+import { localePaths, siteText } from "@/lib/i18n";
+
+export const getStaticPaths = localePaths;
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const page = t.pages!.manifesto;
+---
+
+<Layout locale={locale} title={page.title} description={page.intro} translated={[locale]}>
+  <FounderStory locale={locale} data={t.home!.founder} />
+</Layout>

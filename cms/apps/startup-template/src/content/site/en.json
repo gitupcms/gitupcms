@@ -1,0 +1,1229 @@
+{
+  "meta": {
+    "title": "Startup — The CMS for Code-First and AI-Built Websites",
+    "description": "Startup gives your team, clients and AI agents one dashboard to edit, review and publish code-first websites, while every change lands in your repository.",
+    "locale": "en"
+  },
+  "nav": {
+    "home": "Home",
+    "signIn": "Sign in",
+    "getStarted": "Get started",
+    "primary": "Primary",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "language": "Language"
+  },
+  "actions": {
+    "connect": "Connect your site, free",
+    "setupAgent": "Set up with your agent",
+    "copyPrompt": "Copy setup prompt",
+    "copied": "Copied. Paste it into your agent",
+    "founding": "Get the founding license",
+    "tryFree": "Try it for free",
+    "openPreview": "Open preview",
+    "exploreFree": "Explore free",
+    "startTrial": "Start free trial"
+  },
+  "testimonials": {
+    "label": "Testimonials",
+    "title": "Don’t just take our word for it",
+    "intro": "Agencies, writers and startups who moved their sites to code, and handed them over with Startup.",
+    "items": [
+      {
+        "name": "Phil Henry",
+        "role": "Founder, WebSynergetics",
+        "quote": "Colleagues asked, “Can’t we do it like WordPress?” Now I say, “Yes, but better, with Astro.”",
+        "avatar": "/images/landing/users/phil-henry.webp"
+      },
+      {
+        "name": "Nicole J. Tirado",
+        "role": "Writer, nicoletirado.com",
+        "quote": "I tried a few CMS tools after moving from WordPress to Astro. Startup is the one that clicked.",
+        "avatar": "/images/landing/users/nicole-jeanette.webp"
+      },
+      {
+        "name": "Bhavik",
+        "role": "Agency owner, Zexa",
+        "quote": "We shipped the client’s site in Astro, and now the client runs their own blog and content.",
+        "avatar": "/images/landing/users/bhavik.webp"
+      },
+      {
+        "name": "Sandra Vu",
+        "role": "Co-founder, Data River",
+        "quote": "Startup helps me visualize and simplify my editing process.",
+        "avatar": "/images/landing/users/sandra-vu.webp"
+      },
+      {
+        "name": "Chinmay Joshi",
+        "role": "CTO, ACTUAL Inc",
+        "quote": "Startup’s Notion-like editor is super simple to work with.",
+        "avatar": "/images/landing/users/chinmay-joshi.webp"
+      }
+    ]
+  },
+  "footer": {
+    "tagline": "Startup is the CMS for code-first and AI-built websites. It gives your team, your clients, and AI agents one safe place to edit, review, and publish website changes, while everything stays in your site’s repository.",
+    "rights": "All rights reserved.",
+    "madeBy": "A Wyom Labs product",
+    "columns": [
+      {
+        "title": "Use cases",
+        "links": [
+          {
+            "label": "Agencies",
+            "href": "/for-agencies/"
+          },
+          {
+            "label": "Freelancers",
+            "href": "/for-freelancers/"
+          },
+          {
+            "label": "Startups",
+            "href": "/for-startups/"
+          },
+          {
+            "label": "Solo builders",
+            "href": "/for-solo-builders/"
+          }
+        ]
+      },
+      {
+        "title": "Resources",
+        "links": [
+          {
+            "label": "Blog",
+            "href": "/blog/"
+          },
+          {
+            "label": "Prompt library",
+            "href": "/prompts/"
+          },
+          {
+            "label": "Glossary",
+            "href": "/glossary/"
+          },
+          {
+            "label": "Compare",
+            "href": "/compare/"
+          },
+          {
+            "label": "Free tools",
+            "href": "/tools/"
+          }
+        ]
+      },
+      {
+        "title": "Company",
+        "links": [
+          {
+            "label": "Manifesto",
+            "href": "/manifesto/"
+          },
+          {
+            "label": "GitHub",
+            "href": "https://github.com"
+          },
+          {
+            "label": "Discord",
+            "href": "https://discord.com"
+          },
+          {
+            "label": "Terms",
+            "href": "/terms/"
+          },
+          {
+            "label": "Privacy",
+            "href": "/privacy/"
+          }
+        ]
+      },
+      {
+        "title": "Frameworks",
+        "links": [
+          {
+            "label": "Astro",
+            "href": "/frameworks/astro/"
+          },
+          {
+            "label": "Next.js",
+            "href": "/frameworks/nextjs/"
+          },
+          {
+            "label": "TanStack Start",
+            "href": "/frameworks/tanstack-start/"
+          },
+          {
+            "label": "Hugo",
+            "href": "/frameworks/hugo/"
+          },
+          {
+            "label": "Nuxt.js",
+            "href": "/frameworks/nuxt/"
+          },
+          {
+            "label": "SvelteKit",
+            "href": "/frameworks/sveltekit/"
+          }
+        ]
+      },
+      {
+        "title": "Agents",
+        "links": [
+          {
+            "label": "ChatGPT",
+            "href": "/agents/chatgpt/"
+          },
+          {
+            "label": "Claude",
+            "href": "/agents/claude/"
+          },
+          {
+            "label": "OpenClaw",
+            "href": "/agents/openclaw/"
+          },
+          {
+            "label": "Hermes",
+            "href": "/agents/hermes/"
+          },
+          {
+            "label": "Grok Bot",
+            "href": "/agents/grok/"
+          },
+          {
+            "label": "Muse",
+            "href": "/agents/muse/"
+          }
+        ]
+      },
+      {
+        "title": "AI site builders",
+        "links": [
+          {
+            "label": "Lovable",
+            "href": "/agents/"
+          },
+          {
+            "label": "Bolt",
+            "href": "/agents/"
+          },
+          {
+            "label": "Emergent",
+            "href": "/agents/"
+          },
+          {
+            "label": "Claude Code",
+            "href": "/docs/agents/"
+          },
+          {
+            "label": "Codex",
+            "href": "/docs/agents/"
+          },
+          {
+            "label": "Cursor",
+            "href": "/docs/agents/"
+          }
+        ]
+      },
+      {
+        "title": "Comparisons",
+        "links": [
+          {
+            "label": "vs Webflow",
+            "href": "/compare/webflow/"
+          },
+          {
+            "label": "vs Framer",
+            "href": "/compare/framer/"
+          },
+          {
+            "label": "vs WordPress",
+            "href": "/compare/wordpress/"
+          },
+          {
+            "label": "vs Contentful",
+            "href": "/compare/contentful/"
+          }
+        ]
+      }
+    ],
+    "legal": [
+      {
+        "label": "Terms",
+        "href": "/terms/"
+      },
+      {
+        "label": "Privacy",
+        "href": "/privacy/"
+      }
+    ],
+    "menuTitle": "Product"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you are looking for does not exist or has moved.",
+    "home": "Back to home"
+  },
+  "pages": {
+    "features": {
+      "label": "Features",
+      "title": "Everything your site needs after launch",
+      "intro": "A visual editor, an editorial workflow and change requests that all end in a commit."
+    },
+    "agents": {
+      "label": "Agents and MCP",
+      "title": "Let your agents edit, with the same rules",
+      "intro": "Connect ChatGPT, Claude, Cursor or any MCP client to the content in your repository."
+    },
+    "blog": {
+      "label": "Blog",
+      "title": "Notes on code-first websites",
+      "intro": "Guides, comparisons and lessons from running client sites without a database."
+    },
+    "docs": {
+      "label": "Docs",
+      "title": "Set up Startup",
+      "intro": "Install Startup in your repository, connect a host and invite your first client."
+    },
+    "glossary": {
+      "label": "Glossary",
+      "title": "The words behind code-first",
+      "intro": "A plain-language guide to the tools and ideas in this way of building."
+    },
+    "prompts": {
+      "label": "Prompt library",
+      "title": "Prompts for the day after launch",
+      "intro": "Copy a prompt and hand the work to your coding agent."
+    },
+    "tools": {
+      "label": "Free tools",
+      "title": "Small tools for better content",
+      "intro": "Checks and generators you can use without an account."
+    },
+    "changelog": {
+      "label": "Changelog",
+      "title": "What shipped",
+      "intro": "New features, fixes and small improvements to Startup."
+    },
+    "compare": {
+      "label": "Compare",
+      "title": "Startup, next to the alternatives",
+      "intro": "See how a code-first CMS compares to builders, traditional CMSs and Git-based editors."
+    },
+    "useCases": {
+      "label": "Use cases",
+      "title": "Built for the people who hand over the site",
+      "intro": "Agencies, freelancers, startups and solo builders ship faster with Startup."
+    },
+    "contact": {
+      "label": "Connect your site",
+      "title": "Give your team a place to edit",
+      "intro": "Tell us what you are building. We will help you connect the repository and invite the first people."
+    },
+    "frameworks": {
+      "label": "Frameworks",
+      "title": "Use the framework you already know",
+      "intro": "Startup reads files, so it works with the framework and host that are already in your repository."
+    },
+    "terms": {
+      "label": "Terms",
+      "title": "Terms of service",
+      "intro": "The rules for using Startup. This starter ships with placeholder legal copy; replace it with your own.",
+      "updated": "October 2026",
+      "paragraphs": [
+        "Startup is a content dashboard for websites whose content lives in a Git repository. You are responsible for the repository, the site and the people you invite.",
+        "Do not use the service to publish unlawful content or to access repositories you do not own.",
+        "This placeholder is not legal advice. Have your own terms reviewed before you launch."
+      ]
+    },
+    "privacy": {
+      "label": "Privacy",
+      "title": "Privacy policy",
+      "intro": "How this starter handles data. Replace this placeholder with your own policy.",
+      "updated": "October 2026",
+      "paragraphs": [
+        "This starter does not include analytics or a database. The contact form is presentational until you connect a provider.",
+        "When you connect Startup, account data and repository metadata are processed to provide the service.",
+        "This placeholder is not legal advice. Have your own policy reviewed before you launch."
+      ]
+    },
+    "manifesto": {
+      "label": "Manifesto",
+      "title": "The admin for websites that stay code",
+      "intro": "Why Startup exists, in the founder’s own words."
+    },
+    "extension": {
+      "label": "Chrome extension",
+      "title": "Open any GitHub repo in Startup",
+      "intro": "A small extension that turns a repository or file on GitHub into a page your team can edit. This starter ships a placeholder page; connect the real extension when you are ready."
+    }
+  },
+  "home": {
+    "hero": {
+      "badge": "New",
+      "badgeText": "Change requests on preview deployments",
+      "badgeHref": "/features/change-requests/",
+      "title": "Your agent built the site.",
+      "titleAccent": "Now your team can run it.",
+      "description": "Shipping a website with code is cheap now. Handing it over isn’t. Startup gives clients, teammates and AI agents one dashboard to edit, review and publish, while every change lands in your repository.",
+      "primaryLabel": "Connect your site, free",
+      "primaryHref": "/contact/",
+      "secondaryLabel": "Set up with your agent",
+      "secondaryHref": "/docs/agents/",
+      "note": "Free to explore · No migration · Works with your framework and host",
+      "avatarsLabel": "Loved by developers, agencies and writers",
+      "avatars": [
+        {
+          "name": "Bhavik",
+          "image": "/images/landing/users/bhavik.webp"
+        },
+        {
+          "name": "Nicole Jeanette",
+          "image": "/images/landing/users/nicole-jeanette.webp"
+        },
+        {
+          "name": "Phil Henry",
+          "image": "/images/landing/users/phil-henry.webp"
+        },
+        {
+          "name": "Sandra Vu",
+          "image": "/images/landing/users/sandra-vu.webp"
+        },
+        {
+          "name": "Chinmay Joshi",
+          "image": "/images/landing/users/chinmay-joshi.webp"
+        }
+      ],
+      "secondaryIcons": [
+        {
+          "name": "Claude",
+          "icon": "simple-icons:claude"
+        },
+        {
+          "name": "OpenAI",
+          "icon": "simple-icons:openai"
+        },
+        {
+          "name": "Cursor",
+          "icon": "simple-icons:cursor"
+        },
+        {
+          "name": "GitHub",
+          "icon": "simple-icons:github"
+        }
+      ],
+      "mockup": {
+        "steps": [
+          "Build",
+          "Edit",
+          "Deploy",
+          "Live"
+        ],
+        "agentsTitle": "You build it with any agent",
+        "inputLabel": "Build a site for Acme Studio",
+        "siteBrand": "Acme Studio",
+        "siteNav": "Services · Contact",
+        "siteHeadline": "A better website, faster",
+        "siteText": "Fast, reliable service, wherever you are.",
+        "siteCta": "Book a call"
+      }
+    },
+    "marquee": {
+      "label": "The best product sites ship as code now",
+      "brands": [
+        {
+          "name": "OpenAI",
+          "icon": "simple-icons:openai"
+        },
+        {
+          "name": "Anthropic",
+          "icon": "simple-icons:anthropic"
+        },
+        {
+          "name": "Cursor",
+          "icon": "simple-icons:cursor"
+        },
+        {
+          "name": "Plausible",
+          "icon": "simple-icons:plausibleanalytics"
+        },
+        {
+          "name": "OpenCode",
+          "icon": "simple-icons:opencode"
+        },
+        {
+          "name": "Supabase",
+          "icon": "simple-icons:supabase"
+        },
+        {
+          "name": "Vercel",
+          "icon": "simple-icons:vercel"
+        }
+      ]
+    },
+    "how": {
+      "label": "How it works",
+      "title": "From repository to client-ready in minutes",
+      "intro": "No migration and no new hosting. Your agent sets Startup up from what’s already in your repo.",
+      "stepOne": {
+        "number": "01",
+        "title": "Hand your agent one prompt",
+        "text": "Paste it into Claude Code, Codex, Cursor or any coding agent. It runs create-startup, which finds your site, framework, content folders and website address, then commits the setup.",
+        "bullets": [
+          "Every site in the repository, monorepos included",
+          "Collections, media folder and frontmatter format",
+          "Nothing to migrate: config is a folder in your repo"
+        ],
+        "copyLabel": "Copy setup prompt",
+        "copiedLabel": "Copied. Paste it into your agent",
+        "prompt": "Set up Startup for this repository so my team can edit its content. Use the Startup MCP server to inspect the repository, then create the .startup configuration and commit it.",
+        "secondaryPrefix": "or run",
+        "secondaryCode": "npx create-startup@latest",
+        "secondarySuffix": "yourself",
+        "secondaryHref": "/docs/install/",
+        "visual": "/startup/how-terminal.webp",
+        "visualAlt": "Claude Code terminal running create-startup for a roofing website"
+      },
+      "stepTwo": {
+        "number": "02",
+        "title": "Invite people and agents",
+        "text": "Clients and teammates by email. Agents over MCP, with the same rules.",
+        "invites": [
+          {
+            "initials": "J",
+            "email": "jess@acmeroofing.com",
+            "role": "Client",
+            "color": "bg-amber-500"
+          },
+          {
+            "initials": "S",
+            "email": "sam@brightside.studio",
+            "role": "Editor",
+            "color": "bg-sky-600"
+          }
+        ],
+        "agentsLabel": "Agents connected",
+        "agentBadge": "Draft only"
+      },
+      "stepThree": {
+        "number": "03",
+        "title": "Review on a real preview",
+        "text": "Every draft gets the preview deployment your host already builds. Startup finds it for you.",
+        "previewLabel": "Preview ready",
+        "previewUrl": "draft-57.pages.dev",
+        "hosts": [
+          "Cloudflare",
+          "Vercel",
+          "Netlify"
+        ],
+        "actionLabel": "Open preview"
+      }
+    },
+    "control": {
+      "label": "The control plane for code-first websites",
+      "title": "AI made websites cheap to build. It didn’t make them easy to run.",
+      "intro": "The site shipped in an afternoon. Then everyone needs a change, and none of them should need your codebase, or you.",
+      "visual": "/startup/control-plane.webp",
+      "visualAlt": "Diagram showing a site built on day one and content changes from marketing, clients, founders and AI agents flowing through Startup draft, review and published stages"
+    },
+    "workflow": {
+      "label": "One workflow",
+      "title": "People and agents, same rules",
+      "intro": "Whoever starts the change, it ends the same way: a draft, a review, and a commit.",
+      "visual": "/startup/workflow-app.webp",
+      "visualAlt": "Startup content editor showing a service page with fields, media, areas and review controls",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Edit visually",
+          "text": "Clients change copy, prices and photos in fields that match the site."
+        },
+        {
+          "number": "02",
+          "title": "Ask your agent",
+          "text": "Claude drafts a multi-page change through Startup and stops at review."
+        },
+        {
+          "number": "03",
+          "title": "Review changes",
+          "text": "See exactly what changed, discuss it inline, approve when it’s right."
+        },
+        {
+          "number": "04",
+          "title": "Track the work",
+          "text": "Every request is a content task moving from idea to published."
+        }
+      ]
+    },
+    "changeRequests": {
+      "badge": "New",
+      "label": "Change requests",
+      "title": "Feedback pinned to the page, not buried in email",
+      "intro": "Clients click the thing they want changed. Each pin becomes a change request your coding agent can pick up with one copied prompt. When the fix deploys, Startup finds the preview and checks every pin against it.",
+      "visual": "/startup/change-requests.webp",
+      "visualAlt": "A client feedback pin on a phone number and an image inside a live preview, with the change request listed beside it",
+      "features": [
+        {
+          "title": "Select element",
+          "text": "Feedback lands on the exact heading, image or button."
+        },
+        {
+          "title": "Copy prompt",
+          "text": "Hand open feedback to Claude Code, Codex or Cursor."
+        },
+        {
+          "title": "Verify on the preview",
+          "text": "Pins show as changed, still matching, or gone."
+        }
+      ]
+    },
+    "integrations": {
+      "label": "Integrations",
+      "title": "Your stack. Your agents. Your search data.",
+      "intro": "Startup works with the framework and host you already use. Connect Search Console, and the agents you already rely on, like OpenClaw, Hermes or Grok, become content agents: they see what ranks, draft the fix, and wait for a person to approve it.",
+      "groups": [
+        {
+          "title": "Frameworks",
+          "items": [
+            {
+              "name": "Astro",
+              "icon": "simple-icons:astro"
+            },
+            {
+              "name": "Next.js",
+              "icon": "simple-icons:nextdotjs"
+            },
+            {
+              "name": "Nuxt",
+              "icon": "simple-icons:nuxt"
+            },
+            {
+              "name": "SvelteKit",
+              "icon": "simple-icons:svelte"
+            },
+            {
+              "name": "Hugo",
+              "icon": "simple-icons:hugo"
+            },
+            {
+              "name": "Eleventy",
+              "icon": "simple-icons:eleventy"
+            }
+          ]
+        },
+        {
+          "title": "Hosting and data",
+          "items": [
+            {
+              "name": "GitHub",
+              "icon": "simple-icons:github"
+            },
+            {
+              "name": "Cloudflare",
+              "icon": "simple-icons:cloudflare"
+            },
+            {
+              "name": "Vercel",
+              "icon": "simple-icons:vercel"
+            },
+            {
+              "name": "Netlify",
+              "icon": "simple-icons:netlify"
+            },
+            {
+              "name": "Search Console",
+              "icon": "simple-icons:googlesearchconsole"
+            },
+            {
+              "name": "AWS S3",
+              "icon": "lucide:database"
+            }
+          ]
+        },
+        {
+          "title": "Agents",
+          "items": [
+            {
+              "name": "ChatGPT",
+              "icon": "simple-icons:openai"
+            },
+            {
+              "name": "Claude",
+              "icon": "simple-icons:claude"
+            },
+            {
+              "name": "Grok",
+              "icon": "simple-icons:x"
+            },
+            {
+              "name": "OpenClaw",
+              "icon": "lucide:bot"
+            },
+            {
+              "name": "Hermes",
+              "icon": "simple-icons:hermes"
+            },
+            {
+              "name": "Muse",
+              "icon": "lucide:sparkles"
+            }
+          ]
+        }
+      ]
+    },
+    "seo": {
+      "badge": "Soon",
+      "label": "SEO",
+      "title": "The SEO plugin, without the plugin",
+      "intro": "A search preview and a pre-publish checklist in the editor, and Search Console next to the page it’s about. See what each page ranks for, and turn a page-two keyword into a content task for a writer or your agent.",
+      "editor": "/startup/seo-editor.webp",
+      "editorAlt": "Startup editor with an SEO panel showing a search preview, checklist and internal links",
+      "search": "/startup/seo-search.webp",
+      "searchAlt": "Google Search Console performance chart with clicks, impressions, average position and top queries"
+    },
+    "founder": {
+      "title": "heyo! it’s",
+      "subtitle": "(founder of wyom labs, the studio behind Startup)",
+      "image": "/images/founder-waishnav.webp",
+      "imageAlt": "Waishnav, founder of Wyom Labs and Startup",
+      "paragraphs": [
+        "at wyom labs, my studio, we do two things: we build our own products, like Startup and Devspace, and we ship websites and AI automation for small businesses. for years, the expensive part of a website was the build. that’s why everyone reached for wordpress, webflow and drag-and-drop builders. you traded speed, ownership and performance for one thing: an editor your client could actually use.",
+        "then the build stopped being the hard part. with claude code, codex and cursor, a custom site that used to take a week ships in a day. it’s faster than any builder we’ve used, it hosts for free, and it keeps getting better because an agent can keep working on it.",
+        "honestly? i think wordpress is turning into legacy tech, and drag-and-drop builders are a workaround whose reason to exist is gone. nobody needs to drag boxes around when describing the page gets you real code. but those tools did one thing we forgot about: they gave the client an admin.",
+        "that’s day two. the week after launch, the email arrives: “can you change our opening hours?” marketing wants to publish a case study. an agent rewrote twenty pages and someone needs to check them. the fastest site you ever shipped quietly turns you into its content operator.",
+        "Startup began as my own tool for publishing blogs, docs and changelogs from a repo. it turned out to be the missing piece for this new way of building: the admin for websites that stay code. clients and marketers edit visually. agents draft through the same review flow. git stays the source of truth.",
+        "we run it on our own products, and every marketing site wyom labs ships is handed over with Startup. that’s the bar: if it isn’t good enough to give our own clients, it doesn’t ship. and if something breaks, you’re emailing the people who wrote the code."
+      ],
+      "ctaLabel": "Try it for free",
+      "ctaHref": "/contact/",
+      "titleAccent": "waishnav"
+    },
+    "agencies": {
+      "label": "For agencies",
+      "title": "Every client site, one workspace",
+      "intro": "Build with Astro or Next.js and your favourite agent. Every client gets a safe place to edit, and you see every site, review and agent at a glance, with no WordPress to patch.",
+      "linkLabel": "Startup for agencies",
+      "linkHref": "/for-agencies/",
+      "visual": "/startup/agencies-dashboard.webp",
+      "visualAlt": "Startup agency workspace listing five client sites with live, review and draft states"
+    },
+    "cost": {
+      "label": "The real cost",
+      "title": "What a marketing site costs to run",
+      "intro": "Builders charge per site and per editor. WordPress charges you in plugins and upkeep. A code-first site hosts for free; you only pay for the dashboard.",
+      "sitesLabel": "Websites",
+      "sitesSuffix": "sites",
+      "sitesDefault": 3,
+      "sitesMin": 1,
+      "sitesMax": 25,
+      "peopleLabel": "People editing",
+      "peopleSuffix": "people",
+      "peopleDefault": 4,
+      "peopleMin": 1,
+      "peopleMax": 20,
+      "currency": "USD",
+      "note": "The site itself costs a coding agent an afternoon. What you pay for every month is running it.",
+      "options": [
+        {
+          "name": "WordPress",
+          "annualBase": 0,
+          "annualPerSite": 900,
+          "annualPerPerson": 225,
+          "note": "Managed hosting $30, premium plugins ~$20, updates and security upkeep ~$50, per site",
+          "featured": false
+        },
+        {
+          "name": "Webflow",
+          "annualBase": 0,
+          "annualPerSite": 300,
+          "annualPerPerson": 0,
+          "note": "Premium site plan $25 per site; workspace seats extra",
+          "featured": false
+        },
+        {
+          "name": "Framer",
+          "annualBase": 0,
+          "annualPerSite": 480,
+          "annualPerPerson": 90,
+          "note": "Pro site plan $30 per site, plus $20 per extra editor",
+          "featured": false
+        },
+        {
+          "name": "Code-first + Startup",
+          "annualBase": 711,
+          "annualPerSite": 79,
+          "annualPerPerson": 0,
+          "note": "Static hosting on Cloudflare, Vercel or Netlify free tiers, plus the cheapest Startup plan",
+          "featured": true
+        }
+      ],
+      "disclaimer": "List prices billed yearly, October 2026. WordPress plugin and upkeep figures are estimates; agency retainers usually cost more.",
+      "perYear": "/yr",
+      "bestValueLabel": "Best value"
+    },
+    "pricing": {
+      "label": "Pricing",
+      "title": "Pay for sites, not seats",
+      "intro": "Unlimited people and agents on paid plans. Bring your own AI; we don’t resell credits.",
+      "founding": {
+        "badge": "Founding license · until monthly plans launch",
+        "price": "$79 once per site.",
+        "title": "Yours to keep.",
+        "text": "Startup is moving to monthly plans soon. Until then, a site license is a single payment ($9 per extra seat). Founding license holders never have to move to a monthly plan: it keeps working, with every future update.",
+        "features": [
+          "Unlimited content edits",
+          "Visual Markdown and MDX editor",
+          "Content board for drafts and reviews",
+          "Bring your own AI agents over MCP",
+          "Review changes before they publish",
+          "Structured fields for page content",
+          "Media uploads and image optimization",
+          "Team roles, invites, and site access",
+          "All future updates included"
+        ],
+        "ctaLabel": "Get the founding license",
+        "ctaHref": "/contact/",
+        "teamLabel": "Team plan, first year",
+        "teamPrice": "$348 vs $79",
+        "teamNote": "By month 3, monthly has cost more. The founding license never does.",
+        "chartStart": "Month 1",
+        "chartEnd": "Month 12"
+      },
+      "monthlyLabel": "Monthly plans · launching soon",
+      "plans": [
+        {
+          "name": "Preview",
+          "price": "$0",
+          "period": "",
+          "description": "Explore Startup on one real site",
+          "ctaLabel": "Explore free",
+          "ctaHref": "/contact/",
+          "featured": false
+        },
+        {
+          "name": "Solo",
+          "price": "$15",
+          "period": "/site/mo",
+          "description": "One person running their own sites",
+          "ctaLabel": "Start free trial",
+          "ctaHref": "/contact/",
+          "featured": false
+        },
+        {
+          "name": "Team",
+          "price": "$29",
+          "period": "/site/mo",
+          "description": "Everyone on the team, with reviews and roles",
+          "ctaLabel": "Start free trial",
+          "ctaHref": "/contact/",
+          "featured": true
+        },
+        {
+          "name": "Agency",
+          "price": "$79",
+          "period": "/mo",
+          "description": "5 sites included, +$10 for each one after",
+          "ctaLabel": "Start free trial",
+          "ctaHref": "/contact/",
+          "featured": false
+        }
+      ],
+      "table": {
+        "featureLabel": "Feature",
+        "rows": [
+          {
+            "label": "Sites",
+            "values": [
+              "1 preview",
+              "Pay per site",
+              "Pay per site",
+              "5 included"
+            ]
+          },
+          {
+            "label": "People",
+            "values": [
+              "Unlimited, to explore",
+              "1",
+              "Unlimited",
+              "Unlimited"
+            ]
+          },
+          {
+            "label": "AI agents over MCP",
+            "values": [
+              "Explore",
+              "Unlimited",
+              "Unlimited",
+              "Unlimited"
+            ]
+          },
+          {
+            "label": "Visual editor and media",
+            "values": [
+              "Included",
+              "Included",
+              "Included",
+              "Included"
+            ]
+          },
+          {
+            "label": "Save and publish",
+            "values": [
+              "Included",
+              "Included",
+              "Included",
+              "Included"
+            ]
+          },
+          {
+            "label": "Content board and reviews",
+            "values": [
+              "Preview",
+              "Basic",
+              "Included",
+              "Included"
+            ]
+          },
+          {
+            "label": "SEO checks before publish",
+            "values": [
+              "Preview",
+              "—",
+              "Included",
+              "Included"
+            ]
+          },
+          {
+            "label": "Search Console insights",
+            "values": [
+              "—",
+              "—",
+              "Included",
+              "Included"
+            ]
+          },
+          {
+            "label": "Roles and permissions",
+            "values": [
+              "Preview",
+              "—",
+              "Included",
+              "Included"
+            ]
+          },
+          {
+            "label": "Client sites in one workspace",
+            "values": [
+              "—",
+              "—",
+              "—",
+              "Included"
+            ]
+          },
+          {
+            "label": "Extra sites",
+            "values": [
+              "—",
+              "+$15",
+              "+$29",
+              "+$10/site"
+            ]
+          }
+        ]
+      }
+    },
+    "faq": {
+      "label": "FAQ",
+      "title": "Questions, answered",
+      "items": [
+        {
+          "question": "Do I have to migrate my content?",
+          "answer": "No. Startup reads the Markdown, MDX, JSON and YAML already in your repository. Connect the repo, pick the folders, and your existing pages show up as collections."
+        },
+        {
+          "question": "Does my client need a GitHub account?",
+          "answer": "No. Invite them by email. They see pages, drafts and a Publish button, never branches or commits."
+        },
+        {
+          "question": "Which frameworks and hosts does it work with?",
+          "answer": "Anything that builds from files in Git: Astro, Next.js, Nuxt, SvelteKit, Hugo, Eleventy and more, hosted on Vercel, Netlify, Cloudflare or your own server. Startup never sits between your visitors and your site."
+        },
+        {
+          "question": "What can AI agents do through Startup?",
+          "answer": "Agents connected over MCP can search and read entries, draft changes, and open them for review, using your collections and fields. With review before publish, nothing goes live until a person approves it."
+        },
+        {
+          "question": "How is this different from WordPress?",
+          "answer": "WordPress is your admin, your runtime and your database. Startup is only the admin: your site stays plain code and files you own, built and hosted however you like."
+        },
+        {
+          "question": "What happens if I stop using Startup?",
+          "answer": "Your site keeps working. Content was always files in your repository, and every change is already in its Git history."
+        },
+        {
+          "question": "What happens to the founding license when monthly plans launch?",
+          "answer": "It keeps working, and you never have to move to a monthly plan. A founding license is a single payment per site and includes every future update. It stops being sold when monthly plans launch, so the price is only available until then."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Give your website a control plane",
+      "text": "Connect the repository behind your site. Your team is editing in minutes, and nothing about your stack changes.",
+      "primaryLabel": "Connect your site, free",
+      "primaryHref": "/contact/",
+      "secondaryLabel": "Set up with your agent",
+      "secondaryHref": "/docs/agents/"
+    }
+  },
+  "contact": {
+    "nameLabel": "Your name",
+    "namePlaceholder": "Your name",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@company.com",
+    "siteLabel": "Repository or website",
+    "sitePlaceholder": "github.com/your-company/your-site",
+    "messageLabel": "What are you building?",
+    "messagePlaceholder": "A marketing site in Astro, handed over to the client next week.",
+    "submitLabel": "Send message",
+    "note": "We reply within one business day."
+  },
+  "navMenus": {
+    "product": {
+      "columns": [
+        {
+          "title": "Features",
+          "items": [
+            {
+              "label": "Visual editor",
+              "href": "/features/visual-editor/",
+              "description": "Markdown, MDX and data files, without the syntax",
+              "icon": "lucide:square-pen"
+            },
+            {
+              "label": "Editorial workflow",
+              "href": "/features/editorial-workflow/",
+              "description": "Ideas to published on one content board",
+              "icon": "lucide:square-kanban"
+            },
+            {
+              "label": "Change requests",
+              "href": "/features/change-requests/",
+              "description": "Feedback pinned to the live site and its previews",
+              "icon": "lucide:mouse-pointer-click",
+              "badge": "Beta"
+            },
+            {
+              "label": "SEO & AEO",
+              "href": "/#seo",
+              "description": "Search data and content checks for your agent",
+              "icon": "lucide:search-check",
+              "badge": "Soon"
+            }
+          ]
+        },
+        {
+          "title": "Works with",
+          "items": [
+            {
+              "label": "Agents & MCP",
+              "href": "/agents/",
+              "description": "ChatGPT, Claude and coding agents draft for review",
+              "icon": "lucide:bot"
+            },
+            {
+              "label": "One-prompt setup",
+              "href": "/docs/install/",
+              "description": "Your coding agent runs create-startup",
+              "icon": "lucide:square-terminal"
+            },
+            {
+              "label": "Chrome extension",
+              "href": "/extension/",
+              "description": "Open any GitHub repo or file in Startup",
+              "icon": "lucide:puzzle"
+            }
+          ]
+        }
+      ],
+      "featured": {
+        "eyebrow": "New",
+        "title": "Change requests on preview deployments",
+        "text": "Clients pin feedback on the page. Your agent fixes it, and Startup checks the preview.",
+        "cta": "See how it works",
+        "href": "/features/change-requests/",
+        "icon": "lucide:mouse-pointer-click"
+      }
+    },
+    "useCases": {
+      "columns": [
+        {
+          "title": "By team",
+          "items": [
+            {
+              "label": "Agencies",
+              "href": "/for-agencies/",
+              "description": "Hand off client sites without the bottleneck",
+              "icon": "lucide:building-2"
+            },
+            {
+              "label": "Freelancers",
+              "href": "/for-freelancers/",
+              "description": "Let clients edit, keep the code yours",
+              "icon": "lucide:laptop"
+            },
+            {
+              "label": "Startups",
+              "href": "/for-startups/",
+              "description": "Website changes without engineering tickets",
+              "icon": "lucide:rocket"
+            },
+            {
+              "label": "Solo builders",
+              "href": "/for-solo-builders/",
+              "description": "Publish the content that gets your product found",
+              "icon": "lucide:pen-line"
+            }
+          ]
+        },
+        {
+          "title": "By framework",
+          "compact": true,
+          "items": [
+            {
+              "label": "Astro",
+              "href": "/frameworks/astro/",
+              "icon": "simple-icons:astro"
+            },
+            {
+              "label": "Next.js",
+              "href": "/frameworks/nextjs/",
+              "icon": "simple-icons:nextdotjs"
+            },
+            {
+              "label": "TanStack Start",
+              "href": "/frameworks/tanstack-start/",
+              "icon": "simple-icons:tanstack"
+            },
+            {
+              "label": "Hugo",
+              "href": "/frameworks/hugo/",
+              "icon": "simple-icons:hugo"
+            },
+            {
+              "label": "Jekyll",
+              "href": "/frameworks/jekyll/",
+              "icon": "simple-icons:jekyll"
+            },
+            {
+              "label": "Gatsby",
+              "href": "/frameworks/gatsby/",
+              "icon": "simple-icons:gatsby"
+            },
+            {
+              "label": "Eleventy",
+              "href": "/frameworks/eleventy/",
+              "icon": "simple-icons:eleventy"
+            },
+            {
+              "label": "Nuxt.js",
+              "href": "/frameworks/nuxt/",
+              "icon": "simple-icons:nuxt"
+            },
+            {
+              "label": "SvelteKit",
+              "href": "/frameworks/sveltekit/",
+              "icon": "simple-icons:svelte"
+            },
+            {
+              "label": "Docusaurus",
+              "href": "/frameworks/docusaurus/",
+              "icon": "simple-icons:docusaurus"
+            },
+            {
+              "label": "VuePress",
+              "href": "/frameworks/vuepress/",
+              "icon": "lucide:file-code"
+            },
+            {
+              "label": "MkDocs",
+              "href": "/frameworks/mkdocs/",
+              "icon": "lucide:file-code"
+            },
+            {
+              "label": "Zola",
+              "href": "/frameworks/zola/",
+              "icon": "simple-icons:zola"
+            }
+          ]
+        }
+      ],
+      "featured": {
+        "image": "/images/founder-waishnav.webp",
+        "title": "heyo! it’s",
+        "text": "Why WordPress is turning into legacy tech, and what replaces the admin it gave your clients.",
+        "cta": "Read the founder’s note",
+        "href": "/#founder-story",
+        "icon": "lucide:newspaper",
+        "titleAccent": "waishnav"
+      }
+    },
+    "resources": {
+      "columns": [
+        {
+          "title": "Learn",
+          "items": [
+            {
+              "label": "Blog",
+              "href": "/blog/",
+              "description": "Guides and opinions on running code-first sites",
+              "icon": "lucide:newspaper"
+            },
+            {
+              "label": "Prompt library",
+              "href": "/prompts/",
+              "description": "Copy-paste prompts for your coding agent",
+              "icon": "lucide:square-terminal"
+            },
+            {
+              "label": "Glossary",
+              "href": "/glossary/",
+              "description": "Website and CMS terms, explained",
+              "icon": "lucide:book-a"
+            },
+            {
+              "label": "Compare",
+              "href": "/compare/",
+              "description": "Startup next to the tools you’re weighing",
+              "icon": "lucide:git-compare-arrows"
+            }
+          ]
+        },
+        {
+          "title": "Updates",
+          "items": [
+            {
+              "label": "Changelog",
+              "href": "/changelog/",
+              "description": "What shipped, release by release",
+              "icon": "lucide:history"
+            },
+            {
+              "label": "Free tools",
+              "href": "/tools/",
+              "description": "Small utilities for your site’s repo",
+              "icon": "lucide:wrench"
+            }
+          ]
+        }
+      ],
+      "featured": {
+        "eyebrow": "Latest post",
+        "date": "Oct 10, 2026",
+        "title": "How to Hand Off a Claude Code Website to a Client",
+        "cta": "Read the post",
+        "href": "/blog/hand-off-claude-code-website-to-client/",
+        "icon": "lucide:newspaper"
+      }
+    }
+  }
+}
