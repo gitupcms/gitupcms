@@ -95,14 +95,16 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
   const chosen = templates.find((t) => t.id === template);
   // A multilingual template offers its own languages only, and always asks for the sites' language.
   const available = chosen?.languages ?? null;
+  // The sites' language defaults to the searched city's country (TR → tr) when the template has it.
   useEffect(() => {
+    if (step !== 2) return;
     const country = city?.country.toLowerCase() ?? "";
     const start = available?.includes(country) ? country : (chosen?.lang ?? available?.[0] ?? "en");
     setI18nOn(false);
     setLocales([start]);
     setDef(start);
     setLocaleError("");
-  }, [template, city]);
+  }, [template, city, step === 2]);
   const pickDefault = (v: string) => (setDef(v), i18nOn || setLocales([v]));
   const toggleI18n = (on: boolean) => (setI18nOn(on), on || setLocales([def]));
   const addLocale = () => {
@@ -332,7 +334,7 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
                 </span>
               </span>
             </label>
-            {available && !i18nOn && (
+            {available && !i18nOn && def && (
               <div className="flex flex-col gap-1.5 text-sm font-medium">
                 <label htmlFor="maps-language">Language</label>
                 <Select id="maps-language" value={def} onChange={pickDefault} options={available.map((l) => ({ value: l, label: `${l} — ${languageName(l)}` }))} className="w-full" />
@@ -387,7 +389,9 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
           </p>
           <div className="flex gap-2">
             <button type="button" className={button("outline")} onClick={() => setStep(1)}>Back</button>
-            <button type="button" className={button("primary") + " ml-auto"} disabled={!template || !owner || !def} onClick={create}>Create {selected.length} {selected.length === 1 ? "site" : "sites"}</button>
+            <button type="button" className={button("primary") + " ml-auto"} disabled={!template || !owner || !def} onClick={create}>
+              Create {selected.length} {selected.length === 1 ? "site" : "sites"}{available || i18n ? ` in ${(i18n?.locales ?? [def]).map(languageName).join(", ")}` : ""}
+            </button>
           </div>
         </div>
       )}
