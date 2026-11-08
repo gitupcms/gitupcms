@@ -1,22 +1,47 @@
 /**
  * GitHub reads and writes. Reads use one recursive tree call plus batched
- * GraphQL blob reads, with blob text cached in SQLite by sha.
+ * GraphQL blob reads, with blob text cached in SQLite by sha. GETs are conditional (ETag), so an
+ * unchanged answer costs no rate limit.
  */
 
+import { createHash } from "node:crypto";
 import { Octokit } from "@octokit/rest";
 import { db } from "./db.ts";
 import type { TreeEntry } from "./detect";
 
+// Last answer and ETag of each GET, per token: GitHub does not count a 304 against the rate limit.
+const MAX_ETAGS = 500;
+const etags = new Map<string, { etag: string; response: any }>();
+
 export const createOctokit = (token: string) => {
-  const octokit = new Octokit({ auth: token, userAgent: "wuppycms" });
+  const octokit = new Octokit({
+    auth: token,
+    userAgent: "wuppycms",
+    // Octokit logs every non-2xx as an error; a 304 is the ETag cache working.
+    log: { debug: () => {}, info: () => {}, warn: console.warn, error: (message: string, ...rest: unknown[]) => / - 304 with id /.test(message) || console.error(message, ...rest) },
+  });
+  // Answers differ per token (private repos, permissions), so the key holds a hash of it, never the token.
+  const who = createHash("sha256").update(token).digest("hex").slice(0, 16);
   // GitHub sometimes answers 500/502/503/504 for a moment: retry reads (GETs and GraphQL queries) twice.
   // Writes aren't retried, a repeat could commit twice.
   octokit.hook.wrap("request", async (request, options) => {
     const read = options.method === "GET" || (options.url === "/graphql" && !/^\s*mutation\b/.test(String(options.query ?? "")));
+    const key = options.method === "GET" ? `${who} ${octokit.request.endpoint.parse(options).url}` : null;
+    const cached = key ? etags.get(key) : undefined;
+    if (cached) options.headers = { ...options.headers, "if-none-match": cached.etag };
     for (let attempt = 0; ; attempt++) {
       try {
-        return await request(options);
+        const response = await request(options);
+        const etag = response.headers.etag;
+        if (key && etag) {
+          etags.delete(key);
+          etags.set(key, { etag, response });
+          if (etags.size > MAX_ETAGS) etags.delete(etags.keys().next().value!);
+        }
+        return response;
       } catch (error: any) {
+        // Not modified: the cached answer is still current (and kept as most recently used).
+        if (cached && error.status === 304) return etags.delete(key!), etags.set(key!, cached), cached.response;
         if (!read || attempt >= 2 || ![500, 502, 503, 504].includes(error.status)) throw error;
         await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
       }
@@ -24,6 +49,10 @@ export const createOctokit = (token: string) => {
   });
   return octokit;
 };
+
+/** GitHub's rate limit answer (403/429 with no requests left), as opposed to a permission error. */
+export const isRateLimited = (error: any) =>
+  (error?.status === 403 || error?.status === 429) && (error.response?.headers?.["x-ratelimit-remaining"] === "0" || /rate limit/i.test(String(error.message)));
 
 export class HttpError extends Error {
   status: number;
