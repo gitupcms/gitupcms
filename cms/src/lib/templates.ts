@@ -101,7 +101,7 @@ export const validRepoName = (name: unknown): name is string => typeof name === 
 /** Creates `owner/name` and pushes the template files as its first commit. */
 export const createFromTemplate = async (
   octokit: Octokit,
-  params: { template: string; owner: string; name: string; login: string; token: string; i18n?: TemplateI18n | null },
+  params: { template: string; owner: string; name: string; login: string; token: string; i18n?: TemplateI18n | null; settings?: Record<string, string> },
 ) => {
   const template = listTemplates().find((t) => t.id === params.template);
   if (!template) throw new HttpError("Template not found.", 404);
@@ -123,6 +123,13 @@ export const createFromTemplate = async (
   try {
     cpSync(join(ROOT, template.id), dir, { recursive: true, filter: (src) => !SKIP.has(basename(src)) });
     if (params.i18n) localizeTemplate(dir, params.i18n);
+    // A business's own details (Google Maps) over the template's placeholders.
+    const settings = join(dir, "src", "content", "settings", "site.json");
+    if (params.settings && existsSync(settings)) {
+      const current = JSON.parse(readFileSync(settings, "utf8"));
+      for (const [key, value] of Object.entries(params.settings)) if (typeof current[key] === "string") current[key] = value;
+      writeFileSync(settings, `${JSON.stringify(current, null, 2)}\n`);
+    }
     const auth = Buffer.from(`x-access-token:${params.token}`).toString("base64");
     const env = {
       ...process.env,

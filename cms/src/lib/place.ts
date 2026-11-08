@@ -1,0 +1,50 @@
+/** A Google Maps place, and what a client site takes from it. No server imports: the Maps wizard uses these too. */
+
+export type Place = {
+  id: string;
+  title: string;
+  category: string;
+  address: string;
+  phone: string;
+  website: string;
+  rating: string;
+  reviews: string;
+  reviewsLink: string;
+  link: string;
+  emails: string;
+};
+
+// shortcut: calling codes for the countries we sell in first; add more as needed (else the local number is kept).
+const CALLING: Record<string, string> = { tr: "90", us: "1", ca: "1", gb: "44", de: "49", fr: "33", nl: "31", es: "34", it: "39", at: "43", ch: "41", be: "32", ae: "971", sa: "966", az: "994", gr: "30", pt: "351", se: "46", dk: "45", no: "47", pl: "48" };
+
+/** A phone number as WhatsApp wants it: digits with the country code. */
+export const whatsappNumber = (phone: string, country: string) => {
+  const digits = phone.replace(/[^\d+]/g, "");
+  if (digits.startsWith("+")) return digits.slice(1);
+  if (digits.startsWith("00")) return digits.slice(2);
+  const code = CALLING[country.toLowerCase()];
+  if (!code) return digits;
+  const local = digits.replace(/^0/, "");
+  return local.startsWith(code) && local.length > 10 ? local : code + local;
+};
+
+/** The template's settings (src/content/settings/site.json) for a place. */
+export const placeSettings = (p: Place, country: string) => ({
+  brand: p.title,
+  ...(p.phone && { phone: p.phone, whatsapp: whatsappNumber(p.phone, country) }),
+  ...(p.emails && { email: p.emails.split(/[,;\s]+/)[0] }),
+  ...(p.address && { address: p.address }),
+  ...(p.reviewsLink && { googleReviewsUrl: p.reviewsLink }),
+});
+
+/** A repository name for a place: "Kadıköy Diş Kliniği" -> "kadikoy-dis-klinigi". */
+export const placeRepoName = (title: string) =>
+  title
+    .toLocaleLowerCase("tr")
+    .replace(/ı/g, "i")
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60)
+    .replace(/-+$/, "") || "site";

@@ -31,7 +31,7 @@ import { listMembers, listSites, managedWorkspaces, memberSites } from "@/lib/wo
 import { planOf } from "@/lib/plans";
 import { openPins } from "@/lib/feedback";
 import { lastRun, proposedCount } from "@/lib/seo/store";
-import { ChevronsUpDown, Languages, LayoutTemplate, Search } from "@lucide/astro";
+import { Building2, ChevronDown, ChevronsUpDown, Languages, LayoutTemplate, MapPin, Search, UserPlus } from "@lucide/astro";
 
 const token = getGithubToken(Astro.locals.user!.id);
 let repos: Awaited<ReturnType<typeof listRepos>> = [];
@@ -65,7 +65,7 @@ const workspaces = managedWorkspaces(Astro.locals.user!.id)
     return { ...w, people: people.length, sites, waiting: sites.reduce((n, x) => n + x.feedback + x.seo, 0) };
   })
   // The client sites dashboard is the Agency plan's.
-  .filter((w) => w.sites.length && planOf(w.id).clients);
+  .filter((w) => (w.sites.length || w.owner) && planOf(w.id).clients);
 const avatar = (login: string) => `https://github.com/${login}.png?size=48`;
 const PER_ACCOUNT = 5;
 ---
@@ -84,7 +84,22 @@ const PER_ACCOUNT = 5;
           <div class="flex items-center gap-2">
             <h2 class="text-lg font-medium tracking-tight">{w.name}</h2>
             <span class="text-muted-foreground truncate text-sm">· {w.sites.length} site{w.sites.length === 1 ? "" : "s"} · {w.people} {w.people === 1 ? "person" : "people"}{w.waiting > 0 && ` · ${w.waiting} waiting`}</span>
-            <Button as="a" href={`?settings=members&workspace=${w.id}`} variant="outline" size="sm" class="ml-auto">Invite a client</Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger variant="outline" size="sm" class="ml-auto">Add clients <ChevronDown class="size-4" /></DropdownMenuTrigger>
+              <DropdownMenuContent align="end" class="w-72">
+                <DropdownMenuItem>
+                  <a href={`?settings=members&workspace=${w.id}`} class="flex w-full items-start gap-2"><UserPlus class="mt-0.5 size-4 shrink-0" /><span><span class="block font-medium">Invite a client</span><span class="text-muted-foreground text-xs">Share a site with your client</span></span></a>
+                </DropdownMenuItem>
+                <DropdownMenuItem disabled>
+                  <span class="flex w-full items-start gap-2 opacity-60"><Building2 class="mt-0.5 size-4 shrink-0" /><span><span class="block font-medium">Turn Google business info into client sites <span class="bg-muted ml-1 rounded px-1 text-[10px] font-normal">Soon</span></span><span class="text-muted-foreground text-xs">From the Business Profiles you manage</span></span></span>
+                </DropdownMenuItem>
+                {w.owner && (
+                  <DropdownMenuItem>
+                    <a href="/clients/new" class="flex w-full items-start gap-2"><MapPin class="mt-0.5 size-4 shrink-0" /><span><span class="block font-medium">Create sites from Google Maps</span><span class="text-muted-foreground text-xs">Find businesses and make a site for each</span></span></a>
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
           <ul class="divide-y rounded-lg border">
             {w.sites.map((x) => (

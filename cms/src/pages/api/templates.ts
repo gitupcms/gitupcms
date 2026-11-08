@@ -7,7 +7,7 @@ import { checkLocale } from "@/lib/i18nkit";
 import type { Site } from "@/lib/site";
 import { createFromTemplate, type TemplateI18n } from "@/lib/templates";
 import { planOf, upgradeMessage } from "@/lib/plans";
-import { listSites } from "@/lib/workspaces";
+import { addSite, listSites } from "@/lib/workspaces";
 
 /** Languages picked for the new site (one keeps a multilingual template in that language); null leaves the template as it is. */
 const parseI18n = (v: any): TemplateI18n | null => {
@@ -34,7 +34,12 @@ export const POST: APIRoute = ({ request, locals }) =>
     const i18n = parseI18n(body.i18n);
     const octokit = createOctokit(token);
     const { data: me } = await octokit.users.getAuthenticated();
-    const created = await createFromTemplate(octokit, { template: String(body.template), owner: String(body.owner || me.login), name: body.name, login: me.login, token, i18n });
+    // Only text values: they replace the template's placeholder business details.
+    const settings = body.settings && typeof body.settings === "object" ? Object.fromEntries(Object.entries(body.settings).filter(([, v]) => typeof v === "string").map(([k, v]) => [k, (v as string).slice(0, 500)])) : undefined;
+    const created = await createFromTemplate(octokit, { template: String(body.template), owner: String(body.owner || me.login), name: body.name, login: me.login, token, i18n, settings });
+    addSite(locals.user!.id, created.owner, created.repo);
+    // Many sites at once (Google Maps) skip the preview: each one installs a whole site.
+    if (body.preview === false) return { ...created, preview: false };
     // Download and install now, so the AI Editor opens on a running site; the dialog polls GET for progress.
     // devPreview only reads owner, repo, branch and octokit before the site has a tree.
     const preview = devPreviewEnabled();
