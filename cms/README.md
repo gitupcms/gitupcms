@@ -23,6 +23,8 @@ pnpm install
 pnpm dev               # http://localhost:4321
 ```
 
+Or with Docker: `docker compose up -d --build` (data in the `wuppycms-data` volume).
+
 The GitHub OAuth callback URL is `<BETTER_AUTH_URL>/api/auth/callback/github`. SQLite tables are created on boot.
 
 ## Layout
