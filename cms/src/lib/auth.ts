@@ -6,6 +6,9 @@ import { db } from "./db";
 import { sendEmail } from "./email";
 import { canReceiveCode } from "./workspaces";
 
+/** Uploading Worker assets needs Workers Admin: Workers Edit gets "No access" on the upload session. */
+export const CLOUDFLARE_DEPLOY_SCOPE = "workers-scripts.admin";
+
 const env = (name: string) => process.env[name] ?? import.meta.env[name];
 
 const options = {
@@ -47,7 +50,7 @@ const options = {
                 authorizationUrl: "https://dash.cloudflare.com/oauth2/auth",
                 tokenUrl: "https://dash.cloudflare.com/oauth2/token",
                 // offline_access: a refresh token, so a deploy works after the 1-hour access token expires.
-                scopes: ["offline_access", "user-details.read", "account-settings.read", "workers-scripts.edit"],
+                scopes: ["offline_access", "user-details.read", "account-settings.read", CLOUDFLARE_DEPLOY_SCOPE],
                 // The API's /user (user-details.read), not OIDC userinfo: the client has no openid scope.
                 getUserInfo: async (tokens) => {
                   const res = await fetch("https://api.cloudflare.com/client/v4/user", { headers: { authorization: `Bearer ${tokens.accessToken}` } });

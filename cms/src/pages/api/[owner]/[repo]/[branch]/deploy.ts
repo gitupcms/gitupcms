@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { json } from "@/lib/api";
-import { auth } from "@/lib/auth";
+import { auth, CLOUDFLARE_DEPLOY_SCOPE } from "@/lib/auth";
 import { deployToWorkers, workerName } from "@/lib/cloudflare";
 import { db } from "@/lib/db";
 import { buildSite, devPreviewEnabled } from "@/lib/devserver";
@@ -13,8 +13,9 @@ const deploys: Map<string, Deploy> = ((globalThis as any).__wuppyDeploys ??= new
 
 /** The user's Cloudflare access token (refreshed when it expired), or null when Cloudflare is not connected. */
 const cloudflareToken = async (userId: string) => {
-  const account = db.prepare("SELECT id FROM account WHERE userId = ? AND providerId = 'cloudflare'").get(userId) as { id: string } | undefined;
-  if (!account) return null;
+  const account = db.prepare("SELECT id, scope FROM account WHERE userId = ? AND providerId = 'cloudflare'").get(userId) as { id: string; scope: string | null } | undefined;
+  // Connected before the deploy scope was asked for: connect again.
+  if (!account?.scope?.split(",").includes(CLOUDFLARE_DEPLOY_SCOPE)) return null;
   return auth.api.getAccessToken({ body: { accountId: account.id, userId } }).then(
     (t) => t.accessToken ?? null,
     () => null,
