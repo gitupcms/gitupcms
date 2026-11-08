@@ -15,7 +15,7 @@ const token = getGithubToken(user.id);
 if (!token) return Astro.redirect("/");
 const plan = planOf(user.id);
 const accounts = mapsEnabled() && plan.clients ? (await listAccounts(createOctokit(token))).map((a) => a.login) : [];
-const templates = listTemplates().map(({ id, name, lang, languages }) => ({ id, name, lang, languages }));
+const templates = listTemplates().map(({ id, name, thumbnail, lang, languages }) => ({ id, name, thumbnail, lang, languages }));
 ---
 
 <Base title="Create sites from Google Maps">

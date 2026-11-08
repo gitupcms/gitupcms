@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, ExternalLink, Globe, Loader2, MapPin, Search, Star, X } from "lucide-react";
+import { Check, ExternalLink, Globe, LayoutTemplate, Loader2, MapPin, Search, Star, X } from "lucide-react";
 import { button, inputClass, tabList, tabTrigger } from "@/components/ui/island";
+import { Select } from "@/components/ui/select/react";
 import { placeRepoName as repoName, placeSettings, type Place } from "@/lib/place";
 
 type City = { label: string; lat: string; lon: string; country: string };
-type Template = { id: string; name: string; lang: string | null; languages: string[] | null };
+type Template = { id: string; name: string; thumbnail: string | null; lang: string | null; languages: string[] | null };
 type Made = { state: "waiting" | "creating" | "done" | "failed"; name: string; url?: string; error?: string };
 
 const STEPS = ["Search", "Choose businesses", "Template", "Create sites"];
@@ -14,6 +15,17 @@ const SIZES = [
   { depth: 3, label: "About 60" },
   { depth: 5, label: "About 100" },
 ];
+
+// Same checks as the template dialog on the home page (and checkLocale() in src/lib/i18nkit.ts).
+const LOCALE = /^[a-z]{2}(-([a-z]{4}|[a-z]{2}|\d{3}))?$/;
+const MISTAKES: Record<string, string> = { jp: "ja", cn: "zh-cn", eng: "en", ger: "de", gr: "el", dk: "da", cz: "cs", ua: "uk", "en-uk": "en-gb" };
+const languageName = (code: string) => {
+  try {
+    return new Intl.DisplayNames(["en"], { type: "language" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+};
 
 const host = (url: string) => {
   try {
@@ -43,7 +55,12 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
   const [filter, setFilter] = useState<"all" | "none" | "has">("none");
   const [template, setTemplate] = useState(templates[0]?.id ?? "");
   const [owner, setOwner] = useState(accounts[0] ?? "");
-  const [lang, setLang] = useState("");
+  const [i18nOn, setI18nOn] = useState(false);
+  const [locales, setLocales] = useState<string[]>([]);
+  const [def, setDef] = useState("");
+  const [prefix, setPrefix] = useState(false);
+  const [localeInput, setLocaleInput] = useState("");
+  const [localeError, setLocaleError] = useState("");
   const [made, setMade] = useState<Record<string, Made>>({});
   const [error, setError] = useState("");
 
@@ -76,8 +93,35 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
   }, [job]);
 
   const chosen = templates.find((t) => t.id === template);
-  const languages = chosen?.languages ?? (chosen?.lang ? [chosen.lang] : []);
-  useEffect(() => setLang(languages.includes(city?.country.toLowerCase() ?? "") ? city!.country.toLowerCase() : (chosen?.lang ?? languages[0] ?? "")), [template, city]);
+  // A multilingual template offers its own languages only, and always asks for the sites' language.
+  const available = chosen?.languages ?? null;
+  useEffect(() => {
+    const country = city?.country.toLowerCase() ?? "";
+    const start = available?.includes(country) ? country : (chosen?.lang ?? available?.[0] ?? "en");
+    setI18nOn(false);
+    setLocales([start]);
+    setDef(start);
+    setLocaleError("");
+  }, [template, city]);
+  const pickDefault = (v: string) => (setDef(v), i18nOn || setLocales([v]));
+  const toggleI18n = (on: boolean) => (setI18nOn(on), on || setLocales([def]));
+  const addLocale = () => {
+    const code = localeInput.trim().toLowerCase().replace(/_/g, "-").replace(/,$/, "");
+    if (!code) return;
+    const problem = MISTAKES[code]
+      ? `"${code}" is not a language code. Use "${MISTAKES[code]}".`
+      : !LOCALE.test(code)
+        ? "Use a language code like de, pt-br or zh-hant."
+        : available && !available.includes(code)
+          ? `This template has no content in "${code}". Pick one of: ${available.join(", ")}.`
+          : "";
+    setLocaleError(problem);
+    if (problem) return;
+    if (!locales.includes(code)) setLocales([...locales, code]);
+    setLocaleInput("");
+  };
+  // As on the home page: null leaves a single-language template as it is; a multilingual one keeps only the picked language(s).
+  const i18n = !available && (!i18nOn || locales.length < 2) ? null : { locales: i18nOn ? locales : [def], defaultLocale: def, prefixDefaultLocale: i18nOn && prefix };
 
   const counts = { all: places.length, none: places.filter((p) => !p.website).length, has: places.filter((p) => p.website).length };
   const shown = useMemo(() => places.filter((p) => (filter === "all" ? true : filter === "none" ? !p.website : Boolean(p.website))), [places, filter]);
@@ -113,7 +157,7 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
         const site = await api("/api/templates", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ template, owner, name, preview: false, settings: placeSettings(p, city!.country), i18n: lang && languages.length > 1 ? { locales: [lang], defaultLocale: lang } : null }),
+          body: JSON.stringify({ template, owner, name, preview: false, settings: placeSettings(p, city!.country), i18n }),
         });
         setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "done", url: `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}` } }));
       } catch (e: any) {
@@ -243,33 +287,107 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
       )}
 
       {step === 2 && (
-        <div className="grid max-w-xl gap-4">
-          <label className="grid gap-1.5 text-sm font-medium">
-            Template
-            <select className={inputClass + " h-9"} value={template} onChange={(e) => setTemplate(e.target.value)}>
-              {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-            </select>
-          </label>
-          {languages.length > 1 && (
-            <label className="grid gap-1.5 text-sm font-medium">
-              Language of the sites
-              <select className={inputClass + " h-9"} value={lang} onChange={(e) => setLang(e.target.value)}>
-                {languages.map((l) => <option key={l} value={l}>{l}</option>)}
-              </select>
+        <div className="grid max-w-2xl gap-6">
+          <fieldset className="grid gap-2">
+            <legend className="mb-2 text-sm font-medium">Template</legend>
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+              {templates.map((t) => (
+                <label key={t.id} className="has-[:checked]:border-primary has-[:checked]:ring-primary has-[:focus-visible]:ring-ring/50 hover:bg-muted cursor-pointer overflow-hidden rounded-md border transition-colors has-[:checked]:ring-1 has-[:focus-visible]:ring-3">
+                  <input type="radio" name="maps-template" value={t.id} checked={template === t.id} onChange={() => setTemplate(t.id)} className="sr-only" />
+                  {t.thumbnail ? (
+                    <img src={t.thumbnail} alt="" className="aspect-video w-full object-cover object-top" />
+                  ) : (
+                    <div className="bg-muted flex aspect-video items-center justify-center"><LayoutTemplate className="text-muted-foreground size-8" /></div>
+                  )}
+                  <div className="flex items-center gap-2 border-t px-3 py-2 text-sm">
+                    <span className={`flex size-4 shrink-0 items-center justify-center rounded-full border ${template === t.id ? "border-primary bg-primary" : ""}`}>
+                      {template === t.id && <span className="bg-primary-foreground size-1.5 rounded-full" />}
+                    </span>
+                    <span className="truncate font-medium">{t.name}</span>
+                  </div>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          {/* Same layout as the template dialog on the home page and Configure site → Languages. */}
+          <fieldset className="flex flex-col gap-3">
+            <legend className="mb-2 text-sm font-medium">Languages</legend>
+            {i18nOn && (
+              <div className="bg-muted/40 flex items-center gap-3 rounded-xl border px-4 py-3 text-sm">
+                <span className="bg-background rounded-md border px-2 py-0.5 font-mono text-xs uppercase">{def}</span>
+                <span className="font-medium">{languageName(def)}</span>
+                <span className="text-muted-foreground">default</span>
+                <span className="text-muted-foreground ml-auto font-mono text-xs">{prefix ? `/${def}/hello` : "/hello"}</span>
+              </div>
+            )}
+            <label className="flex items-start gap-3 rounded-xl border p-4 text-sm">
+              <input type="checkbox" className="mt-0.5 size-4 accent-current" checked={i18nOn} onChange={(e) => toggleI18n(e.target.checked)} />
+              <span className="flex flex-col gap-0.5">
+                <span className="font-medium">Manage content by locale</span>
+                <span className="text-muted-foreground text-xs">
+                  {available
+                    ? `Keeps several of the template's ${available.length} languages, with a language switcher and hreflang tags.`
+                    : "Turns on Astro's i18n routing, with a language switcher and hreflang tags. Pages not translated yet fall back to the default locale."}
+                </span>
+              </span>
             </label>
-          )}
-          <label className="grid gap-1.5 text-sm font-medium">
-            GitHub account
-            <select className={inputClass + " h-9"} value={owner} onChange={(e) => setOwner(e.target.value)}>
-              {accounts.map((a) => <option key={a} value={a}>{a}</option>)}
-            </select>
-          </label>
+            {available && !i18nOn && (
+              <div className="flex flex-col gap-1.5 text-sm font-medium">
+                <label htmlFor="maps-language">Language</label>
+                <Select id="maps-language" value={def} onChange={pickDefault} options={available.map((l) => ({ value: l, label: `${l} — ${languageName(l)}` }))} className="w-full" />
+              </div>
+            )}
+            {i18nOn && (
+              <div className="flex flex-col gap-4 rounded-xl border p-4">
+                <div className="flex flex-col gap-1.5 text-sm font-medium">
+                  <span id="maps-locales">Locales</span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {locales.map((l) => (
+                      <span key={l} className="bg-muted inline-flex items-center gap-1 rounded-full py-0.5 pr-1 pl-2.5 text-xs">
+                        {l} <span className="text-muted-foreground">{languageName(l)}</span>
+                        {l !== def && (
+                          <button type="button" className="hover:bg-background rounded-full p-0.5" aria-label={`Remove ${l}`} onClick={() => setLocales(locales.filter((c) => c !== l))}>
+                            <X className="size-3" />
+                          </button>
+                        )}
+                      </span>
+                    ))}
+                    <input
+                      className={`${inputClass} h-7 w-32 text-xs`}
+                      placeholder="Add, e.g. de"
+                      aria-labelledby="maps-locales"
+                      list={available ? "maps-language-codes" : undefined}
+                      value={localeInput}
+                      onChange={(e) => setLocaleInput(e.target.value)}
+                      onKeyDown={(e) => (e.key === "Enter" || e.key === ",") && (e.preventDefault(), addLocale())}
+                      onBlur={addLocale}
+                    />
+                    {available && <datalist id="maps-language-codes">{available.map((c) => <option key={c} value={c} />)}</datalist>}
+                  </div>
+                  {localeError && <p className="text-destructive text-xs font-normal">{localeError}</p>}
+                </div>
+                <div className="flex flex-col gap-1.5 text-sm font-medium">
+                  <label htmlFor="maps-default-locale">Default locale</label>
+                  <Select id="maps-default-locale" value={def} onChange={pickDefault} options={locales.map((l) => ({ value: l, label: `${l} — ${languageName(l)}` }))} className="w-full" />
+                </div>
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" className="size-4 accent-current" checked={prefix} onChange={(e) => setPrefix(e.target.checked)} /> Include the default locale in the path
+                </label>
+              </div>
+            )}
+          </fieldset>
+
+          <div className="flex flex-col gap-1.5 text-sm font-medium">
+            <label htmlFor="maps-owner">GitHub account</label>
+            <Select id="maps-owner" value={owner} onChange={setOwner} options={accounts.map((a) => ({ value: a, label: a }))} className="w-full" />
+          </div>
           <p className="text-muted-foreground text-sm">
             Creates {selected.length} public {selected.length === 1 ? "repository" : "repositories"} from the template, each with the business's name, phone, WhatsApp, address and Google reviews link. They join this workspace as client sites.
           </p>
           <div className="flex gap-2">
             <button type="button" className={button("outline")} onClick={() => setStep(1)}>Back</button>
-            <button type="button" className={button("primary") + " ml-auto"} disabled={!template || !owner} onClick={create}>Create {selected.length} {selected.length === 1 ? "site" : "sites"}</button>
+            <button type="button" className={button("primary") + " ml-auto"} disabled={!template || !owner || !def} onClick={create}>Create {selected.length} {selected.length === 1 ? "site" : "sites"}</button>
           </div>
         </div>
       )}
