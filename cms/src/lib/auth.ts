@@ -47,7 +47,7 @@ const options = {
                 authorizationUrl: "https://dash.cloudflare.com/oauth2/auth",
                 tokenUrl: "https://dash.cloudflare.com/oauth2/token",
                 // offline_access: a refresh token, so a deploy works after the 1-hour access token expires.
-                scopes: ["offline_access", "user-details.read", "account-settings.read", "workers-scripts.write"],
+                scopes: ["offline_access", "user-details.read", "account-settings.read", "workers-scripts.edit"],
                 // The API's /user (user-details.read), not OIDC userinfo: the client has no openid scope.
                 getUserInfo: async (tokens) => {
                   const res = await fetch("https://api.cloudflare.com/client/v4/user", { headers: { authorization: `Bearer ${tokens.accessToken}` } });
