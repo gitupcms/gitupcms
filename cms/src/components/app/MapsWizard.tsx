@@ -6,7 +6,7 @@ import { placeRepoName as repoName, placeSettings, type Place } from "@/lib/plac
 
 type City = { label: string; lat: string; lon: string; country: string };
 type Template = { id: string; name: string; thumbnail: string | null; lang: string | null; languages: string[] | null };
-type Made = { state: "waiting" | "creating" | "done" | "failed"; name: string; url?: string; error?: string };
+type Made = { state: "waiting" | "creating" | "done" | "failed"; name: string; url?: string; error?: string; notes?: string[] };
 
 const STEPS = ["Search", "Choose businesses", "Template", "Create sites"];
 const SIZES = [
@@ -159,9 +159,9 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
         const site = await api("/api/templates", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ template, owner, name, preview: false, settings: placeSettings(p, city!.country), i18n }),
+          body: JSON.stringify({ template, owner, name, preview: false, settings: placeSettings(p, city!.country), business: p, i18n }),
         });
-        setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "done", url: `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}` } }));
+        setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "done", url: `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`, notes: site.notes } }));
       } catch (e: any) {
         setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "failed", error: e.message } }));
       }
@@ -385,7 +385,7 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
             <Select id="maps-owner" value={owner} onChange={setOwner} options={accounts.map((a) => ({ value: a, label: a }))} className="w-full" />
           </div>
           <p className="text-muted-foreground text-sm">
-            Creates {selected.length} public {selected.length === 1 ? "repository" : "repositories"} from the template, each with the business's name, phone, WhatsApp, address and Google reviews link. They join this workspace as client sites.
+            Creates {selected.length} public {selected.length === 1 ? "repository" : "repositories"} from the template, each with the business's name, phone, WhatsApp, address and Google rating. AI rewrites the template's texts, services and blog posts for the business's field, and its Google reviews become the testimonials. Each site takes a minute or two. They join this workspace as client sites.
           </p>
           <div className="flex gap-2">
             <button type="button" className={button("outline")} onClick={() => setStep(1)}>Back</button>
@@ -406,7 +406,9 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
                   {m?.state === "done" ? <Check className="size-4 text-emerald-600" /> : m?.state === "failed" ? <X className="text-destructive size-4" /> : m?.state === "creating" ? <Loader2 className="size-4 animate-spin" /> : <span className="bg-muted size-4 rounded-full" />}
                   <span className="min-w-0 truncate font-medium">{p.title}</span>
                   <span className="text-muted-foreground truncate text-xs">{owner}/{m?.name}</span>
+                  {m?.state === "creating" && <span className="text-muted-foreground text-xs">Writing the texts…</span>}
                   {m?.error && <span className="text-destructive truncate text-xs" title={m.error}>{m.error}</span>}
+                  {m?.notes?.length ? <span className="truncate text-xs text-amber-700 dark:text-amber-300" title={m.notes.join("\n")}>Some texts kept from the template</span> : null}
                   {m?.url && <a href={m.url} className={button("ghost", "sm") + " ml-auto"}><ExternalLink /> Open</a>}
                 </li>
               );

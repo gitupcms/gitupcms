@@ -85,7 +85,7 @@ const site = defineCollection({
       verified: z.string(),
       prev: z.string(),
       next: z.string(),
-      items: z.array(z.object({ name: z.string(), role: z.string(), project: z.string(), quote: z.string() })),
+      items: z.array(z.object({ name: z.string(), role: z.string(), project: z.string(), quote: z.string(), rating: z.number().optional() })),
     }),
     quote: z.object({
       badge: z.string(),
@@ -195,6 +195,7 @@ const settings = defineCollection({
     address: z.string(),
     whatsapp: z.string(),
     googleReviewsUrl: z.string(),
+    googleRating: z.string().optional(),
     facebook: z.string(),
     instagram: z.string(),
     youtube: z.string(),

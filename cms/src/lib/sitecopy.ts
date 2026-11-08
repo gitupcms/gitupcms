@@ -1,0 +1,138 @@
+/**
+ * Google Maps → client site: rewrites a template's copy (site texts, services, blog posts) for one real
+ * business with AI, and puts the business's own Google reviews in the testimonials.
+ * Works on templates laid out like astro-tailwind-business-starter: src/content/site/<locale>.json and
+ * src/content/<collection>/<locale>/*.md.
+ */
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { aiEnabled, complete } from "./ai.ts";
+import type { Review } from "./place.ts";
+
+export type Business = { name: string; category: string; address: string; rating: string; reviews: string; userReviews: Review[] };
+
+const languageName = (code: string) => {
+  try {
+    return new Intl.DisplayNames(["en"], { type: "language" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+};
+
+/** Same keys, nesting, value types and array lengths; `skip` paths may differ. */
+export const sameShape = (a: unknown, b: unknown, skip: string[] = [], path = ""): boolean => {
+  if (skip.includes(path)) return true;
+  if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((x, i) => sameShape(x, b[i], skip, `${path}[]`));
+  if (a && typeof a === "object") {
+    if (!b || typeof b !== "object" || Array.isArray(b)) return false;
+    const ka = Object.keys(a), kb = Object.keys(b as object);
+    return ka.length === kb.length && ka.every((k) => k in (b as object) && sameShape((a as any)[k], (b as any)[k], skip, path ? `${path}.${k}` : k));
+  }
+  return typeof a === typeof b;
+};
+
+/** The reviews a site can show: 4 and 5 stars, with text. */
+export const goodReviews = (b: Business) => b.userReviews.filter((r) => r.rating >= 4 && r.text.trim());
+
+/** The template's testimonials become the business's Google reviews (none: the section hides). */
+export const putReviews = (site: any, b: Business, labels?: { name?: string }[]) => {
+  if (!Array.isArray(site?.testimonials?.items)) return site;
+  site.testimonials.items = goodReviews(b).map((r, i) => ({
+    name: labels?.[i]?.name || site.testimonials.source || "Google",
+    role: r.when,
+    project: b.category,
+    quote: r.text,
+    rating: r.rating,
+  }));
+  return site;
+};
+
+const facts = (b: Business) =>
+  [
+    `Business: ${b.name}`,
+    b.category && `Field: ${b.category}`,
+    b.address && `Address: ${b.address}`,
+    b.rating && `Google rating: ${b.rating} from ${b.reviews || "some"} reviews`,
+    goodReviews(b).length && `What customers say on Google:\n${goodReviews(b).map((r) => `- (${r.rating}★) ${r.text}`).join("\n")}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+const RULES = (lang: string) => `Write in ${languageName(lang)} (${lang}), natural and plain, as the business would talk to its customers.
+Rewrite every text for this business and its field: its services, its customers (patients, guests, clients…), how it works with them. A dental clinic talks about treatments, check-ups and appointments, not projects, quotes or consulting.
+Keep each text about as long as the original. Keep link paths, image paths, file names and slugs exactly as they are.
+Do not invent facts you were not given: no founding year, years of experience, team size, prices, awards, certificates or patient counts. For numbers use the Google rating and review count; where the layout needs other numbers, use ones that are not claims about the business (for example 7 days a week, 4 steps).
+Answer with the requested JSON only, no code fences.`;
+
+const parse = (text: string) => JSON.parse(text.replace(/^```\w*\n?|```$/g, "").trim());
+
+/** One locale's site texts: same JSON back, testimonials from the reviews. */
+const rewriteSite = async (file: string, lang: string, b: Business) => {
+  const original = JSON.parse(readFileSync(file, "utf8"));
+  const reviews = goodReviews(b).length;
+  const reply = parse(
+    await complete(
+      `You adapt a website template's texts to one real local business. You get the texts as JSON. Return the same JSON: the same keys, nesting, value types and array lengths, only the string values rewritten.
+testimonials.items: return exactly ${reviews} items whose "name" is how the site should name an anonymous Google reviewer (for example "Google user" in the site's language); the other fields are filled from the real reviews.
+${RULES(lang)}`,
+      `${facts(b)}\n\nTexts:\n${JSON.stringify(original)}`,
+      { timeoutMs: 240_000 },
+    ),
+  );
+  if (!sameShape(original, reply, ["testimonials.items"])) throw new Error("the AI changed the texts' layout");
+  writeFileSync(file, `${JSON.stringify(putReviews(reply, b, reply.testimonials?.items), null, 2)}\n`);
+};
+
+/** One locale's Markdown entries (services, posts): same files back, rewritten. */
+const rewriteEntries = async (files: string[], lang: string, b: Business) => {
+  if (!files.length) return;
+  const original = Object.fromEntries(files.map((f) => [f, readFileSync(f, "utf8")]));
+  const names = Object.fromEntries(files.map((f, i) => [`${i + 1}.md`, original[f]]));
+  const reply = parse(
+    await complete(
+      `You adapt a website template's Markdown pages (services and blog posts) to one real local business. You get them as a JSON object of file name to file content. Return the same object: the same file names, each a whole Markdown file with the same frontmatter keys and value types (keep "order", "image", dates and slugs as they are), the title, description, lists and body rewritten. A service becomes one of this business's real services; a blog post becomes a short, useful article for its customers.
+${RULES(lang)}`,
+      `${facts(b)}\n\nFiles:\n${JSON.stringify(names)}`,
+      { timeoutMs: 240_000 },
+    ),
+  );
+  const frontmatter = (md: string) => md.match(/^---\n([\s\S]*?)\n---/)?.[1].match(/^[\w-]+(?=:)/gm)?.join() ?? null;
+  files.forEach((f, i) => {
+    const md = reply[`${i + 1}.md`];
+    if (typeof md !== "string" || frontmatter(md) !== frontmatter(original[f])) throw new Error("the AI changed a page's frontmatter");
+  });
+  files.forEach((f, i) => writeFileSync(f, reply[`${i + 1}.md`].replace(/\n*$/, "\n")));
+};
+
+/**
+ * Adapts the copied template in `dir` to the business, for each of `locales`. Returns what could not be
+ * adapted (the template's text stays there); the reviews go in even without AI.
+ */
+export const adaptToBusiness = async (dir: string, locales: string[], b: Business): Promise<string[]> => {
+  const content = join(dir, "src", "content");
+  const problems: string[] = [];
+  const markdown = (lang: string) =>
+    existsSync(content)
+      ? readdirSync(content, { withFileTypes: true })
+          .filter((d) => d.isDirectory() && existsSync(join(content, d.name, lang)))
+          .flatMap((d) => readdirSync(join(content, d.name, lang)).filter((f) => f.endsWith(".md")).map((f) => join(content, d.name, lang, f)))
+      : [];
+  await Promise.all(
+    locales.flatMap((lang) => {
+      const site = join(content, "site", `${lang}.json`);
+      if (!aiEnabled()) {
+        if (existsSync(site)) writeFileSync(site, `${JSON.stringify(putReviews(JSON.parse(readFileSync(site, "utf8")), b), null, 2)}\n`);
+        problems.push("AI is not configured, so the template's texts were kept");
+        return [];
+      }
+      return [
+        existsSync(site) ? rewriteSite(site, lang, b).catch((e) => {
+          writeFileSync(site, `${JSON.stringify(putReviews(JSON.parse(readFileSync(site, "utf8")), b), null, 2)}\n`);
+          problems.push(`texts (${lang}): ${e.message}`);
+        }) : null,
+        rewriteEntries(markdown(lang), lang, b).catch((e) => problems.push(`services and posts (${lang}): ${e.message}`)),
+      ];
+    }),
+  );
+  return [...new Set(problems)];
+};

@@ -13,6 +13,7 @@ import type { Octokit } from "@octokit/rest";
 import { editAstroConfig, readAstroConfig } from "./configedit";
 import { HttpError } from "./github";
 import { applyI18nKit } from "./i18nkit";
+import { adaptToBusiness, type Business } from "./sitecopy";
 
 const ROOT = join(process.cwd(), "apps");
 const SKIP = new Set(["node_modules", "dist", ".astro", ".git", ".vercel", ".netlify"]);
@@ -101,7 +102,7 @@ export const validRepoName = (name: unknown): name is string => typeof name === 
 /** Creates `owner/name` and pushes the template files as its first commit. */
 export const createFromTemplate = async (
   octokit: Octokit,
-  params: { template: string; owner: string; name: string; login: string; token: string; i18n?: TemplateI18n | null; settings?: Record<string, string> },
+  params: { template: string; owner: string; name: string; login: string; token: string; i18n?: TemplateI18n | null; settings?: Record<string, string>; business?: Business },
 ) => {
   const template = listTemplates().find((t) => t.id === params.template);
   if (!template) throw new HttpError("Template not found.", 404);
@@ -120,6 +121,7 @@ export const createFromTemplate = async (
 
   // One git push instead of a blob API call per file: templates hold hundreds of images and GitHub limits content-creating API calls.
   const dir = mkdtempSync(join(tmpdir(), "wuppy-template-"));
+  let notes: string[] = [];
   try {
     cpSync(join(ROOT, template.id), dir, { recursive: true, filter: (src) => !SKIP.has(basename(src)) });
     if (params.i18n) localizeTemplate(dir, params.i18n);
@@ -130,6 +132,8 @@ export const createFromTemplate = async (
       for (const [key, value] of Object.entries(params.settings)) if (typeof current[key] === "string") current[key] = value;
       writeFileSync(settings, `${JSON.stringify(current, null, 2)}\n`);
     }
+    // ...and the texts written for its field, with its own Google reviews.
+    if (params.business) notes = await adaptToBusiness(dir, params.i18n?.locales ?? [template.lang ?? "en"], params.business);
     const auth = Buffer.from(`x-access-token:${params.token}`).toString("base64");
     const env = {
       ...process.env,
@@ -150,5 +154,5 @@ export const createFromTemplate = async (
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-  return { owner: repo.owner.login, repo: repo.name, branch: "main" };
+  return { owner: repo.owner.login, repo: repo.name, branch: "main", notes };
 };

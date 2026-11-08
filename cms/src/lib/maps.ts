@@ -4,7 +4,7 @@
  */
 import { db } from "./db.ts";
 import { HttpError } from "./github.ts";
-import type { Place } from "./place.ts";
+import type { Place, Review } from "./place.ts";
 
 export const mapsEnabled = () => Boolean(process.env.SCRAPER_URL);
 
@@ -37,13 +37,22 @@ export const startSearch = async (userId: string, what: string, city: City, dept
   const keyword = `${what} ${city.label.split(",")[0]}`;
   const { id } = await engine("/api/v1/jobs", {
     method: "POST",
-    body: JSON.stringify({ name: keyword, keywords: [keyword], lang: city.country.toLowerCase() === "tr" ? "tr" : "en", country: city.country.toLowerCase(), lat: city.lat, lon: city.lon, depth, max_time: 900 }),
+    body: JSON.stringify({ name: keyword, keywords: [keyword], lang: city.country.toLowerCase() === "tr" ? "tr" : "en", country: city.country.toLowerCase(), lat: city.lat, lon: city.lon, depth, max_time: 900, reviews_max: 5 }),
   });
   db.prepare("INSERT INTO maps_job (id, user_id, query) VALUES (?, ?, ?)").run(id, userId, keyword);
   return id as string;
 };
 
-
+// The engine's user_reviews: a JSON list of { Rating, When, Description }; reviews with no text are left out.
+const reviewsOf = (json: string | undefined): Review[] => {
+  try {
+    return (JSON.parse(json || "[]") as { Rating: number; When: string; Description: string }[])
+      .filter((r) => r.Description?.trim())
+      .map((r) => ({ rating: r.Rating, when: r.When ?? "", text: r.Description.trim() }));
+  } catch {
+    return [];
+  }
+};
 
 /** The job's state, and its places once it is done. Only for the user who started it. */
 export const searchResult = async (userId: string, id: string) => {
@@ -66,6 +75,7 @@ export const searchResult = async (userId: string, id: string) => {
           reviewsLink: r.reviews_link,
           link: r.link,
           emails: r.emails,
+          userReviews: reviewsOf(r.user_reviews),
         }))
       : [];
   return { query: own.query, status, error: (job.Error as string) || null, progress: job.Progress as { percent: number; places: number }, places };

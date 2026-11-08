@@ -1,5 +1,5 @@
 /** Optional OpenAI-compatible chat endpoint (e.g. 9router, OpenRouter, OpenAI) for "Fix with AI". */
-import { HttpError } from "./github";
+import { HttpError } from "./github.ts";
 
 // Picks up .env even when it changed after `astro dev` started, or under `node dist/server/entry.mjs`.
 try {
