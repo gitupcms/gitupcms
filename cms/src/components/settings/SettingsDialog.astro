@@ -7,12 +7,13 @@
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { managedWorkspaces } from "@/lib/workspaces";
-import { Building2, Check, ChevronsUpDown, Database, Folder, Settings, Users, X } from "@lucide/astro";
+import { Building2, Check, ChevronsUpDown, CreditCard, Database, Folder, Settings, Users, X } from "@lucide/astro";
 import General from "./General.astro";
 import Members from "./Members.astro";
 import InviteDialog from "./InviteDialog.astro";
 import Websites from "./Websites.astro";
 import Integrations from "./Integrations.astro";
+import Plan from "./Plan.astro";
 import IntegrationDialog from "./IntegrationDialog.astro";
 
 interface Props {
@@ -28,6 +29,7 @@ const sections = [
   { id: "members", label: "Members", icon: Users },
   { id: "websites", label: "Websites", icon: Folder },
   { id: "integrations", label: "Integrations", icon: Database },
+  { id: "plan", label: "Plan", icon: CreditCard },
 ];
 const requested = Astro.url.searchParams.get("settings");
 const open = sections.find((s) => s.id === requested)?.id ?? null;
@@ -86,6 +88,7 @@ const link = (section: string, id = workspace?.id) => `?settings=${section}&work
               <section data-settings-section="members" hidden={open !== "members"}><Members workspace={workspace} /></section>
               <section data-settings-section="websites" hidden={open !== "websites"}><Websites workspace={workspace} /></section>
               <section data-settings-section="integrations" hidden={open !== "integrations"}><Integrations workspace={workspace} /></section>
+              <section data-settings-section="plan" hidden={open !== "plan"}><Plan workspace={workspace} /></section>
             </div>
           </div>
         </DialogContent>

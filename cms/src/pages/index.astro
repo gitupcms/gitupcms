@@ -28,6 +28,7 @@ import { createOctokit, listAccounts, listRepos } from "@/lib/github";
 import { listTemplates } from "@/lib/templates";
 import { timeAgo } from "@/lib/time";
 import { listMembers, listSites, managedWorkspaces, memberSites } from "@/lib/workspaces";
+import { planOf } from "@/lib/plans";
 import { openPins } from "@/lib/feedback";
 import { lastRun, proposedCount } from "@/lib/seo/store";
 import { ChevronsUpDown, Languages, LayoutTemplate, Search } from "@lucide/astro";
@@ -63,7 +64,8 @@ const workspaces = managedWorkspaces(Astro.locals.user!.id)
     });
     return { ...w, people: people.length, sites, waiting: sites.reduce((n, x) => n + x.feedback + x.seo, 0) };
   })
-  .filter((w) => w.sites.length);
+  // The client sites dashboard is the Agency plan's.
+  .filter((w) => w.sites.length && planOf(w.id).clients);
 const avatar = (login: string) => `https://github.com/${login}.png?size=48`;
 const PER_ACCOUNT = 5;
 ---

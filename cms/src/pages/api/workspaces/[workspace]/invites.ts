@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { json } from "@/lib/api";
 import { HttpError } from "@/lib/github";
+import { planOf, upgradeMessage } from "@/lib/plans";
 import { createInvite, findManagedWorkspace, isRole, listSites, revokeInvite } from "@/lib/workspaces";
 
 const managed = (userId: string, id: string | undefined) => {
@@ -14,6 +15,7 @@ export const POST: APIRoute = ({ locals, params, request }) =>
   json(async () => {
     const workspace = managed(locals.user!.id, params.workspace);
     const body = await request.json().catch(() => ({}));
+    if (planOf(workspace.id).people <= 1) throw new HttpError(upgradeMessage("Inviting people", "team"), 402);
     if (!isRole(body.role)) throw new HttpError("Pick a role.", 400);
     const days = Number(body.days);
     if (!Number.isInteger(days) || days < 1 || days > 30) throw new HttpError("Expiry must be 1 to 30 days.", 400);

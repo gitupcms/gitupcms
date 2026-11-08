@@ -20,6 +20,9 @@ const ICONS = { comments: MessageSquare, seo: SearchCheck };
       <h1 class="text-lg font-medium tracking-tight">Plugins</h1>
       <p class="text-muted-foreground text-sm">Features you switch on for this site. Each one adds its page to the sidebar. Turning one off hides it and keeps its data.</p>
     </div>
+    {!site.plan.plugins && (
+      <p class="bg-muted rounded-lg p-3 text-sm">Plugins are not part of the {site.plan.name} plan. <a href="?settings=plan" class="font-medium underline">Pick a plan</a> to turn them on.</p>
+    )}
     <ul class="flex flex-col gap-3">
       {
         PLUGINS.map((p) => {
@@ -41,7 +44,7 @@ const ICONS = { comments: MessageSquare, seo: SearchCheck };
                 )}
                 <p role="alert" class="text-destructive text-sm empty:hidden" data-plugin-error={p.id} />
               </div>
-              <Switch id={`plugin-${p.id}`} defaultChecked={on.has(p.id)} data-plugin={p.id} aria-label={`${p.name} plugin`} />
+              <Switch id={`plugin-${p.id}`} defaultChecked={on.has(p.id)} disabled={!site.plan.plugins} data-plugin={p.id} aria-label={`${p.name} plugin`} />
             </li>
           );
         })

@@ -5,6 +5,7 @@ import { deployToWorkers, workerName } from "@/lib/cloudflare";
 import { db } from "@/lib/db";
 import { buildSite, devPreviewEnabled } from "@/lib/devserver";
 import { HttpError } from "@/lib/github";
+import { upgradeMessage } from "@/lib/plans";
 import { loadSite, requireEditor } from "@/lib/site";
 
 type Deploy = { step: string; progress: number; running: boolean; url?: string; error?: string };
@@ -34,6 +35,7 @@ export const POST: APIRoute = (ctx) =>
   json(async () => {
     const site = await loadSite(ctx);
     requireEditor(site);
+    if (!site.plan.publish) throw new HttpError(upgradeMessage("Deploying", "solo"), 402);
     if (!process.env.CLOUDFLARE_CLIENT_ID || !devPreviewEnabled()) throw new HttpError("Deploying to Cloudflare is not set up on this server.", 400);
     const token = await cloudflareToken(ctx.locals.user!.id);
     if (!token) return { connect: true };

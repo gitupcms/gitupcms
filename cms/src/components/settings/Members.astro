@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { listInvites, listMembers, workspaceOwner, type managedWorkspaces, type Scope } from "@/lib/workspaces";
 import { timeAgo } from "@/lib/time";
+import { planOf } from "@/lib/plans";
 import { Copy, Crown, Link2, Trash2, UserPlus } from "@lucide/astro";
 
 interface Props {
@@ -13,6 +14,7 @@ const owner = workspaceOwner(workspace.id);
 const members = listMembers(workspace.id);
 const invites = listInvites(workspace.id);
 const api = `/api/workspaces/${workspace.id}`;
+const plan = planOf(workspace.id);
 const label = (role: string) => role[0].toUpperCase() + role.slice(1);
 const scope = (s: Scope) => (s ? s.join(", ") : "All sites");
 const initial = (name: string) => name.trim()[0]?.toUpperCase() ?? "?";
@@ -21,8 +23,9 @@ const initial = (name: string) => name.trim()[0]?.toUpperCase() ?? "?";
 <div class="flex flex-col gap-6">
     <div class="flex items-center justify-between gap-4">
       <p class="text-muted-foreground text-sm">Manage team members and invitations for {workspace.name}</p>
-      <Button size="sm" data-open-dialog="invite-dialog"><UserPlus /> Invite</Button>
+      <Button size="sm" data-open-dialog="invite-dialog" disabled={plan.people <= 1}><UserPlus /> Invite</Button>
     </div>
+    {plan.people <= 1 && <p class="bg-muted rounded-lg p-3 text-sm">The {plan.name} plan is for one person. <a href="?settings=plan" class="font-medium underline">Team or Agency</a> adds members and roles.</p>}
 
     <ul class="divide-y rounded-lg border">
       <li class="flex items-center gap-3 p-3">

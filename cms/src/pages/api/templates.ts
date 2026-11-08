@@ -6,6 +6,8 @@ import { createOctokit, HttpError } from "@/lib/github";
 import { checkLocale } from "@/lib/i18nkit";
 import type { Site } from "@/lib/site";
 import { createFromTemplate, type TemplateI18n } from "@/lib/templates";
+import { planOf, upgradeMessage } from "@/lib/plans";
+import { listSites } from "@/lib/workspaces";
 
 /** Languages picked for the new site (one keeps a multilingual template in that language); null leaves the template as it is. */
 const parseI18n = (v: any): TemplateI18n | null => {
@@ -26,6 +28,8 @@ export const POST: APIRoute = ({ request, locals }) =>
   json(async () => {
     const token = getGithubToken(locals.user!.id);
     if (!token) throw new HttpError("No GitHub token for this account. Sign in again.", 401);
+    const plan = planOf(locals.user!.id);
+    if (listSites(locals.user!.id).length >= plan.sites) throw new HttpError(`The ${plan.name} plan covers ${plan.sites} site. ${upgradeMessage("Another site", "solo")}`, 402);
     const body = await request.json();
     const i18n = parseI18n(body.i18n);
     const octokit = createOctokit(token);

@@ -8,7 +8,8 @@ import { collectionFiles, detectSite, entryId, extensionOf, formatFor, isAstroPr
 import { createOctokit, getTree, HttpError, readBlob, readBlobs } from "./github";
 import { parse } from "./serialization";
 import { aiEnabled } from "./ai";
-import { addSite, memberAccess, type Role } from "./workspaces";
+import { addSite, listSites, memberAccess, type Role } from "./workspaces";
+import { planOf, upgradeMessage } from "./plans";
 import { getSiteConfig } from "./siteconfig";
 
 type Ctx = Pick<AstroGlobal | APIContext, "locals" | "params">;
@@ -37,6 +38,14 @@ export const loadSite = async (ctx: Ctx) => {
   const access = repoAccess(ctx.locals.user, owner, repo);
 
   const octokit = createOctokit(access.token);
+  const workspaceId = access.member?.workspaceId ?? user.id;
+  const plan = planOf(workspaceId);
+  // Every commit, branch and PR goes through this octokit, so one hook keeps a plan without publishing read-only.
+  if (!plan.publish)
+    octokit.hook.before("request", (options) => {
+      const read = options.method === "GET" || (options.url === "/graphql" && !/^\s*mutation\b/.test(String(options.query ?? "")));
+      if (!read) throw new HttpError(upgradeMessage("Saving and publishing", "solo"), 402);
+    });
   let tree: Awaited<ReturnType<typeof getTree>>;
   let info: Awaited<ReturnType<typeof octokit.repos.get>>["data"];
   try {
@@ -119,7 +128,12 @@ export const loadSite = async (ctx: Ctx) => {
 
   const push = Boolean(info.permissions?.push || info.permissions?.admin);
   // Repos you can push to join your workspace, so you can share them with members.
-  if (!access.member && push) addSite(user.id, info.owner.login, info.name);
+  if (!access.member && push) {
+    const sites = listSites(user.id);
+    const known = sites.some((s) => s.owner.toLowerCase() === info.owner.login.toLowerCase() && s.repo.toLowerCase() === info.name.toLowerCase());
+    if (!known && sites.length >= plan.sites) throw new HttpError(`The ${plan.name} plan covers ${plan.sites} site. ${upgradeMessage("Another site", "solo")}`, 402);
+    addSite(user.id, info.owner.login, info.name);
+  }
   const role = access.member?.role;
 
   return {
@@ -133,6 +147,8 @@ export const loadSite = async (ctx: Ctx) => {
     /** The site's public URL from the repo settings, if set. */
     homepage: homepage ? `https://${homepage}` : null,
     member: access.member,
+    /** The workspace's plan (everything allowed when plans are off). */
+    plan,
     /** Admin pages (actions, configuration): push access with your own account, or a workspace admin. */
     canAdmin: role ? role === "admin" : push,
     canEdit: role !== "viewer",
