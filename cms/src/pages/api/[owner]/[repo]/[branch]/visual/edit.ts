@@ -12,7 +12,7 @@ import { addsBeside, placementError, placementHint, renderingComponents } from "
 import { freePath } from "@/lib/media";
 import { isEditable, locateText, repoPathOf, routeFile, sourceFiles } from "@/lib/visual";
 import { countImageRefs, IMAGE_FILE, imageFileOf, swapImageRef } from "@/lib/imageref";
-import { COMPONENT_PATH, componentSource, siteByRepo } from "@/plugins/comments/lib/comments";
+import { COMPONENT_PATH, componentPathIn, componentSource, LEGACY_COMPONENT_PATH, siteByRepo } from "@/plugins/comments/lib/comments";
 import { pluginEnabled } from "@/lib/plugins";
 import { astroImports, bodyTag, insertComponent, missingProps, moveBlock, pageBlocks, setBlockProp, containerClass, pageComponent } from "@/lib/blocks";
 
@@ -332,7 +332,7 @@ const bodyFile = async (site: Site, page: string) => {
 };
 
 /** The comments plugin's component, offered before it is in the repo: adding it commits the component too. */
-const commentsKey = (site: Site) => (!site.sha(COMPONENT_PATH) && pluginEnabled(site.owner, site.repo, "comments") ? siteByRepo(site.owner, site.repo)?.key : undefined);
+const commentsKey = (site: Site) => (!site.sha(COMPONENT_PATH) && !site.sha(LEGACY_COMPONENT_PATH) && pluginEnabled(site.owner, site.repo, "comments") ? siteByRepo(site.owner, site.repo)?.key : undefined);
 
 /** { page } -> the page's body blocks and the components that can go in it (with the props a page can't fill). */
 const blocks = async (site: Site, body: any) => {
@@ -398,21 +398,22 @@ const setProp = async (site: Site, body: any) => {
   try {
     next = setBlockProp(src, Number(body.index), name, body.value == null ? null : str(body.value, 300));
     // The comments' width was a `width` prop before it became a class: the old prop goes when the class is set.
-    if (name === "class" && pageBlocks(next)?.[Number(body.index)]?.label === "WuppyComments") next = setBlockProp(next, Number(body.index), "width", null);
+    if (name === "class" && /^(Gitupcms|Wuppy)Comments$/.test(pageBlocks(next)?.[Number(body.index)]?.label ?? "")) next = setBlockProp(next, Number(body.index), "width", null);
   } catch (e: any) {
     throw new HttpError(e.message, 400);
   }
-  const key = name === "class" && site.sha(COMPONENT_PATH) ? siteByRepo(site.owner, site.repo)?.key : undefined;
-  const old = key ? ((await read(site, [COMPONENT_PATH])).get(COMPONENT_PATH) ?? "") : "";
+  const comments = componentPathIn((p) => !!site.sha(p));
+  const key = name === "class" && site.sha(comments) ? siteByRepo(site.owner, site.repo)?.key : undefined;
+  const old = key ? ((await read(site, [comments])).get(comments) ?? "") : "";
   // Only our own generated file (its header) is replaced; a component you wrote yourself is left alone.
-  const upgrade = key && old.includes("Comments by WuppyCMS (self-hosted at") && !/@layer base/.test(old) ? componentSource(key) : null;
+  const upgrade = key && /Comments by \w+ \(self-hosted at/.test(old) && !/@layer base/.test(old) ? componentSource(key, comments) : null;
   if (next === src && !upgrade) throw new HttpError("Nothing to change.", 400);
   // An older comments component (no @layer base: a Tailwind class can't override its width) is updated in the same commit.
   const committed = await commitWithUndo(site, `Set ${name} in ${file.replace(/^src\/pages\//, "")} (via WuppyCMS)`, [
     { path: file, content: Buffer.from(next, "utf8").toString("base64") },
-    ...(upgrade ? [{ path: COMPONENT_PATH, content: Buffer.from(upgrade, "utf8").toString("base64") }] : []),
+    ...(upgrade ? [{ path: comments, content: Buffer.from(upgrade, "utf8").toString("base64") }] : []),
   ]);
-  return { paths: upgrade ? [file, COMPONENT_PATH] : [file], ...committed };
+  return { paths: upgrade ? [file, comments] : [file], ...committed };
 };
 
 /**

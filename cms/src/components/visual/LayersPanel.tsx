@@ -4,6 +4,9 @@ import { button, inputClass } from "@/components/ui/island";
 import { Select } from "@/components/ui/select/react";
 import { bodyKids, post, setLook, type Data, type Inserted, type Look } from "./ComponentsPanel";
 
+/** The comments component, by its name before (WuppyComments) or after (GitupcmsComments) the rename. */
+const isComments = (label: string) => /^(Gitupcms|Wuppy)Comments$/.test(label);
+
 // The width is a Tailwind max-w class in the component's `class`; none = the component's own default (48rem).
 const WIDTHS = [
   { value: "", label: "Default", css: "" },
@@ -25,7 +28,7 @@ export default function LayersPanel({ api, page, doc, refresh, onMoved, onClose 
   const [look, setLookState] = useState<Look | null>(null);
   const [lookError, setLookError] = useState("");
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const hasComments = !!data?.blocks?.some((b) => b.label === "WuppyComments");
+  const hasComments = !!data?.blocks?.some((b) => isComments(b.label));
   useEffect(() => {
     if (!hasComments || look) return;
     post(comments, { action: "settings" }).then(
@@ -71,13 +74,13 @@ export default function LayersPanel({ api, page, doc, refresh, onMoved, onClose 
   const showWidth = (cls: string) => {
     const w = widths.find((w) => w.value && cls.split(/\s+/).includes(w.value));
     // The site's own container class is real CSS already, so it goes on at once; Tailwind's max-w-* gets the same width inline.
-    doc()?.querySelectorAll<HTMLElement>(".wuppy-comments").forEach((el) => {
+    doc()?.querySelectorAll<HTMLElement>(".gitupcms-comments, .wuppy-comments").forEach((el) => {
       if (data?.wrap) el.classList.toggle(data.wrap, cls.split(/\s+/).includes(data.wrap));
       el.style.maxWidth = w ? w.css : "";
     });
   };
   useEffect(() => {
-    const c = data?.blocks?.find((b) => b.label === "WuppyComments")?.props.find((p) => p.name === "class");
+    const c = data?.blocks?.find((b) => isComments(b.label))?.props.find((p) => p.name === "class");
     if (c) showWidth(c.value);
     // Not on every render: between a commit and the reload, data still holds the old class.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -179,7 +182,7 @@ export default function LayersPanel({ api, page, doc, refresh, onMoved, onClose 
                   </div>
                   {open === i && (
                     <div className="bg-muted/40 mt-1 flex flex-col gap-1.5 rounded-lg border p-2 text-xs" aria-label={`${b.label} settings`}>
-                      {b.label === "WuppyComments" && (
+                      {isComments(b.label) && (
                         <label className="flex items-center justify-between gap-2">
                           Width
                           <Select
@@ -193,7 +196,7 @@ export default function LayersPanel({ api, page, doc, refresh, onMoved, onClose 
                           />
                         </label>
                       )}
-                      {b.label === "WuppyComments" &&
+                      {isComments(b.label) &&
                         (look ? (
                           <>
                             <label className="flex items-center justify-between gap-2">
@@ -214,7 +217,7 @@ export default function LayersPanel({ api, page, doc, refresh, onMoved, onClose 
                         ) : (
                           lookError ? <p className="text-muted-foreground">Theme, color and radius: {lookError.startsWith("Only admins") ? "only admins of this site can change them." : lookError}</p> : <Loader2 className="text-muted-foreground size-3.5 animate-spin" />
                         ))}
-                      {b.label === "WuppyComments" && look && lookError && <p role="alert" className="text-destructive">{lookError}</p>}
+                      {isComments(b.label) && look && lookError && <p role="alert" className="text-destructive">{lookError}</p>}
                       {b.props.map((p) => (
                         <label key={`${p.name}=${p.value}`} className="flex items-center gap-1.5">
                           <span className="w-16 shrink-0 truncate font-mono" title={p.name}>{p.name}</span>

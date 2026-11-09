@@ -183,11 +183,11 @@ export const drawComments = (d: Document) => {
   drawn.forEach((stop) => stop());
   drawn = [];
   shown = d;
-  const els = [...d.querySelectorAll<HTMLElement>("[data-wuppy-comments]")];
+  const els = [...d.querySelectorAll<HTMLElement>("[data-gitupcms-comments], [data-wuppy-comments]")];
   if (!els.length) return;
   const theme = look.theme === "AUTO" ? (d.documentElement.classList.contains("dark") ? "DARK" : "LIGHT") : look.theme;
-  const draw = () => (drawn = els.flatMap((el) => window.WuppyComments?.preview(el, { ...look, theme }) ?? []));
-  if (window.WuppyComments) return draw();
+  const draw = () => (drawn = els.flatMap((el) => window.GitupcmsComments?.preview(el, { ...look, theme }) ?? []));
+  if (window.GitupcmsComments) return draw();
   let script = document.querySelector<HTMLScriptElement>("script[data-wuppy-preview]");
   if (!script) (script = Object.assign(document.createElement("script"), { src: "/comments/embed.js", async: true })), (script.dataset.wuppyPreview = ""), document.head.append(script);
   script.addEventListener("load", draw, { once: true });

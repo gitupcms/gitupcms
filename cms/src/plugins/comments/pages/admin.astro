@@ -1,7 +1,7 @@
 ---
 import Repo from "@/layouts/Repo.astro";
 import AdminPanel from "@/plugins/comments/components/AdminPanel.astro";
-import { COMPONENT_PATH, componentSource, siteByRepo } from "@/plugins/comments/lib/comments";
+import { componentPathIn, componentSource, siteByRepo } from "@/plugins/comments/lib/comments";
 import { pluginEnabled } from "@/lib/plugins";
 import { loadSitePage } from "@/lib/site";
 import { Button } from "@/components/ui/button";
@@ -13,8 +13,10 @@ const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
 const cs = pluginEnabled(site.owner, site.repo, "comments") ? siteByRepo(site.owner, site.repo) : null;
 if (!cs) return Astro.redirect(`${base}/plugins`);
 const api = `/api${base}/comments`;
-const component = componentSource(cs.key);
-const installed = !!site.sha(COMPONENT_PATH);
+const path = componentPathIn((p) => !!site.sha(p));
+const name = path.split("/").pop()!.replace(/\.astro$/, "");
+const component = componentSource(cs.key, path);
+const installed = !!site.sha(path);
 ---
 
 <Repo site={site} title="Comments" crumbs={[{ label: "Comments" }]}>
@@ -28,7 +30,7 @@ const installed = !!site.sha(COMPONENT_PATH);
         <section class="flex flex-col gap-3 rounded-lg border p-4">
           <h2 class="text-sm font-medium">1. Add the component to the site</h2>
           <p class="text-muted-foreground text-sm">
-            Commits <code>{COMPONENT_PATH}</code> to {site.branch}. {installed ? "It is already there; adding it again updates it." : ""}
+            Commits <code>{path}</code> to {site.branch}. {installed ? "It is already there; adding it again updates it." : ""}
           </p>
           <Button size="sm" class="self-start" data-install={api}>{installed ? "Update the component" : "Add the component"}</Button>
           <p role="status" class="text-sm empty:hidden" data-install-result></p>
@@ -40,9 +42,9 @@ const installed = !!site.sha(COMPONENT_PATH);
         <section class="flex flex-col gap-2 rounded-lg border p-4">
           <h2 class="text-sm font-medium">2. Put it on your pages</h2>
           <p class="text-muted-foreground text-sm">
-            Drag <strong>WuppyComments</strong> onto a page in the AI Editor (Add to page), or add it by hand where comments go, usually at the end of a blog post layout:
+            Drag <strong>{name}</strong> onto a page in the AI Editor (Add to page), or add it by hand where comments go, usually at the end of a blog post layout:
           </p>
-          <pre class="bg-muted overflow-x-auto rounded-lg p-3 text-xs"><code>{`---\nimport WuppyComments from "../components/WuppyComments.astro";\n---\n\n<WuppyComments />`}</code></pre>
+          <pre class="bg-muted overflow-x-auto rounded-lg p-3 text-xs"><code>{`---\nimport ${name} from "../components/${name}.astro";\n---\n\n<${name} />`}</code></pre>
           <p class="text-muted-foreground text-sm">Each page gets its own thread, keyed by its path. It works with Astro view transitions and follows the site's dark mode (<code>html.dark</code>).</p>
         </section>
       </Fragment>

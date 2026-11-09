@@ -20,12 +20,13 @@ export const POST: APIRoute = (ctx) =>
     if (!cs) throw new HttpError("Comments are not set up for this site.", 404);
 
     if (action === "install") {
-      const message = "Add WuppyComments component (via WuppyCMS)";
-      const changes = [{ path: c.COMPONENT_PATH, content: Buffer.from(c.componentSource(cs.key)).toString("base64") }];
+      const path = c.componentPathIn((p) => !!site.sha(p));
+      const message = "Add the comments component (via WuppyCMS)";
+      const changes = [{ path, content: Buffer.from(c.componentSource(cs.key, path)).toString("base64") }];
       const repo = { owner: site.owner, repo: site.repo, author: site.author, message, changes };
-      if (reviewMode(site)) return { path: c.COMPONENT_PATH, review: await commitForReview(site, "comments", message, (branch) => commitFiles(site.octokit, { ...repo, branch })) };
+      if (reviewMode(site)) return { path, review: await commitForReview(site, "comments", message, (branch) => commitFiles(site.octokit, { ...repo, branch })) };
       await commitFiles(site.octokit, { ...repo, branch: site.branch });
-      return { path: c.COMPONENT_PATH };
+      return { path };
     }
     const result = await runAction(cs, action, body, { email: site.user.email, confirm: `${site.owner}/${site.repo}` });
     if (action === "deleteAll") setPlugin(site.owner, site.repo, "comments", false);
