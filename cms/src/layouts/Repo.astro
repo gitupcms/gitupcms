@@ -14,7 +14,7 @@ import SettingsDialog from "@/components/settings/SettingsDialog.astro";
 import ConfigureDialog from "@/components/configure/ConfigureDialog.astro";
 import type { Site } from "@/lib/site";
 import { managedWorkspaces } from "@/lib/workspaces";
-import { ArrowRightLeft, BellRing, Blocks, Check, MessageSquare, MessageSquareDot, ChevronsUpDown, Cloud, ExternalLink, Database, FileStack, FileText, FolderOpen, GitPullRequest, Logs, Menu, PanelLeft, Plus, SearchCheck, Settings, SlidersHorizontal, WandSparkles } from "@lucide/astro";
+import { ArrowRightLeft, BellRing, Blocks, Check, MessageSquare, MessageSquareDot, ChevronRight, ChevronsUpDown, Cloud, ExternalLink, Database, FileStack, FileText, FolderOpen, GitPullRequest, Logs, Menu, PanelLeft, Plus, SearchCheck, Settings, SlidersHorizontal, WandSparkles } from "@lucide/astro";
 import { menuFiles } from "@/lib/manage";
 import { ASTRO_CONFIGS, PAGES_COLLECTION } from "@/lib/detect";
 import { isPage } from "@/lib/menulinks";
@@ -43,6 +43,11 @@ const plugins = enabledPlugins(site.owner, site.repo);
 const commentSite = plugins.has("comments") && site.canEdit ? siteByRepo(site.owner, site.repo) : null;
 const pending = commentSite ? pendingCount(commentSite.key) : 0;
 const hasPages = site.tree.entries.some((e) => e.type === "blob" && isPage(e.path));
+const pluginItems: { href: string; label: string; icon: typeof Blocks; badge?: number }[] = [
+  ...(plugins.has("comments") && site.canEdit ? [{ href: `${base}/comments`, label: "Comments", icon: MessageSquare, badge: pending }] : []),
+  ...(plugins.has("seo") && site.canEdit ? [{ href: `${base}/seo`, label: "WuppySEO", icon: SearchCheck, badge: proposedCount(site.owner, site.repo) }] : []),
+  ...(site.canAdmin ? [{ href: `${base}/plugins`, label: "All plugins", icon: Blocks }] : []),
+];
 const groups = [
   // The menus collection has its own page under Manage.
   // Pages: every src/pages file (Astro's routes), Markdown ones editable like entries.
@@ -62,9 +67,8 @@ const groups = [
     items: [
       ...(site.isAstro && site.canEdit ? [{ href: `${base}/menus`, label: "Menus", icon: Menu }] : []),
       ...(site.canAdmin && ASTRO_CONFIGS.some((p) => site.sha(p)) ? [{ href: `${base}/redirects`, label: "Redirects", icon: ArrowRightLeft }] : []),
-      // Plugins add their pages here once switched on (Admin → Plugins).
-      ...(plugins.has("comments") && site.canEdit ? [{ href: `${base}/comments`, label: "Comments", icon: MessageSquare, badge: pending }] : []),
-      ...(plugins.has("seo") && site.canEdit ? [{ href: `${base}/seo`, label: "WuppySEO", icon: SearchCheck, badge: proposedCount(site.owner, site.repo) }] : []),
+      // Wuppy's plugins, folded under one item: their pages once switched on, and the plugins page for admins.
+      ...(pluginItems.length ? [{ href: `${base}/plugins`, label: "Plugins", icon: Blocks, children: pluginItems }] : []),
     ],
   },
   {
@@ -79,7 +83,6 @@ const groups = [
     items: site.canAdmin
       ? [
           { href: `${base}/actions`, label: "Actions", icon: Logs },
-          { href: `${base}/plugins`, label: "Plugins", icon: Blocks },
           { href: "?configure=site", label: "Configuration", icon: SlidersHorizontal },
         ]
       : [],
@@ -110,7 +113,32 @@ const isActive = (href: string) => path === decodeURIComponent(href) || path.sta
           groups.map((group) => (
             <div class="flex flex-col gap-0.5">
               <p class="text-muted-foreground px-2 pb-1 text-xs font-medium">{group.label}</p>
-              {group.items.map((item) => (
+              {group.items.map((item) =>
+                "children" in item && item.children ? (
+                  <details class="group/plugins" open={item.children.some((c) => isActive(c.href)) || undefined}>
+                    <summary class="hover:bg-sidebar-accent flex cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-2 font-medium outline-none [&::-webkit-details-marker]:hidden">
+                      <item.icon class="size-4" />
+                      <span class="truncate">{item.label}</span>
+                      {item.children.some((c) => c.badge) && <span class="size-2 rounded-full bg-red-600 group-open/plugins:hidden" title="Waiting for you" />}
+                      <ChevronRight class="text-muted-foreground ml-auto size-4 transition-transform group-open/plugins:rotate-90" />
+                    </summary>
+                    <div class="ml-4 flex flex-col gap-0.5 border-l pl-2">
+                      {item.children.map((child) => (
+                        <a
+                          href={child.href}
+                          aria-current={isActive(child.href) ? "page" : undefined}
+                          class="hover:bg-sidebar-accent aria-[current=page]:bg-sidebar-accent flex items-center gap-2 rounded-lg px-2 py-2 font-medium outline-none"
+                        >
+                          <child.icon class="size-4" />
+                          <span class="truncate">{child.label}</span>
+                          {!!child.badge && (
+                            <span class="ml-auto rounded-full bg-red-600 px-1.5 py-0.5 text-[11px] leading-none font-semibold text-white tabular-nums">{child.badge > 99 ? "99+" : child.badge}</span>
+                          )}
+                        </a>
+                      ))}
+                    </div>
+                  </details>
+                ) : (
                 <a
                   href={item.href}
                   aria-current={isActive(item.href) ? "page" : undefined}
@@ -126,7 +154,8 @@ const isActive = (href: string) => path === decodeURIComponent(href) || path.sta
                     </span>
                   )}
                 </a>
-              ))}
+                ),
+              )}
             </div>
           ))
         }
