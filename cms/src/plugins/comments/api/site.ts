@@ -12,6 +12,7 @@ import { commentAuth, commenterOf, providersOf } from "@/plugins/comments/lib/au
 import { bannedOn, createComment, originAllowed, pageComments, searchCommenters, setNotifications, siteByKey, toggleLike, updateOwnComment } from "@/plugins/comments/lib/comments";
 import { originOf, rateLimit } from "@/plugins/comments/lib/rules";
 import { pluginEnabled } from "@/lib/plugins";
+import { BRAND } from "@/lib/brand";
 
 const cors = (request: Request) => ({
   "Access-Control-Allow-Origin": request.headers.get("origin") || "*",
@@ -63,7 +64,7 @@ export const ALL: APIRoute = async ({ request, params, url, clientAddress }) => 
           currentUser: me ? { isBanned: banned, notificationsEnabled: me.notificationsEnabled, id: me.id, name: me.name, username: me.username, image: me.image } : undefined,
           enable: true,
           providers: providersOf(site),
-          poweredByHtml: 'Comments by <a href="https://github.com/wuppycms/wuppycms" target="_blank" rel="noopener noreferrer" class="z-footer-link">WuppyCMS</a>',
+          poweredByHtml: `Comments by ${BRAND.url ? `<a href="${BRAND.url}" target="_blank" rel="noopener noreferrer" class="z-footer-link">${BRAND.name}</a>` : BRAND.name}`,
         },
       };
     } else if (path[0] === "comments" && path.length === 1 && method === "POST") {

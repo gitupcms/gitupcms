@@ -3,7 +3,6 @@
  */
 
 export const EMAIL_DEFAULTS = {
-  fromName: "WuppyCMS Comments",
   subjectPrefix: "[New Comment]",
   accentColor: "#2563eb",
   footerText: "You're receiving this because you commented on this site.",

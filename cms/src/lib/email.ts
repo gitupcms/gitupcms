@@ -4,6 +4,7 @@
  * Without it (local dev) the message is printed to the server console instead.
  */
 import { sendSmtp } from "./smtp.ts";
+import { BRAND } from "./brand.ts";
 
 const env = (name: string) => process.env[name] ?? import.meta.env?.[name];
 
@@ -29,7 +30,7 @@ export const sendEmail = async ({ to, subject, text, html }: { to: string; subje
     console.log(`\n[email] To: ${to}\n[email] Subject: ${subject}\n${text}\n`);
     return;
   }
-  const from = parseFrom(env("EMAIL_FROM") || "WuppyCMS <noreply@localhost>");
+  const from = parseFrom(env("EMAIL_FROM") || `${BRAND.name} <noreply@localhost>`);
   await sendSmtp(parseSmtpUrl(url), { ...from, to, subject, html: html ?? `<pre style="font:14px system-ui;white-space:pre-wrap">${escape(text)}</pre>` }).catch((e) => {
     throw new Error(`Email to ${to} failed: ${e.message}`);
   });

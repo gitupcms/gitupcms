@@ -10,6 +10,7 @@ import { HttpError } from "../../../lib/github";
 import { decrypt, encrypt } from "../../../lib/integrations";
 import { sendEmail } from "../../../lib/email";
 import { sendSmtp } from "../../../lib/smtp";
+import { BRAND } from "../../../lib/brand";
 import { EMAIL_DEFAULTS, likeEmail, newCommentEmail, replyEmail, truncate, type Branding } from "./mail";
 import { HEX, isOriginAllowed, mentionsOf, sanitizeBody, STATUSES, type CommentStatus } from "./rules";
 
@@ -314,7 +315,7 @@ const deliver = async (site: CommentSite, to: string, subject: string, html: str
   if (!site.emailEnabled) return;
   if (site.smtpHost && site.smtpUser && site.smtpPass) {
     const from = site.smtpFrom ?? (site.smtpUser.includes("@") ? site.smtpUser : "noreply@example.com");
-    await sendSmtp({ host: site.smtpHost, port: site.smtpPort ?? 465, user: site.smtpUser, pass: decrypt(site.smtpPass) }, { from, fromName: EMAIL_DEFAULTS.fromName, to, subject, html });
+    await sendSmtp({ host: site.smtpHost, port: site.smtpPort ?? 465, user: site.smtpUser, pass: decrypt(site.smtpPass) }, { from, fromName: `${BRAND.name} Comments`, to, subject, html });
   } else await sendEmail({ to, subject, text: subject, html });
 };
 
@@ -612,7 +613,7 @@ export const COMPONENT_PATH = "src/components/WuppyComments.astro";
 /** The Astro component the Install tab commits: one <WuppyComments /> per page that takes comments. */
 export const componentSource = (key: string) => `---
 /**
- * Comments by WuppyCMS (self-hosted at ${appUrl()}). Put <WuppyComments /> where the comments go.
+ * Comments by ${BRAND.name} (self-hosted at ${appUrl()}). Put <WuppyComments /> where the comments go.
  * Each page gets its own thread, keyed by its path; pass \`slug\` to share or rename one.
  */
 interface Props {
