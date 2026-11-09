@@ -180,7 +180,7 @@ const PER_ACCOUNT = 5;
           <div class="grid grid-cols-2 gap-6 sm:grid-cols-3">
             {templates.map((t) => (
               <Dialog>
-                <DialogTrigger asChild>
+                <DialogTrigger asChild class="flex w-full">
                   <button type="button" class="hover:bg-muted focus-visible:ring-ring w-full overflow-hidden rounded-md border text-left transition-colors focus-visible:ring-2 focus-visible:outline-none">
                     {t.thumbnail ? (
                       <img src={t.thumbnail} alt={`Preview for ${t.name}`} class="aspect-video w-full object-cover object-top" />
