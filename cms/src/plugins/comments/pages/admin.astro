@@ -1,12 +1,12 @@
 ---
 import Repo from "@/layouts/Repo.astro";
-import CommentsModeration from "@/components/comments/CommentsModeration";
-import Commenters from "@/components/comments/Commenters";
-import CommentSettings from "@/components/comments/CommentSettings";
+import CommentsModeration from "@/plugins/comments/components/CommentsModeration";
+import Commenters from "@/plugins/comments/components/Commenters";
+import CommentSettings from "@/plugins/comments/components/CommentSettings";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { appUrl, COMPONENT_PATH, componentSource, siteByRepo, stats } from "@/lib/comments";
-import { providersOf } from "@/lib/commentauth";
+import { appUrl, COMPONENT_PATH, componentSource, siteByRepo, stats } from "@/plugins/comments/lib/comments";
+import { providersOf } from "@/plugins/comments/lib/auth";
 import { pluginEnabled } from "@/lib/plugins";
 import { loadSitePage } from "@/lib/site";
 import { AlertTriangle, CheckCircle2, Clock, Code, LayoutDashboard, MessageSquare, Settings, ShieldAlert, Users } from "@lucide/astro";

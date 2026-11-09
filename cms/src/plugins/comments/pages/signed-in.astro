@@ -4,8 +4,8 @@
  * the visitor picked on /comments/sign-in (the popup cookie), then closes.
  */
 import Base from "@/layouts/Base.astro";
-import { commentAuth } from "@/lib/commentauth";
-import { originAllowed, siteByKey } from "@/lib/comments";
+import { commentAuth } from "@/plugins/comments/lib/auth";
+import { originAllowed, siteByKey } from "@/plugins/comments/lib/comments";
 
 Astro.response.headers.set("X-Frame-Options", "DENY");
 let popup: { key: string; origin: string } | null = null;

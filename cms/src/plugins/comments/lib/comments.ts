@@ -3,14 +3,15 @@
  * Public reads never include emails or the body of a removed comment.
  */
 import { randomBytes, randomUUID } from "node:crypto";
-import { db } from "./db";
-import { callbackUrl, commentAuth, serverHas, type OAuthApps, type Provider } from "./commentauth";
-import { HttpError } from "./github";
-import { decrypt, encrypt } from "./integrations";
-import { sendEmail } from "./email";
-import { sendSmtp } from "./smtp";
-import { EMAIL_DEFAULTS, likeEmail, newCommentEmail, replyEmail, truncate, type Branding } from "./commentmail";
-import { HEX, isOriginAllowed, mentionsOf, sanitizeBody, STATUSES, type CommentStatus } from "./commentrules";
+import { db } from "../../../lib/db";
+import "./schema";
+import { callbackUrl, commentAuth, serverHas, type OAuthApps, type Provider } from "./auth";
+import { HttpError } from "../../../lib/github";
+import { decrypt, encrypt } from "../../../lib/integrations";
+import { sendEmail } from "../../../lib/email";
+import { sendSmtp } from "../../../lib/smtp";
+import { EMAIL_DEFAULTS, likeEmail, newCommentEmail, replyEmail, truncate, type Branding } from "./mail";
+import { HEX, isOriginAllowed, mentionsOf, sanitizeBody, STATUSES, type CommentStatus } from "./rules";
 
 void commentAuth; // its migrations create the commenter table the queries join.
 

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AlertOctagon, AlertTriangle, Bot, Check, ChevronDown, FileText, Gauge, History, Info, ListChecks, Loader2, Play, Settings, Sparkles, Type, Undo2, X } from "lucide-react";
 import { button, inputClass, sectionLabel } from "@/components/ui/island";
 import { Select } from "@/components/ui/select/react";
-import { post } from "@/components/comments/shared";
+import { post } from "@/lib/post";
 import { paginate } from "@/components/app/ListDetail";
 import type { Finding, PageFacts, Severity } from "@/lib/seo/checks";
 import type { Change, Run, SeoSettings } from "@/lib/seo/store";

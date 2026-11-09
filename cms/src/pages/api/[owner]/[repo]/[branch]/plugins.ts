@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { json } from "@/lib/api";
 import { HttpError } from "@/lib/github";
-import { ensureSite } from "@/lib/comments";
+import { ensureSite } from "@/plugins/comments/lib/comments";
 import { isPlugin, pluginsAllowed, setPlugin } from "@/lib/plugins";
 import { upgradeMessage } from "@/lib/plans";
 import { loadSite, requireAdmin } from "@/lib/site";

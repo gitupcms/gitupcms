@@ -12,7 +12,7 @@ import { addsBeside, placementError, placementHint, renderingComponents } from "
 import { freePath } from "@/lib/media";
 import { isEditable, locateText, repoPathOf, routeFile, sourceFiles } from "@/lib/visual";
 import { countImageRefs, IMAGE_FILE, imageFileOf, swapImageRef } from "@/lib/imageref";
-import { COMPONENT_PATH, componentSource, siteByRepo } from "@/lib/comments";
+import { COMPONENT_PATH, componentSource, siteByRepo } from "@/plugins/comments/lib/comments";
 import { pluginEnabled } from "@/lib/plugins";
 import { astroImports, bodyTag, insertComponent, missingProps, moveBlock, pageBlocks, setBlockProp, containerClass, pageComponent } from "@/lib/blocks";
 

@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Crosshair, ExternalLink, Loader2, Trash2, Undo2, X } from "lucide-react";
 import { button, inputClass, tabList, tabTrigger } from "@/components/ui/island";
-import { post } from "@/components/comments/shared";
+import { post } from "@/lib/post";
 import type { Pin } from "@/lib/feedback";
 import { timeAgo } from "@/lib/time";
 

@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { json } from "@/lib/api";
 import { commitFiles, HttpError } from "@/lib/github";
-import * as c from "@/lib/comments";
+import * as c from "@/plugins/comments/lib/comments";
 import { pluginEnabled, setPlugin } from "@/lib/plugins";
 import { commitForReview, reviewMode } from "@/lib/review";
 import { loadSite, requireAdmin, requireEditor } from "@/lib/site";

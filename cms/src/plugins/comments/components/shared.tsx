@@ -2,12 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { button } from "@/components/ui/island";
 
-export const post = async (url: string, body: unknown) => {
-  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const json = await res.json().catch(() => ({ error: "Unexpected response." }));
-  if (!res.ok) throw new Error(json.error ?? res.statusText);
-  return json.data;
-};
+export { post } from "@/lib/post";
 
 export type Status = "PENDING" | "APPROVED" | "SPAM" | "DELETED";
 export type AdminComment = {

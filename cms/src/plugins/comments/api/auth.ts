@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
-import { commentAuth, siteAuth } from "@/lib/commentauth";
-import { siteByKey } from "@/lib/comments";
+import { commentAuth, siteAuth } from "@/plugins/comments/lib/auth";
+import { siteByKey } from "@/plugins/comments/lib/comments";
 
 // Commenter sign-in (OAuth start and callback, session, sign-out). s/<key>/… is a site with its own OAuth apps.
 export const ALL: APIRoute = ({ request, params }) => {

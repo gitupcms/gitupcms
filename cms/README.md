@@ -57,7 +57,7 @@ Self-hosted comments for the Astro sites you manage (Admin → **Plugins** → C
 - **Where comments may come from**: Settings → General (site domain + allowed origins, `*.example.com` wildcards). Every write checks the page origin; posts are rate limited per IP (in memory).
 - **Moderation** (editors and up): overview with 30-day activity, comments by page and status with bulk approve/spam/remove, edit and history; users with ban, remove-all and email mute. Settings, email, install, export and delete-all are for admins.
 - **Email**: new comments to the address you set, replies and @mentions to their authors, likes up to a limit; each email has an unsubscribe link (`/comments/notifications`). It goes through the site's SMTP server (Settings → Email, password encrypted) or this CMS's email (`SMTP_URL`, else the server log).
-- Code: `src/lib/comments.ts` (service), `commentrules.ts` / `commentmail.ts` / `smtp.ts` (tested in `comments.test.ts`), `src/pages/api/comments/[key]/[...path].ts` (embed API, CORS), `src/pages/comments/*` (popup, unsubscribe), `src/components/comments/` (admin islands), `widget/` (the embed, built by `pnpm build:widget` into `public/comments/embed.js`; `pnpm build` runs it first).
+- Code: everything lives in `src/plugins/comments/` (see its README): an Astro integration (`index.ts`, registered in `astro.config.mjs`) that adds the pages and API routes, plus `lib/` (service, rules, mail, schema; tested in `lib/comments.test.ts`), `components/` (admin islands) and `widget/` (the embed, built by `pnpm build:widget` into `embed.js`; `pnpm build` runs it first).
 
 ## Not yet ported from Pages CMS
 

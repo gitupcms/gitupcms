@@ -7,8 +7,8 @@ import { randomUUID } from "node:crypto";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { getMigrations } from "better-auth/db/migration";
 import { bearer } from "better-auth/plugins/bearer";
-import { db } from "./db";
-import { uniqueUsername } from "./commentrules";
+import { db } from "../../../lib/db";
+import { uniqueUsername } from "./rules";
 
 const env = (name: string) => process.env[name] ?? import.meta.env?.[name];
 

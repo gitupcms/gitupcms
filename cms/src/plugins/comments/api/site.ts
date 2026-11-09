@@ -8,9 +8,9 @@
  */
 import type { APIRoute } from "astro";
 import { HttpError } from "@/lib/github";
-import { commentAuth, commenterOf, providersOf } from "@/lib/commentauth";
-import { bannedOn, createComment, originAllowed, pageComments, searchCommenters, setNotifications, siteByKey, toggleLike, updateOwnComment } from "@/lib/comments";
-import { originOf, rateLimit } from "@/lib/commentrules";
+import { commentAuth, commenterOf, providersOf } from "@/plugins/comments/lib/auth";
+import { bannedOn, createComment, originAllowed, pageComments, searchCommenters, setNotifications, siteByKey, toggleLike, updateOwnComment } from "@/plugins/comments/lib/comments";
+import { originOf, rateLimit } from "@/plugins/comments/lib/rules";
 import { pluginEnabled } from "@/lib/plugins";
 
 const cors = (request: Request) => ({

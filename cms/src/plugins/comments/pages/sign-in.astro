@@ -7,9 +7,9 @@
 import Base from "@/layouts/Base.astro";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { authFor, commenterOf, providersOf, type Provider } from "@/lib/commentauth";
-import { originAllowed, siteByKey } from "@/lib/comments";
-import { normalizeOrigin } from "@/lib/commentrules";
+import { authFor, commenterOf, providersOf, type Provider } from "@/plugins/comments/lib/auth";
+import { originAllowed, siteByKey } from "@/plugins/comments/lib/comments";
+import { normalizeOrigin } from "@/plugins/comments/lib/rules";
 import { pluginEnabled } from "@/lib/plugins";
 
 Astro.response.headers.set("X-Frame-Options", "DENY");

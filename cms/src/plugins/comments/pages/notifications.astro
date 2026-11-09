@@ -2,7 +2,7 @@
 /** Unsubscribe link of comment emails: ?token=… turns notifications off, &on=1 back on. */
 import Base from "@/layouts/Base.astro";
 import { Button } from "@/components/ui/button";
-import { setNotificationsByToken } from "@/lib/comments";
+import { setNotificationsByToken } from "@/plugins/comments/lib/comments";
 
 const token = Astro.url.searchParams.get("token") ?? "";
 const on = Astro.url.searchParams.get("on") === "1";

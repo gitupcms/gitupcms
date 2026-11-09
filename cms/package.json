@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "pnpm build:widget && pnpm build:instant && astro build",
-    "build:widget": "vite build -c widget/vite.config.ts",
+    "build:widget": "vite build -c src/plugins/comments/widget/vite.config.ts",
     "build:instant": "vite build -c instant/vite.config.ts",
     "start": "node ./dist/server/entry.mjs",
     "check": "astro check",

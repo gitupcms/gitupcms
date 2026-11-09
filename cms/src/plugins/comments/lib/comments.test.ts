@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import net from "node:net";
-import { isOriginAllowed, mentionsOf, normalizeOrigin, originOf, rateLimit, sanitizeBody, uniqueUsername } from "./commentrules.ts";
-import { EMAIL_DEFAULTS, newCommentEmail, replyEmail } from "./commentmail.ts";
-import { buildMessage, sendSmtp } from "./smtp.ts";
+import { isOriginAllowed, mentionsOf, normalizeOrigin, originOf, rateLimit, sanitizeBody, uniqueUsername } from "./rules.ts";
+import { EMAIL_DEFAULTS, newCommentEmail, replyEmail } from "./mail.ts";
+import { buildMessage, sendSmtp } from "../../../lib/smtp.ts";
 
 test("sanitizeBody strips tags and javascript:, trims, caps the length", () => {
   assert.equal(sanitizeBody("  <b>hi</b> <script>x</script> javascript:alert(1) "), "hi x alert(1)");
