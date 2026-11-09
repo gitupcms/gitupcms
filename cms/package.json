@@ -11,8 +11,9 @@
     "build:widget": "vite build -c src/plugins/comments/widget/vite.config.ts",
     "build:instant": "vite build -c instant/vite.config.ts",
     "start": "node ./dist/server/entry.mjs",
-    "check": "astro check",
-    "test": "node --test \"src/**/*.test.ts\""
+    "check": "astro check && node scripts/sync-plugins.mjs --check",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "sync": "node scripts/sync-plugins.mjs"
   },
   "dependencies": {
     "@astrojs/compiler-rs": "0.5.2",

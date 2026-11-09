@@ -25,9 +25,11 @@ email notifications. The data lives only in the CMS database.
 
 ## Two hosts: WuppyCMS and Gitupcms
 
-The same code runs as a WuppyCMS plugin and as **Gitupcms**, the open-source self-hosted comments app in
-`../../../../gitupcms`. Gitupcms copies this folder (minus `pages/admin.astro`, `api/admin.ts` and this README)
-and a few UI files with `pnpm sync`; `pnpm check` there fails when a copy is out of date. So edit here, then sync.
+The same code runs as a WuppyCMS plugin and as **Gitupcms**, the open-source self-hosted comments app
+([gitupcms/gitupcms-comments](https://github.com/gitupcms/gitupcms-comments), `../../../../gitupcms` in the monorepo).
+Gitupcms is the source: edit the comments there, then run `pnpm sync` in `cms/` to copy them here (all but
+`pages/admin.astro`, `api/admin.ts` and this README, which are WuppyCMS only). `pnpm check` fails when a copy differs.
+WuppyCMS changes only the design, through its own `components/ui` and styles.
 Shared code reaches its host only through the modules listed below; Gitupcms has its own small versions of them.
 The name commenters see comes from `lib/brand.ts`.
 
