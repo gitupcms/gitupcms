@@ -60,14 +60,14 @@ export const sendSmtp = (cfg: SmtpConfig, mail: Mail, timeoutMs = 15_000) =>
     };
     (async () => {
       await send(null, 220);
-      let ehlo = await send("EHLO wuppycms", 250);
+      let ehlo = await send("EHLO gitupcms", 250);
       if (!secure && /STARTTLS/i.test(ehlo)) {
         await send("STARTTLS", 220);
         socket.removeAllListeners("data");
         socket = tls.connect({ socket, servername: cfg.host });
         listen(socket);
         await new Promise((r) => socket.once("secureConnect", r));
-        ehlo = await send("EHLO wuppycms", 250);
+        ehlo = await send("EHLO gitupcms", 250);
       }
       if (cfg.user) {
         if (/AUTH[^\r\n]*PLAIN/i.test(ehlo)) await send(`AUTH PLAIN ${Buffer.from(`\0${cfg.user}\0${cfg.pass}`).toString("base64")}`, 235);

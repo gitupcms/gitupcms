@@ -94,10 +94,6 @@ const relativeTime = (iso: string, now = Date.now()) => {
 const store = {
   get: <T>(k: string): T | null => {
     try {
-      // shortcut: moves the value from its pre-rename key, so signed-in commenters stay signed in; drop it in 2027.
-      const old = k.replace(/^gitupcms-/, "wuppy-");
-      if (localStorage.getItem(k) == null && localStorage.getItem(old) != null) localStorage.setItem(k, localStorage.getItem(old)!);
-      localStorage.removeItem(old);
       return JSON.parse(localStorage.getItem(k) ?? "null");
     } catch {
       return null;
@@ -675,9 +671,9 @@ class Widget {
   }
 }
 
-/** Mounts every not-yet-mounted [data-gitupcms-comments] on the page ([data-wuppy-comments]: sites set up before the rename). */
+/** Mounts every not-yet-mounted [data-gitupcms-comments] on the page. */
 const mount = () =>
-  [...document.querySelectorAll<HTMLElement>("[data-gitupcms-comments], [data-wuppy-comments]")].flatMap((el) => {
+  [...document.querySelectorAll<HTMLElement>("[data-gitupcms-comments]")].flatMap((el) => {
     if (el.dataset.gitupcmsMounted !== undefined) return [];
     const key = el.dataset.siteKey;
     if (!key) return console.warn("[GitupcmsComments] Missing data-site-key", el), [];

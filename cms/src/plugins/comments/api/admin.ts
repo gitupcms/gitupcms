@@ -20,7 +20,7 @@ export const POST: APIRoute = (ctx) =>
     if (!cs) throw new HttpError("Comments are not set up for this site.", 404);
 
     if (action === "install") {
-      const path = c.componentPathIn((p) => !!site.sha(p));
+      const path = c.COMPONENT_PATH;
       const message = "Add the comments component (via Gitupcms)";
       const changes = [{ path, content: Buffer.from(c.componentSource(cs.key, path)).toString("base64") }];
       const repo = { owner: site.owner, repo: site.repo, author: site.author, message, changes };

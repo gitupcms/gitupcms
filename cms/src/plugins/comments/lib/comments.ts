@@ -609,11 +609,6 @@ export const deleteAllData = (key: string) =>
 // ─── Install ────────────────────────────────────────────────────────────────
 
 export const COMPONENT_PATH = "src/components/GitupcmsComments.astro";
-/** The file name before the rename. Sites that have it keep it: their pages import it by name. */
-export const LEGACY_COMPONENT_PATH = "src/components/WuppyComments.astro";
-/** Where a site's component lives: the old file when only that exists, else the new one. */
-export const componentPathIn = (has: (path: string) => boolean) => (has(LEGACY_COMPONENT_PATH) && !has(COMPONENT_PATH) ? LEGACY_COMPONENT_PATH : COMPONENT_PATH);
-
 /** The Astro component the Install tab commits: one <GitupcmsComments /> per page that takes comments. */
 export const componentSource = (key: string, path = COMPONENT_PATH, name = path.split("/").pop()!.replace(/\.astro$/, "")) => `---
 /**

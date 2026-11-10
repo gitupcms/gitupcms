@@ -10,7 +10,7 @@ const env = (name: string) => process.env[name] ?? import.meta.env?.[name];
 
 const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** "WuppyCMS <noreply@x.com>" → name + address. */
+/** "Gitupcms <noreply@x.com>" → name + address. */
 export const parseFrom = (value: string) => {
   const m = /^\s*(?:"?([^"<]*?)"?\s*)?<([^<>\s]+@[^<>\s]+)>\s*$/.exec(value);
   return m ? { fromName: m[1] || undefined, from: m[2] } : { from: value.trim() };

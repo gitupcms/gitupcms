@@ -39,7 +39,6 @@ export const locationsFile = (site: Site) => {
 export const MENU_SETTINGS = ".gitupcms/menus.json";
 
 /** A JSON file of the site's tree and its sha; `value` is null when it's missing or broken. */
-const LEGACY_MENU_SETTINGS = ".wuppycms/menus.json"; // sites set up before the rename
 export const readJson = async (site: Site, path: string): Promise<{ sha: string | null; value: any }> => {
   const entry = site.tree.entries.find((e) => e.type === "blob" && e.path === path);
   if (!entry) return { sha: null, value: null };
@@ -48,11 +47,6 @@ export const readJson = async (site: Site, path: string): Promise<{ sha: string 
   } catch {
     return { sha: site.sha(path) ?? null, value: null };
   }
-};
-/** The menu settings file; a site still on the old folder name is read from there, and saved to the new one. */
-export const readMenuSettings = async (site: Site) => {
-  const now = await readJson(site, MENU_SETTINGS);
-  return now.sha ? now : { sha: null, value: (await readJson(site, LEGACY_MENU_SETTINGS)).value };
 };
 
 /** Git's blob sha of `text`: the file's sha after a commit, for the next save's conflict check. */
@@ -102,7 +96,7 @@ export const routeCollections = async (site: Site) => {
  * shortcut: only pages and entries made in this CMS outside review mode, not .astro pages (the AI Editor makes those).
  */
 export const autoAddEntry = async (site: Site, c: Collection, slug: string, data: Record<string, unknown>) => {
-  const autoAdd: string[] = ((await readMenuSettings(site)).value?.autoAdd ?? []).filter((k: unknown) => typeof k === "string");
+  const autoAdd: string[] = ((await readJson(site, MENU_SETTINGS)).value?.autoAdd ?? []).filter((k: unknown) => typeof k === "string");
   if (!autoAdd.length || data.draft === true) return [];
   const loc = locationsFile(site);
   const locs = loc && !loc.theme ? toLocations((await readJson(site, loc.path)).value) : null;

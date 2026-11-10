@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FileText, Link2, Newspaper, Plus } from "@lucide/astro";
 import { readBlobs } from "@/lib/github";
-import { locationsFile, menuFiles, menuSources, readJson, readMenuSettings } from "@/lib/manage";
+import { locationsFile, MENU_SETTINGS, menuFiles, menuSources, readJson } from "@/lib/manage";
 import { toLocations } from "@/lib/menulocations";
 import { loadSitePage } from "@/lib/site";
 import { routes } from "@/lib/visual";
@@ -41,7 +41,7 @@ const files = paths.flatMap((path) => {
 });
 const themeKeys = site.schema.collections.find((c) => c.name === "menus")?.fields.map((f) => f.name);
 const loc = locationsFile(site);
-const [saved, settings] = await Promise.all([loc ? readJson(site, loc.path) : { sha: null, value: null }, readMenuSettings(site)]);
+const [saved, settings] = await Promise.all([loc ? readJson(site, loc.path) : { sha: null, value: null }, readJson(site, MENU_SETTINGS)]);
 // No locations file yet: a theme that reads fixed keys (header, footer…) shows the menu of the same name there,
 // i.e. the keys its schema names (z.object({ header, footer })), else every key in the files.
 const locations = {

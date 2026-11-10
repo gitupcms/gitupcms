@@ -12,7 +12,7 @@ import { addsBeside, placementError, placementHint, renderingComponents } from "
 import { freePath } from "@/lib/media";
 import { isEditable, locateText, repoPathOf, routeFile, sourceFiles } from "@/lib/visual";
 import { countImageRefs, IMAGE_FILE, imageFileOf, swapImageRef } from "@/lib/imageref";
-import { COMPONENT_PATH, componentPathIn, componentSource, LEGACY_COMPONENT_PATH, siteByRepo } from "@/plugins/comments/lib/comments";
+import { COMPONENT_PATH, componentSource, siteByRepo } from "@/plugins/comments/lib/comments";
 import { pluginEnabled } from "@/lib/plugins";
 import { astroImports, bodyTag, insertComponent, missingProps, moveBlock, pageBlocks, setBlockProp, containerClass, pageComponent } from "@/lib/blocks";
 
@@ -332,7 +332,7 @@ const bodyFile = async (site: Site, page: string) => {
 };
 
 /** The comments plugin's component, offered before it is in the repo: adding it commits the component too. */
-const commentsKey = (site: Site) => (!site.sha(COMPONENT_PATH) && !site.sha(LEGACY_COMPONENT_PATH) && pluginEnabled(site.owner, site.repo, "comments") ? siteByRepo(site.owner, site.repo)?.key : undefined);
+const commentsKey = (site: Site) => (!site.sha(COMPONENT_PATH) && pluginEnabled(site.owner, site.repo, "comments") ? siteByRepo(site.owner, site.repo)?.key : undefined);
 
 /** { page } -> the page's body blocks and the components that can go in it (with the props a page can't fill). */
 const blocks = async (site: Site, body: any) => {
@@ -402,7 +402,7 @@ const setProp = async (site: Site, body: any) => {
   } catch (e: any) {
     throw new HttpError(e.message, 400);
   }
-  const comments = componentPathIn((p) => !!site.sha(p));
+  const comments = COMPONENT_PATH;
   const key = name === "class" && site.sha(comments) ? siteByRepo(site.owner, site.repo)?.key : undefined;
   const old = key ? ((await read(site, [comments])).get(comments) ?? "") : "";
   // Only our own generated file (its header) is replaced; a component you wrote yourself is left alone.

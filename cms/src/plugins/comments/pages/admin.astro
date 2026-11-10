@@ -1,7 +1,7 @@
 ---
 import Repo from "@/layouts/Repo.astro";
 import AdminPanel from "@/plugins/comments/components/AdminPanel.astro";
-import { componentPathIn, componentSource, siteByRepo } from "@/plugins/comments/lib/comments";
+import { COMPONENT_PATH, componentSource, siteByRepo } from "@/plugins/comments/lib/comments";
 import { pluginEnabled } from "@/lib/plugins";
 import { loadSitePage } from "@/lib/site";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,7 @@ const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
 const cs = pluginEnabled(site.owner, site.repo, "comments") ? siteByRepo(site.owner, site.repo) : null;
 if (!cs) return Astro.redirect(`${base}/plugins`);
 const api = `/api${base}/comments`;
-const path = componentPathIn((p) => !!site.sha(p));
+const path = COMPONENT_PATH;
 const name = path.split("/").pop()!.replace(/\.astro$/, "");
 const component = componentSource(cs.key, path);
 const installed = !!site.sha(path);

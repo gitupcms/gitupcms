@@ -25,7 +25,7 @@ export type Credentials = { accessKeyId: string; secretAccessKey: string };
 const cipherKey = () => {
   const secret = process.env.BETTER_AUTH_SECRET;
   if (!secret) throw new Error("BETTER_AUTH_SECRET is required to store integration credentials.");
-  return createHash("sha256").update(`wuppycms:integrations:${secret}`).digest();
+  return createHash("sha256").update(`gitupcms:integrations:${secret}`).digest();
 };
 
 export const encrypt = (text: string) => {
