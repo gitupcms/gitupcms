@@ -1,6 +1,6 @@
 # Comments plugin
 
-Comments for WuppyCMS sites: a widget sites embed with one `<script>`, sign-in for commenters, moderation,
+Comments for Gitupcms sites: a widget sites embed with one `<script>`, sign-in for commenters, moderation,
 email notifications. The data lives only in the CMS database.
 
 ## Layout
@@ -23,14 +23,14 @@ email notifications. The data lives only in the CMS database.
 | `api/embed.ts` + `embed.js` | `/comments/embed.js` (the built widget) |
 | `widget/` | Widget source; `pnpm build:widget` builds it into `embed.js` |
 
-## Two hosts: WuppyCMS and Gitupcms
+## Two hosts: Gitupcms and Gitupcms
 
-The same code runs as a WuppyCMS plugin and as **Gitupcms**, the open-source self-hosted comments app
+The same code runs as a Gitupcms plugin and as **Gitupcms**, the open-source self-hosted comments app
 ([gitupcms/gitupcms-comments](https://github.com/gitupcms/gitupcms-comments), `../../../../gitupcms` in the monorepo).
-WuppyCMS takes it from npm: `@gitupcms/comments` is pinned in `cms/package.json` and `pnpm sync` in `cms/` copies
-its comments here (all but `pages/admin.astro`, `api/admin.ts` and this README, which are WuppyCMS only).
+Gitupcms takes it from npm: `@gitupcms/comments` is pinned in `cms/package.json` and `pnpm sync` in `cms/` copies
+its comments here (all but `pages/admin.astro`, `api/admin.ts` and this README, which are Gitupcms only).
 `pnpm check` fails when a copy differs. To change the comments: edit Gitupcms, publish a new version, bump it here,
-`pnpm install`, `pnpm sync`. WuppyCMS changes only the design, through its own `components/ui` and styles.
+`pnpm install`, `pnpm sync`. Gitupcms changes only the design, through its own `components/ui` and styles.
 Shared code reaches its host only through the modules listed below; Gitupcms has its own small versions of them.
 The name commenters see comes from `lib/brand.ts`.
 

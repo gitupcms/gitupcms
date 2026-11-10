@@ -1,4 +1,4 @@
-# WuppyCMS in one container: `docker compose up -d` (see docker-compose.yml).
+# Gitupcms in one container: `docker compose up -d` (see docker-compose.yml).
 FROM node:24-bookworm-slim AS build
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/apt/lists/*
 RUN corepack enable && corepack prepare pnpm@10 --activate

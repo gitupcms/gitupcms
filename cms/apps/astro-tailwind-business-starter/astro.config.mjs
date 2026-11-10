@@ -10,7 +10,7 @@ import wuppySeo from "./src/components/wuppy/seo.mjs";
 export default defineConfig({
   site: "https://example.com",
   output: "static",
-  // Every language the starter has content for. WuppyCMS keeps the ones picked when the site is
+  // Every language the starter has content for. Gitupcms keeps the ones picked when the site is
   // created (and deletes the others' content); Configure site → Languages edits this later.
   i18n: {
     locales: ["en", "de", "fr", "es", "it", "pt-br", "ja", "ko", "zh-cn", "zh-tw", "ar", "hi", "ru", "nl", "sv", "da", "nb", "fi", "pl", "tr", "cs", "uk", "id", "th", "vi"],

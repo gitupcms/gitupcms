@@ -45,7 +45,7 @@ const pending = commentSite ? pendingCount(commentSite.key) : 0;
 const hasPages = site.tree.entries.some((e) => e.type === "blob" && isPage(e.path));
 const pluginItems: { href: string; label: string; icon: typeof Blocks; badge?: number }[] = [
   ...(plugins.has("comments") && site.canEdit ? [{ href: `${base}/comments`, label: "Comments", icon: MessageSquare, badge: pending }] : []),
-  ...(plugins.has("seo") && site.canEdit ? [{ href: `${base}/seo`, label: "WuppySEO", icon: SearchCheck, badge: proposedCount(site.owner, site.repo) }] : []),
+  ...(plugins.has("seo") && site.canEdit ? [{ href: `${base}/seo`, label: "Gitupcms SEO", icon: SearchCheck, badge: proposedCount(site.owner, site.repo) }] : []),
   ...(site.canAdmin ? [{ href: `${base}/plugins`, label: "All plugins", icon: Blocks }] : []),
 ];
 const groups = [
@@ -106,7 +106,7 @@ const isActive = (href: string) => path === decodeURIComponent(href) || path.sta
       aria-label="Sidebar"
     >
       <div class="flex h-14 shrink-0 items-center border-b px-4">
-        <a href="/" class="font-semibold">WuppyCMS</a>
+        <a href="/" class="font-semibold">Gitupcms</a>
       </div>
       <nav class="flex flex-1 flex-col gap-5 overflow-y-auto p-2 text-sm">
         {

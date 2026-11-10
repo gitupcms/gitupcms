@@ -1,11 +1,11 @@
 /**
- * Plans: what a workspace may do on app.wuppycms.com. Off unless PLANS=1, so a self-hosted CMS has no limits.
+ * Plans: what a workspace may do on app.gitupcms.com. Off unless PLANS=1, so a self-hosted CMS has no limits.
  * shortcut: no payments yet, the owner picks a plan in Settings → Plan; add a checkout before charging.
  */
 import { db } from "./db.ts";
 
 export const PLANS = {
-  preview: { name: "Preview", price: 0, per: "", blurb: "Explore WuppyCMS on one real site", sites: 1, people: Infinity, publish: false, plugins: false, roles: true, clients: false, extra: null },
+  preview: { name: "Preview", price: 0, per: "", blurb: "Explore Gitupcms on one real site", sites: 1, people: Infinity, publish: false, plugins: false, roles: true, clients: false, extra: null },
   solo: { name: "Solo", price: 4.99, per: "/site/mo", blurb: "One person running their own sites", sites: Infinity, people: 1, publish: true, plugins: true, roles: false, clients: false, extra: "+$4.99" },
   team: { name: "Team", price: 9.99, per: "/site/mo", blurb: "Everyone on the team, with reviews and roles", sites: Infinity, people: Infinity, publish: true, plugins: true, roles: true, clients: false, extra: "+$9.99" },
   agency: { name: "Agency", price: 24.99, per: "/mo", blurb: "5 sites included, +$2.99 for each one after", sites: Infinity, people: Infinity, publish: true, plugins: true, roles: true, clients: true, extra: "+$2.99/site" },

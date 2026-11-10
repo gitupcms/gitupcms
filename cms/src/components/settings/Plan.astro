@@ -17,7 +17,7 @@ const rows: [string, (id: PlanId) => string | boolean][] = [
   ["Visual editor and media", () => true],
   ["Save and publish", (id) => PLANS[id].publish],
   ["Deploy to Cloudflare", (id) => PLANS[id].publish],
-  ["Plugins (WuppySEO, Comments)", (id) => PLANS[id].plugins],
+  ["Plugins (Gitupcms SEO, Comments)", (id) => PLANS[id].plugins],
   ["Roles and permissions", (id) => PLANS[id].people > 1 && PLANS[id].publish],
   ["Client sites dashboard", (id) => PLANS[id].clients],
   ["Extra sites", (id) => PLANS[id].extra ?? "—"],

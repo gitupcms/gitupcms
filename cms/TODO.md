@@ -6,7 +6,7 @@ Son çalışmalarda bilerek atlanan, test edilmeyen ya da risk taşıyan işler.
 
 - [ ] Hiç yapılmadı. Kullanıcı kararıyla ertelendi.
 - [ ] Yorumların nerede tutulacağına karar verilmeli:
-  - **WuppyCMS SQLite:** Site herkese açık bir API'ye yorum gönderir; yorum CMS'te onaylanır, spam ya da çöp olarak işaretlenir.
+  - **Gitupcms SQLite:** Site herkese açık bir API'ye yorum gönderir; yorum CMS'te onaylanır, spam ya da çöp olarak işaretlenir.
   - **Repo:** Onaylanan yorum `src/content/comments/...` dosyası olarak commit edilir.
 
 ## Redirects

@@ -145,7 +145,7 @@ const handle = (req: IncomingMessage, res: ServerResponse) => {
     return void res.end(BRIDGE);
   }
   if (url.pathname === "/__wuppy/enter") {
-    if (!verify(url.searchParams.get("t") ?? undefined, preview.id)) return message(res, 403, "This preview link expired. Reload the preview in WuppyCMS.");
+    if (!verify(url.searchParams.get("t") ?? undefined, preview.id)) return message(res, 403, "This preview link expired. Reload the preview in Gitupcms.");
     const to = (url.searchParams.get("to") || "/").replace(/^\/*/, "/");
     const secure = host()!.scheme === "https" ? "; Secure" : "";
     res.writeHead(302, {
@@ -157,7 +157,7 @@ const handle = (req: IncomingMessage, res: ServerResponse) => {
   }
   // Fonts load in CORS mode, without cookies, from the editing copy. shortcut: anyone with the (secret) subdomain gets its fonts.
   const font = /\.(woff2?|ttf|otf)$/i.test(url.pathname);
-  if (!font && !verify(cookieOf(req), preview.id)) return message(res, 403, "Open this preview from WuppyCMS.");
+  if (!font && !verify(cookieOf(req), preview.id)) return message(res, 403, "Open this preview from Gitupcms.");
   if (!preview.target) return message(res, 503, "Starting the preview…", true);
   proxy(req, res, preview.target);
 };

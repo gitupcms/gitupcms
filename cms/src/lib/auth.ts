@@ -59,7 +59,7 @@ const options = {
                 },
                 authentication: "basic",
                 pkce: true,
-                // Only for deploying: never creates a WuppyCMS user.
+                // Only for deploying: never creates a Gitupcms user.
                 disableSignUp: true,
               },
             ],
@@ -77,7 +77,7 @@ const options = {
         if (type !== "sign-in" || !canReceiveCode(email, invite)) return;
         await sendEmail({
           to: email,
-          subject: `Your WuppyCMS sign-in code: ${otp}`,
+          subject: `Your Gitupcms sign-in code: ${otp}`,
           text: `Your sign-in code is ${otp}\n\nIt expires in 10 minutes. If you did not ask for it, ignore this email.`,
         });
       },

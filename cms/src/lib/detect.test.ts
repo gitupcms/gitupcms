@@ -204,7 +204,7 @@ test("schema strings use entry values to pick image or textarea inputs", async (
   assert.deepEqual(fields.map((f) => `${f.name}:${f.type}`), ["image:image", "description:text", "notes:text", "category:string", "kind:select"]);
 });
 
-test("file() collections are site data, with the parsers WuppyCMS writes", async () => {
+test("file() collections are site data, with the parsers Gitupcms writes", async () => {
   const config = `
 import { defineCollection } from 'astro:content'
 import { file } from 'astro/loaders'

@@ -121,7 +121,7 @@ export const POST: APIRoute = (ctx) =>
     if (!writes.size) throw new HttpError("Nothing to save.", 400);
 
     const files = [...writes.keys()];
-    const message = files.length === 1 ? `Update ${files[0]} (via WuppyCMS)` : "Update menus (via WuppyCMS)";
+    const message = files.length === 1 ? `Update ${files[0]} (via Gitupcms)` : "Update menus (via Gitupcms)";
     const commit = (branch: string) =>
       commitFiles(site.octokit, { owner: site.owner, repo: site.repo, branch, author: site.author, message, changes: files.map((path) => ({ path, content: Buffer.from(writes.get(path)!).toString("base64") })) });
     // In review mode the branch keeps its files, so the old shas stay current.

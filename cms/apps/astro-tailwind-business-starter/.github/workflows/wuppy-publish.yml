@@ -1,4 +1,4 @@
-# WuppyCMS "Publish at": a built (static) site decides at build time whether a page is out yet. When a page's
+# Gitupcms "Publish at": a built (static) site decides at build time whether a page is out yet. When a page's
 # publish time has passed since the last commit and this workflow's last run, it starts a new build once (a commit
 # after that time already did; a run that failed has already reported it):
 # - the WUPPY_DEPLOY_HOOK secret, if set: the host's build hook URL (Netlify, Vercel, Cloudflare Pages …). Needs no
@@ -45,7 +45,7 @@ jobs:
           done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit --allow-empty -m "Publish scheduled pages (via WuppyCMS)"
+          git commit --allow-empty -m "Publish scheduled pages (via Gitupcms)"
           if ! git push origin "HEAD:$GITHUB_REF_NAME" && [ -z "$started" ]; then
             echo "::error::Could not push to $GITHUB_REF_NAME (protected branch?). Add your host's build hook URL as the WUPPY_DEPLOY_HOOK repository secret so scheduled pages go live."
             exit 1

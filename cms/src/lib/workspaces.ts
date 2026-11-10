@@ -1,6 +1,6 @@
 /**
  * Workspaces: every GitHub user owns one. Its websites are the repos they open
- * with WuppyCMS; members join with an invite link and work through the owner's
+ * with Gitupcms; members join with an invite link and work through the owner's
  * GitHub token, limited by role and site scope.
  */
 

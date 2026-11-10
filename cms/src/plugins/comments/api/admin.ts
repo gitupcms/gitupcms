@@ -21,7 +21,7 @@ export const POST: APIRoute = (ctx) =>
 
     if (action === "install") {
       const path = c.componentPathIn((p) => !!site.sha(p));
-      const message = "Add the comments component (via WuppyCMS)";
+      const message = "Add the comments component (via Gitupcms)";
       const changes = [{ path, content: Buffer.from(c.componentSource(cs.key, path)).toString("base64") }];
       const repo = { owner: site.owner, repo: site.repo, author: site.author, message, changes };
       if (reviewMode(site)) return { path, review: await commitForReview(site, "comments", message, (branch) => commitFiles(site.octokit, { ...repo, branch })) };

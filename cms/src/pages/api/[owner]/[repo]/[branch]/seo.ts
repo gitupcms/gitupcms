@@ -1,5 +1,5 @@
 /**
- * WuppySEO: { action, ... }. The site check reads the live site (or its local dev copy); the AI turns a request
+ * Gitupcms SEO: { action, ... }. The site check reads the live site (or its local dev copy); the AI turns a request
  * ("fix all missing descriptions") into proposed changes; approving one commits it to the repo, and undo writes the
  * old value back if nobody changed it since. After a fix the check's findings are updated at once (the live site
  * shows the fix after its next deploy).
@@ -33,7 +33,7 @@ const str = (v: unknown, max: number) => String(v ?? "").slice(0, max);
 const siteBase = async (site: Site) => {
   const live = await previewUrl(site);
   if (live) return { url: live, dev: false };
-  if (!devPreviewEnabled()) throw new HttpError("Set the site's address (Settings → Preview URL) so WuppySEO can read it.", 409);
+  if (!devPreviewEnabled()) throw new HttpError("Set the site's address (Settings → Preview URL) so Gitupcms SEO can read it.", 409);
   const dev = devPreview(site);
   if ("url" in dev) return { url: dev.url, dev: true };
   if ("error" in dev) throw new HttpError(`The site's preview didn't start: ${dev.error.slice(-300)}`, 502);
@@ -193,7 +193,7 @@ const apply = async (site: Site, ids: number[], edits: Record<string, unknown> =
     }
   }
   if (!done.length) return { applied: [], failed };
-  const message = done.length === 1 ? `SEO: ${label(done[0].c)} (via WuppyCMS)` : `SEO: ${done.length} changes (via WuppyCMS)`;
+  const message = done.length === 1 ? `SEO: ${label(done[0].c)} (via Gitupcms)` : `SEO: ${done.length} changes (via Gitupcms)`;
   const result = await commit(site, message, texts);
   for (const d of done) {
     if (d.c.kind === "keyword") store.setKeyword(site.owner, site.repo, d.c.url ?? "", d.value);
@@ -240,7 +240,7 @@ const undo = async (site: Site, id: number) => {
     if (p === parts[0] && p.read(now ?? "") !== p.read(p.write(now ?? "", c.after) ?? "")) throw conflict();
     texts.set(p.path, p.write(now ?? "", c.before ?? ""));
   }
-  const result = await commit(site, `Undo SEO: ${label(c)} (via WuppyCMS)`, texts);
+  const result = await commit(site, `Undo SEO: ${label(c)} (via Gitupcms)`, texts);
   store.setStatus(site.owner, site.repo, id, "undone", { by: site.user.email });
   if (!result.review) patchRun(site, [{ c, value: c.before ?? "" }], true);
   return result;
@@ -258,7 +258,7 @@ const propose = async (site: Site, list: Proposal[], source: "ai" | "you") => {
   return { ids, ...(auto && ids.length ? await apply(site, ids) : {}) };
 };
 
-const SYSTEM = `You are WuppySEO, the SEO assistant inside a CMS for Astro websites. The user is not an SEO expert: do what they ask, using the site check below.
+const SYSTEM = `You are Gitupcms SEO, the SEO assistant inside a CMS for Astro websites. The user is not an SEO expert: do what they ask, using the site check below.
 Answer with one JSON object and nothing else:
 {"reply": "1-3 plain sentences: what you did, or why not",
  "changes": [{"url": "<a page URL from the check>", "field": "title" | "description" | "ogImage" | "schema" | "keyword", "value": "<the new value>", "note": "<why, in a few words>"}],
@@ -400,7 +400,7 @@ export const POST: APIRoute = (ctx) =>
   json(async () => {
     const site = await loadSite(ctx);
     requireEditor(site);
-    if (!pluginEnabled(site.owner, site.repo, "seo")) throw new HttpError("WuppySEO is off for this site: turn it on in Plugins.", 409);
+    if (!pluginEnabled(site.owner, site.repo, "seo")) throw new HttpError("Gitupcms SEO is off for this site: turn it on in Plugins.", 409);
     const body = await ctx.request.json();
     const ids = (Array.isArray(body.ids) ? body.ids : [body.id]).map(Number).filter(Number.isInteger).slice(0, 100);
     switch (body.action) {

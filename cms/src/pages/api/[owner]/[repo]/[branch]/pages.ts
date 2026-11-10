@@ -49,7 +49,7 @@ export const POST: APIRoute = (ctx) =>
         const all = { ...(current && typeof current === "object" && !Array.isArray(current) ? current : {}), [routePattern(path)]: { title } };
         changes.push({ path: PAGE_SETTINGS, content: base64(`${JSON.stringify(all, null, 2)}\n`) });
       }
-      const message = `Add page ${routePattern(path)} (via WuppyCMS)`;
+      const message = `Add page ${routePattern(path)} (via Gitupcms)`;
       const commit = (branch: string) => commitFiles(site.octokit, { owner: site.owner, repo: site.repo, branch, author: site.author, message, changes });
       const review = reviewMode(site) ? await commitForReview(site, "new-page", message, commit) : (await commit(site.branch), await syncDevPreview(site, true), null);
       return { path, review };
@@ -67,7 +67,7 @@ export const POST: APIRoute = (ctx) =>
       } catch (e: any) {
         throw new HttpError(`Could not set up page settings: ${e.message}`, 400);
       }
-      const message = "Set up page settings (via WuppyCMS)";
+      const message = "Set up page settings (via Gitupcms)";
       // Code changes always go through a pull request: the layout edits need a look.
       const review = await commitForReview(site, "page-settings", message, (branch) =>
         commitFiles(site.octokit, { owner: site.owner, repo: site.repo, branch, author: site.author, message, changes: [...changes].map(([path, text]) => ({ path, content: base64(text) })) }),
@@ -89,7 +89,7 @@ export const POST: APIRoute = (ctx) =>
     if (Object.keys(value).length) all[route] = value;
     else delete all[route];
     const text = `${JSON.stringify(all, null, 2)}\n`;
-    const message = `Update page settings of ${route} (via WuppyCMS)`;
+    const message = `Update page settings of ${route} (via Gitupcms)`;
     const commit = (branch: string) => commitFiles(site.octokit, { owner: site.owner, repo: site.repo, branch, author: site.author, message, changes: [{ path: PAGE_SETTINGS, content: base64(text) }] });
     const review = reviewMode(site) ? await commitForReview(site, "page-settings", message, commit) : (await commit(site.branch), null);
     return { review, sha: review ? (site.sha(PAGE_SETTINGS) ?? null) : blobSha(text), value };

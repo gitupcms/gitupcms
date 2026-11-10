@@ -1,5 +1,5 @@
 /**
- * WuppySEO site check: what one rendered page says (title, description, headings, images, links, schema) and the
+ * Gitupcms SEO site check: what one rendered page says (title, description, headings, images, links, schema) and the
  * findings for it and for the whole site. Pure functions over HTML text (parse5, the HTML spec's parser), so the
  * test runs them without a browser.
  */
@@ -29,7 +29,7 @@ export type PageFacts = {
   words: number;
   /** The start of the main text, for the AI to write from. */
   excerpt: string;
-  /** Changed in the repo by WuppySEO since the check, so the live site shows it after its next deploy. */
+  /** Changed in the repo by Gitupcms SEO since the check, so the live site shows it after its next deploy. */
   pending?: string[];
 };
 
@@ -146,7 +146,7 @@ export const siteFindings = (pages: PageFacts[], linkStatus: Map<string, number>
       if (s && s >= 400) f.push({ code: "link-broken", category: "links", severity: "warning", title: "Broken link", hint: `Links to a page that answers ${s}. A redirect sends visitors (and Google) to the right page.`, url: p.url, current: l, fix: "redirect" });
     }
   if (!files.robots) f.push({ code: "robots-missing", category: "indexing", severity: "suggestion", title: "No robots.txt", hint: "robots.txt says what crawlers may read and where the sitemap is.", fix: "robots" });
-  if (!files.sitemap) f.push({ code: "sitemap-missing", category: "indexing", severity: "warning", title: "No sitemap", hint: "A sitemap lists every page for search engines. WuppySEO can add one without a new package.", fix: "sitemap" });
+  if (!files.sitemap) f.push({ code: "sitemap-missing", category: "indexing", severity: "warning", title: "No sitemap", hint: "A sitemap lists every page for search engines. Gitupcms SEO can add one without a new package.", fix: "sitemap" });
   if (!files.llms) f.push({ code: "llms-missing", category: "indexing", severity: "suggestion", title: "No llms.txt", hint: "A short Markdown summary of the site for AI assistants.", fix: "llms" });
   return f;
 };

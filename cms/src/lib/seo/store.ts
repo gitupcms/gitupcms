@@ -1,5 +1,5 @@
 /**
- * WuppySEO's own data in the CMS database: the last site check, and every change (proposed by the AI, made by a
+ * Gitupcms SEO's own data in the CMS database: the last site check, and every change (proposed by the AI, made by a
  * person, applied, rejected or undone) — the Approvals queue and the Change log are views of the same table.
  * The SEO values themselves live in git (page settings, frontmatter, public/robots.txt, public/llms.txt).
  */

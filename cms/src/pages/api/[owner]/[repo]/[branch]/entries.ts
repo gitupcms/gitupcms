@@ -25,7 +25,7 @@ const target = async (site: Site, collection: Collection, slug: string) => {
 
 const write = async (site: Site, t: Awaited<ReturnType<typeof target>>, content: string, message: string, sha?: string) => {
   const result = await saveFile(site.octokit, { owner: site.owner, repo: site.repo, branch: t.branch, path: t.path, content, sha, message, author: site.author });
-  const review = t.review ? await ensurePull(site, t.branch, message.replace(/ \(via WuppyCMS\)$/, "")) : null;
+  const review = t.review ? await ensurePull(site, t.branch, message.replace(/ \(via (?:Gitupcms|WuppyCMS)\)$/, "")) : null;
   return { sha: result.sha, review: review && { number: review.number, url: review.html_url } };
 };
 
@@ -69,7 +69,7 @@ export const DELETE: APIRoute = (ctx) =>
     const t = await target(site, collection, safeRelativePath(body.slug));
     const message = commitMessage("Delete", t.path);
     await deleteFile(site.octokit, { owner: site.owner, repo: site.repo, branch: t.branch, path: t.path, sha: body.sha, message, author: site.author });
-    const review = t.review ? await ensurePull(site, t.branch, message.replace(/ \(via WuppyCMS\)$/, "")) : null;
+    const review = t.review ? await ensurePull(site, t.branch, message.replace(/ \(via (?:Gitupcms|WuppyCMS)\)$/, "")) : null;
     return { path: t.path, review: review && { number: review.number, url: review.html_url } };
   });
 
@@ -85,5 +85,5 @@ export const PATCH: APIRoute = (ctx) =>
     if (!t.current || t.current.sha !== body.sha) throw new HttpError("The file changed on GitHub since you opened it. Reload and try again.", 409);
     const format = formatFor(extensionOf(t.path));
     const content = stringify({ ...parse((await t.current.text()) ?? "", format), draft: Boolean(body.draft) }, format);
-    return write(site, t, content, `${body.draft ? "Unpublish" : "Publish"} ${t.path} (via WuppyCMS)`, t.current.sha);
+    return write(site, t, content, `${body.draft ? "Unpublish" : "Publish"} ${t.path} (via Gitupcms)`, t.current.sha);
   });

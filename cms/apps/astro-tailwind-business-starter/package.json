@@ -2,7 +2,7 @@
   "name": "astro-tailwind-business-starter",
   "type": "module",
   "version": "1.0.0",
-  "description": "Multilingual business starter for WuppyCMS (Astro, Tailwind CSS, bejamas/ui)",
+  "description": "Multilingual business starter for Gitupcms (Astro, Tailwind CSS, bejamas/ui)",
   "engines": {
     "node": ">=22.12.0"
   },

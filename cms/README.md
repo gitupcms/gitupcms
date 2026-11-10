@@ -1,8 +1,8 @@
-# WuppyCMS
+# Gitupcms
 
 A git-based CMS for Astro sites that needs no setup in the site itself. It is a Pages CMS alternative built with Astro, SQLite, Bejamas UI and nanostores.
 
-Pages CMS needs a `.pages.yml` file in every repo. WuppyCMS reads what the Astro project already has:
+Pages CMS needs a `.pages.yml` file in every repo. Gitupcms reads what the Astro project already has:
 
 | Source | What we take from it |
 | --- | --- |

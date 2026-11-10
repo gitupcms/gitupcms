@@ -9,7 +9,7 @@ import { extensionOf } from "./detect.ts";
 import { HttpError } from "./github.ts";
 
 const API = "https://api.cloudflare.com/client/v4";
-/** Workers deployed by WuppyCMS carry this tag, so a deploy never overwrites a Worker of the same name made elsewhere. */
+/** Workers deployed by Gitupcms carry this tag, so a deploy never overwrites a Worker of the same name made elsewhere. */
 const TAG = "wuppycms";
 
 const cf = async (token: string, path: string, init: RequestInit = {}) => {
@@ -78,7 +78,7 @@ export const deployToWorkers = async (token: string, dist: string, name: string,
   if (!subdomain) throw new HttpError("Your Cloudflare account has no workers.dev subdomain yet. Open Workers & Pages in the Cloudflare dashboard once to pick one, then deploy again.", 400);
   const existing = ((await cf(token, `${base}/scripts`)) as { id: string; tags: string[] | null }[]).find((s) => s.id === name);
   if (existing && !existing.tags?.includes(TAG))
-    throw new HttpError(`Your Cloudflare account already has a Worker named "${name}" that WuppyCMS did not make, so it was left alone. Rename or delete it in Cloudflare to deploy here.`, 409);
+    throw new HttpError(`Your Cloudflare account already has a Worker named "${name}" that Gitupcms did not make, so it was left alone. Rename or delete it in Cloudflare to deploy here.`, 409);
 
   // _headers and _redirects are routing rules on Workers, not files to serve.
   const rules = Object.fromEntries(["_headers", "_redirects"].filter((f) => existsSync(join(dist, f))).map((f) => [f, readFileSync(join(dist, f), "utf8")]));

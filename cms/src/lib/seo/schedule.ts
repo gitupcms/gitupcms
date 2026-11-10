@@ -2,7 +2,7 @@
  * Scheduled site checks (Settings → Check the site: daily or weekly), in this server process: once an hour the
  * sites whose last check is older than their schedule are checked again, and their score goes into the history.
  * shortcut: a site checked on its local dev copy (localhost) is skipped, since no request is around to start
- * that copy; it's checked again from the WuppySEO page. A server with several processes would check twice.
+ * that copy; it's checked again from the Gitupcms SEO page. A server with several processes would check twice.
  */
 import { findingsOf } from "./checks.ts";
 import { crawl } from "./crawl.ts";
@@ -16,7 +16,7 @@ const tick = async () => {
       const run = await crawl(r.base);
       if (run.facts.length) saveRun(r.owner, r.repo, { ...run, ...findingsOf({ ...run, keywords: keywords(r.owner, r.repo) }) });
     } catch (e) {
-      console.error(`WuppySEO scheduled check of ${r.owner}/${r.repo} failed:`, e);
+      console.error(`Gitupcms SEO scheduled check of ${r.owner}/${r.repo} failed:`, e);
     }
   }
 };

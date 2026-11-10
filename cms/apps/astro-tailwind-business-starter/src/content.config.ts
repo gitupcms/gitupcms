@@ -233,14 +233,14 @@ const menus = defineCollection({
 
 /**
  * Display locations: the places on the page that show a menu, and which menu each shows. The theme reads
- * `header` and `footer`; add your own (e.g. `sidebar`) in WuppyCMS and show it with `menu(locale, 'sidebar')`.
+ * `header` and `footer`; add your own (e.g. `sidebar`) in Gitupcms and show it with `menu(locale, 'sidebar')`.
  */
 const menuLocations = defineCollection({
   loader: file('./src/content/menu-locations.json'),
   schema: z.object({ menu: z.string() }),
 })
 
-/** Page settings from WuppyCMS (SEO, sharing, schema, page code), keyed by `Astro.routePattern`: components/wuppy/. */
+/** Page settings from Gitupcms (SEO, sharing, schema, page code), keyed by `Astro.routePattern`: components/wuppy/. */
 const pageSettings = defineCollection({ loader: file('./src/content/page-settings.json') })
 
 export const collections = { site, settings, services, posts, menus, menuLocations, pageSettings }

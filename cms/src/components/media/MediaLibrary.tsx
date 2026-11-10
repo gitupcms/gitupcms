@@ -493,7 +493,7 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
                     {busy === "Saving…" ? busy : "Save"}
                   </button>
                 )}
-                <p className="text-muted-foreground text-[11px]">Title, alt text, caption and credit are saved in WuppyCMS. Moving to another folder is a commit, and entries that use the file are updated with it.</p>
+                <p className="text-muted-foreground text-[11px]">Title, alt text, caption and credit are saved in Gitupcms. Moving to another folder is a commit, and entries that use the file are updated with it.</p>
               </form>
 
               <div className="grid gap-1.5">

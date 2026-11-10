@@ -24,7 +24,7 @@ export const json = async (fn: () => Promise<unknown>) => {
   }
 };
 
-export const commitMessage = (action: "Create" | "Update" | "Delete" | "Upload", path: string) => `${action} ${path} (via WuppyCMS)`;
+export const commitMessage = (action: "Create" | "Update" | "Delete" | "Upload", path: string) => `${action} ${path} (via Gitupcms)`;
 
 /** Rejects paths that could escape a folder (`..`, absolute, empty segments). */
 export const safeRelativePath = (path: unknown) => {

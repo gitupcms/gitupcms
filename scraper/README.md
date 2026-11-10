@@ -1,7 +1,7 @@
 # Google Maps scraper engine
 
 The engine of [google-maps-scraper-kit](https://github.com/Mahanaicoach/google-maps-scraper-kit) (MIT, see LICENSE),
-copied as is: `engine/` (tests left out) and its `Dockerfile`. WuppyCMS's "Find businesses on Google Maps" talks to its API
+copied as is: `engine/` (tests left out) and its `Dockerfile`. Gitupcms's "Find businesses on Google Maps" talks to its API
 (`SCRAPER_URL`, `SCRAPER_API_KEY` in the CMS environment).
 
 ```bash

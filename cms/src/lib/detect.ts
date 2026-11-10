@@ -289,7 +289,7 @@ type ConfigCollection = {
   base?: string;
   pattern?: string | string[];
   file?: string;
-  /** Only for file(): the parser shapes WuppyCMS writes. A custom parser makes the collection read-only. */
+  /** Only for file(): the parser shapes Gitupcms writes. A custom parser makes the collection read-only. */
   part?: string;
   single?: string;
   /** The parse call of a recognized parser when it isn't JSON.parse, e.g. `yaml.load` (imported by the site). */
@@ -381,7 +381,7 @@ const stringList = (src: string | undefined, constants: Map<string, string>) =>
     : resolveString(src, constants);
 
 /**
- * file() parsers WuppyCMS understands: `(text) => JSON.parse(text).part` and
+ * file() parsers Gitupcms understands: `(text) => JSON.parse(text).part` and
  * `(text) => ({ id: JSON.parse(text).part })`, with JSON.parse or any parse/load call
  * the site imports (`yaml.load`, `parse` from smol-toml...). Anything else is custom.
  */

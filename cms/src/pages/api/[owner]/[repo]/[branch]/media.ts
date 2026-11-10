@@ -86,7 +86,7 @@ export const POST: APIRoute = (ctx) =>
       if (to === from) {
         await saveFile(site.octokit, { ...repo(site), path: from, content, base64: true, sha: site.sha(from), message: commitMessage("Update", from) });
       } else {
-        await relocate(site, media, from, to, content, `Convert ${from} to ${ext} (via WuppyCMS)`);
+        await relocate(site, media, from, to, content, `Convert ${from} to ${ext} (via Gitupcms)`);
       }
       return { path: to };
     }
@@ -115,7 +115,7 @@ export const PATCH: APIRoute = (ctx) =>
     const dir = folder ? `${media.input}/${folder}` : media.input;
     if (dir === dirname(path)) return { path };
     const to = freePath(site.sha, dir, basename(path));
-    await relocate(site, media, path, to, undefined, `Move ${path} to ${to} (via WuppyCMS)`);
+    await relocate(site, media, path, to, undefined, `Move ${path} to ${to} (via Gitupcms)`);
     return { path: to };
   });
 
@@ -144,7 +144,7 @@ export const DELETE: APIRoute = (ctx) =>
     const media = mediaRoot(site, body.media);
     if (!Array.isArray(body.paths) || !body.paths.length || body.paths.length > 500) throw new HttpError("Pick 1 to 500 files.", 400);
     const paths = [...new Set(body.paths.map((p: unknown) => mediaPath(site, media.input, p)))] as string[];
-    const message = paths.length === 1 ? commitMessage("Delete", paths[0]) : `Delete ${paths.length} media files (via WuppyCMS)`;
+    const message = paths.length === 1 ? commitMessage("Delete", paths[0]) : `Delete ${paths.length} media files (via Gitupcms)`;
     await commitFiles(site.octokit, { ...repo(site), message, changes: paths.map((path) => ({ path, delete: true })) });
     deleteMeta(site.owner, site.repo, paths);
     return { paths };

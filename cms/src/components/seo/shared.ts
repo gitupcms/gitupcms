@@ -1,4 +1,4 @@
-/** Pieces the WuppySEO screens share. */
+/** Pieces the Gitupcms SEO screens share. */
 import { AlertOctagon, AlertTriangle, Info } from "lucide-react";
 import type { Finding, Severity } from "@/lib/seo/checks";
 import type { Change } from "@/lib/seo/store";

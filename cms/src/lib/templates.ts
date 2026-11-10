@@ -144,10 +144,10 @@ export const createFromTemplate = async (
       GIT_CONFIG_VALUE_0: `Authorization: Basic ${auth}`,
     };
     const git = (...args: string[]) =>
-      promisify(execFile)("git", ["-c", "user.name=WuppyCMS", "-c", "user.email=wuppycms@users.noreply.github.com", ...args], { cwd: dir, env, maxBuffer: 16 * 1024 * 1024 });
+      promisify(execFile)("git", ["-c", "user.name=Gitupcms", "-c", "user.email=wuppycms@users.noreply.github.com", ...args], { cwd: dir, env, maxBuffer: 16 * 1024 * 1024 });
     await git("init", "-q", "-b", "main");
     await git("add", "-A"); // Also honours the template's own .gitignore.
-    await git("commit", "-q", "-m", `Create site from the ${template.name} template (via WuppyCMS)`);
+    await git("commit", "-q", "-m", `Create site from the ${template.name} template (via Gitupcms)`);
     await git("push", "-q", `https://github.com/${repo.full_name}.git`, "main");
   } catch (error: any) {
     throw new HttpError(`The repository was created but copying the template failed: ${String(error.stderr ?? error.message).trim()}`, 502);

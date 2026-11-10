@@ -454,7 +454,7 @@ function CollectionCard({ data, draft, c, isNew, set, remove, setLabels, trackSc
                       <>Saving lets git keep <code>.astro/collections/</code>. Then run <code>astro sync</code> (or <code>astro dev</code>) and commit that folder.</>
                     ) : (
                       <>
-                        Fields are guessed from the code. Astro can write the exact schema for WuppyCMS to read.
+                        Fields are guessed from the code. Astro can write the exact schema for Gitupcms to read.
                         <button type="button" className={button("outline", "sm")} onClick={trackSchemas}>
                           Use Astro's schema files
                         </button>
@@ -801,7 +801,7 @@ function MediaSection({ data, draft, update }: SectionProps & { data: Data }) {
     });
   return (
     <>
-      <Intro>Media libraries: where uploads are stored and how entries link to them. Stored in WuppyCMS, not in the repository.</Intro>
+      <Intro>Media libraries: where uploads are stored and how entries link to them. Stored in Gitupcms, not in the repository.</Intro>
       {def && (
         <div className="bg-muted/40 flex flex-col gap-3 rounded-xl border p-4 text-sm">
           <div className="flex flex-wrap items-center justify-center gap-3">
@@ -883,7 +883,7 @@ function MediaSection({ data, draft, update }: SectionProps & { data: Data }) {
                     <input className={`${inputClass} h-9 font-mono`} placeholder={l.link === "cdn" ? "https://cdn.example.com" : "media://"} value={l.base} onChange={(e) => set((x) => void (x.base = e.target.value))} />
                   </label>
                 )}
-                <p className="text-muted-foreground text-xs">WuppyCMS will insert <code>{exampleLink(l, "photo.jpg")}</code></p>
+                <p className="text-muted-foreground text-xs">Gitupcms will insert <code>{exampleLink(l, "photo.jpg")}</code></p>
               </div>
             )}
             {l.source !== "url" && <div className="grid gap-4 sm:grid-cols-2">
@@ -968,7 +968,7 @@ function PublishingSection({ draft, update }: SectionProps) {
             Preview deployments
             <input className={`${inputClass} h-9 font-mono`} placeholder="Detect from GitHub, or https://{branch}.my-site.pages.dev" value={p.preview ?? ""} onChange={(e) => update((d) => void (d.settings.publishing.preview = e.target.value))} />
             <span className={hint}>
-              Each review links to its preview. Left empty, WuppyCMS uses the URL your host (Vercel, Netlify, Cloudflare Pages) reports to GitHub. A template can use <code>{"{branch}"}</code> (the branch as hosts shorten it) and <code>{"{number}"}</code> (the pull request).
+              Each review links to its preview. Left empty, Gitupcms uses the URL your host (Vercel, Netlify, Cloudflare Pages) reports to GitHub. A template can use <code>{"{branch}"}</code> (the branch as hosts shorten it) and <code>{"{number}"}</code> (the pull request).
             </span>
           </label>
         </div>

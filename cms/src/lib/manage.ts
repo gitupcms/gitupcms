@@ -120,6 +120,6 @@ export const autoAddEntry = async (site: Site, c: Collection, slug: string, data
     if (locs) menus = materialize(menus, locs);
     return [{ path, content: Buffer.from(`${JSON.stringify(menus, null, 2)}\n`).toString("base64") }];
   });
-  if (changes.length) await commitFiles(site.octokit, { owner: site.owner, repo: site.repo, branch: site.branch, author: site.author, message: `Add ${link.href} to menus (via WuppyCMS)`, changes });
+  if (changes.length) await commitFiles(site.octokit, { owner: site.owner, repo: site.repo, branch: site.branch, author: site.author, message: `Add ${link.href} to menus (via Gitupcms)`, changes });
   return changes.map((c) => c.path);
 };

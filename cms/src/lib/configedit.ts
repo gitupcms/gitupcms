@@ -196,7 +196,7 @@ export const ensureImport = (src: string, module: string, names: string[]) => {
 };
 
 /**
- * Lets git track Astro's generated JSON Schemas (.astro/collections/) so WuppyCMS reads code-built
+ * Lets git track Astro's generated JSON Schemas (.astro/collections/) so Gitupcms reads code-built
  * schemas exactly. Git can't re-include a file inside an ignored folder, so `.astro/` becomes `.astro/*`.
  * shortcut: only a root `.astro` / `.astro/` line is rewritten; `**\/.astro` style rules are left alone.
  */
@@ -258,7 +258,7 @@ export const editContentConfig = (source: string | null, upsert: CollectionSpec[
     if (entry) {
       const value = src.slice(entry.valueStart, entry.end).trim() || spec.name;
       const start = definitionOf(src, value, entry);
-      if (start < 0) throw new Error(`Collection "${spec.name}" is not a defineCollection() WuppyCMS can edit.`);
+      if (start < 0) throw new Error(`Collection "${spec.name}" is not a defineCollection() Gitupcms can edit.`);
       const callOpen = src.indexOf("(", start);
       const options = balanced(src, callOpen) ?? "";
       const optionsOpen = options.trim().startsWith("{") ? callOpen + 1 + options.indexOf("{") : -1;

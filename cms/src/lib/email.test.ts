@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { parseFrom, parseSmtpUrl } from "./email.ts";
 
 test("EMAIL_FROM with and without a name", () => {
-  assert.deepEqual(parseFrom("WuppyCMS <noreply@wuppycms.com>"), { fromName: "WuppyCMS", from: "noreply@wuppycms.com" });
+  assert.deepEqual(parseFrom("Gitupcms <noreply@gitupcms.com>"), { fromName: "Gitupcms", from: "noreply@gitupcms.com" });
   assert.deepEqual(parseFrom('"Wuppy Team" <a@b.co>'), { fromName: "Wuppy Team", from: "a@b.co" });
   assert.deepEqual(parseFrom("a@b.co"), { from: "a@b.co" });
 });

@@ -35,7 +35,7 @@ export const POST: APIRoute = (ctx) =>
     const repo = { owner: site.owner, repo: site.repo, branch: site.branch, author: site.author };
     if (body.action === "create404") {
       if (notFoundPage(site)) throw new HttpError("The site already has a 404 page.", 409);
-      await commitFiles(site.octokit, { ...repo, message: "Add a 404 page (via WuppyCMS)", changes: [{ path: "src/pages/404.astro", content: Buffer.from(NOT_FOUND_PAGE).toString("base64") }] });
+      await commitFiles(site.octokit, { ...repo, message: "Add a 404 page (via Gitupcms)", changes: [{ path: "src/pages/404.astro", content: Buffer.from(NOT_FOUND_PAGE).toString("base64") }] });
       return { path: "src/pages/404.astro" };
     }
     const { path, source } = await astroConfig(site);
@@ -50,6 +50,6 @@ export const POST: APIRoute = (ctx) =>
       throw new HttpError(e.message, 400);
     }
     const next = editRedirects(source, list);
-    await commitFiles(site.octokit, { ...repo, message: "Update redirects (via WuppyCMS)", changes: [{ path, content: Buffer.from(next).toString("base64") }] });
+    await commitFiles(site.octokit, { ...repo, message: "Update redirects (via Gitupcms)", changes: [{ path, content: Buffer.from(next).toString("base64") }] });
     return { redirects: list, sha: blobSha(next) };
   });

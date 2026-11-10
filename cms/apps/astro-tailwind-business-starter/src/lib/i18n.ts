@@ -25,7 +25,7 @@ export const localePaths = async () => (await locales()).map((locale) => ({ para
 
 export const siteText = async (locale: string) => (await getEntry('site', locale))!.data
 /**
- * The menu shown at a display location (Menus in WuppyCMS), in a language, else the default language's.
+ * The menu shown at a display location (Menus in Gitupcms), in a language, else the default language's.
  * A location without an assignment shows the menu of the same name. Links starting with "/" are relative to the language's root.
  */
 export const menu = async (locale: string, location: string) => {

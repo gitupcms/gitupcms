@@ -346,7 +346,7 @@ export function SetupBanner({ api }: { api: string }) {
       ) : (
         <>
           <p className="max-w-2xl">
-            Page settings (SEO, sharing, schema, page code) need two small components in this site's layout. WuppyCMS opens a pull request that adds them; no new packages.
+            Page settings (SEO, sharing, schema, page code) need two small components in this site's layout. Gitupcms opens a pull request that adds them; no new packages.
           </p>
           <div className="flex items-center gap-2">
             {setup.error && <span role="alert" className="text-destructive text-xs">{setup.error}</span>}

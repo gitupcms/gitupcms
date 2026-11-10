@@ -1,7 +1,7 @@
 # Startup Template
 
-A code-first startup marketing template for WuppyCMS. It uses Astro, Tailwind CSS v4, bejamas/ui
-and the WuppyCMS content wiring.
+A code-first startup marketing template for Gitupcms. It uses Astro, Tailwind CSS v4, bejamas/ui
+and the Gitupcms content wiring.
 
 The template is English-only by default. Add a locale to `i18n` in `astro.config.mjs` and a matching
 `src/content/site/<locale>.json` when a project needs translations.

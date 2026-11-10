@@ -1,5 +1,5 @@
 /**
- * Languages of the current page, for LanguageSwitcher and Hreflang (added by WuppyCMS).
+ * Languages of the current page, for LanguageSwitcher and Hreflang (added by Gitupcms).
  * Everything comes from astro.config's `i18n` (locales, defaultLocale, routing), so the
  * switcher and hreflang tags follow Configure site → Languages with no list to keep in sync.
  */

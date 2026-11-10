@@ -12,7 +12,7 @@ const NEW_CONFIG = "src/content.config.ts";
 const TYPES: FieldType[] = ["string", "text", "number", "boolean", "date", "image", "select", "reference", "object", "list"];
 const NAME = /^[A-Za-z][\w-]{0,63}$/;
 
-/** The site's two Astro config files and what WuppyCMS can edit in them. */
+/** The site's two Astro config files and what Gitupcms can edit in them. */
 const readConfig = async (site: Site) => {
   const contentPath = site.schema.configPath;
   const astroPath = ASTRO_CONFIGS.find((p) => site.sha(p)) ?? null;
@@ -263,7 +263,7 @@ export const POST: APIRoute = (ctx) =>
       owner: site.owner,
       repo: site.repo,
       branch: site.branch,
-      message: "Update site configuration (via WuppyCMS)",
+      message: "Update site configuration (via Gitupcms)",
       changes,
       author: site.author,
     });

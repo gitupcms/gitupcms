@@ -12,7 +12,7 @@ export const PLUGINS = [
   },
   {
     id: "seo",
-    name: "WuppySEO",
+    name: "Gitupcms SEO",
     description: "An AI SEO assistant: checks every page of the live site, tells you what to fix in plain words, and writes the fixes (titles, descriptions, share images, robots.txt, llms.txt). You approve each change before it is committed, and can undo it.",
   },
 ] as const;

@@ -2,7 +2,7 @@
   "name": "startup-template",
   "type": "module",
   "version": "1.0.0",
-  "description": "Startup marketing template with Tailwind 4, bejamas/ui and WuppyCMS wiring",
+  "description": "Startup marketing template with Tailwind 4, bejamas/ui and Gitupcms wiring",
   "engines": {
     "node": ">=22.12.0"
   },

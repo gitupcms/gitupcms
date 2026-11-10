@@ -110,8 +110,8 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
   return (
     <div className="flex min-h-[640px] min-w-0 flex-col overflow-hidden rounded-xl border md:flex-row">
       <aside className="bg-sidebar flex shrink-0 flex-col border-b md:w-64 md:border-r md:border-b-0">
-        <div className="flex h-14 shrink-0 items-center border-b px-4 font-semibold">WuppySEO</div>
-        <nav className="flex gap-1 overflow-x-auto p-2 md:flex-col" aria-label="WuppySEO sections">
+        <div className="flex h-14 shrink-0 items-center border-b px-4 font-semibold">Gitupcms SEO</div>
+        <nav className="flex gap-1 overflow-x-auto p-2 md:flex-col" aria-label="Gitupcms SEO sections">
           {SECTIONS.filter((x) => x.id !== "settings" || canAdmin).map((x) => (
             <button key={x.id} type="button" onClick={() => (setTab(x.id), setAgentId(null))} aria-current={tab === x.id && !agent ? "step" : undefined} className="hover:bg-sidebar-accent aria-[current=step]:bg-sidebar-accent flex shrink-0 items-center gap-3 rounded-lg px-2 py-2 text-left">
               <span className={`bg-background flex size-8 shrink-0 items-center justify-center rounded-lg border ${x.color}`}>
@@ -153,7 +153,7 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
             {!run && tab !== "settings" && tab !== "log" ? (
               <div className="flex flex-col items-center gap-3 rounded-lg border p-10 text-center">
                 <Gauge className="text-muted-foreground size-8" />
-                <p className="text-sm">WuppySEO reads every page of the site and tells you what to fix. The AI then writes the fixes for you to approve.</p>
+                <p className="text-sm">Gitupcms SEO reads every page of the site and tells you what to fix. The AI then writes the fixes for you to approve.</p>
                 <button type="button" className={button("primary")} disabled={!!busy} onClick={() => act("run", async () => `Checked ${(await post(api, { action: "run" })).facts.length} pages.`)}>
                   {busy === "run" ? <Loader2 className="animate-spin" /> : <Play />} Check the site
                 </button>
@@ -492,7 +492,7 @@ function Robots({ s, busy, onSave, onBots }: { s: State; busy: string | null; on
       <section className={`${card} flex items-start justify-between gap-4 px-4 py-3 text-sm font-medium`}>
         <span className="flex flex-col gap-1">
           Sitemap
-          <span className={hint}>{s.files.sitemap ? "astro.config makes a sitemap on each build." : "None yet: search engines find new pages slower. WuppySEO can add one (no new package)."}</span>
+          <span className={hint}>{s.files.sitemap ? "astro.config makes a sitemap on each build." : "None yet: search engines find new pages slower. Gitupcms SEO can add one (no new package)."}</span>
         </span>
         {!s.files.sitemap && (
           <button type="button" className={button("outline", "sm")} disabled={!!busy} onClick={() => onSave("sitemap", "on")}>

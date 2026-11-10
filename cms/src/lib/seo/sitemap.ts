@@ -1,5 +1,5 @@
 /**
- * A sitemap without a new dependency: a small Astro integration WuppySEO adds to the site. After `astro build`
+ * A sitemap without a new dependency: a small Astro integration Gitupcms SEO adds to the site. After `astro build`
  * it lists every built page (less the ones set to noindex or draft in page settings) in sitemap-index.xml and
  * sitemap-0.xml, the files @astrojs/sitemap makes. A package.json edit would break the site's lockfile install.
  */
@@ -8,7 +8,7 @@ import { addIntegration } from "../configedit.ts";
 export const SITEMAP_FILE = "src/components/wuppy/sitemap.mjs";
 const IMPORT = `import wuppySitemap from "./${SITEMAP_FILE}";`;
 
-export const SITEMAP_SOURCE = `// Sitemap of every built page, added by WuppySEO (WuppyCMS). Pages set to noindex or draft in
+export const SITEMAP_SOURCE = `// Sitemap of every built page, added by Gitupcms SEO (Gitupcms). Pages set to noindex or draft in
 // src/content/page-settings.json are left out. Needs \`site\` in astro.config.
 import { readFileSync, writeFileSync } from "node:fs";
 

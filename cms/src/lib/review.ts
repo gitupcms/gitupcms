@@ -45,7 +45,7 @@ export const ensureBranch = async (site: Site, branch: string) => {
 
 export const ensurePull = async (site: Site, branch: string, title: string) =>
   (await openPull(site, branch)) ??
-  (await site.octokit.pulls.create({ ...repoOf(site), head: branch, base: site.branch, title: `${title} (via WuppyCMS)`, body: "Waiting for review in WuppyCMS." })).data;
+  (await site.octokit.pulls.create({ ...repoOf(site), head: branch, base: site.branch, title: `${title} (via Gitupcms)`, body: "Waiting for review in Gitupcms." })).data;
 
 /** A file on a branch, or null. */
 export const readOnBranch = async (site: Site, branch: string, path: string) => {
@@ -77,7 +77,7 @@ const stateOf = (site: Site, pr: Pull) => {
   return {
     branch: pr.head.ref,
     number: pr.number,
-    title: pr.title.replace(/ \(via WuppyCMS\)$/, ""),
+    title: pr.title.replace(/ \(via (?:Gitupcms|WuppyCMS)\)$/, ""),
     url: pr.html_url,
     head: pr.head.sha,
     updated: pr.updated_at,
@@ -125,7 +125,7 @@ export const reviewState = async (site: Site, branch: string) => {
   return state;
 };
 
-/** Every open WuppyCMS review into the site branch. shortcut: first 100 pull requests, page when sites have more. */
+/** Every open Gitupcms review into the site branch. shortcut: first 100 pull requests, page when sites have more. */
 export const listReviews = async (site: Site) => {
   const { data } = await site.octokit.pulls.list({ ...repoOf(site), state: "open", base: site.branch, per_page: 100 });
   return data.filter((pr) => pr.head.ref.startsWith("wuppycms/") && pr.head.repo?.full_name.toLowerCase() === `${site.owner}/${site.repo}`.toLowerCase()).map((pr) => stateOf(site, pr));
@@ -159,6 +159,6 @@ export const commitForReview = async (site: Site, kind: string, message: string,
   const branch = `wuppycms/${kind}/${Date.now().toString(36)}`;
   await ensureBranch(site, branch);
   await commit(branch);
-  const pr = await ensurePull(site, branch, message.replace(/ \(via WuppyCMS\)$/, ""));
+  const pr = await ensurePull(site, branch, message.replace(/ \(via (?:Gitupcms|WuppyCMS)\)$/, ""));
   return { number: pr.number, url: pr.html_url, branch };
 };

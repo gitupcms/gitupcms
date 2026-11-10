@@ -2,7 +2,7 @@ import { defineMiddleware } from "astro:middleware";
 import { auth, refreshGithubTokens } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { HttpError } from "@/lib/github";
-// WuppySEO's scheduled site checks run in the server process.
+// Gitupcms SEO's scheduled site checks run in the server process.
 import "@/lib/seo/schedule";
 import { livePreviewEnabled, startPreviewProxy } from "@/lib/previewproxy";
 

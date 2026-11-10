@@ -9,7 +9,7 @@ const MAX_LINKS = 150;
 
 const get = async (url: string, method = "GET") => {
   try {
-    const res = await fetch(url, { method, redirect: "follow", signal: AbortSignal.timeout(15_000), headers: { "User-Agent": "WuppySEO site check" } });
+    const res = await fetch(url, { method, redirect: "follow", signal: AbortSignal.timeout(15_000), headers: { "User-Agent": "Gitupcms SEO site check" } });
     return { status: res.status, text: method === "GET" && res.ok ? await res.text() : "", type: res.headers.get("content-type") ?? "" };
   } catch {
     return { status: 0, text: "", type: "" };

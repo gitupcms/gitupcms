@@ -104,7 +104,7 @@ const saveText = async (site: Site, body: any) => {
   translated?.files.forEach((content, path) => files.set(path, content));
 
   if (files.size) {
-    const message = `Edit text on ${str(body.page, 200) || "/"} (via WuppyCMS)`;
+    const message = `Edit text on ${str(body.page, 200) || "/"} (via Gitupcms)`;
     const committed = await commitWithUndo(site, message, [...files].map(([path, content]) => ({ path, content: Buffer.from(content, "utf8").toString("base64") })));
     return { saved: [...files.keys()], failed, translateErrors: translated?.errors ?? [], ...committed };
   }
@@ -286,7 +286,7 @@ const apply = async (site: Site, body: any) => {
     // commitFiles takes base64.
     return { path, content: Buffer.from(String(f.content), "utf8").toString("base64") };
   });
-  const message = `${str(body.message, 200).replace(/\s+/g, " ").trim() || "Visual edit"} (via WuppyCMS)`;
+  const message = `${str(body.message, 200).replace(/\s+/g, " ").trim() || "Visual edit"} (via Gitupcms)`;
   return { paths: changes.map((c) => c.path), ...(await commitWithUndo(site, message, changes)) };
 };
 
@@ -303,7 +303,7 @@ const undo = async (site: Site, body: any) => {
     if ((site.sha(path) ?? null) !== after) throw new HttpError(`${path} changed again since this edit, so it was not undone.`, 409);
     return before ? { path, sha: before } : { path, delete: true as const };
   });
-  return commitWithUndo(site, `Undo: ${str(body.message, 200).replace(/\s+/g, " ").trim() || "visual edit"} (via WuppyCMS)`, changes);
+  return commitWithUndo(site, `Undo: ${str(body.message, 200).replace(/\s+/g, " ").trim() || "visual edit"} (via Gitupcms)`, changes);
 };
 
 /** The components that can go in a page body: src/components .astro files, less the layouts' own (header, footer …). */
@@ -367,7 +367,7 @@ const insert = async (site: Site, body: any) => {
     throw new HttpError(e.message, 400);
   }
   const name = component.split("/").pop()!.replace(/\.astro$/, "");
-  const committed = await commitWithUndo(site, `Add ${name} to ${file.replace(/^src\/pages\//, "")} (via WuppyCMS)`, [
+  const committed = await commitWithUndo(site, `Add ${name} to ${file.replace(/^src\/pages\//, "")} (via Gitupcms)`, [
     { path: file, content: Buffer.from(next, "utf8").toString("base64") },
     ...(added ? [{ path: COMPONENT_PATH, content: Buffer.from(added, "utf8").toString("base64") }] : []),
   ]);
@@ -385,7 +385,7 @@ const move = async (site: Site, body: any) => {
     throw new HttpError(e.message, 400);
   }
   if (next === src) throw new HttpError("The block is already there.", 400);
-  const committed = await commitWithUndo(site, `Reorder ${file.replace(/^src\/pages\//, "")} (via WuppyCMS)`, [{ path: file, content: Buffer.from(next, "utf8").toString("base64") }]);
+  const committed = await commitWithUndo(site, `Reorder ${file.replace(/^src\/pages\//, "")} (via Gitupcms)`, [{ path: file, content: Buffer.from(next, "utf8").toString("base64") }]);
   return { paths: [file], ...committed };
 };
 
@@ -409,7 +409,7 @@ const setProp = async (site: Site, body: any) => {
   const upgrade = key && /Comments by \w+ \(self-hosted at/.test(old) && !/@layer base/.test(old) ? componentSource(key, comments) : null;
   if (next === src && !upgrade) throw new HttpError("Nothing to change.", 400);
   // An older comments component (no @layer base: a Tailwind class can't override its width) is updated in the same commit.
-  const committed = await commitWithUndo(site, `Set ${name} in ${file.replace(/^src\/pages\//, "")} (via WuppyCMS)`, [
+  const committed = await commitWithUndo(site, `Set ${name} in ${file.replace(/^src\/pages\//, "")} (via Gitupcms)`, [
     { path: file, content: Buffer.from(next, "utf8").toString("base64") },
     ...(upgrade ? [{ path: comments, content: Buffer.from(upgrade, "utf8").toString("base64") }] : []),
   ]);
@@ -462,7 +462,7 @@ const replaceImage = async (site: Site, body: any) => {
   if (!files.length || files.some((f: string) => !found.some((x) => x.file === f))) throw new HttpError(`${name} is no longer named there. Try again.`, 409);
   const newName = next.split("/").pop()!;
   for (const file of files) changes.push({ path: file, content: Buffer.from(swapImageRef(contents.get(file)!, name, newName), "utf8").toString("base64") });
-  const committed = await commitWithUndo(site, `Replace ${name} with ${newName} (via WuppyCMS)`, changes);
+  const committed = await commitWithUndo(site, `Replace ${name} with ${newName} (via Gitupcms)`, changes);
   return { image: next, files, ...committed };
 };
 

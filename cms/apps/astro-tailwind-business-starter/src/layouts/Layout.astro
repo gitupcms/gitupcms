@@ -28,7 +28,7 @@ const rawDescription = Astro.props.description ?? t.hero.text
 const title = rawTitle.length > 60 ? `${rawTitle.slice(0, 57).trimEnd()}...` : rawTitle
 const description = rawDescription.length > 155 ? `${rawDescription.slice(0, 152).trimEnd()}...` : rawDescription
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
-// "Exclude this page from site search" in WuppyCMS.
+// "Exclude this page from site search" in Gitupcms.
 const searchExcluded = (await pageSettings(Astro.routePattern)).search?.exclude
 ---
 

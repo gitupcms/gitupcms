@@ -1,5 +1,5 @@
 /**
- * WuppySEO agents: the check's findings split into jobs (SEO fixes, GEO, images …), shown as folders. A folder opens
+ * Gitupcms SEO agents: the check's findings split into jobs (SEO fixes, GEO, images …), shown as folders. A folder opens
  * on hover; drag to reorder, or onto Archived to pause it (its issues leave Overview). Click one for its issues.
  */
 import { useEffect, useId, useState, type DragEvent, type ReactNode } from "react";
