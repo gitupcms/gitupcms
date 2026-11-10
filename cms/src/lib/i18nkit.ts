@@ -6,7 +6,7 @@
  * - Copies `kit/i18n/*` to `src/components/i18n/` (a copy the site already has is kept).
  * - Layouts (files with `</head>`): adds `<Hreflang />` unless the site already writes hreflang,
  *   and makes `<html lang="xx">` follow `Astro.currentLocale`.
- * - `{/* wuppycms:language-switcher *\/}placeholder{/* /wuppycms:language-switcher *\/}` in a component
+ * - `{/* gitupcms:language-switcher *\/}placeholder{/* /gitupcms:language-switcher *\/}` in a component
  *   becomes `<LanguageSwitcher />` with the placeholder's classes (templates mark where it goes).
  *   Other sites place `<LanguageSwitcher />` themselves.
  */
@@ -16,7 +16,7 @@ import { dirname, join, posix } from "node:path";
 
 export const KIT_DIR = "src/components/i18n";
 const SOURCE = join(process.cwd(), "kit", "i18n");
-const MARKER = /\{\/\*\s*wuppycms:language-switcher\s*\*\/\}(?:([\s\S]*?)\{\/\*\s*\/wuppycms:language-switcher\s*\*\/\})?/;
+const MARKER = /\{\/\*\s*gitupcms:language-switcher\s*\*\/\}(?:([\s\S]*?)\{\/\*\s*\/gitupcms:language-switcher\s*\*\/\})?/;
 
 export const kitFiles = () => new Map(readdirSync(SOURCE).map((f) => [`${KIT_DIR}/${f}`, readFileSync(join(SOURCE, f), "utf8")]));
 

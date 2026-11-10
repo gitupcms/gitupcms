@@ -1,18 +1,18 @@
 # cp .env.example .env, fill it in, then: docker compose up -d  ->  http://localhost:4321
 services:
-  wuppycms:
+  gitupcms:
     build: .
     restart: unless-stopped
     env_file: .env
     environment:
       # Inside the container; the .env values for these are for running without Docker.
-      DB_PATH: /data/wuppycms.db
+      DB_PATH: /data/gitupcms.db
       PREVIEW_DIR: /data/previews
       HOST: 0.0.0.0
     ports:
       - "127.0.0.1:4321:4321"
     volumes:
-      - wuppycms-data:/data
+      - gitupcms-data:/data
 
 volumes:
-  wuppycms-data:
+  gitupcms-data:

@@ -73,7 +73,7 @@ const options = {
       // Only members, or people who opened a valid invite link (cookie set by /invite/[token]),
       // get a code, so the email form is not an open sign-up.
       sendVerificationOTP: async ({ email, otp, type }, ctx) => {
-        const invite = ctx?.request?.headers.get("cookie")?.match(/(?:^|;\s*)wuppy_invite=([\w-]+)/)?.[1] ?? null;
+        const invite = ctx?.request?.headers.get("cookie")?.match(/(?:^|;\s*)gitupcms_invite=([\w-]+)/)?.[1] ?? null;
         if (type !== "sign-in" || !canReceiveCode(email, invite)) return;
         await sendEmail({
           to: email,

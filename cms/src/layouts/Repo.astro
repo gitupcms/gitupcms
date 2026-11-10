@@ -67,7 +67,7 @@ const groups = [
     items: [
       ...(site.isAstro && site.canEdit ? [{ href: `${base}/menus`, label: "Menus", icon: Menu }] : []),
       ...(site.canAdmin && ASTRO_CONFIGS.some((p) => site.sha(p)) ? [{ href: `${base}/redirects`, label: "Redirects", icon: ArrowRightLeft }] : []),
-      // Wuppy's plugins, folded under one item: their pages once switched on, and the plugins page for admins.
+      // Gitupcms's plugins, folded under one item: their pages once switched on, and the plugins page for admins.
       ...(pluginItems.length ? [{ href: `${base}/plugins`, label: "Plugins", icon: Blocks, children: pluginItems }] : []),
     ],
   },

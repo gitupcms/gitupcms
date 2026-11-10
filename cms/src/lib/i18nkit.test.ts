@@ -5,7 +5,7 @@ import { applyI18nKit, checkLocale, hasLocaleSiblings, localeSiblings, supportsK
 
 test("applyI18nKit adds hreflang, dynamic lang and the switcher", () => {
   const layout = `---\nconst { title } = Astro.props;\n---\n<html lang="tr">\n  <head>\n    <title>{title}</title>\n  </head>\n</html>\n`;
-  const header = `<header>{/* wuppycms:language-switcher */}<span class="text-xs uppercase">TR</span>{/* /wuppycms:language-switcher */}</header>\n`;
+  const header = `<header>{/* gitupcms:language-switcher */}<span class="text-xs uppercase">TR</span>{/* /gitupcms:language-switcher */}</header>\n`;
   const own = `<html lang="en"><head><link rel="alternate" hreflang="de" href="/de/" /></head></html>`;
   const r = applyI18nKit(new Map([["src/layouts/Base.astro", layout], ["src/components/Header.astro", header], ["src/layouts/Own.astro", own]]));
   const base = r.changes.get("src/layouts/Base.astro")!;

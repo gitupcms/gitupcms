@@ -4,7 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.DB_PATH = join(mkdtempSync(join(tmpdir(), "wuppy-")), "test.db");
+process.env.DB_PATH = join(mkdtempSync(join(tmpdir(), "gitupcms-")), "test.db");
 const { db } = await import("./db.ts");
 const media = await import("./media.ts");
 

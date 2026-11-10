@@ -4,7 +4,7 @@
  * Being another origin, the site's code can't read the CMS or call its API as the user (the middleware also refuses
  * API calls from other origins). The editor reads the page through a small bridge script (snapshots for editing).
  *
- * Access: the editor's frame opens /__wuppy/enter with a short-lived signed token, which sets a cookie for that
+ * Access: the editor's frame opens /__gitupcms/enter with a short-lived signed token, which sets a cookie for that
  * subdomain only.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -14,7 +14,7 @@ import { connect } from "node:net";
 
 const ENTER_TTL = 5 * 60;
 const COOKIE_TTL = 12 * 60 * 60;
-const COOKIE = "wuppy_preview";
+const COOKIE = "gitupcms_preview";
 
 const env = (name: string): string | undefined => process.env[name] || (import.meta as any).env?.[name] || undefined;
 
@@ -43,7 +43,7 @@ export const verify = (token: string | undefined, id: string) => {
 export const previewId = (key: string) => sign(`id:${key}`).replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 20);
 
 /** Where each subdomain goes (set every time the editor opens the page, so it follows astro dev restarts). */
-const targets = ((globalThis as any).__wuppyPreviewTargets ??= new Map<string, string>()) as Map<string, string>;
+const targets = ((globalThis as any).__gitupcmsPreviewTargets ??= new Map<string, string>()) as Map<string, string>;
 
 /** The URL that opens `path` of the site's preview (`base`) in the editor's frame. */
 export const enterUrl = (key: string, base: string, path: string) => {
@@ -51,7 +51,7 @@ export const enterUrl = (key: string, base: string, path: string) => {
   const id = previewId(key);
   targets.set(id, new URL(base).origin);
   const t = signed(`${id}.${Math.floor(Date.now() / 1000) + ENTER_TTL}`);
-  return `${h.scheme}://${id}.${h.suffix}/__wuppy/enter?t=${encodeURIComponent(t)}&to=${encodeURIComponent(path)}`;
+  return `${h.scheme}://${id}.${h.suffix}/__gitupcms/enter?t=${encodeURIComponent(t)}&to=${encodeURIComponent(path)}`;
 };
 
 /** The CMS's origin: the only page the bridge talks to. */
@@ -62,7 +62,7 @@ const cmsOrigin = () => new URL(env("BETTER_AUTH_URL") || "http://localhost:4321
 const BRIDGE = `(() => {
   const me = document.currentScript, cms = me && me.dataset.parent;
   if (!cms || window.parent === window) return;
-  const send = (m) => parent.postMessage(Object.assign({ wuppy: true }, m), cms);
+  const send = (m) => parent.postMessage(Object.assign({ gitupcms: true }, m), cms);
   const page = () => send({ type: "page", path: location.pathname + location.search, title: document.title });
   addEventListener("DOMContentLoaded", page);
   for (const k of ["pushState", "replaceState"]) {
@@ -78,11 +78,11 @@ const BRIDGE = `(() => {
     if (url.origin !== location.origin && /^https?:$/.test(url.protocol)) { e.preventDefault(); open(url.href, "_blank", "noopener"); }
   }, true);
   addEventListener("message", (e) => {
-    if (e.origin !== cms || e.source !== parent || !e.data || e.data.wuppy !== "snapshot") return;
+    if (e.origin !== cms || e.source !== parent || !e.data || e.data.gitupcms !== "snapshot") return;
     const scrolled = [...document.querySelectorAll("*")].filter((el) => el.scrollLeft || el.scrollTop);
-    scrolled.forEach((el) => el.setAttribute("data-wuppy-scroll", el.scrollLeft + "," + el.scrollTop));
+    scrolled.forEach((el) => el.setAttribute("data-gitupcms-scroll", el.scrollLeft + "," + el.scrollTop));
     const html = "<!doctype html>" + document.documentElement.outerHTML;
-    scrolled.forEach((el) => el.removeAttribute("data-wuppy-scroll"));
+    scrolled.forEach((el) => el.removeAttribute("data-gitupcms-scroll"));
     send({ type: "snapshot", id: e.data.id, html, url: location.href, path: location.pathname + location.search, scrollY });
   });
 })();`;
@@ -124,7 +124,7 @@ const proxy = (req: IncomingMessage, res: ServerResponse, target: string) => {
     const chunks: Buffer[] = [];
     up.on("data", (c) => chunks.push(c));
     up.on("end", () => {
-      const tag = `<script src="/__wuppy/bridge.js" data-parent="${cmsOrigin()}"></script>`;
+      const tag = `<script src="/__gitupcms/bridge.js" data-parent="${cmsOrigin()}"></script>`;
       let html = Buffer.concat(chunks).toString("utf8");
       html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + tag) : tag + html;
       out["cache-control"] = "no-store";
@@ -140,11 +140,11 @@ const handle = (req: IncomingMessage, res: ServerResponse) => {
   const preview = resolve(req);
   if (!preview) return message(res, 404, "Unknown preview.");
   const url = new URL(req.url ?? "/", "http://x");
-  if (url.pathname === "/__wuppy/bridge.js") {
+  if (url.pathname === "/__gitupcms/bridge.js") {
     res.writeHead(200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-cache" });
     return void res.end(BRIDGE);
   }
-  if (url.pathname === "/__wuppy/enter") {
+  if (url.pathname === "/__gitupcms/enter") {
     if (!verify(url.searchParams.get("t") ?? undefined, preview.id)) return message(res, 403, "This preview link expired. Reload the preview in Gitupcms.");
     const to = (url.searchParams.get("to") || "/").replace(/^\/*/, "/");
     const secure = host()!.scheme === "https" ? "; Secure" : "";
@@ -164,7 +164,7 @@ const handle = (req: IncomingMessage, res: ServerResponse) => {
 
 /** Starts the proxy once per process, on PREVIEW_PROXY_PORT (default 4322), for the reverse proxy in front. */
 export const startPreviewProxy = () => {
-  if (!livePreviewEnabled() || (globalThis as any).__wuppyPreviewProxy) return;
+  if (!livePreviewEnabled() || (globalThis as any).__gitupcmsPreviewProxy) return;
   const server = createServer(handle);
   // Vite's hot reload: a WebSocket to astro dev.
   server.on("upgrade", (req, socket, head) => {
@@ -187,5 +187,5 @@ export const startPreviewProxy = () => {
   });
   server.on("error", (e) => console.error("Preview proxy:", e.message));
   server.listen(Number(env("PREVIEW_PROXY_PORT") || 4322), env("PREVIEW_PROXY_BIND") || "127.0.0.1");
-  (globalThis as any).__wuppyPreviewProxy = server;
+  (globalThis as any).__gitupcmsPreviewProxy = server;
 };

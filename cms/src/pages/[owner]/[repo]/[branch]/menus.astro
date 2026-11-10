@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FileText, Link2, Newspaper, Plus } from "@lucide/astro";
 import { readBlobs } from "@/lib/github";
-import { locationsFile, MENU_SETTINGS, menuFiles, menuSources, readJson } from "@/lib/manage";
+import { locationsFile, menuFiles, menuSources, readJson, readMenuSettings } from "@/lib/manage";
 import { toLocations } from "@/lib/menulocations";
 import { loadSitePage } from "@/lib/site";
 import { routes } from "@/lib/visual";
@@ -41,7 +41,7 @@ const files = paths.flatMap((path) => {
 });
 const themeKeys = site.schema.collections.find((c) => c.name === "menus")?.fields.map((f) => f.name);
 const loc = locationsFile(site);
-const [saved, settings] = await Promise.all([loc ? readJson(site, loc.path) : { sha: null, value: null }, readJson(site, MENU_SETTINGS)]);
+const [saved, settings] = await Promise.all([loc ? readJson(site, loc.path) : { sha: null, value: null }, readMenuSettings(site)]);
 // No locations file yet: a theme that reads fixed keys (header, footer…) shows the menu of the same name there,
 // i.e. the keys its schema names (z.object({ header, footer })), else every key in the files.
 const locations = {
@@ -165,7 +165,7 @@ const links = [...new Set([...files.flatMap((f) => Object.values(f.menus).flat()
 
 <script>
   // The panel hands links to MenusEditor (a React island) through window events.
-  const add = (links: { label: string; href: string }[]) => links.length && window.dispatchEvent(new CustomEvent("wuppy:menu-add", { detail: links }));
+  const add = (links: { label: string; href: string }[]) => links.length && window.dispatchEvent(new CustomEvent("gitupcms:menu-add", { detail: links }));
   document.addEventListener("click", (e) => {
     const button = (e.target as Element).closest("[data-menu-add]");
     if (!button) return;
@@ -190,7 +190,7 @@ const links = [...new Set([...files.flatMap((f) => Object.values(f.menus).flat()
       for (const i of items) i.hidden = has && i.dataset.locale !== locale;
     }
   };
-  window.addEventListener("wuppy:menu-locale", filter);
+  window.addEventListener("gitupcms:menu-locale", filter);
 
   // "Create a menu" dialog: MenusEditor opens it with the current locations and keys, and gets the result back.
   const dialog = document.getElementById("menu-create-dialog")!;
@@ -199,7 +199,7 @@ const links = [...new Set([...files.flatMap((f) => Object.values(f.menus).flat()
   const slug = (s: string) => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/^(?=[^a-z])/, "menu-").slice(0, 41);
   let keys: string[] = [];
   let keyEdited = false;
-  window.addEventListener("wuppy:menu-create-open", (e) => {
+  window.addEventListener("gitupcms:menu-create-open", (e) => {
     const detail = (e as CustomEvent<{ locations: { value: string; label: string }[]; keys: string[] }>).detail;
     keys = detail.keys;
     keyEdited = false;
@@ -220,7 +220,7 @@ const links = [...new Set([...files.flatMap((f) => Object.values(f.menus).flat()
       error.textContent = `A menu "${data.key}" already exists.`;
       return error.classList.remove("hidden");
     }
-    window.dispatchEvent(new CustomEvent("wuppy:menu-create", { detail: data }));
+    window.dispatchEvent(new CustomEvent("gitupcms:menu-create", { detail: data }));
     dialog.dispatchEvent(new CustomEvent("dialog:set", { detail: { open: false } }));
   });
   filter();

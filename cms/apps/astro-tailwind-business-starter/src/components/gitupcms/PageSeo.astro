@@ -1,7 +1,7 @@
 ---
 // SEO, Open Graph, schema and head code of a page, from the layout's defaults and the page's Gitupcms settings.
-// Without props it writes only what was set in Gitupcms, so it can sit next to a layout's own tags: the wuppy-seo
-// integration (seo.mjs) then drops the layout's tags of each kind written here, between the wuppy-seo markers.
+// Without props it writes only what was set in Gitupcms, so it can sit next to a layout's own tags: the gitupcms-seo
+// integration (seo.mjs) then drops the layout's tags of each kind written here, between the gitupcms-seo markers.
 import { isHidden, pageImage, pageSettings } from './page-settings'
 
 interface Props {
@@ -40,7 +40,7 @@ const search = [
 ].filter(Boolean) as Record<string, string>[]
 ---
 
-<meta name="wuppy-seo" content="start" />
+<meta name="gitupcms-seo" content="start" />
 {title && <title>{title}</title>}
 {description && <meta name="description" content={description} />}
 {isHidden(p) && <meta name="robots" content="noindex" />}
@@ -63,4 +63,4 @@ const search = [
 {p.author && <meta name="author" content={p.author} />}
 {search.map((m) => <meta {...m} />)}
 {p.head && <Fragment set:html={p.head} />}
-<meta name="wuppy-seo" content="end" />
+<meta name="gitupcms-seo" content="end" />

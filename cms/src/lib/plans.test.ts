@@ -4,7 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.DB_PATH = join(mkdtempSync(join(tmpdir(), "wuppy-")), "test.db");
+process.env.DB_PATH = join(mkdtempSync(join(tmpdir(), "gitupcms-")), "test.db");
 const { db } = await import("./db.ts");
 // A GitHub user from before plans existed.
 db.exec("CREATE TABLE account (userId TEXT, providerId TEXT)");

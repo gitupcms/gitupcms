@@ -10,7 +10,7 @@ import { loadSite, requireEditor } from "@/lib/site";
 
 type Deploy = { step: string; progress: number; running: boolean; url?: string; error?: string };
 // shortcut: deploy state lives in memory, so a CMS restart forgets the last result (and stops a running build).
-const deploys: Map<string, Deploy> = ((globalThis as any).__wuppyDeploys ??= new Map());
+const deploys: Map<string, Deploy> = ((globalThis as any).__gitupcmsDeploys ??= new Map());
 
 /** The user's Cloudflare access token (refreshed when it expired), or null when Cloudflare is not connected. */
 const cloudflareToken = async (userId: string) => {

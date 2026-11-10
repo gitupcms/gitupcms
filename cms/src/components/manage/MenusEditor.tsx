@@ -96,12 +96,12 @@ export default function MenusEditor({ api, files: initial, links, locations: ini
   // The "Add menu items" panel (Astro) sends links and filters its entries by this file's language.
   useEffect(() => {
     const add = (e: Event) => setRows((r) => [...r, ...(e as CustomEvent<Item[]>).detail.map((item) => ({ item, depth: 0 as const, id: ids++ }))]);
-    window.addEventListener("wuppy:menu-add", add);
-    return () => window.removeEventListener("wuppy:menu-add", add);
+    window.addEventListener("gitupcms:menu-add", add);
+    return () => window.removeEventListener("gitupcms:menu-add", add);
   }, []);
   useEffect(() => {
     document.body.dataset.menuLocale = stemOf(file.path);
-    window.dispatchEvent(new Event("wuppy:menu-locale"));
+    window.dispatchEvent(new Event("gitupcms:menu-locale"));
   }, [file.path]);
 
   const open = (menus: Record<string, Item[]>, key: string) => {
@@ -116,7 +116,7 @@ export default function MenusEditor({ api, files: initial, links, locations: ini
     setMessage(null);
   };
   // Mirrors are menu file keys too, so the dialog refuses them as well.
-  const openCreate = () => window.dispatchEvent(new CustomEvent("wuppy:menu-create-open", { detail: { locations: Object.keys(locs).map((l) => ({ value: l, label: titled(l) })), keys: [...menuKeys, ...Object.keys(locs)] } }));
+  const openCreate = () => window.dispatchEvent(new CustomEvent("gitupcms:menu-create-open", { detail: { locations: Object.keys(locs).map((l) => ({ value: l, label: titled(l) })), keys: [...menuKeys, ...Object.keys(locs)] } }));
   /** From the "Create a menu" dialog (menus.astro). shortcut: the name only makes the key; upgrade when menus get titles. */
   const createMenu = ({ key, location, language }: { key: string; location: string; language: string }) => {
     if (!KEY.test(key)) return setMessage({ error: true, text: `"${key}" is not a valid key.` });
@@ -133,8 +133,8 @@ export default function MenusEditor({ api, files: initial, links, locations: ini
   createRef.current = createMenu;
   useEffect(() => {
     const create = (e: Event) => createRef.current((e as CustomEvent).detail);
-    window.addEventListener("wuppy:menu-create", create);
-    return () => window.removeEventListener("wuppy:menu-create", create);
+    window.addEventListener("gitupcms:menu-create", create);
+    return () => window.removeEventListener("gitupcms:menu-create", create);
   }, []);
   const deleteMenu = () => {
     if (!confirm(`Delete the "${menu}" menu from ${file.path}? Locations that show it fall back to the default language's menu, or show nothing.`)) return;

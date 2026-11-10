@@ -4,9 +4,9 @@ import { devPreview, devPreviewEnabled } from "@/lib/devserver";
 import { enterUrl, livePreviewEnabled } from "@/lib/previewproxy";
 import { previewUrl } from "@/lib/visual";
 
-// wuppy-wait: the editor reloads the frame (as visual/preview does).
+// gitupcms-wait: the editor reloads the frame (as visual/preview does).
 const page = (message: string, status: number, refresh = false) =>
-  new Response(`<!doctype html><meta charset="utf-8">${refresh ? '<meta name="wuppy-wait">' : ""}<body style="font:14px system-ui;color:#888;display:grid;place-items:center;height:90vh;margin:0;white-space:pre-wrap;text-align:center">${message.replace(/</g, "&lt;")}</body>`, {
+  new Response(`<!doctype html><meta charset="utf-8">${refresh ? '<meta name="gitupcms-wait">' : ""}<body style="font:14px system-ui;color:#888;display:grid;place-items:center;height:90vh;margin:0;white-space:pre-wrap;text-align:center">${message.replace(/</g, "&lt;")}</body>`, {
     status,
     headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
   });

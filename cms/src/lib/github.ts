@@ -16,7 +16,7 @@ const etags = new Map<string, { etag: string; response: any }>();
 export const createOctokit = (token: string) => {
   const octokit = new Octokit({
     auth: token,
-    userAgent: "wuppycms",
+    userAgent: "gitupcms",
     // Octokit logs every non-2xx as an error; a 304 is the ETag cache working.
     log: { debug: () => {}, info: () => {}, warn: console.warn, error: (message: string, ...rest: unknown[]) => / - 304 with id /.test(message) || console.error(message, ...rest) },
   });

@@ -65,7 +65,7 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
   const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
   const [reply, setReply] = useState<string | null>(null);
   const [agentId, setAgentId] = useState<string | null>(null);
-  const agents = useAgents(`wuppyseo:agents:${api}`);
+  const agents = useAgents(`gitupcmsseo:agents:${api}`);
 
   const load = () => post(api, { action: "state" }).then(setS, (e) => setMessage({ error: true, text: e.message }));
   useEffect(() => void load(), []);

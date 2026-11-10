@@ -4,7 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.DB_PATH = join(mkdtempSync(join(tmpdir(), "wuppy-")), "test.db");
+process.env.DB_PATH = join(mkdtempSync(join(tmpdir(), "gitupcms-")), "test.db");
 process.env.BETTER_AUTH_SECRET = "test-secret";
 const { parseSiteConfig } = await import("./siteconfig.ts");
 const { checkReviewBranch } = await import("./review.ts");
@@ -21,6 +21,6 @@ test("external URL libraries and preview templates", () => {
 });
 
 test("review branches from the client must be ours", () => {
-  assert.equal(checkReviewBranch("wuppycms/visual/abc"), "wuppycms/visual/abc");
-  for (const bad of ["main", "wuppycms/../main", "wuppycms/a b", 1]) assert.throws(() => checkReviewBranch(bad), /Invalid review branch/);
+  assert.equal(checkReviewBranch("gitupcms/visual/abc"), "gitupcms/visual/abc");
+  for (const bad of ["main", "gitupcms/../main", "gitupcms/a b", 1]) assert.throws(() => checkReviewBranch(bad), /Invalid review branch/);
 });

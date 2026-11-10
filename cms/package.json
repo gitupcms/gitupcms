@@ -1,5 +1,5 @@
 {
-  "name": "wuppycms",
+  "name": "gitupcms",
   "description": "Zero-config, git-based CMS for Astro sites. Pages CMS alternative on Astro + SQLite.",
   "license": "MIT",
   "version": "0.1.0",

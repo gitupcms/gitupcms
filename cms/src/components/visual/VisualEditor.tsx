@@ -113,9 +113,9 @@ const MAX_PICKS = 10;
 /** Replace image, shown on the image under the pointer (inline: the site's CSS doesn't reach it). */
 const TOOL =
   "position:fixed;z-index:2147483647;transform:translateX(-100%);display:none;align-items:center;white-space:nowrap;padding:6px 10px;border-radius:8px;border:1px solid rgba(0,0,0,.12);background:#fff;color:#111;font:500 13px/1 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer";
-const STYLE = `[data-wuppy-hover]{outline:2px dashed #8b5cf6!important;outline-offset:2px!important}
-[data-wuppy-picked]{outline:2px solid #8b5cf6!important;outline-offset:2px!important}
-[data-wuppy-edited]{background:color-mix(in oklab,#22c55e 14%,transparent)!important}
+const STYLE = `[data-gitupcms-hover]{outline:2px dashed #8b5cf6!important;outline-offset:2px!important}
+[data-gitupcms-picked]{outline:2px solid #8b5cf6!important;outline-offset:2px!important}
+[data-gitupcms-edited]{background:color-mix(in oklab,#22c55e 14%,transparent)!important}
 [contenteditable]{outline:2px solid #22c55e!important;outline-offset:2px!important;cursor:text}`;
 
 
@@ -136,7 +136,7 @@ const textAt = (d: Document & { caretRangeFromPoint?: (x: number, y: number) => 
 };
 const wrapText = (node: Text) => {
   const span = node.ownerDocument.createElement("span");
-  span.setAttribute("data-wuppy-text", "");
+  span.setAttribute("data-gitupcms-text", "");
   node.replaceWith(span);
   span.append(node);
   return span;
@@ -159,7 +159,7 @@ const sourceOf = (el: Element) => el.closest("[data-astro-source-file]")?.getAtt
 
 const describe = (el: Element): Pick => {
   const clone = el.cloneNode(true) as Element;
-  [clone, ...clone.querySelectorAll("*")].forEach((n) => [...n.attributes].filter((a) => a.name.startsWith("data-wuppy") || a.name === "contenteditable").forEach((a) => n.removeAttribute(a.name)));
+  [clone, ...clone.querySelectorAll("*")].forEach((n) => [...n.attributes].filter((a) => a.name.startsWith("data-gitupcms") || a.name === "contenteditable").forEach((a) => n.removeAttribute(a.name)));
   const text = norm(el.textContent);
   const alt = el.getAttribute("alt") || el.getAttribute("aria-label") || "";
   const line = Number(el.closest("[data-astro-source-loc]")?.getAttribute("data-astro-source-loc")?.split(":")[0]) || undefined;
@@ -181,7 +181,7 @@ const snapshotDoc = (html: string, url: string, path: string) => {
   d.head.prepend(
     Object.assign(meta({}), { httpEquiv: "Content-Security-Policy", content: "script-src 'none'; object-src 'none'; form-action 'none'" }),
     meta({ href: url }, "base"),
-    meta({ name: "wuppy-path", content: path }),
+    meta({ name: "gitupcms-path", content: path }),
   );
   return `<!doctype html>${d.documentElement.outerHTML}`;
 };
@@ -212,7 +212,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
   const [replace, setReplace] = useState<{ img: HTMLImageElement; url: string } | null>(null);
   const [choice, setChoice] = useState<{ payload: Record<string, unknown>; name: string; choices: { file: string; count: number }[]; picked: string[] } | null>(null);
   const [imageBusy, setImageBusy] = useState(false);
-  const historyKey = `wuppy-ai-chats:${api}`;
+  const historyKey = `gitupcms-ai-chats:${api}`;
   const [chats, setChats] = useState<Chat[]>(() => loadChats(historyKey));
   const [chatId, setChatId] = useState<string>(() => crypto.randomUUID());
   const [showHistory, setShowHistory] = useState(false);
@@ -232,19 +232,19 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
   useEffect(() => void postJson(`${api}/comments`, { action: "settings" }).then((d) => setLook({ theme: d.theme, primaryColor: d.primaryColor, radius: d.radius }), () => {}), [api]);
   const [loads, setLoads] = useState(0);
   // Off by default: translating overwrites hand-edited translations and costs one AI call per language.
-  const [translate, setTranslateState] = useState(() => translatable && localStorage.getItem("wuppy-translate") === "1");
-  const setTranslate = (on: boolean) => (setTranslateState(on), localStorage.setItem("wuppy-translate", on ? "1" : "0"));
+  const [translate, setTranslateState] = useState(() => translatable && localStorage.getItem("gitupcms-translate") === "1");
+  const setTranslate = (on: boolean) => (setTranslateState(on), localStorage.setItem("gitupcms-translate", on ? "1" : "0"));
   const translateToggle = translatable && (
     <label className="text-muted-foreground flex items-center gap-1.5 text-xs" title="Also apply the change, translated, to the same file in the other languages (one AI call per language)">
       <input type="checkbox" className="size-4 accent-current" checked={translate} onChange={(e) => setTranslate(e.target.checked)} />
       Translate to other languages
     </label>
   );
-  const [settings, setSettings] = useState(!initialPreview && !localPreview && canAdmin && localStorage.getItem("wuppy-instant") === "0");
+  const [settings, setSettings] = useState(!initialPreview && !localPreview && canAdmin && localStorage.getItem("gitupcms-instant") === "0");
   const [loading, setLoading] = useState(true);
   // Instant preview: the page is rendered in this browser (src/lib/instant.ts), with unsaved AI changes on top.
   // Renders in the browser, no preview server. On unless turned off, or the live preview (scripts running) is available.
-  const [instant, setInstantState] = useState(() => (localStorage.getItem("wuppy-instant") ?? (livePreview && (initialPreview || localPreview) ? "0" : "1")) !== "0");
+  const [instant, setInstantState] = useState(() => (localStorage.getItem("gitupcms-instant") ?? (livePreview && (initialPreview || localPreview) ? "0" : "1")) !== "0");
   const [instantDoc, setInstantDoc] = useState<string | null>(null);
   const [instantError, setInstantError] = useState("");
   const [overrides, setOverrides] = useState<Record<string, string>>({});
@@ -259,12 +259,12 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
   const liveFrame = useRef<HTMLIFrameElement>(null);
   const [snapshot, setSnapshot] = useState<string | null>(null);
   const asked = useRef(0);
-  const askSnapshot = () => liveFrame.current?.contentWindow?.postMessage({ wuppy: "snapshot", id: ++asked.current }, "*");
+  const askSnapshot = () => liveFrame.current?.contentWindow?.postMessage({ gitupcms: "snapshot", id: ++asked.current }, "*");
   useEffect(() => {
     if (!live) return;
     const onMessage = (e: MessageEvent) => {
       const m = e.data;
-      if (e.source !== liveFrame.current?.contentWindow || m?.wuppy !== true) return;
+      if (e.source !== liveFrame.current?.contentWindow || m?.gitupcms !== true) return;
       if (m.type === "page" && typeof m.path === "string") {
         setPath(m.path), setAddress(m.path), setLoading(false);
         if (needs.current) askSnapshot(); // a reload or hot update while editing: a fresh copy
@@ -283,11 +283,11 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
   }, [live, needDom]);
   const onLiveLoad = () => {
     // Same-origin only while the CMS answers (starting the dev server); the site's own pages read as null.
-    if (liveFrame.current?.contentDocument?.querySelector('meta[name="wuppy-wait"]')) return void setTimeout(() => setSrc((s) => ({ ...s, key: s.key + 1 })), 2000);
+    if (liveFrame.current?.contentDocument?.querySelector('meta[name="gitupcms-wait"]')) return void setTimeout(() => setSrc((s) => ({ ...s, key: s.key + 1 })), 2000);
     setLoading(false);
   };
   const setInstant = (on: boolean) => {
-    localStorage.setItem("wuppy-instant", on ? "1" : "0");
+    localStorage.setItem("gitupcms-instant", on ? "1" : "0");
     setInstantError("");
     setInstantDoc(null);
     setLoading(true);
@@ -341,21 +341,21 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
 
   // Hover outlines belong to the current mode only.
   useEffect(() => {
-    doc()?.querySelectorAll("[data-wuppy-hover]").forEach((e) => e.removeAttribute("data-wuppy-hover"));
+    doc()?.querySelectorAll("[data-gitupcms-hover]").forEach((e) => e.removeAttribute("data-gitupcms-hover"));
   }, [mode]);
 
   const togglePick = (el: Element) => {
     const current = state.current.picks;
     if (current.some((p) => p.el === el)) {
-      el.removeAttribute("data-wuppy-picked");
+      el.removeAttribute("data-gitupcms-picked");
       setPicks(current.filter((p) => p.el !== el));
     } else if (current.length < MAX_PICKS) {
-      el.setAttribute("data-wuppy-picked", "");
+      el.setAttribute("data-gitupcms-picked", "");
       setPicks([...current, describe(el)]);
     }
   };
   const clearPicks = () => {
-    state.current.picks.forEach((p) => p.el.removeAttribute("data-wuppy-picked"));
+    state.current.picks.forEach((p) => p.el.removeAttribute("data-gitupcms-picked"));
     setPicks([]);
   };
 
@@ -383,8 +383,8 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
         el.removeAttribute("contenteditable");
         if (cancelled) el.textContent = before;
         const to = norm(el.textContent);
-        if (to === from) el.removeAttribute("data-wuppy-edited");
-        else el.setAttribute("data-wuppy-edited", "");
+        if (to === from) el.removeAttribute("data-gitupcms-edited");
+        else el.setAttribute("data-gitupcms-edited", "");
         upsertEdit({ el, page: state.current.path, from, to, source: sourceOf(el) });
       },
       { once: true },
@@ -401,18 +401,18 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
     const d = doc();
     setLoading(false);
     if (!d?.head) return;
-    if (d.querySelector('meta[name="wuppy-wait"]')) {
+    if (d.querySelector('meta[name="gitupcms-wait"]')) {
       setTimeout(() => setSrc((s) => ({ ...s, key: s.key + 1 })), 2000);
       return;
     }
-    const current = d.querySelector('meta[name="wuppy-path"]')?.getAttribute("content");
+    const current = d.querySelector('meta[name="gitupcms-path"]')?.getAttribute("content");
     if (current) setPath(current), setAddress(current);
     if (keepScroll.current != null) d.defaultView?.scrollTo({ top: keepScroll.current, behavior: "instant" }), (keepScroll.current = null);
     // A live page's copy: its scrolled carousels and boxes.
-    d.querySelectorAll<HTMLElement>("[data-wuppy-scroll]").forEach((el) => {
-      const [left, top] = el.dataset.wuppyScroll!.split(",").map(Number);
+    d.querySelectorAll<HTMLElement>("[data-gitupcms-scroll]").forEach((el) => {
+      const [left, top] = el.dataset.gitupcmsScroll!.split(",").map(Number);
       el.scrollTo({ left, top, behavior: "instant" });
-      el.removeAttribute("data-wuppy-scroll");
+      el.removeAttribute("data-gitupcms-scroll");
     });
     setLoads((n) => n + 1);
     const style = d.createElement("style");
@@ -434,7 +434,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
         }
         if (!el) return e;
         el.textContent = e.to;
-        el.setAttribute("data-wuppy-edited", "");
+        el.setAttribute("data-gitupcms-edited", "");
         return { ...e, el };
       }),
     );
@@ -450,7 +450,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
     d.addEventListener("mousemove", (ev) => {
       if (ev.target === tool) return;
       const img = canEdit && state.current.mode !== "browse" ? imageAt(d, ev.clientX, ev.clientY) : undefined;
-      if (!img || img.hasAttribute("data-wuppy-replacing")) return void hideTool();
+      if (!img || img.hasAttribute("data-gitupcms-replacing")) return void hideTool();
       if (img === under) return;
       under = img;
       const r = img.getBoundingClientRect();
@@ -461,12 +461,12 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
 
     let hovered: Element | null = null;
     d.addEventListener("mouseover", (ev) => {
-      hovered?.removeAttribute("data-wuppy-hover");
+      hovered?.removeAttribute("data-gitupcms-hover");
       hovered = null;
       const m = state.current.mode;
       if (m === "browse" || !isElement(ev.target) || ev.target === tool) return;
       hovered = m === "edit" ? (textLeaf(ev.target) ?? (ev.target.tagName === "IMG" ? ev.target : null)) : ev.target;
-      hovered?.setAttribute("data-wuppy-hover", "");
+      hovered?.setAttribute("data-gitupcms-hover", "");
     });
     d.addEventListener("submit", (ev) => ev.preventDefault(), true);
     d.addEventListener(
@@ -511,7 +511,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
   };
   // A swapped image shows the new file's /raw URL, which maps to no file in the code: it waits for the reload.
   const chooseImage = (img: HTMLImageElement) =>
-    img.hasAttribute("data-wuppy-replacing") ? say({ role: "assistant", text: "This image is still being replaced: try again once the preview reloads.", error: true }) : setReplace({ img, url: img.currentSrc || img.src });
+    img.hasAttribute("data-gitupcms-replacing") ? say({ role: "assistant", text: "This image is still being replaced: try again once the preview reloads.", error: true }) : setReplace({ img, url: img.currentSrc || img.src });
   /** Shows the new image at once and commits it (or asks which files to change first); a reload shows the result. */
   const sendImage = async (payload: Record<string, unknown>, img?: HTMLImageElement, shown?: string) => {
     setImageBusy(true);
@@ -519,7 +519,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
       img.removeAttribute("srcset");
       img.closest("picture")?.querySelectorAll("source").forEach((s) => s.remove());
       img.src = shown;
-      img.setAttribute("data-wuppy-replacing", "");
+      img.setAttribute("data-gitupcms-replacing", "");
     }
     try {
       const res = await post(`${api}/visual/edit`, { action: "image", page: state.current.path, ...payload });
@@ -608,7 +608,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
     picked.forEach((p, i) => {
       const h = html[i];
       if (h === undefined || !p.el.isConnected) return;
-      p.el.removeAttribute("data-wuppy-picked");
+      p.el.removeAttribute("data-gitupcms-picked");
       if (h === "") {
         const el = p.el as HTMLElement;
         const display = el.style.display;
@@ -1053,8 +1053,8 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
             <Zap /> Instant
           </button>
           <form className="min-w-40 flex-1" onSubmit={(e) => (e.preventDefault(), go(address))}>
-            <input aria-label="Page" list="wuppy-routes" className={`${inputClass} h-8`} value={address} onChange={(e) => setAddress(e.target.value)} onBlur={() => address !== path && go(address)} />
-            <datalist id="wuppy-routes">{routes.map((r) => <option key={r} value={r} />)}</datalist>
+            <input aria-label="Page" list="gitupcms-routes" className={`${inputClass} h-8`} value={address} onChange={(e) => setAddress(e.target.value)} onBlur={() => address !== path && go(address)} />
+            <datalist id="gitupcms-routes">{routes.map((r) => <option key={r} value={r} />)}</datalist>
           </form>
             </>
           )}

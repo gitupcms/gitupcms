@@ -4,8 +4,8 @@ import { button, inputClass } from "@/components/ui/island";
 import { Select } from "@/components/ui/select/react";
 import { bodyKids, post, setLook, type Data, type Inserted, type Look } from "./ComponentsPanel";
 
-/** The comments component, by its name before (WuppyComments) or after (GitupcmsComments) the rename. */
-const isComments = (label: string) => /^(Gitupcms|Wuppy)Comments$/.test(label);
+/** The comments component, by its name before (GitupcmsComments) or after (GitupcmsComments) the rename. */
+const isComments = (label: string) => /^(Gitupcms|Gitupcms)Comments$/.test(label);
 
 // The width is a Tailwind max-w class in the component's `class`; none = the component's own default (48rem).
 const WIDTHS = [
@@ -74,7 +74,7 @@ export default function LayersPanel({ api, page, doc, refresh, onMoved, onClose 
   const showWidth = (cls: string) => {
     const w = widths.find((w) => w.value && cls.split(/\s+/).includes(w.value));
     // The site's own container class is real CSS already, so it goes on at once; Tailwind's max-w-* gets the same width inline.
-    doc()?.querySelectorAll<HTMLElement>(".gitupcms-comments, .wuppy-comments").forEach((el) => {
+    doc()?.querySelectorAll<HTMLElement>(".gitupcms-comments, .gitupcms-comments").forEach((el) => {
       if (data?.wrap) el.classList.toggle(data.wrap, cls.split(/\s+/).includes(data.wrap));
       el.style.maxWidth = w ? w.css : "";
     });
@@ -109,9 +109,9 @@ export default function LayersPanel({ api, page, doc, refresh, onMoved, onClose 
   };
   const highlight = (i: number | null) => {
     const d = doc();
-    d?.querySelectorAll("[data-wuppy-layer]").forEach((e) => ((e as HTMLElement).style.outline = "", e.removeAttribute("data-wuppy-layer")));
+    d?.querySelectorAll("[data-gitupcms-layer]").forEach((e) => ((e as HTMLElement).style.outline = "", e.removeAttribute("data-gitupcms-layer")));
     const el = i == null ? null : element(i);
-    if (el) (el.dataset.wuppyLayer = ""), (el.style.outline = "2px solid #3b82f6");
+    if (el) (el.dataset.gitupcmsLayer = ""), (el.style.outline = "2px solid #3b82f6");
   };
   useEffect(() => () => highlight(null), [data]);
 

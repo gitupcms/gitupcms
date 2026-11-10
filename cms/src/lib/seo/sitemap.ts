@@ -5,8 +5,8 @@
  */
 import { addIntegration } from "../configedit.ts";
 
-export const SITEMAP_FILE = "src/components/wuppy/sitemap.mjs";
-const IMPORT = `import wuppySitemap from "./${SITEMAP_FILE}";`;
+export const SITEMAP_FILE = "src/components/gitupcms/sitemap.mjs";
+const IMPORT = `import gitupcmsSitemap from "./${SITEMAP_FILE}";`;
 
 export const SITEMAP_SOURCE = `// Sitemap of every built page, added by Gitupcms SEO (Gitupcms). Pages set to noindex or draft in
 // src/content/page-settings.json are left out. Needs \`site\` in astro.config.
@@ -14,11 +14,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 const xml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
-export default function wuppySitemap() {
+export default function gitupcmsSitemap() {
   let site = "";
   let base = "/";
   return {
-    name: "wuppy-sitemap",
+    name: "gitupcms-sitemap",
     hooks: {
       "astro:config:done": ({ config }) => {
         site = config.site ?? "";
@@ -52,7 +52,7 @@ export const hasSitemap = (config: string) => config.includes(SITEMAP_FILE) || /
 /** astro.config with our sitemap integration; throws without defineConfig({ … }). */
 export const addSitemap = (config: string) => {
   if (hasSitemap(config)) return config;
-  const out = addIntegration(config, "wuppySitemap()", IMPORT);
+  const out = addIntegration(config, "gitupcmsSitemap()", IMPORT);
   if (!out) throw new Error("Could not find defineConfig({ ... }) in astro.config.");
   return out;
 };
@@ -60,7 +60,7 @@ export const addSitemap = (config: string) => {
 export const removeSitemap = (config: string) =>
   config
     .replace(`${IMPORT}\n`, "")
-    .replace(/wuppySitemap\(\),\s*/, "")
-    .replace(/,\s*wuppySitemap\(\)/, "")
-    .replace(/\s*integrations:\s*\[wuppySitemap\(\)\],?/, "")
-    .replace("wuppySitemap()", "");
+    .replace(/gitupcmsSitemap\(\),\s*/, "")
+    .replace(/,\s*gitupcmsSitemap\(\)/, "")
+    .replace(/\s*integrations:\s*\[gitupcmsSitemap\(\)\],?/, "")
+    .replace("gitupcmsSitemap()", "");

@@ -1,10 +1,10 @@
 import type { APIRoute } from "astro";
-import seoComponent from "../../../../../../apps/astro-tailwind-business-starter/src/components/wuppy/PageSeo.astro?raw";
-import codeComponent from "../../../../../../apps/astro-tailwind-business-starter/src/components/wuppy/PageCode.astro?raw";
-import settingsLib from "../../../../../../apps/astro-tailwind-business-starter/src/components/wuppy/page-settings.ts?raw";
-import seoIntegration from "../../../../../../apps/astro-tailwind-business-starter/src/components/wuppy/seo.mjs?raw";
-import publishWorkflow from "../../../../../../apps/astro-tailwind-business-starter/.github/workflows/wuppy-publish.yml?raw";
-import sitemapFilter from "../../../../../../apps/astro-tailwind-business-starter/src/components/wuppy/sitemap-filter.mjs?raw";
+import seoComponent from "../../../../../../apps/astro-tailwind-business-starter/src/components/gitupcms/PageSeo.astro?raw";
+import codeComponent from "../../../../../../apps/astro-tailwind-business-starter/src/components/gitupcms/PageCode.astro?raw";
+import settingsLib from "../../../../../../apps/astro-tailwind-business-starter/src/components/gitupcms/page-settings.ts?raw";
+import seoIntegration from "../../../../../../apps/astro-tailwind-business-starter/src/components/gitupcms/seo.mjs?raw";
+import publishWorkflow from "../../../../../../apps/astro-tailwind-business-starter/.github/workflows/gitupcms-publish.yml?raw";
+import sitemapFilter from "../../../../../../apps/astro-tailwind-business-starter/src/components/gitupcms/sitemap-filter.mjs?raw";
 import { json } from "@/lib/api";
 import { commitFiles, HttpError, readBlobs } from "@/lib/github";
 import { blobSha, readJson } from "@/lib/manage";

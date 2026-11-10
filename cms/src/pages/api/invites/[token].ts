@@ -10,6 +10,6 @@ export const POST: APIRoute = ({ locals, params, cookies }) =>
     if (!invite) throw new HttpError("This invite link is invalid or has expired.", 404);
     if (invite.workspaceId === locals.user!.id) throw new HttpError("This is your own workspace.", 400);
     acceptInvite(invite, locals.user!.id);
-    cookies.delete("wuppy_invite", { path: "/" });
+    cookies.delete("gitupcms_invite", { path: "/" });
     return { workspaceId: invite.workspaceId };
   });

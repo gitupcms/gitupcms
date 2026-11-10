@@ -8,7 +8,7 @@ const token = Astro.params.token!;
 const invite = getInvite(token);
 const user = Astro.locals.user;
 // Lets the sign-in page send an email code to someone who is not a member yet.
-if (invite && !user) Astro.cookies.set("wuppy_invite", token, { path: "/", httpOnly: true, sameSite: "lax", maxAge: 3600, secure: Astro.url.protocol === "https:" });
+if (invite && !user) Astro.cookies.set("gitupcms_invite", token, { path: "/", httpOnly: true, sameSite: "lax", maxAge: 3600, secure: Astro.url.protocol === "https:" });
 const name = invite && workspaceName(invite.workspaceId);
 const role = invite && invite.role[0].toUpperCase() + invite.role.slice(1);
 const scope = invite?.sites ? invite.sites.join(", ") : "all sites";

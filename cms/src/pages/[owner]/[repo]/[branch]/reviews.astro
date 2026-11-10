@@ -16,7 +16,7 @@ try {
 } catch (e: any) {
   error = e.message;
 }
-// Entry reviews open in the editor; their branch is wuppycms/<collection>/<slug without extension>.
+// Entry reviews open in the editor; their branch is gitupcms/<collection>/<slug without extension>.
 const entryOf = (branch: string) => {
   const [, collection, ...rest] = branch.split("/");
   const c = site.schema.collections.find((x) => x.name === collection);

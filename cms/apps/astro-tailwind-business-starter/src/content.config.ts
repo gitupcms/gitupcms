@@ -240,7 +240,7 @@ const menuLocations = defineCollection({
   schema: z.object({ menu: z.string() }),
 })
 
-/** Page settings from Gitupcms (SEO, sharing, schema, page code), keyed by `Astro.routePattern`: components/wuppy/. */
+/** Page settings from Gitupcms (SEO, sharing, schema, page code), keyed by `Astro.routePattern`: components/gitupcms/. */
 const pageSettings = defineCollection({ loader: file('./src/content/page-settings.json') })
 
 export const collections = { site, settings, services, posts, menus, menuLocations, pageSettings }

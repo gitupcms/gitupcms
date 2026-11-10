@@ -3,7 +3,7 @@ import { json } from "@/lib/api";
 import { commitFiles, HttpError, readBlobs } from "@/lib/github";
 import { materialize, relocate, toLocations, type Locations, type Menus } from "@/lib/menulocations";
 import { commitForReview, reviewMode } from "@/lib/review";
-import { blobSha, locationsFile, MENU_SETTINGS, menuFiles, readJson } from "@/lib/manage";
+import { blobSha, locationsFile, MENU_SETTINGS, menuFiles, readJson, readMenuSettings } from "@/lib/manage";
 import { loadSite, requireEditor } from "@/lib/site";
 
 const text = (v: unknown, name: string, max = 500) => {
@@ -85,7 +85,7 @@ export const POST: APIRoute = (ctx) =>
     if (body.autoAdd) {
       checkSha(MENU_SETTINGS, body.autoAdd.sha);
       autoAdd = Array.isArray(body.autoAdd.value) ? [...new Set<string>(body.autoAdd.value.map(String))].filter((k) => KEY.test(k)).slice(0, 50) : [];
-      writes.set(MENU_SETTINGS, fileText({ ...object((await readJson(site, MENU_SETTINGS)).value), autoAdd }));
+      writes.set(MENU_SETTINGS, fileText({ ...object((await readMenuSettings(site)).value), autoAdd }));
     }
 
     let locations: Locations | null = null;

@@ -1,7 +1,7 @@
 /**
  * Page settings (Pages → Edit): SEO, sharing, site search, schema and page code of each src/pages file.
  * They live in git, in one data file keyed by the page's route as Astro names it (`Astro.routePattern`);
- * the theme reads them with components/wuppy/ (PageSeo, PageCode), shipped in the starter and added to
+ * the theme reads them with components/gitupcms/ (PageSeo, PageCode), shipped in the starter and added to
  * other sites by the setup below.
  */
 import { addIntegration, editContentConfig } from "./configedit.ts";
@@ -10,9 +10,9 @@ import { balanced } from "./detect.ts";
 export const PAGE_SETTINGS = "src/content/page-settings.json";
 export const SETTINGS_COLLECTION = "pageSettings";
 /** The theme reads page settings once this component is in the site (the starter, or after the setup pull request). */
-export const SEO_COMPONENT = "src/components/wuppy/PageSeo.astro";
+export const SEO_COMPONENT = "src/components/gitupcms/PageSeo.astro";
 /** Added by the setup; passed in `components` under this key. */
-export const PUBLISH_WORKFLOW = ".github/workflows/wuppy-publish.yml";
+export const PUBLISH_WORKFLOW = ".github/workflows/gitupcms-publish.yml";
 
 /** `Astro.routePattern` of a src/pages file: "src/pages/[...locale]/about.astro" → "/[...locale]/about". */
 export const routePattern = (path: string) => {
@@ -108,20 +108,20 @@ const relative = (from: string, to: string) => {
 
 /**
  * What a site that didn't start from the starter needs for page settings: the settings file and collection, the
- * sitemap filter, the wuppy-seo integration, the scheduled-publish workflow and the wuppy components in every
+ * sitemap filter, the gitupcms-seo integration, the scheduled-publish workflow and the gitupcms components in every
  * layout. No packages, so the site's lockfile stays valid.
  * `files`: current text of the content config, astro.config and the layouts (path → text).
  * shortcut: layouts are the .astro files with </head>.
  */
 export const setupChanges = (files: Map<string, string>, components: Record<string, string>) => {
-  const out = new Map<string, string>(Object.entries(components).map(([name, text]) => [`src/components/wuppy/${name}`, text]));
+  const out = new Map<string, string>(Object.entries(components).map(([name, text]) => [`src/components/gitupcms/${name}`, text]));
   // Settings saved before the setup stay.
   if (!files.has(PAGE_SETTINGS)) out.set(PAGE_SETTINGS, "{}\n");
 
   const configPath = [...files.keys()].find((p) => /^src\/content(\.config|\/config)\.(m?[jt]s)$/.test(p)) ?? "src/content.config.ts";
   out.set(configPath, editContentConfig(files.get(configPath) ?? null, [{ name: SETTINGS_COLLECTION, kind: "file", file: PAGE_SETTINGS, fields: null }], []));
 
-  // Drafts, noindex and later-published pages leave the sitemap: sitemap(x) becomes sitemap(withWuppyFilter(x)),
+  // Drafts, noindex and later-published pages leave the sitemap: sitemap(x) becomes sitemap(withGitupcmsFilter(x)),
   // which keeps the site's own options and filter.
   const astroPath = [...files.keys()].find((p) => /^astro\.config\.(m?[jt]s|cjs)$/.test(p));
   const astro = astroPath ? files.get(astroPath) : undefined;
@@ -129,43 +129,43 @@ export const setupChanges = (files: Map<string, string>, components: Record<stri
   const args = astro && call ? balanced(astro, call.index + call[0].length - 1) : null;
   if (astroPath && astro && call && args !== null && !astro.includes("sitemap-filter.mjs")) {
     const open = call.index + call[0].length;
-    const text = `${astro.slice(0, open)}withWuppyFilter(${args.trim()})${astro.slice(open + args.length)}`;
+    const text = `${astro.slice(0, open)}withGitupcmsFilter(${args.trim()})${astro.slice(open + args.length)}`;
     const imports = [...text.matchAll(/^import[^\n]*\n/gm)];
     const at = imports.length ? imports.at(-1)!.index! + imports.at(-1)![0].length : 0;
-    out.set(astroPath, `${text.slice(0, at)}import { withWuppyFilter } from "./src/components/wuppy/sitemap-filter.mjs";\n${text.slice(at)}`);
-  } else if (!astro?.includes("sitemap-filter.mjs")) out.delete("src/components/wuppy/sitemap-filter.mjs");
+    out.set(astroPath, `${text.slice(0, at)}import { withGitupcmsFilter } from "./src/components/gitupcms/sitemap-filter.mjs";\n${text.slice(at)}`);
+  } else if (!astro?.includes("sitemap-filter.mjs")) out.delete("src/components/gitupcms/sitemap-filter.mjs");
 
-  // The wuppy-seo integration keeps one of each SEO tag, PageSeo's (last in <head>) when both write it,
+  // The gitupcms-seo integration keeps one of each SEO tag, PageSeo's (last in <head>) when both write it,
   // so the layout's own tags (by hand, astro-seo, …) stay untouched as the defaults.
   const config = astroPath && (out.get(astroPath) ?? astro);
-  if (astroPath && config && !config.includes("wuppy/seo.mjs")) {
-    const text = addIntegration(config, "wuppySeo()", `import wuppySeo from "./src/components/wuppy/seo.mjs";`);
+  if (astroPath && config && !config.includes("gitupcms/seo.mjs")) {
+    const text = addIntegration(config, "gitupcmsSeo()", `import gitupcmsSeo from "./src/components/gitupcms/seo.mjs";`);
     if (text) out.set(astroPath, text);
   }
   // "Publish at" on a built site: a scheduled GitHub Action rebuilds it when the time comes.
   if (components[PUBLISH_WORKFLOW] && !files.has(PUBLISH_WORKFLOW)) out.set(PUBLISH_WORKFLOW, components[PUBLISH_WORKFLOW]);
-  out.delete(`src/components/wuppy/${PUBLISH_WORKFLOW}`);
+  out.delete(`src/components/gitupcms/${PUBLISH_WORKFLOW}`);
 
   for (const [path, text] of files) {
     if (!/^src\/.*\.astro$/.test(path) || !text.includes("</head>")) continue;
-    const dir = relative(path, "src/components/wuppy");
+    const dir = relative(path, "src/components/gitupcms");
     let next = text.startsWith("---") ? text : `---\n---\n\n${text}`;
     const imports: string[] = [];
-    if (!next.includes("wuppy/PageSeo.astro")) {
+    if (!next.includes("gitupcms/PageSeo.astro")) {
       next = next.replace("</head>", "  <PageSeo />\n  </head>");
       imports.push(`import PageSeo from "${dir}/PageSeo.astro";`);
     }
-    if (!next.includes("wuppy/PageCode.astro")) {
+    if (!next.includes("gitupcms/PageCode.astro")) {
       imports.push(`import PageCode from "${dir}/PageCode.astro";`);
       next = next.replace("</body>", "  <PageCode />\n  </body>");
     }
     // "Leave out of site search": Pagefind skips a body marked data-pagefind-ignore.
     // Several <body> tags in one file are alternatives ({a ? <body …> : <body …>}): each gets it.
-    if (!next.includes("wuppySearchExcluded") && /<body\b/.test(next) && !/<body\b[^>]*data-pagefind-ignore/.test(next)) {
-      imports.push(`import { pageSettings as wuppyPageSettings } from "${dir}/page-settings";`);
+    if (!next.includes("gitupcmsSearchExcluded") && /<body\b/.test(next) && !/<body\b[^>]*data-pagefind-ignore/.test(next)) {
+      imports.push(`import { pageSettings as gitupcmsPageSettings } from "${dir}/page-settings";`);
       next = next
-        .replace(/<body\b/g, "<body data-pagefind-ignore={wuppySearchExcluded ? 'all' : undefined}")
-        .replace(/^(---\r?\n[\s\S]*?)(\r?\n)---/, "$1$2const wuppySearchExcluded = (await wuppyPageSettings(Astro.routePattern, Astro.currentLocale)).search?.exclude$2---");
+        .replace(/<body\b/g, "<body data-pagefind-ignore={gitupcmsSearchExcluded ? 'all' : undefined}")
+        .replace(/^(---\r?\n[\s\S]*?)(\r?\n)---/, "$1$2const gitupcmsSearchExcluded = (await gitupcmsPageSettings(Astro.routePattern, Astro.currentLocale)).search?.exclude$2---");
     }
     if (imports.length) next = next.replace(/^---\r?\n/, (m) => `${m}${imports.join("\n")}\n`);
     if (next !== text) out.set(path, next);

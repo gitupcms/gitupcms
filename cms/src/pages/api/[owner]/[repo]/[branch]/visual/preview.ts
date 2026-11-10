@@ -6,9 +6,9 @@ import { checkPreviewUrl, previewUrl, savePreviewUrl } from "@/lib/visual";
 
 const MAX_HTML = 8 * 1024 * 1024;
 
-// wuppy-wait: the editor reloads the frame (a sandboxed frame may not refresh itself).
+// gitupcms-wait: the editor reloads the frame (a sandboxed frame may not refresh itself).
 const page = (message: string, status: number, refresh = false) =>
-  new Response(`<!doctype html><meta charset="utf-8">${refresh ? '<meta name="wuppy-wait">' : ""}<body style="font:14px system-ui;color:#888;display:grid;place-items:center;height:90vh;margin:0;white-space:pre-wrap;text-align:center">${message.replace(/</g, "&lt;")}</body>`, {
+  new Response(`<!doctype html><meta charset="utf-8">${refresh ? '<meta name="gitupcms-wait">' : ""}<body style="font:14px system-ui;color:#888;display:grid;place-items:center;height:90vh;margin:0;white-space:pre-wrap;text-align:center">${message.replace(/</g, "&lt;")}</body>`, {
     status,
     headers: { "Content-Type": "text/html; charset=utf-8" },
   });
@@ -50,7 +50,7 @@ export const GET: APIRoute = async (ctx) => {
     .replace(/<base\b[^>]*>/gi, "")
     .replace(/<meta[^>]+http-equiv=["']?refresh[^>]*>/gi, "");
   const final = new URL(res.url || target.href);
-  const head = `<base href="${final.href.replace(/"/g, "&quot;")}"><meta name="wuppy-path" content="${(final.pathname + final.search).replace(/"/g, "&quot;")}">`;
+  const head = `<base href="${final.href.replace(/"/g, "&quot;")}"><meta name="gitupcms-path" content="${(final.pathname + final.search).replace(/"/g, "&quot;")}">`;
   const body = /<head[^>]*>/i.test(cleaned) ? cleaned.replace(/<head[^>]*>/i, (m) => m + head) : head + cleaned;
   return new Response(body, {
     status: res.status,

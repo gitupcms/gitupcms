@@ -21,8 +21,8 @@ const tick = async () => {
   }
 };
 
-const g = globalThis as { wuppySeoSchedule?: ReturnType<typeof setInterval> };
-if (!g.wuppySeoSchedule) {
-  g.wuppySeoSchedule = setInterval(() => void tick(), HOUR);
-  g.wuppySeoSchedule.unref();
+const g = globalThis as { gitupcmsSeoSchedule?: ReturnType<typeof setInterval> };
+if (!g.gitupcmsSeoSchedule) {
+  g.gitupcmsSeoSchedule = setInterval(() => void tick(), HOUR);
+  g.gitupcmsSeoSchedule.unref();
 }

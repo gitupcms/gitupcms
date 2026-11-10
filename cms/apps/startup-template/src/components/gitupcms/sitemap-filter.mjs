@@ -11,5 +11,5 @@ const hiddenRoutes = Object.entries(pageSettings)
 const keep = (page) => !hiddenRoutes.some((r) => r.test(new URL(page).pathname));
 export default keep;
 
-/** @astrojs/sitemap options with the Gitupcms filter joined to the site's own filter: `sitemap(withWuppyFilter(options))`. */
-export const withWuppyFilter = (options = {}) => ({ ...options, filter: (page) => keep(page) && (options.filter?.(page) ?? true) });
+/** @astrojs/sitemap options with the Gitupcms filter joined to the site's own filter: `sitemap(withGitupcmsFilter(options))`. */
+export const withGitupcmsFilter = (options = {}) => ({ ...options, filter: (page) => keep(page) && (options.filter?.(page) ?? true) });

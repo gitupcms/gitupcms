@@ -46,7 +46,7 @@ Son çalışmalarda bilerek atlanan, test edilmeyen ya da risk taşıyan işler.
 - Dile göre farklı URL (astro-i18n-starter'daki `about` → `/sl/o-projektu`) yok; Astro çekirdeğinde de yok, her dil aynı yolu kullanıyor.
 - Sitemap'te `xhtml:link` dil alternatifleri yok (`@astrojs/sitemap` `i18n` seçeneği); hreflang sayfa içinde var.
 - Taslak / "Publish at": statik site sayfayı yine üretir; yalnızca noindex + sitemap dışı. Şifreli sayfa yok.
-- İçe aktarılan sitelerde kurulum PR'ı paket eklemiyor (lockfile bozulmaz) ve layout'un SEO etiketlerine dokunmuyor: `wuppySeo()` (middleware) PageSeo'nun `wuppy-seo` işaretleri arasında yazdığı her etiket türü için layout'unkileri siliyor (og:image galerisi CMS görsel yoksa kalır). Sitemap: `sitemap(x)` → `sitemap(withWuppyFilter(x))`. "Publish at": `.github/workflows/wuppy-publish.yml` (15 dk) `WUPPY_DEPLOY_HOOK` secret'ı varsa hook'u çağırır, yoksa push'la tetiklenen deploy workflow'larını dispatch eder ve boş commit atar; korumalı main + hook yoksa hata verir. Hook secret'ını CMS'ten ayarlama yok (GitHub'da elle).
+- İçe aktarılan sitelerde kurulum PR'ı paket eklemiyor (lockfile bozulmaz) ve layout'un SEO etiketlerine dokunmuyor: `gitupcmsSeo()` (middleware) PageSeo'nun `gitupcms-seo` işaretleri arasında yazdığı her etiket türü için layout'unkileri siliyor (og:image galerisi CMS görsel yoksa kalır). Sitemap: `sitemap(x)` → `sitemap(withGitupcmsFilter(x))`. "Publish at": `.github/workflows/gitupcms-publish.yml` (15 dk) `GITUPCMS_DEPLOY_HOOK` secret'ı varsa hook'u çağırır, yoksa push'la tetiklenen deploy workflow'larını dispatch eder ve boş commit atar; korumalı main + hook yoksa hata verir. Hook secret'ını CMS'ten ayarlama yok (GitHub'da elle).
 - Kurulum PR'ı gerçek repoda denenmedi (yalnızca yerel kopyada derleme). Ayar kaydı (dil başına dahil) test5'te test dalında denendi.
 - Liste ekranındaki çeviri / tablo / filtre ikonları ve ⋮ menüsü yok.
 
@@ -65,7 +65,7 @@ Son çalışmalarda bilerek atlanan, test edilmeyen ya da risk taşıyan işler.
   - Hero görsellerinin konumu ve WhatsApp balonunun kenar boşluğu sağdan sola dillerde aynalanmıyor.
   - Topbar'daki dil seçicinin açılır menüsü koyu zemine göre stillenmedi.
 - [ ] **Kullanılmayan dosya olabilir.** `src/ui/button` kullanılmıyor olabilir.
-- [ ] **Güncellenmeyen dosyalar.** `.wuppycms/sites.jsonc` ve README güncellenmedi.
+- [ ] **Güncellenmeyen dosyalar.** `.gitupcms/sites.jsonc` ve README güncellenmedi.
 - [ ] **Kit kopyalama tam denenmedi.** `localizeTemplate` içindeki kit kopyalama adımı yalnızca tek dosyada paketlenmiş haliyle denendi. Uygulama içinden gerçek bir site oluşturma akışı uçtan uca test edilmedi.
 
 ## Admin arayüzü (Bejamas UI)

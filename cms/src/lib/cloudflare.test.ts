@@ -13,7 +13,7 @@ test("workerName turns a repo name into a valid Worker name", () => {
 });
 
 test("assetManifest lists every file with wrangler's hash, minus the skipped ones", () => {
-  const dir = mkdtempSync(join(tmpdir(), "wuppy-assets-"));
+  const dir = mkdtempSync(join(tmpdir(), "gitupcms-assets-"));
   try {
     mkdirSync(join(dir, "en"));
     writeFileSync(join(dir, "index.html"), "<h1>Hi</h1>");
@@ -31,7 +31,7 @@ test("assetManifest lists every file with wrangler's hash, minus the skipped one
 });
 
 test("redirectRules turns Astro's meta-refresh pages into HTTP redirects", () => {
-  const dir = mkdtempSync(join(tmpdir(), "wuppy-redirects-"));
+  const dir = mkdtempSync(join(tmpdir(), "gitupcms-redirects-"));
   const page = (to: string) => `<!doctype html><title>Redirecting to: ${to}</title><meta http-equiv="refresh" content="2;url=${to}"><body><a href="${to}">x</a></body>`;
   try {
     mkdirSync(join(dir, "old"));

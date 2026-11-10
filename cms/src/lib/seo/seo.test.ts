@@ -98,9 +98,9 @@ test("alt text in .astro tags and Markdown, by image path", () => {
 test("sitemap integration add/remove; base path routes; schema field", () => {
   const cfg = `import { defineConfig } from "astro/config";\nexport default defineConfig({ site: "https://ex.com" });\n`;
   const on = addSitemap(cfg);
-  assert.ok(hasSitemap(on) && /integrations:\s*\[wuppySitemap\(\)\]/.test(on));
+  assert.ok(hasSitemap(on) && /integrations:\s*\[gitupcmsSitemap\(\)\]/.test(on));
   assert.equal(addSitemap(on), on);
-  assert.ok(!hasSitemap(removeSitemap(on)) && !/wuppySitemap/.test(removeSitemap(on)));
+  assert.ok(!hasSitemap(removeSitemap(on)) && !/gitupcmsSitemap/.test(removeSitemap(on)));
   assert.equal(astroBase(`defineConfig({ base: "/docs" })`), "/docs");
   assert.equal(routePath("https://ex.com/docs/about/", "/docs"), "/about/");
   assert.equal(routePath("https://ex.com/docs", "/docs/"), "/");

@@ -318,7 +318,7 @@ function NewPage({ api, base, pages, onClose }: { api: string; base: string; pag
   );
 }
 
-/** Page settings need the wuppy components in the site's layout: opens the pull request that adds them. */
+/** Page settings need the gitupcms components in the site's layout: opens the pull request that adds them. */
 export function SetupBanner({ api }: { api: string }) {
   const [setup, setSetup] = useState<{ busy?: boolean; error?: string; pr?: { number: number; url: string } }>({});
   const openSetup = async () => {

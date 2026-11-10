@@ -133,7 +133,7 @@ export default function ConfigureSite({ api, section: initialSection, dialogId }
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [stored, setStored] = useState<Draft | null>(null);
-  const storeKey = `wuppy:configure:${api}`;
+  const storeKey = `gitupcms:configure:${api}`;
 
   const load = () => {
     setError("");

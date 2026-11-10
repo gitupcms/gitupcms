@@ -18,11 +18,11 @@ const SEEN: Record<Seen, { label: string; tone: string }> = {
   gone: { label: "Element not found", tone: "text-amber-600 dark:text-amber-400" },
 };
 // Own attributes, so the editor's AI picks and hover outlines don't clear them (or the other way round).
-const STYLE = `[data-wuppy-fb-hover]{outline:2px dashed #8b5cf6!important;outline-offset:2px!important;cursor:crosshair!important}
-[data-wuppy-fb-picked]{outline:2px solid #8b5cf6!important;outline-offset:2px!important}
-[data-wuppy-pin]{position:absolute;z-index:2147483646;transform:translate(-50%,-50%);min-width:22px;height:22px;padding:0 5px;border-radius:999px;border:2px solid #fff;background:#7c3aed;color:#fff;font:600 11px/18px system-ui,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer;pointer-events:auto}
-[data-wuppy-pin][data-done]{background:#71717a}
-[data-wuppy-pin][data-active]{box-shadow:0 0 0 4px rgba(124,58,237,.35)}`;
+const STYLE = `[data-gitupcms-fb-hover]{outline:2px dashed #8b5cf6!important;outline-offset:2px!important;cursor:crosshair!important}
+[data-gitupcms-fb-picked]{outline:2px solid #8b5cf6!important;outline-offset:2px!important}
+[data-gitupcms-pin]{position:absolute;z-index:2147483646;transform:translate(-50%,-50%);min-width:22px;height:22px;padding:0 5px;border-radius:999px;border:2px solid #fff;background:#7c3aed;color:#fff;font:600 11px/18px system-ui,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer;pointer-events:auto}
+[data-gitupcms-pin][data-done]{background:#71717a}
+[data-gitupcms-pin][data-active]{box-shadow:0 0 0 4px rgba(124,58,237,.35)}`;
 
 const squash = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
 /** What a pin remembers of its element: an image's address, else its text. */
@@ -38,7 +38,7 @@ const cssPath = (el: Element) => {
 };
 const openTag = (el: Element) => {
   const html = el.cloneNode(false) as Element;
-  [...html.attributes].filter((a) => a.name.startsWith("data-wuppy") || a.name === "contenteditable").forEach((a) => html.removeAttribute(a.name));
+  [...html.attributes].filter((a) => a.name.startsWith("data-gitupcms") || a.name === "contenteditable").forEach((a) => html.removeAttribute(a.name));
   return html.outerHTML.replace(/<\/[^>]+>$/, "").slice(0, 300);
 };
 const find = (d: Document, selector: string) => {
@@ -81,10 +81,10 @@ export default function FeedbackPanel({ api, page, doc, refresh, go, onClose }: 
   const drawPins = () => {
     const d = doc();
     if (!d?.documentElement) return;
-    d.querySelectorAll("[data-wuppy-pins]").forEach((e) => e.remove());
+    d.querySelectorAll("[data-gitupcms-pins]").forEach((e) => e.remove());
     // On <html>, not <body>, so it doesn't shift the nth-of-type paths of body's children.
     const layer = d.createElement("div");
-    layer.setAttribute("data-wuppy-pins", "");
+    layer.setAttribute("data-gitupcms-pins", "");
     layer.setAttribute("style", "position:absolute;top:0;left:0;width:0;height:0;pointer-events:none");
     const next: Record<number, Seen> = {};
     for (const p of live.current.pins.filter((p) => p.path === live.current.page)) {
@@ -96,7 +96,7 @@ export default function FeedbackPanel({ api, page, doc, refresh, go, onClose }: 
       const b = d.createElement("button");
       b.type = "button";
       b.textContent = `F${p.id}`;
-      b.setAttribute("data-wuppy-pin", String(p.id));
+      b.setAttribute("data-gitupcms-pin", String(p.id));
       if (p.status === "done") b.setAttribute("data-done", "");
       if (p.id === active) b.setAttribute("data-active", "");
       Object.assign(b.style, { top: `${r.top + d.defaultView!.scrollY}px`, left: `${Math.max(r.left + d.defaultView!.scrollX, 14)}px` });
@@ -122,13 +122,13 @@ export default function FeedbackPanel({ api, page, doc, refresh, go, onClose }: 
     w.addEventListener(
       "mouseover",
       (ev) => {
-        hovered?.removeAttribute("data-wuppy-fb-hover");
+        hovered?.removeAttribute("data-gitupcms-fb-hover");
         hovered = null;
         const t = ev.target as Element;
-        if (!live.current.picking || !t?.tagName || t.closest("[data-wuppy-pins]") || t === d.body) return;
+        if (!live.current.picking || !t?.tagName || t.closest("[data-gitupcms-pins]") || t === d.body) return;
         ev.stopImmediatePropagation();
         hovered = t;
-        t.setAttribute("data-wuppy-fb-hover", "");
+        t.setAttribute("data-gitupcms-fb-hover", "");
       },
       opts,
     );
@@ -137,14 +137,14 @@ export default function FeedbackPanel({ api, page, doc, refresh, go, onClose }: 
       (ev) => {
         const t = ev.target as Element;
         if (!t?.tagName) return;
-        const badge = t.closest("[data-wuppy-pin]");
+        const badge = t.closest("[data-gitupcms-pin]");
         if (!badge && !live.current.picking) return;
         ev.preventDefault();
         ev.stopImmediatePropagation();
-        if (badge) return setActive(Number(badge.getAttribute("data-wuppy-pin")));
-        t.removeAttribute("data-wuppy-fb-hover");
-        d.querySelectorAll("[data-wuppy-fb-picked]").forEach((e) => e.removeAttribute("data-wuppy-fb-picked"));
-        t.setAttribute("data-wuppy-fb-picked", "");
+        if (badge) return setActive(Number(badge.getAttribute("data-gitupcms-pin")));
+        t.removeAttribute("data-gitupcms-fb-hover");
+        d.querySelectorAll("[data-gitupcms-fb-picked]").forEach((e) => e.removeAttribute("data-gitupcms-fb-picked"));
+        t.setAttribute("data-gitupcms-fb-picked", "");
         setDraft({ el: t, note: "" });
         setPicking(false);
       },
@@ -157,16 +157,16 @@ export default function FeedbackPanel({ api, page, doc, refresh, go, onClose }: 
       off.abort();
       clearTimeout(later);
       style.remove();
-      hovered?.removeAttribute("data-wuppy-fb-hover");
-      d.querySelectorAll("[data-wuppy-pins]").forEach((e) => e.remove());
-      d.querySelectorAll("[data-wuppy-fb-picked]").forEach((e) => e.removeAttribute("data-wuppy-fb-picked"));
+      hovered?.removeAttribute("data-gitupcms-fb-hover");
+      d.querySelectorAll("[data-gitupcms-pins]").forEach((e) => e.remove());
+      d.querySelectorAll("[data-gitupcms-fb-picked]").forEach((e) => e.removeAttribute("data-gitupcms-fb-picked"));
     };
   }, [refresh]);
   // A new page drops the draft (its element is gone).
   useEffect(() => (setDraft(null), setPicking(false)), [refresh]);
 
   const cancelDraft = () => {
-    doc()?.querySelectorAll("[data-wuppy-fb-picked]").forEach((e) => e.removeAttribute("data-wuppy-fb-picked"));
+    doc()?.querySelectorAll("[data-gitupcms-fb-picked]").forEach((e) => e.removeAttribute("data-gitupcms-fb-picked"));
     setDraft(null);
   };
   const saveDraft = () =>

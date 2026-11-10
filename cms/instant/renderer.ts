@@ -227,11 +227,11 @@ const VIRTUAL: Record<string, () => Record<string, unknown>> = {
   "astro:transitions": () => ({ ClientRouter: Empty, ViewTransitions: Empty, fade: () => ({}), slide: () => ({}) }),
   "astro-icon/components": () => ({ Icon }),
 };
-(globalThis as any).__wuppyVirtual = (name: string) => VIRTUAL[name]();
+(globalThis as any).__gitupcmsVirtual = (name: string) => VIRTUAL[name]();
 const virtualUrl = (name: string) => {
   const keys = Object.keys(VIRTUAL[name]()).filter((k) => k !== "default" && /^[A-Za-z_$][\w$]*$/.test(k));
   // The getter reads the current render's values (config, content) when the module is first evaluated.
-  return blobUrl(`const m = globalThis.__wuppyVirtual(${JSON.stringify(name)});\nexport const { ${keys.join(", ")} } = m;\nexport default m.default;`);
+  return blobUrl(`const m = globalThis.__gitupcmsVirtual(${JSON.stringify(name)});\nexport const { ${keys.join(", ")} } = m;\nexport default m.default;`);
 };
 
 const expandGlobs = async (code: string, id: string, chain: string[]) => {
@@ -252,13 +252,13 @@ const expandGlobs = async (code: string, id: string, chain: string[]) => {
         const name = `__glob${n++}`;
         head.push(`import * as ${name} from ${JSON.stringify(await moduleUrl(path, chain))};`);
         entries.push(`${key}: ${pick ? `${name}[${JSON.stringify(pick)}]` : name}`);
-      } else entries.push(`${key}: () => globalThis.__wuppyImport(${JSON.stringify(path)})${pick ? `.then((m) => m[${JSON.stringify(pick)}])` : ""}`);
+      } else entries.push(`${key}: () => globalThis.__gitupcmsImport(${JSON.stringify(path)})${pick ? `.then((m) => m[${JSON.stringify(pick)}])` : ""}`);
     }
     code = code.slice(0, call.index) + `({ ${entries.join(", ")} })` + code.slice(call.index! + call[0].length);
   }
   return head.join("\n") + "\n" + code;
 };
-(globalThis as any).__wuppyImport = async (path: string) => import(/* @vite-ignore */ await moduleUrl(path, []));
+(globalThis as any).__gitupcmsImport = async (path: string) => import(/* @vite-ignore */ await moduleUrl(path, []));
 
 // ---- Module pipeline ----
 const IMPORT = /(\bimport\s*(?:[\w$*{}\s,]+?\s*from\s*)?|\bexport\s*(?:\*(?:\s*as\s+[\w$]+)?|\{[^}]*\})\s*from\s*|\bimport\s*\(\s*)(['"])([^'"\n]+)\2/g;
@@ -433,7 +433,7 @@ const moduleUrl = (id: string, chain: string[]): Promise<string> => {
           // Syntax errors from sucrase don't name the file.
           throw e.message.includes(id) ? e : new Error(`${id}: ${e.message}`);
         });
-        code = code.replace(/\bimport\.meta\.env\b/g, "globalThis.__wuppyEnv");
+        code = code.replace(/\bimport\.meta\.env\b/g, "globalThis.__gitupcmsEnv");
         if (code.includes("import.meta.glob")) code = await expandGlobs(code, id, [...chain, id]);
         return blobUrl(await linkImports(code, id, [...chain, id]));
       })(),
@@ -631,7 +631,7 @@ export const render = async (req: RenderRequest) => {
     styles: [],
     modules: new Map(),
   };
-  (globalThis as any).__wuppyEnv = { DEV: true, PROD: false, MODE: "development", SSR: true, BASE_URL: ctx.config.base, SITE: ctx.config.site };
+  (globalThis as any).__gitupcmsEnv = { DEV: true, PROD: false, MODE: "development", SSR: true, BASE_URL: ctx.config.base, SITE: ctx.config.site };
   let pathname = req.pathname;
   let out = await renderOnce(pathname);
   for (let hops = 0; out instanceof Response && hops < 3; hops++) {
@@ -642,7 +642,7 @@ export const render = async (req: RenderRequest) => {
   }
   if (out instanceof Response) throw new Error(`The page answered ${out.status} without HTML.`);
   const css = publicUrls(await buildCss(out));
-  const head = `<meta name="wuppy-path" content="${pathname.replace(/"/g, "&quot;")}"><style data-wuppy-instant>${css.replace(/<\/style/gi, "<\\/style")}</style>`;
+  const head = `<meta name="gitupcms-path" content="${pathname.replace(/"/g, "&quot;")}"><style data-gitupcms-instant>${css.replace(/<\/style/gi, "<\\/style")}</style>`;
   const html = publicUrls(out.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ""));
   return { pathname, html: /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + head) : head + html };
 };

@@ -4,7 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.DB_PATH = join(mkdtempSync(join(tmpdir(), "wuppy-")), "test.db");
+process.env.DB_PATH = join(mkdtempSync(join(tmpdir(), "gitupcms-")), "test.db");
 process.env.BETTER_AUTH_SECRET = "test-secret";
 const { db } = await import("./db.ts");
 const i = await import("./integrations.ts");

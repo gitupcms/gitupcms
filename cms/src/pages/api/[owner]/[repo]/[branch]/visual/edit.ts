@@ -311,7 +311,7 @@ const palette = async (site: Site) => {
   const layouts = site.tree.entries.filter((e) => e.type === "blob" && /^src\/layouts\/.+\.astro$/.test(e.path)).map((e) => e.path);
   const used = new Set([...(await read(site, layouts))].flatMap(([path, src]) => astroImports(path, src ?? "")));
   return site.tree.entries
-    .filter((e) => e.type === "blob" && /^src\/components\/.+\.astro$/.test(e.path) && !e.path.startsWith("src/components/wuppy/") && !used.has(e.path))
+    .filter((e) => e.type === "blob" && /^src\/components\/.+\.astro$/.test(e.path) && !e.path.startsWith("src/components/gitupcms/") && !used.has(e.path))
     .map((e) => e.path)
     .slice(0, 200);
 };
@@ -398,7 +398,7 @@ const setProp = async (site: Site, body: any) => {
   try {
     next = setBlockProp(src, Number(body.index), name, body.value == null ? null : str(body.value, 300));
     // The comments' width was a `width` prop before it became a class: the old prop goes when the class is set.
-    if (name === "class" && /^(Gitupcms|Wuppy)Comments$/.test(pageBlocks(next)?.[Number(body.index)]?.label ?? "")) next = setBlockProp(next, Number(body.index), "width", null);
+    if (name === "class" && /^(Gitupcms|Gitupcms)Comments$/.test(pageBlocks(next)?.[Number(body.index)]?.label ?? "")) next = setBlockProp(next, Number(body.index), "width", null);
   } catch (e: any) {
     throw new HttpError(e.message, 400);
   }

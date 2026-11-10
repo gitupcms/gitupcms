@@ -1,8 +1,11 @@
 import Database from "better-sqlite3";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 
-const path = process.env.DB_PATH || "data/wuppycms.db";
+const wanted = process.env.DB_PATH || "data/gitupcms.db";
+// shortcut: a database created before the rename is still named wuppycms.db; remove this once every server has renamed it.
+const before = wanted.replace(/gitupcms\.db$/, "wuppycms.db");
+const path = !existsSync(wanted) && existsSync(before) ? before : wanted;
 mkdirSync(dirname(path), { recursive: true });
 
 export const db = new Database(path);

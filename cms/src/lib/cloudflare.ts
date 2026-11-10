@@ -10,7 +10,7 @@ import { HttpError } from "./github.ts";
 
 const API = "https://api.cloudflare.com/client/v4";
 /** Workers deployed by Gitupcms carry this tag, so a deploy never overwrites a Worker of the same name made elsewhere. */
-const TAG = "wuppycms";
+const TAG = "gitupcms";
 
 const cf = async (token: string, path: string, init: RequestInit = {}) => {
   const res = await fetch(API + path, {

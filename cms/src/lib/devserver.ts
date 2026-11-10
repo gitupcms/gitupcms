@@ -13,7 +13,7 @@ import { promisify } from "node:util";
 import type { Site } from "./site";
 
 // Outside the CMS folder, so its own dev watcher and type check never see the copies.
-const ROOT = resolve(process.env.PREVIEW_DIR || join(process.env.XDG_CACHE_HOME || join(homedir(), ".cache"), "wuppycms", "previews"));
+const ROOT = resolve(process.env.PREVIEW_DIR || join(process.env.XDG_CACHE_HOME || join(homedir(), ".cache"), "gitupcms", "previews"));
 const MAX_RUNNING = 3;
 const SYNC_EVERY = 15_000;
 const IMAGE = process.env.PREVIEW_DOCKER;
@@ -35,7 +35,7 @@ type Runner = {
 };
 
 // Survives module reloads under `astro dev`, so a reload does not start a second server.
-const runners: Map<string, Runner> = ((globalThis as any).__wuppyRunners ??= new Map());
+const runners: Map<string, Runner> = ((globalThis as any).__gitupcmsRunners ??= new Map());
 
 export const devPreviewEnabled = () => (process.env.PREVIEW_RUNNER ? process.env.PREVIEW_RUNNER === "1" : Boolean(import.meta.env.DEV));
 
@@ -67,7 +67,7 @@ const installer = (dir: string): [string, string[]] => {
   return ["npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"]];
 };
 
-const containerName = (dir: string, role: string) => `wuppy-${basename(dir)}-${role}`;
+const containerName = (dir: string, role: string) => `gitupcms-${basename(dir)}-${role}`;
 
 /**
  * `docker run` for one command of the site: only its folder is mounted (plus its own home for package caches), as the CMS's
@@ -78,7 +78,7 @@ export const dockerArgs = (image: string, dir: string, role: string, cmd: string
   const home = `${dir}.home`;
   mkdirSync(home, { recursive: true });
   return [
-    "run", "--rm", "--init", "--name", containerName(dir, role), "--label", `wuppycms.previews=${ROOT}`,
+    "run", "--rm", "--init", "--name", containerName(dir, role), "--label", `gitupcms.previews=${ROOT}`,
     // A CMS restart must not pass its SIGTERM on to `astro dev`: the next CMS takes the container over (see adopt).
     ...(role === "dev" ? ["--sig-proxy=false"] : []),
     "--user", `${process.getuid?.() ?? 1000}:${process.getgid?.() ?? 1000}`,
@@ -102,7 +102,7 @@ const removeContainer = (dir: string, role: string) => (IMAGE ? run("docker", ["
 // Running `astro dev` containers are taken over by the next request for their site, so a deploy or F5 does not restart the preview; the rest are removed.
 const adoptable = new Set<string>();
 const leftovers = IMAGE
-  ? run("docker", ["ps", "-a", "--filter", `label=wuppycms.previews=${ROOT}`, "--format", "{{.Names}} {{.State}}"], process.cwd())
+  ? run("docker", ["ps", "-a", "--filter", `label=gitupcms.previews=${ROOT}`, "--format", "{{.Names}} {{.State}}"], process.cwd())
       .then(async ({ stdout }) => {
         const all = stdout.trim().split("\n").filter(Boolean).map((l) => l.split(" "));
         all.filter(([name, state]) => name.endsWith("-dev") && state === "running").forEach(([name]) => adoptable.add(name));

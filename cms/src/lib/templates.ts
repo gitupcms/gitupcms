@@ -120,7 +120,7 @@ export const createFromTemplate = async (
   });
 
   // One git push instead of a blob API call per file: templates hold hundreds of images and GitHub limits content-creating API calls.
-  const dir = mkdtempSync(join(tmpdir(), "wuppy-template-"));
+  const dir = mkdtempSync(join(tmpdir(), "gitupcms-template-"));
   let notes: string[] = [];
   try {
     cpSync(join(ROOT, template.id), dir, { recursive: true, filter: (src) => !SKIP.has(basename(src)) });
@@ -144,7 +144,7 @@ export const createFromTemplate = async (
       GIT_CONFIG_VALUE_0: `Authorization: Basic ${auth}`,
     };
     const git = (...args: string[]) =>
-      promisify(execFile)("git", ["-c", "user.name=Gitupcms", "-c", "user.email=wuppycms@users.noreply.github.com", ...args], { cwd: dir, env, maxBuffer: 16 * 1024 * 1024 });
+      promisify(execFile)("git", ["-c", "user.name=Gitupcms", "-c", "user.email=gitupcms@users.noreply.github.com", ...args], { cwd: dir, env, maxBuffer: 16 * 1024 * 1024 });
     await git("init", "-q", "-b", "main");
     await git("add", "-A"); // Also honours the template's own .gitignore.
     await git("commit", "-q", "-m", `Create site from the ${template.name} template (via Gitupcms)`);

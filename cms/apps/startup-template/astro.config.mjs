@@ -3,8 +3,8 @@ import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import icon from "astro-icon";
 import og from "astro-og";
-import sitemapFilter from "./src/components/wuppy/sitemap-filter.mjs";
-import wuppySeo from "./src/components/wuppy/seo.mjs";
+import sitemapFilter from "./src/components/gitupcms/sitemap-filter.mjs";
+import gitupcmsSeo from "./src/components/gitupcms/seo.mjs";
 
 // https://astro.build/config
 export default defineConfig({
@@ -49,7 +49,7 @@ export default defineConfig({
     },
   ],
   integrations: [
-    wuppySeo(),
+    gitupcmsSeo(),
     sitemap({ filter: sitemapFilter }),
     og(),
     icon({

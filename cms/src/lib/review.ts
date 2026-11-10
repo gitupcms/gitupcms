@@ -23,7 +23,7 @@ export const reviewMode = (site: Site) => site.config.publishing.mode === "revie
 
 /** One branch per entry, so its edits pile up in one pull request. */
 export const reviewBranch = (collection: string, slug: string) =>
-  `wuppycms/${collection}/${slug.replace(/\.[^./]+$/, "").replace(/[^\w/-]+/g, "-").replace(/\/+/g, "/")}`;
+  `gitupcms/${collection}/${slug.replace(/\.[^./]+$/, "").replace(/[^\w/-]+/g, "-").replace(/\/+/g, "/")}`;
 
 const repoOf = (site: Site) => ({ owner: site.owner, repo: site.repo });
 
@@ -64,7 +64,7 @@ const addApproval = db.prepare("INSERT OR IGNORE INTO review_approval (owner, re
 
 /** Review branches come from the client on the Reviews page: only ours. */
 export const checkReviewBranch = (branch: unknown) => {
-  if (typeof branch !== "string" || !/^wuppycms\/[\w./-]{1,200}$/.test(branch) || branch.includes("..")) throw new HttpError("Invalid review branch.", 400);
+  if (typeof branch !== "string" || !/^gitupcms\/[\w./-]{1,200}$/.test(branch) || branch.includes("..")) throw new HttpError("Invalid review branch.", 400);
   return branch;
 };
 
@@ -77,7 +77,7 @@ const stateOf = (site: Site, pr: Pull) => {
   return {
     branch: pr.head.ref,
     number: pr.number,
-    title: pr.title.replace(/ \(via (?:Gitupcms|WuppyCMS)\)$/, ""),
+    title: pr.title.replace(/ \(via (?:Gitupcms|Gitupcms)\)$/, ""),
     url: pr.html_url,
     head: pr.head.sha,
     updated: pr.updated_at,
@@ -128,7 +128,7 @@ export const reviewState = async (site: Site, branch: string) => {
 /** Every open Gitupcms review into the site branch. shortcut: first 100 pull requests, page when sites have more. */
 export const listReviews = async (site: Site) => {
   const { data } = await site.octokit.pulls.list({ ...repoOf(site), state: "open", base: site.branch, per_page: 100 });
-  return data.filter((pr) => pr.head.ref.startsWith("wuppycms/") && pr.head.repo?.full_name.toLowerCase() === `${site.owner}/${site.repo}`.toLowerCase()).map((pr) => stateOf(site, pr));
+  return data.filter((pr) => pr.head.ref.startsWith("gitupcms/") && pr.head.repo?.full_name.toLowerCase() === `${site.owner}/${site.repo}`.toLowerCase()).map((pr) => stateOf(site, pr));
 };
 
 export const approve = async (site: Site, branch: string) => {
@@ -156,9 +156,9 @@ export const discard = async (site: Site, branch: string) => {
 
 /** A change outside an entry (AI Editor, media) in review mode: a new branch with its own pull request. */
 export const commitForReview = async (site: Site, kind: string, message: string, commit: (branch: string) => Promise<unknown>) => {
-  const branch = `wuppycms/${kind}/${Date.now().toString(36)}`;
+  const branch = `gitupcms/${kind}/${Date.now().toString(36)}`;
   await ensureBranch(site, branch);
   await commit(branch);
-  const pr = await ensurePull(site, branch, message.replace(/ \(via (?:Gitupcms|WuppyCMS)\)$/, ""));
+  const pr = await ensurePull(site, branch, message.replace(/ \(via (?:Gitupcms|Gitupcms)\)$/, ""));
   return { number: pr.number, url: pr.html_url, branch };
 };
