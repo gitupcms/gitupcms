@@ -90,9 +90,11 @@ const PER_ACCOUNT = 5;
                 <DropdownMenuItem>
                   <a href={`?settings=members&workspace=${w.id}`} class="flex w-full items-start gap-2"><UserPlus class="mt-0.5 size-4 shrink-0" /><span><span class="block font-medium">Invite a client</span><span class="text-muted-foreground text-xs">Share a site with your client</span></span></a>
                 </DropdownMenuItem>
-                <DropdownMenuItem disabled>
-                  <span class="flex w-full items-start gap-2 opacity-60"><Building2 class="mt-0.5 size-4 shrink-0" /><span><span class="block font-medium">Turn Google business info into client sites <span class="bg-muted ml-1 rounded px-1 text-[10px] font-normal">Soon</span></span><span class="text-muted-foreground text-xs">From the Business Profiles you manage</span></span></span>
-                </DropdownMenuItem>
+                {w.owner && (
+                  <DropdownMenuItem>
+                    <a href="/clients/new?from=link" class="flex w-full items-start gap-2"><Building2 class="mt-0.5 size-4 shrink-0" /><span><span class="block font-medium">Turn Google business info into client sites</span><span class="text-muted-foreground text-xs">Paste a Google Maps link, get a site</span></span></a>
+                  </DropdownMenuItem>
+                )}
                 {w.owner && (
                   <DropdownMenuItem>
                     <a href="/clients/new" class="flex w-full items-start gap-2"><MapPin class="mt-0.5 size-4 shrink-0" /><span><span class="block font-medium">Create sites from Google Maps</span><span class="text-muted-foreground text-xs">Find businesses and make a site for each</span></span></a>

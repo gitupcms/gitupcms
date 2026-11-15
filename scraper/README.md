@@ -1,7 +1,7 @@
 # Google Maps scraper engine
 
 The engine of [google-maps-scraper-kit](https://github.com/Mahanaicoach/google-maps-scraper-kit) (MIT, see LICENSE),
-copied as is: `engine/` (tests left out) and its `Dockerfile`. Gitupcms's "Find businesses on Google Maps" talks to its API
+copied from it: `engine/` (tests left out) and its `Dockerfile`, with one change: a place opened from its link ("From a Maps link") also gets its category, address, phone, website, rating and the owner's description from its panel (`details.PANEL_FIELDS`, `DESCRIPTION`, and the reviews pass in `jobs.py` takes rows without a `place_id`). Gitupcms's "Find businesses on Google Maps" talks to its API
 (`SCRAPER_URL`, `SCRAPER_API_KEY` in the CMS environment).
 
 ```bash

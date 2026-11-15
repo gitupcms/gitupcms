@@ -56,7 +56,10 @@ ORDER_ITEM = ((1, 2, 0), (0, 0))  # link, source of each [[source, ...], [?, ?, 
 MENU = (38,)  # [link, source]
 # What the reviews pass takes from a place's panel for a row that lacks it (a DOM-fallback row).
 PANEL_FIELDS = ("review_count", "reviews_link", "open_hours", "complete_address", "about", "credit_cards_accepted",
-                "reservations", "order_online", "menu")
+                "reservations", "order_online", "menu",
+                # A place opened from its link (not found in a result list) has only a title: its panel has the rest.
+                "category", "categories", "address", "phone", "website", "review_rating", "latitude", "longitude", "place_id")
+DESCRIPTION = (154, 0, 0)  # place panel: the owner's description ("From the business")
 HISTOGRAM = (175, 3)  # place panel: [one-star count, ..., five-star count]
 REVIEWS = (175, 9, 0, 0)  # place panel: the reviews it shows first (about 5)
 LISTS = {"categories": (13,), "address_lines": (2,)}
@@ -258,6 +261,9 @@ def parse_place(body, limit=5):
     if not isinstance(entity, list):
         return {}
     out = {k: v for k, v in parse_entity(entity).items() if k in PANEL_FIELDS}
+    description = dig(entity, DESCRIPTION)
+    if isinstance(description, str) and description.strip():
+        out["descriptions"] = description.strip()
     hist = dig(entity, HISTOGRAM)
     if isinstance(hist, list) and len(hist) == 5 and all(isinstance(n, int) for n in hist):
         out["reviews_per_rating"] = json.dumps({str(i): n for i, n in enumerate(hist, 1)})

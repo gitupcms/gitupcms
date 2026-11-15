@@ -49,7 +49,9 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
   const [cities, setCities] = useState<City[]>([]);
   const [city, setCity] = useState<City | null>(null);
   const [depth, setDepth] = useState(1);
-  const [job, setJob] = useState<{ id: string; percent: number; places: number } | null>(null);
+  const [mode, setMode] = useState<"search" | "link">(location.search.includes("from=link") ? "link" : "search");
+  const [link, setLink] = useState("");
+  const [job, setJob] = useState<{ id: string; percent: number; places: number; link?: boolean } | null>(null);
   const [places, setPlaces] = useState<Place[]>([]);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState<"all" | "none" | "has">("none");
@@ -81,8 +83,15 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
         if (r.status !== "ok") return setJob({ ...job, percent: r.progress?.percent ?? 0, places: r.progress?.places ?? 0 });
         setJob(null);
         setPlaces(r.places);
-        // Businesses without a website are the ones that need a site.
-        setPicked(new Set(r.places.filter((p: Place) => !p.website).map((p: Place) => p.id)));
+        if (job.link) {
+          // A pasted link names one business: it is picked (several places with that name: the exact matches).
+          const exact = r.places.filter((p: Place) => p.title.trim().toLowerCase() === String(r.query).trim().toLowerCase());
+          setFilter("all");
+          setPicked(new Set((exact.length ? exact : r.places.slice(0, 1)).map((p: Place) => p.id)));
+        } else {
+          // Businesses without a website are the ones that need a site.
+          setPicked(new Set(r.places.filter((p: Place) => !p.website).map((p: Place) => p.id)));
+        }
         setStep(1);
       } catch (e: any) {
         setJob(null);
@@ -98,7 +107,7 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
   // The sites' language defaults to the searched city's country (TR → tr) when the template has it.
   useEffect(() => {
     if (step !== 2) return;
-    const country = city?.country.toLowerCase() ?? "";
+    const country = (city?.country || places.find((p) => picked.has(p.id))?.country || "").toLowerCase();
     const start = available?.includes(country) ? country : (chosen?.lang ?? available?.[0] ?? "en");
     setI18nOn(false);
     setLocales([start]);
@@ -131,6 +140,19 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
   const allShown = shown.length > 0 && shown.every((p) => picked.has(p.id));
   const toggle = (ids: string[], on: boolean) => setPicked((s) => new Set(on ? [...s, ...ids] : [...s].filter((id) => !ids.includes(id))));
 
+  // One business by its Google Maps link; the browser's language and country say how Google lists it.
+  const searchLink = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError("");
+    try {
+      const [lang, region] = navigator.language.toLowerCase().split("-");
+      const { id } = await api("/api/maps/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ link, lang, country: region }) });
+      setJob({ id, percent: 0, places: 0, link: true });
+    } catch (e: any) {
+      setError(e.message);
+    }
+  };
+
   const search = async (event: React.FormEvent) => {
     event.preventDefault();
     setError("");
@@ -159,7 +181,7 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
         const site = await api("/api/templates", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ template, owner, name, preview: false, settings: placeSettings(p, city!.country), business: p, i18n }),
+          body: JSON.stringify({ template, owner, name, preview: false, settings: placeSettings(p, p.country || city?.country || ""), business: p, i18n }),
         });
         setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "done", url: `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`, notes: site.notes } }));
       } catch (e: any) {
@@ -186,6 +208,33 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
       {error && <p role="alert" className="border-destructive/40 text-destructive rounded-lg border p-3 text-sm">{error}</p>}
 
       {step === 0 && (
+        <div className={tabList + " w-fit"}>
+          <button type="button" data-state={mode === "search" ? "active" : undefined} className={tabTrigger} onClick={() => setMode("search")} disabled={Boolean(job)}>Find businesses</button>
+          <button type="button" data-state={mode === "link" ? "active" : undefined} className={tabTrigger} onClick={() => setMode("link")} disabled={Boolean(job)}>From a Maps link</button>
+        </div>
+      )}
+
+      {step === 0 && mode === "link" && (
+        <form onSubmit={searchLink} className="grid max-w-xl gap-4">
+          <label className="grid gap-1.5 text-sm font-medium">
+            Google Maps link
+            <input className={inputClass + " h-9"} value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://share.google/… or https://maps.app.goo.gl/…" required disabled={Boolean(job)} />
+            <span className="text-muted-foreground text-xs font-normal">Open the business in Google Maps, press Share and paste the link. Its details, categories and reviews are read from Google Maps.</span>
+          </label>
+          {job ? (
+            <div className="grid gap-2 rounded-lg border p-3 text-sm">
+              <div className="flex items-center gap-2"><Loader2 className="size-4 animate-spin" /> Reading the business from Google Maps…<span className="text-muted-foreground ml-auto tabular-nums">{job.percent}%</span></div>
+              <div className="bg-muted h-1.5 overflow-hidden rounded-full"><div className="bg-primary h-full transition-all" style={{ width: `${Math.max(job.percent, 3)}%` }} /></div>
+            </div>
+          ) : (
+            <button type="submit" className={button("primary") + " w-fit"} disabled={!link.trim()}>
+              <Search /> Find the business
+            </button>
+          )}
+        </form>
+      )}
+
+      {step === 0 && mode === "search" && (
         <form onSubmit={search} className="grid max-w-xl gap-4">
           <label className="grid gap-1.5 text-sm font-medium">
             What

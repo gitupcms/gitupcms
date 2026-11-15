@@ -827,7 +827,7 @@ class Worker(threading.Thread):
         """Review count, stars histogram and up to reviews_max reviews per place, from each place's
         panel (the result batches carry no review texts): one page load per place, until the
         deadline. The number of places that got reviews."""
-        todo = [r for r in rows if r.get("place_id") and not r.get("user_reviews")]
+        todo = [r for r in rows if (r.get("place_id") or r.get("data_id")) and not r.get("user_reviews")]
         ctx = page = auth = None
         n = 0
         try:

@@ -14,6 +14,12 @@ export type Place = {
   emails: string;
   /** Up to 5 of the place's Google reviews (Google sends no reviewer names to the scraper). */
   userReviews: Review[];
+  /** All of the place's Google categories, the first one is `category`. */
+  categories?: string[];
+  /** The owner's description of the business on Google. */
+  description?: string;
+  /** ISO country code of the business itself (a place found by its link); a Maps search uses the searched city's. */
+  country?: string;
 };
 export type Review = { rating: number; when: string; text: string };
 

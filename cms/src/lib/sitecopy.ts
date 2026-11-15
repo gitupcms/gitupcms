@@ -9,7 +9,18 @@ import { join } from "node:path";
 import { aiEnabled, complete } from "./ai.ts";
 import type { Review } from "./place.ts";
 
-export type Business = { name: string; category: string; address: string; rating: string; reviews: string; userReviews: Review[] };
+export type Business = {
+  name: string;
+  category: string;
+  address: string;
+  rating: string;
+  reviews: string;
+  userReviews: Review[];
+  /** Every Google category of the business: what it does, the base for the site's services. */
+  categories?: string[];
+  /** The owner's own description on Google. */
+  description?: string;
+};
 
 const languageName = (code: string) => {
   try {
@@ -51,6 +62,8 @@ const facts = (b: Business) =>
   [
     `Business: ${b.name}`,
     b.category && `Field: ${b.category}`,
+    b.categories && b.categories.length > 1 && `Services and fields it lists on Google: ${b.categories.join(", ")}`,
+    b.description && `Its own description on Google: ${b.description}`,
     b.address && `Address: ${b.address}`,
     b.rating && `Google rating: ${b.rating} from ${b.reviews || "some"} reviews`,
     goodReviews(b).length && `What customers say on Google:\n${goodReviews(b).map((r) => `- (${r.rating}★) ${r.text}`).join("\n")}`,
@@ -61,6 +74,7 @@ const facts = (b: Business) =>
 const RULES = (lang: string) => `Write in ${languageName(lang)} (${lang}), natural and plain, as the business would talk to its customers.
 Rewrite every text for this business and its field: its services, its customers (patients, guests, clients…), how it works with them. A dental clinic talks about treatments, check-ups and appointments, not projects, quotes or consulting.
 Keep each text about as long as the original. Keep link paths, image paths, file names and slugs exactly as they are.
+The services the site names are the ones given in the business's Google details (its fields and description); with fewer of them than the template has service pages, split them into the parts a customer would ask for, and never add a service outside that field.
 Do not invent facts you were not given: no founding year, years of experience, team size, prices, awards, certificates or patient counts. For numbers use the Google rating and review count; where the layout needs other numbers, use ones that are not claims about the business (for example 7 days a week, 4 steps).
 Answer with the requested JSON only, no code fences.`;
 
