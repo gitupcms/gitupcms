@@ -51,6 +51,8 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
   const [depth, setDepth] = useState(1);
   const [mode, setMode] = useState<"search" | "link">(location.search.includes("from=link") ? "link" : "search");
   const [link, setLink] = useState("");
+  // The services of one chosen business, editable: Google shows the owner's own list only in its app, so it can be pasted here.
+  const [servicesText, setServicesText] = useState<string | null>(null);
   const [job, setJob] = useState<{ id: string; percent: number; places: number; link?: boolean } | null>(null);
   const [places, setPlaces] = useState<Place[]>([]);
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -84,8 +86,9 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
         setJob(null);
         setPlaces(r.places);
         if (job.link) {
-          // A pasted link names one business: it is picked (several places with that name: the exact matches).
-          const exact = r.places.filter((p: Place) => p.title.trim().toLowerCase() === String(r.query).trim().toLowerCase());
+          // A pasted link names one business: the one with its Google id, else the same name (it is the only result when Google opened it directly).
+          const byId = r.kgmid ? r.places.filter((p: Place) => p.kgmid === r.kgmid) : [];
+          const exact = byId.length ? byId : r.places.filter((p: Place) => p.title.trim().toLowerCase() === String(r.query).trim().toLowerCase());
           setFilter("all");
           setPicked(new Set((exact.length ? exact : r.places.slice(0, 1)).map((p: Place) => p.id)));
         } else {
@@ -164,6 +167,8 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
     }
   };
 
+  const servicesOf = (p: Place) => (selected.length === 1 && servicesText !== null ? servicesText.split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean) : (p.categories ?? []));
+
   // One repository at a time: each is a git push of the whole template.
   const create = async () => {
     setStep(3);
@@ -181,7 +186,7 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
         const site = await api("/api/templates", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ template, owner, name, preview: false, settings: placeSettings(p, p.country || city?.country || ""), business: p, i18n }),
+          body: JSON.stringify({ template, owner, name, preview: false, settings: placeSettings(p, p.country || city?.country || ""), business: { ...p, services: servicesOf(p) }, i18n }),
         });
         setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "done", url: `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`, notes: site.notes } }));
       } catch (e: any) {
@@ -339,6 +344,18 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
 
       {step === 2 && (
         <div className="grid max-w-2xl gap-6">
+          {selected.length === 1 && (
+            <label className="grid gap-1.5 text-sm font-medium">
+              Services
+              <textarea
+                className={inputClass + " min-h-20 py-2"}
+                value={servicesText ?? (selected[0].categories ?? []).join(", ")}
+                onChange={(e) => setServicesText(e.target.value)}
+                placeholder="Boiler installation, thermostat fitting, gas pipework…"
+              />
+              <span className="text-muted-foreground text-xs font-normal">The site's service pages are written from these. They start as the business's Google categories; if the Maps listing shows a "Hizmetler" / "Services" list, paste it here.</span>
+            </label>
+          )}
           <fieldset className="grid gap-2">
             <legend className="mb-2 text-sm font-medium">Template</legend>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">

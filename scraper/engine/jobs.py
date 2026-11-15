@@ -28,7 +28,7 @@ COLUMNS = ["input_id", "link", "title", "category", "address", "open_hours", "po
            "price_range", "data_id", "street_view_url", "place_id", "images", "reservations",
            "order_online", "menu", "owner", "complete_address", "credit_cards_accepted", "about",
            "user_reviews", "user_reviews_extended", "emails"]
-EXTRA = ["categories"]
+EXTRA = ["categories", "kgmid"]
 SOCIALS = ["instagram", "facebook", "linkedin", "tiktok", "youtube", "x"]  # the names scripts/scrape.py --socials uses
 RENAME = {"open_state": "status", "description": "descriptions"}  # details.FIELDS name -> CSV column
 

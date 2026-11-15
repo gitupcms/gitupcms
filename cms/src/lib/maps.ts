@@ -40,7 +40,8 @@ export const nameOf = (url: URL) => {
   const name = place ? decode(place[1]) : q?.trim();
   if (!name || /^-?[\d.]+,\s*-?[\d.]+$/.test(name)) return null;
   const at = /@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(url.pathname);
-  return { name: name.slice(0, 200), lat: at?.[1], lon: at?.[2], lang: url.searchParams.get("hl") ?? undefined };
+  const kg = url.searchParams.get("kgmid") ?? /!16s(%2Fg%2F[\w-]+)/.exec(url.href)?.[1];
+  return { name: name.slice(0, 200), lat: at?.[1], lon: at?.[2], lang: url.searchParams.get("hl") ?? undefined, kgmid: kg ? decodeURIComponent(kg) : undefined };
 };
 
 export const mapsEnabled = () => Boolean(process.env.SCRAPER_URL);
@@ -65,6 +66,8 @@ db.exec(`CREATE TABLE IF NOT EXISTS maps_job (
   query TEXT NOT NULL,
   created_at INTEGER NOT NULL DEFAULT (unixepoch())
 )`);
+// Jobs started from a pasted link remember the business's knowledge-graph id, to pick the exact one among namesakes.
+if (!(db.prepare("PRAGMA table_info(maps_job)").all() as { name: string }[]).some((c) => c.name === "kgmid")) db.exec("ALTER TABLE maps_job ADD COLUMN kgmid TEXT");
 
 export type City = { label: string; lat: string; lon: string; country: string };
 export const findCities = (q: string): Promise<City[]> => engine(`/api/v1/cities?q=${encodeURIComponent(q.slice(0, 100))}`).then((c) => c ?? []);
@@ -102,18 +105,18 @@ const reviewsOf = (json: string | undefined): Review[] => {
 
 /** Starts a search for the one business a pasted link points to; `lang` and `country` are the user's own (their browser's). */
 export const startLinkSearch = async (userId: string, link: string, lang: string, country: string) => {
-  const { name, lat, lon, lang: urlLang } = await resolvePlaceLink(link);
+  const { name, lat, lon, lang: urlLang, kgmid } = await resolvePlaceLink(link);
   const { id } = await engine("/api/v1/jobs", {
     method: "POST",
     body: JSON.stringify({ name, keywords: [name], lang: urlLang || lang, country, ...(lat && lon && { lat, lon }), depth: 1, max_time: 300, reviews_max: 5 }),
   });
-  db.prepare("INSERT INTO maps_job (id, user_id, query) VALUES (?, ?, ?)").run(id, userId, name);
+  db.prepare("INSERT INTO maps_job (id, user_id, query, kgmid) VALUES (?, ?, ?, ?)").run(id, userId, name, kgmid ?? null);
   return id as string;
 };
 
 /** The job's state, and its places once it is done. Only for the user who started it. */
 export const searchResult = async (userId: string, id: string) => {
-  const own = db.prepare("SELECT query FROM maps_job WHERE id = ? AND user_id = ?").get(id, userId) as { query: string } | undefined;
+  const own = db.prepare("SELECT query, kgmid FROM maps_job WHERE id = ? AND user_id = ?").get(id, userId) as { query: string; kgmid: string | null } | undefined;
   if (!own) throw new HttpError("Search not found.", 404);
   const job = await engine(`/api/v1/jobs/${encodeURIComponent(id)}`);
   const status = job.Status as string;
@@ -136,7 +139,8 @@ export const searchResult = async (userId: string, id: string) => {
           categories: (r.categories || r.category || "").split(" | ").filter(Boolean),
           description: r.descriptions || "",
           country: countryOf(r.complete_address),
+          kgmid: r.kgmid || "",
         }))
       : [];
-  return { query: own.query, status, error: (job.Error as string) || null, progress: job.Progress as { percent: number; places: number }, places };
+  return { query: own.query, kgmid: own.kgmid, status, error: (job.Error as string) || null, progress: job.Progress as { percent: number; places: number }, places };
 };

@@ -36,6 +36,7 @@ const parseBusiness = (v: any): Business | undefined => {
     rating: text(v.rating, 10),
     reviews: text(v.reviews, 10),
     categories: Array.isArray(v.categories) ? v.categories.slice(0, 12).map((c: unknown) => text(c, 80)).filter(Boolean) : [],
+    services: Array.isArray(v.services) ? v.services.slice(0, 30).map((c: unknown) => text(c, 100)).filter(Boolean) : [],
     description: text(v.description, 1000),
     userReviews: reviews.map((r: any) => ({ rating: Math.min(5, Math.max(1, Math.round(Number(r?.rating) || 0))), when: text(r?.when, 60), text: text(r?.text, 1500) })).filter((r: any) => r.text),
   };

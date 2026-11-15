@@ -36,6 +36,7 @@ FIELDS = {
     "timezone": (30,),
     "price_range": (4, 2),
     "description": (32, 1, 1),
+    "kgmid": (89,),  # Google's knowledge-graph id ("/g/113kbp7nn"): the same one a share link carries
 }
 HOURS = (203, 0)  # [[day name, 1-7 (Monday-Sunday), date, [[text, ...], ...], ...], ...], from today on
 # The same layouts the old engine read from the place page, checked on live batches (2026-10-31):
@@ -58,7 +59,7 @@ MENU = (38,)  # [link, source]
 PANEL_FIELDS = ("review_count", "reviews_link", "open_hours", "complete_address", "about", "credit_cards_accepted",
                 "reservations", "order_online", "menu",
                 # A place opened from its link (not found in a result list) has only a title: its panel has the rest.
-                "category", "categories", "address", "phone", "website", "review_rating", "latitude", "longitude", "place_id")
+                "category", "categories", "address", "phone", "website", "review_rating", "latitude", "longitude", "place_id", "kgmid")
 DESCRIPTION = (154, 0, 0)  # place panel: the owner's description ("From the business")
 HISTOGRAM = (175, 3)  # place panel: [one-star count, ..., five-star count]
 REVIEWS = (175, 9, 0, 0)  # place panel: the reviews it shows first (about 5)

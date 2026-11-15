@@ -23,6 +23,7 @@ BATCH_URL = re.compile(r"^https://www\.google\.[a-z.]+/search\?.*tbm=map")
 SETTLE, SLOW_BATCH = 6, 45
 _CID = re.compile(r"!1s(0x[0-9a-f]+:0x[0-9a-f]+)")
 _LAT_LON = re.compile(r"!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)")
+_KGMID = re.compile(r"!16s(%2Fg%2F[\w-]+)")
 _PLACE_ID = re.compile(r"!19s(ChIJ[\w-]+)")
 
 # JavaScript run in the page. The feed is the scrollable results column.
@@ -86,7 +87,9 @@ def parse_link(href, label=""):
     m = _CID.search(href)
     ll = _LAT_LON.search(href)
     pid = _PLACE_ID.search(href)
+    kg = _KGMID.search(href)
     return {"link": href, "title": label or name, "data_id": m.group(1) if m else "",
+            "kgmid": urllib.parse.unquote(kg.group(1)) if kg else "",
             "latitude": ll.group(1) if ll else "", "longitude": ll.group(2) if ll else "",
             "place_id": pid.group(1) if pid else ""}
 

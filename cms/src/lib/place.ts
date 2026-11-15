@@ -18,6 +18,8 @@ export type Place = {
   categories?: string[];
   /** The owner's description of the business on Google. */
   description?: string;
+  /** Google's knowledge-graph id ("/g/113kbp7nn"); a share link carries the same one, which tells the exact business among namesakes. */
+  kgmid?: string;
   /** ISO country code of the business itself (a place found by its link); a Maps search uses the searched city's. */
   country?: string;
 };

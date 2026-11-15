@@ -18,6 +18,8 @@ export type Business = {
   userReviews: Review[];
   /** Every Google category of the business: what it does, the base for the site's services. */
   categories?: string[];
+  /** The services the site should offer (Google categories, or the list the user pasted). */
+  services?: string[];
   /** The owner's own description on Google. */
   description?: string;
 };
@@ -62,7 +64,7 @@ const facts = (b: Business) =>
   [
     `Business: ${b.name}`,
     b.category && `Field: ${b.category}`,
-    b.categories && b.categories.length > 1 && `Services and fields it lists on Google: ${b.categories.join(", ")}`,
+    b.services?.length ? `Services it offers (the site's services are these): ${b.services.join(", ")}` : b.categories && b.categories.length > 1 && `Fields it lists on Google: ${b.categories.join(", ")}`,
     b.description && `Its own description on Google: ${b.description}`,
     b.address && `Address: ${b.address}`,
     b.rating && `Google rating: ${b.rating} from ${b.reviews || "some"} reviews`,
