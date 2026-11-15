@@ -1,0 +1,67 @@
+---
+import SectionIntro from "@/components/site/SectionIntro.astro";
+import { Card } from "@/ui/card";
+import { Button } from "@/ui/button";
+import { Field, FieldLabel } from "@/ui/field";
+import { Input } from "@/ui/input";
+import { Textarea } from "@/ui/textarea";
+import { Icon } from "astro-icon/components";
+import { settings } from "@/lib/i18n";
+
+interface Props {
+  data: any;
+}
+const { data } = Astro.props;
+const s = await settings();
+const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address)}`;
+---
+
+<section id="contact" class="px-4 py-16 md:py-24">
+  <div class="mx-auto grid max-w-[1320px] gap-8 lg:grid-cols-[0.8fr_1.2fr]">
+    <div>
+      <SectionIntro label={data.label} title={data.title} intro={data.text} />
+      <Card class="mt-8 rounded-2xl border border-[#dcecf5] bg-white p-5 shadow-none ring-0">
+        <div class="space-y-4 text-[13px]">
+          <a href={`tel:${s.phone.replace(/[^+\d]/g, "")}`} class="flex items-start gap-3 text-[#4f6070] hover:text-[#12224f]">
+            <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-[#e3f4fc] text-[#12224f]"><Icon name="lucide:phone" class="size-4" /></span>
+            <span><span class="block text-[11px] text-[#8a97a3]">{data.phoneLabel}</span><span class="font-medium">{s.phone}</span></span>
+          </a>
+          <a href={`mailto:${s.email}`} class="flex items-start gap-3 text-[#4f6070] hover:text-[#12224f]">
+            <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-[#e3f4fc] text-[#12224f]"><Icon name="lucide:mail" class="size-4" /></span>
+            <span><span class="block text-[11px] text-[#8a97a3]">{data.emailLabel}</span><span class="font-medium">{s.email}</span></span>
+          </a>
+          <a href={mapHref} target="_blank" rel="noreferrer" class="flex items-start gap-3 text-[#4f6070] hover:text-[#12224f]">
+            <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-[#e3f4fc] text-[#12224f]"><Icon name="lucide:map-pin" class="size-4" /></span>
+            <span><span class="block text-[11px] text-[#8a97a3]">{data.addressLabel}</span><span class="font-medium">{s.address}</span></span>
+          </a>
+        </div>
+        <Button as="a" href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" variant="secondary" class="mt-6 h-10 w-full rounded-xl bg-whatsapp text-[12px] font-semibold text-white shadow-none hover:bg-[#16a34a]">
+          <Icon name="simple-icons:whatsapp" class="size-4" aria-hidden="true" />
+          {data.whatsappLabel}
+        </Button>
+      </Card>
+    </div>
+
+    <Card class="rounded-2xl border border-[#dcecf5] bg-white p-5 shadow-[0_18px_50px_-30px_rgba(18,34,79,0.25)] ring-0 sm:p-7">
+      <form class="grid gap-4" action="#" method="post">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <Field class="gap-1.5"><FieldLabel for="contact-name" class="text-[11px] text-[#6b7785]">{data.nameLabel}</FieldLabel><Input id="contact-name" name="name" placeholder={data.namePlaceholder} required class="h-10 rounded-lg border-[#dcecf5]" /></Field>
+          <Field class="gap-1.5"><FieldLabel for="contact-surname" class="text-[11px] text-[#6b7785]">{data.surnameLabel}</FieldLabel><Input id="contact-surname" name="surname" placeholder={data.surnamePlaceholder} required class="h-10 rounded-lg border-[#dcecf5]" /></Field>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <Field class="gap-1.5"><FieldLabel for="contact-phone" class="text-[11px] text-[#6b7785]">{data.phoneLabel}</FieldLabel><Input id="contact-phone" name="phone" type="tel" placeholder={data.phonePlaceholder} required class="h-10 rounded-lg border-[#dcecf5]" /></Field>
+          <Field class="gap-1.5"><FieldLabel for="contact-email" class="text-[11px] text-[#6b7785]">{data.emailLabel}</FieldLabel><Input id="contact-email" name="email" type="email" placeholder={data.emailPlaceholder} required class="h-10 rounded-lg border-[#dcecf5]" /></Field>
+        </div>
+        <Field class="gap-1.5"><FieldLabel for="contact-treatment" class="text-[11px] text-[#6b7785]">{data.treatmentLabel}</FieldLabel><Input id="contact-treatment" name="treatment" placeholder={data.treatmentPlaceholder} class="h-10 rounded-lg border-[#dcecf5]" /></Field>
+        <Field class="gap-1.5"><FieldLabel for="contact-message" class="text-[11px] text-[#6b7785]">{data.messageLabel}</FieldLabel><Textarea id="contact-message" name="message" rows="5" placeholder={data.messagePlaceholder} class="rounded-lg border-[#dcecf5]" /></Field>
+        <div class="flex flex-wrap items-center gap-3">
+          <Button type="submit" class="btn-emphasis h-10 rounded-xl px-5 text-[12px] font-semibold shadow-none">
+            {data.submitLabel}
+            <Icon name="lucide:arrow-right" class="size-3.5" aria-hidden="true" />
+          </Button>
+          <p class="text-[11px] text-[#8a97a3]">{data.note}</p>
+        </div>
+      </form>
+    </Card>
+  </div>
+</section>

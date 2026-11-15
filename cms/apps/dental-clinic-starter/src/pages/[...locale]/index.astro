@@ -1,0 +1,42 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Hero from "@/components/site/Hero.astro";
+import StatsBar from "@/components/site/StatsBar.astro";
+import AppointmentCard from "@/components/site/AppointmentCard.astro";
+import PartnerMarquee from "@/components/site/PartnerMarquee.astro";
+import Treatments from "@/components/site/Treatments.astro";
+import AiAssistant from "@/components/site/AiAssistant.astro";
+import BeforeAfter from "@/components/site/BeforeAfter.astro";
+import Team from "@/components/site/Team.astro";
+import WhyChoose from "@/components/site/WhyChoose.astro";
+import Journey from "@/components/site/Journey.astro";
+import International from "@/components/site/International.astro";
+import Gallery from "@/components/site/Gallery.astro";
+import Testimonials from "@/components/site/Testimonials.astro";
+import Faq from "@/components/site/Faq.astro";
+import ContactSection from "@/components/site/ContactSection.astro";
+import { localePaths, siteText } from "@/lib/i18n";
+
+export const getStaticPaths = localePaths;
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const home = t.home!;
+---
+
+<Layout locale={locale} translated={[locale]}>
+  <Hero locale={locale} data={home.hero} />
+  <StatsBar data={home.stats} />
+  <AppointmentCard data={home.appointment} />
+  <PartnerMarquee data={home.partners} />
+  <Treatments locale={locale} data={home.treatments} />
+  <AiAssistant locale={locale} data={home.ai} />
+  <BeforeAfter data={home.beforeAfter} />
+  <Team locale={locale} data={home.team} />
+  <WhyChoose data={home.why} />
+  <Journey data={home.journey} />
+  <International locale={locale} data={home.international} />
+  <Gallery data={home.gallery} />
+  <Testimonials data={t.testimonials!} />
+  <Faq data={home.faq} />
+  <ContactSection data={home.contact} />
+</Layout>

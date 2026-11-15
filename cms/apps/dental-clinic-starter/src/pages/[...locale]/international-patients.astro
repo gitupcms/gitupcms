@@ -1,0 +1,24 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import SectionIntro from "@/components/site/SectionIntro.astro";
+import International from "@/components/site/International.astro";
+import Faq from "@/components/site/Faq.astro";
+import ContactSection from "@/components/site/ContactSection.astro";
+import { localePaths, siteText } from "@/lib/i18n";
+
+export const getStaticPaths = localePaths;
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const page = t.pages!.international;
+---
+
+<Layout locale={locale} title={page.title} description={page.intro} translated={[locale]}>
+  <section class="px-4 pb-4 pt-16 md:pt-24">
+    <div class="mx-auto max-w-[1320px]">
+      <SectionIntro label={page.label} title={page.title} intro={page.intro} />
+    </div>
+  </section>
+  <International locale={locale} data={t.home!.international} />
+  <Faq data={t.home!.faq} />
+  <ContactSection data={{ ...t.home!.contact, label: t.pages!.contact.label, title: t.pages!.contact.title, text: t.pages!.contact.intro }} />
+</Layout>

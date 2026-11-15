@@ -1,0 +1,92 @@
+{
+  "header": [
+    {
+      "label": "About",
+      "href": "/about/",
+      "type": "mega",
+      "children": [
+        {
+          "label": "About us",
+          "href": "/about/"
+        },
+        {
+          "label": "Explore the clinic",
+          "href": "/about/#gallery"
+        },
+        {
+          "label": "The world is worth smiling at",
+          "href": "/#before-after"
+        },
+        {
+          "label": "Meet our dentists",
+          "href": "/about/#team"
+        },
+        {
+          "label": "Treatments and technologies",
+          "href": "/treatments/"
+        }
+      ]
+    },
+    {
+      "label": "Treatments",
+      "href": "/treatments/",
+      "type": "mega",
+      "children": [
+        {
+          "label": "Implantology",
+          "href": "/treatments/implantology/"
+        },
+        {
+          "label": "All-on-Four",
+          "href": "/treatments/all-on-four/"
+        },
+        {
+          "label": "Fixed & removable prosthetics",
+          "href": "/treatments/prosthetics/"
+        },
+        {
+          "label": "Smile design",
+          "href": "/treatments/smile-design/"
+        },
+        {
+          "label": "Orthodontics",
+          "href": "/treatments/orthodontics/"
+        },
+        {
+          "label": "Root canal treatment",
+          "href": "/treatments/root-canal/"
+        }
+      ]
+    },
+    {
+      "label": "Why Istanbul",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "Videos",
+      "href": "/videos/"
+    },
+    {
+      "label": "Blog",
+      "href": "/blog/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "About",
+      "href": "/about/"
+    },
+    {
+      "label": "Treatments",
+      "href": "/treatments/"
+    },
+    {
+      "label": "International patients",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "Contact",
+      "href": "/contact/"
+    }
+  ]
+}

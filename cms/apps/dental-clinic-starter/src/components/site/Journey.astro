@@ -1,0 +1,26 @@
+---
+import SectionIntro from "@/components/site/SectionIntro.astro";
+import { Card } from "@/ui/card";
+
+interface Props {
+  data: any;
+}
+const { data } = Astro.props;
+---
+
+<section class="bg-white px-4 py-16 md:py-24">
+  <div class="mx-auto max-w-[1320px]">
+    <SectionIntro label={data.label} title={data.title} />
+    <div class="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      {
+        data.steps.map((step: any) => (
+          <Card class="relative rounded-2xl border border-[#dcecf5] bg-[#f7fbfd] p-5 shadow-none ring-0">
+            <span class="grid size-10 place-items-center rounded-full bg-[#12224f] text-[14px] font-semibold text-white">{step.number}</span>
+            <h3 class="mt-5 text-[15px] font-semibold text-[#12224f]">{step.title}</h3>
+            <p class="mt-2 text-[12px] leading-relaxed text-[#6b7785]">{step.text}</p>
+          </Card>
+        ))
+      }
+    </div>
+  </div>
+</section>

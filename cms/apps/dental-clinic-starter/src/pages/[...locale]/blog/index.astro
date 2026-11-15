@@ -1,0 +1,19 @@
+---
+import CollectionIndexPage from "@/components/site/CollectionIndexPage.astro";
+import { entries } from "@/lib/collections";
+import { localePaths, siteText } from "@/lib/i18n";
+
+export const getStaticPaths = localePaths;
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const list = (await entries("posts", locale)).sort((a, b) => new Date(b.data.publishedAt).getTime() - new Date(a.data.publishedAt).getTime());
+const items = list.map((entry) => ({
+  title: entry.data.title,
+  description: entry.data.description,
+  href: `/blog/${entry.slug}/`,
+  label: entry.data.category,
+  meta: new Date(entry.data.publishedAt).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" }),
+}));
+---
+
+<CollectionIndexPage locale={locale} page={t.pages!.blog} items={items} />

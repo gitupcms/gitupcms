@@ -1,6 +1,6 @@
 ---
 import SectionIntro from "@/components/site/SectionIntro.astro";
-import SiteImage from "@/components/SiteImage.astro";
+import WorkflowAppVisual from "@/components/site/WorkflowAppVisual.astro";
 import { Badge } from "@/ui/badge";
 
 interface Props {
@@ -13,15 +13,7 @@ const { data } = Astro.props;
   <div class="mx-auto max-w-[1070px]">
     <SectionIntro label={data.label} title={data.title} intro={data.intro} icon="lucide:sparkles" />
     <div class="mx-auto mt-16 max-w-5xl">
-      <SiteImage
-        src={data.visual}
-        alt={data.visualAlt}
-        widths={[720, 1024, 1600]}
-        sizes="(min-width: 1024px) 1024px, 100vw"
-        width={1024}
-        height={499}
-        class="w-full rounded-xl"
-      />
+      <WorkflowAppVisual title={data.visualAlt} />
       <div class="mt-10 grid gap-6 sm:grid-cols-4">
         {
           data.steps.map((step: any) => (

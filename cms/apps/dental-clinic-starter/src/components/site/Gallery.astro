@@ -1,0 +1,30 @@
+---
+import SectionIntro from "@/components/site/SectionIntro.astro";
+import SiteImage from "@/components/SiteImage.astro";
+
+interface Props {
+  data: any;
+}
+const { data } = Astro.props;
+---
+
+<section class="px-4 py-16 md:py-24">
+  <div class="mx-auto max-w-[1320px]">
+    <SectionIntro label={data.label} title={data.title} />
+    <div class="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        data.images.map((image: any) => (
+          <SiteImage
+            src={image.image}
+            alt={image.alt}
+            widths={[420, 720, 960]}
+            sizes="(min-width: 1024px) 420px, 100vw"
+            width={720}
+            height={540}
+            class="aspect-[4/3] w-full rounded-xl object-cover"
+          />
+        ))
+      }
+    </div>
+  </div>
+</section>

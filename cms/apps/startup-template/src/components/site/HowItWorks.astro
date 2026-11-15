@@ -2,10 +2,10 @@
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { Card } from "@/ui/card";
-import { Avatar, AvatarFallback } from "@/ui/avatar";
 import { Icon } from "astro-icon/components";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/tabs";
 import SectionIntro from "@/components/site/SectionIntro.astro";
-import SiteImage from "@/components/SiteImage.astro";
+import TerminalMockup from "@/components/site/TerminalMockup.astro";
 import { href } from "@/lib/i18n";
 
 interface Props {
@@ -16,14 +16,17 @@ const { locale, data } = Astro.props;
 const one = data.stepOne;
 const two = data.stepTwo;
 const three = data.stepThree;
+const four = data.stepFour;
+const cards = [two, three, four];
 const secondaryHref = one.secondaryHref?.startsWith("/") ? href(locale, one.secondaryHref) : one.secondaryHref;
+const agentValue = (name: string) => name.toLowerCase().replace(/\s+/g, "-");
 ---
 
-<section class="border-t border-neutral-200 px-6 py-24 sm:py-32 lg:px-16">
+<section class="border-t border-neutral-200 bg-white px-6 py-24 sm:py-32 lg:px-16">
   <div class="mx-auto max-w-[1070px]">
     <SectionIntro label={data.label} title={data.title} intro={data.intro} icon="lucide:sparkles" />
 
-    <Card class="mt-16 grid gap-10 rounded-2xl border border-neutral-200 bg-white p-6 text-left shadow-none ring-0 sm:p-8 lg:grid-cols-2 lg:items-center lg:gap-x-5">
+    <Card class="mt-16 grid gap-10 rounded-2xl border border-neutral-200 bg-[#f8f8f8] p-6 text-left shadow-none ring-0 sm:p-8 lg:grid-cols-2 lg:items-center lg:gap-x-5">
       <div class="min-w-0">
         <Badge variant="secondary" class="w-fit rounded-md bg-neutral-100 px-2 py-0.5 font-mono text-xs font-normal text-neutral-500">{one.number}</Badge>
         <h3 class="mt-4 text-2xl font-semibold tracking-tight text-neutral-900">{one.title}</h3>
@@ -61,64 +64,141 @@ const secondaryHref = one.secondaryHref?.startsWith("/") ? href(locale, one.seco
         </div>
       </div>
       <div class="min-w-0">
-        <SiteImage
-          src={one.visual}
-          alt={one.visualAlt}
-          widths={[492, 720, 984]}
-          sizes="(min-width: 1024px) 492px, 100vw"
-          width={492}
-          height={521}
-          class="w-full rounded-xl"
-        />
+        <Tabs defaultValue={agentValue(one.terminal.agents[0].name)} class="w-full">
+          <TabsList variant="line" class="flex w-full flex-wrap items-center gap-2 overflow-visible border-0 p-0">
+            {one.terminal.agents.map((agent: any) => (
+              <TabsTrigger
+                value={agentValue(agent.name)}
+                class="shrink-0 gap-1.5 rounded-lg! border border-neutral-200 bg-white px-2.5 py-1 text-[12px] font-medium text-neutral-500 after:hidden data-[state=active]:border-neutral-300 data-[state=active]:bg-neutral-50 data-[state=active]:text-neutral-900 data-[state=active]:shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+              >
+                <img src={agent.logo} alt="" class="size-4 object-contain" loading="lazy" />
+                {agent.name}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          {one.terminal.agents.map((agent: any) => (
+            <TabsContent value={agentValue(agent.name)} class="mt-3">
+              <TerminalMockup data={one.terminal} agent={agent} />
+            </TabsContent>
+          ))}
+        </Tabs>
       </div>
     </Card>
 
-    <div class="mt-5 grid gap-5 text-left md:grid-cols-2">
-      <Card class="flex min-w-0 flex-col rounded-2xl border border-neutral-200 bg-white p-6 shadow-none ring-0 sm:p-8">
-        <Badge variant="secondary" class="w-fit rounded-md bg-neutral-100 px-2 py-0.5 font-mono text-xs font-normal text-neutral-500">{two.number}</Badge>
-        <h3 class="mt-4 text-lg font-semibold tracking-tight text-neutral-900">{two.title}</h3>
-        <p class="mt-1 text-[15px] leading-relaxed text-neutral-500">{two.text}</p>
-        <div class="mt-8 space-y-2.5 rounded-xl border border-neutral-200 bg-neutral-50 p-5 text-[12px]">
-          {
-            two.invites.map((invite: any) => (
-              <div class="flex items-center gap-3">
-                <Avatar class="size-7">
-                  <AvatarFallback class={`${invite.color} text-[11px] font-semibold text-white`}>{invite.initials}</AvatarFallback>
-                </Avatar>
-                <span class="min-w-0 flex-1 truncate text-neutral-700">{invite.email}</span>
-                <Badge variant="outline" class="rounded-full bg-white text-[11px] font-medium text-neutral-500">{invite.role}</Badge>
-              </div>
-            ))
-          }
-          <div class="flex items-center justify-between border-t border-neutral-200 pt-3">
-            <span class="flex items-center gap-2 font-medium text-neutral-700">
-              <Icon name="lucide:bot" class="size-4 text-neutral-400" aria-hidden="true" />
-              {two.agentsLabel}
-            </span>
-            <Badge variant="outline" class="rounded-full bg-white text-[11px] font-medium text-neutral-500">{two.agentBadge}</Badge>
-          </div>
-        </div>
-      </Card>
+    <div class="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {
+        cards.map((step: any, index: number) => (
+          <article class="group flex min-h-[560px] min-w-0 flex-col rounded-[24px] bg-[#f4f4f4] text-center">
+            <div class="relative flex h-[360px] w-full items-center justify-center overflow-hidden">
+              {index === 0 ? (
+                <>
+                  <div class="absolute inset-x-0 top-9 flex items-center justify-center gap-3">
+                    <span class="animate-tile-pop grid size-10 place-items-center rounded-xl border border-white/80 bg-white text-[10px] font-semibold text-white shadow-[0_12px_28px_-18px_rgba(15,23,42,0.35)] [animation-delay:0ms]"><span class="grid size-full place-items-center rounded-[11px] bg-amber-500">{step.invites[0].initials}</span></span>
+                    <span class="animate-tile-pop grid size-10 place-items-center rounded-xl border border-white/80 bg-white text-neutral-600 shadow-[0_12px_28px_-18px_rgba(15,23,42,0.35)] [animation-delay:250ms]"><Icon name="lucide:users" class="size-4" aria-hidden="true" /></span>
+                    <span class="animate-tile-pop grid size-10 place-items-center rounded-xl border border-white/80 bg-white text-[10px] font-semibold text-white shadow-[0_12px_28px_-18px_rgba(15,23,42,0.35)] [animation-delay:500ms]"><span class="grid size-full place-items-center rounded-[11px] bg-sky-600">{step.invites[1].initials}</span></span>
+                    <span class="animate-tile-pop relative grid size-10 place-items-center rounded-xl border border-white/80 bg-white text-neutral-600 shadow-[0_12px_28px_-18px_rgba(15,23,42,0.35)] [animation-delay:750ms]"><Icon name="lucide:bot" class="size-4" aria-hidden="true" /><span class="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-emerald-500"></span></span>
+                  </div>
+                  <svg viewBox="0 0 320 250" class="absolute bottom-3 w-[300px] animate-float-soft" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="access-box-front" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#fafafa" />
+                        <stop offset="1" stop-color="#dedede" />
+                      </linearGradient>
+                      <linearGradient id="access-box-inside" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#f4f4f4" />
+                        <stop offset="1" stop-color="#d8d8d8" />
+                      </linearGradient>
+                      <linearGradient id="access-box-flap-left" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0" stop-color="#f1f1f1" />
+                        <stop offset="1" stop-color="#e0e0e0" />
+                      </linearGradient>
+                      <linearGradient id="access-box-flap-right" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0" stop-color="#fbfbfb" />
+                        <stop offset="1" stop-color="#ededed" />
+                      </linearGradient>
+                    </defs>
+                    <polygon points="86,78 234,78 252,120 68,120" fill="url(#access-box-inside)" />
+                    <polygon points="86,78 234,78 238,96 82,96" fill="#c2c2c2" />
+                    <polygon points="86,78 82,96 74,118 68,120" fill="#c9c9c9" />
+                    <polygon points="234,78 238,96 246,118 252,120" fill="#d3d3d3" />
+                    <polygon points="86,78 40,40 34,104 68,120" fill="url(#access-box-flap-left)" stroke="#d2d2d2" stroke-width="1" />
+                    <polygon points="234,78 280,40 286,104 252,120" fill="url(#access-box-flap-right)" stroke="#dedede" stroke-width="1" />
+                    <ellipse cx="160" cy="208" rx="108" ry="9" fill="#dedede" opacity=".42" />
+                    <polygon points="68,120 252,120 276,186 44,186" fill="url(#access-box-front)" />
+                    <polygon points="68,120 252,120 260,132 60,132" fill="#fbfbfb" />
+                    <path d="M68 120 44 186M252 120 276 186" stroke="#d6d6d6" stroke-width="1" fill="none" />
+                  </svg>
+                </>
+              ) : index === 1 ? (
+                <div class="relative w-[300px] animate-float-soft overflow-hidden rounded-xl border border-neutral-200 bg-white text-left shadow-[0_20px_46px_-30px_rgba(15,23,42,0.36)]">
+                  <div class="flex h-8 items-center gap-1.5 border-b border-neutral-100 px-3 text-[8px] text-neutral-400">
+                    <span class="flex gap-1"><span class="size-1.5 rounded-full bg-neutral-200"></span><span class="size-1.5 rounded-full bg-neutral-200"></span><span class="size-1.5 rounded-full bg-neutral-200"></span></span>
+                    <span class="ml-1 truncate">{step.previewUrl}</span>
+                    <span class="ml-auto flex items-center gap-1 text-emerald-600">
+                      <span class="size-1.5 animate-pulse rounded-full bg-emerald-500"></span>
+                      Preview ready
+                    </span>
+                  </div>
+                  <div class="relative h-[196px] px-4 pt-3">
+                    <div class="flex items-center justify-between text-[6.5px] text-neutral-400">
+                      <span class="font-medium text-neutral-700">Acme Studio</span>
+                      <span>Services · Contact</span>
+                    </div>
+                    <div class="mt-5 text-[15px] font-semibold leading-tight text-neutral-900">{step.previewTitle}</div>
+                    <div class="mt-1 text-[8px] text-neutral-500">{step.previewText}</div>
+                    <div class="mt-4 h-6 w-24 rounded bg-neutral-900"></div>
+                    <div class="mt-4 h-px w-full bg-neutral-100"></div>
+                    <div class="mt-3 flex gap-2 text-[6.5px] text-neutral-400">
+                      {step.hosts.map((host: string) => <span class="rounded border border-neutral-100 px-1.5 py-0.5">{host}</span>)}
+                    </div>
+                    <svg viewBox="0 0 100 100" class="animate-magnifier pointer-events-none absolute left-0 top-0 size-[82px]" aria-hidden="true">
+                      <circle cx="42" cy="42" r="30" fill="#ffffff" fill-opacity=".38" stroke="#111827" stroke-width="4" />
+                      <circle cx="42" cy="42" r="27" fill="none" stroke="#ffffff" stroke-width="1.5" />
+                      <path d="M64 64 86 86" stroke="#111827" stroke-width="11" stroke-linecap="round" />
+                    </svg>
+                  </div>
+                </div>
+              ) : (
+                <div class="w-[300px] animate-float-soft overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-[0_20px_46px_-30px_rgba(15,23,42,0.36)]">
+                  <div class="flex h-8 items-center gap-1.5 border-b border-neutral-100 px-3 text-[8px] text-neutral-500">
+                    <span class="flex gap-1"><span class="size-1.5 rounded-full bg-neutral-200"></span><span class="size-1.5 rounded-full bg-neutral-200"></span><span class="size-1.5 rounded-full bg-neutral-200"></span></span>
+                    <span class="ml-1 truncate">.github/workflows/publish.yml</span>
+                    <span class="ml-auto text-emerald-600">+8</span>
+                  </div>
+                  <div class="px-3 py-3 font-mono text-[8px] leading-[1.9] text-neutral-500">
+                    <div class="flex gap-2"><span class="w-3 text-right text-neutral-300">1</span><span><span class="text-sky-600">on</span>:</span></div>
+                    <div class="flex gap-2"><span class="w-3 text-right text-neutral-300">2</span><span class="pl-3">push:</span></div>
+                    <div class="flex gap-2"><span class="w-3 text-right text-neutral-300">3</span><span class="pl-6">branches: [main]</span></div>
+                    <div class="flex gap-2"><span class="w-3 text-right text-neutral-300">4</span><span><span class="text-sky-600">jobs</span>:</span></div>
+                    <div class="flex gap-2"><span class="w-3 text-right text-neutral-300">5</span><span class="pl-3">publish:</span></div>
+                    <div class="flex gap-2"><span class="w-3 text-right text-neutral-300">6</span><span class="pl-6">steps:</span></div>
+                    <div class="flex gap-2"><span class="w-3 text-right text-neutral-300">7</span><span class="pl-6"><span class="text-violet-600">- uses</span>: startup/publish@v1</span></div>
+                    <div class="flex gap-2"><span class="w-3 text-right text-neutral-300">8</span><span class="pl-6"><span class="text-violet-600">- run</span>: npm run build</span></div>
+                  </div>
+                  <div class="mx-3 mb-3 flex items-center gap-2 rounded-lg bg-neutral-950 px-2.5 py-2 text-white">
+                    <span class="grid size-4 shrink-0 place-items-center rounded-full bg-emerald-500 text-[8px] font-bold text-white">✓</span>
+                    <span class="relative h-4 flex-1 text-[8px]">
+                      <span class="animate-status-1 absolute left-0 top-0 whitespace-nowrap">Publishing main…</span>
+                      <span class="animate-status-2 absolute left-0 top-0 whitespace-nowrap">Building production…</span>
+                      <span class="animate-status-3 absolute left-0 top-0 whitespace-nowrap">Deployed to production</span>
+                    </span>
+                    <span class="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 text-[6.5px] text-white/80">View commit</span>
+                  </div>
+                  <div class="mx-3 mb-3 h-1 overflow-hidden rounded-full bg-neutral-100">
+                    <span class="animate-publish-progress block h-full rounded-full bg-emerald-400/70"></span>
+                  </div>
+                </div>
+              )}
+            </div>
 
-      <Card class="flex min-w-0 flex-col rounded-2xl border border-neutral-200 bg-white p-6 shadow-none ring-0 sm:p-8">
-        <Badge variant="secondary" class="w-fit rounded-md bg-neutral-100 px-2 py-0.5 font-mono text-xs font-normal text-neutral-500">{three.number}</Badge>
-        <h3 class="mt-4 text-lg font-semibold tracking-tight text-neutral-900">{three.title}</h3>
-        <p class="mt-1 text-[15px] leading-relaxed text-neutral-500">{three.text}</p>
-        <div class="mt-8 flex flex-1 flex-col justify-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-5 text-[12px]">
-          <div class="flex items-center gap-2">
-            <span class="size-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
-            <span class="font-medium text-neutral-800">{three.previewLabel}</span>
-            <Badge variant="outline" class="ml-auto rounded-full bg-white text-[11px] font-medium text-neutral-500">{three.previewUrl}</Badge>
-          </div>
-          <div class="flex flex-wrap gap-2 text-[11px] text-neutral-500">
-            {three.hosts.map((host: string) => <span class="rounded-md border border-neutral-200 bg-white px-2 py-1">{host}</span>)}
-          </div>
-          <Button variant="outline" class="mt-1 h-8 w-fit rounded-lg border-neutral-200 bg-white text-[12px] font-medium text-neutral-800 shadow-none hover:bg-neutral-100">
-            {three.actionLabel}
-            <Icon name="lucide:arrow-up-right" class="size-3.5" aria-hidden="true" />
-          </Button>
-        </div>
-      </Card>
+            <div class="flex flex-1 flex-col px-6 pb-10">
+              <h3 class="mt-2 text-[20px] font-semibold tracking-tight text-neutral-900">{step.title}</h3>
+              <div class="mx-auto mt-5 h-px w-full max-w-[272px] bg-neutral-200"></div>
+              <p class="mx-auto mt-5 max-w-[280px] text-[13.5px] leading-relaxed text-neutral-500">{step.text}</p>
+            </div>
+          </article>
+        ))
+      }
     </div>
   </div>
 </section>

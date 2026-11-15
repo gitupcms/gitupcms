@@ -64,7 +64,7 @@
   "footer": {
     "tagline": "Startup is the CMS for code-first and AI-built websites. It gives your team, your clients, and AI agents one safe place to edit, review, and publish website changes, while everything stays in your site’s repository.",
     "rights": "All rights reserved.",
-    "madeBy": "A Wyom Labs product",
+    "madeBy": "A Product by Wyom Labs",
     "columns": [
       {
         "title": "Use cases",
@@ -136,97 +136,184 @@
             "href": "/privacy/"
           }
         ]
+      }
+    ],
+    "legal": [
+      {
+        "label": "Terms",
+        "href": "/terms/"
       },
       {
-        "title": "Frameworks",
-        "links": [
+        "label": "Privacy",
+        "href": "/privacy/"
+      }
+    ],
+    "menuTitle": "Product",
+    "socials": [
+      {
+        "label": "X",
+        "href": "https://x.com",
+        "icon": "simple-icons:x"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com",
+        "icon": "simple-icons:github"
+      },
+      {
+        "label": "Discord",
+        "href": "https://discord.com",
+        "icon": "simple-icons:discord"
+      }
+    ],
+    "status": {
+      "label": "All systems normal",
+      "href": "https://status.example.com"
+    },
+    "groups": [
+      {
+        "title": "Agents",
+        "items": [
           {
-            "label": "Astro",
-            "href": "/frameworks/astro/"
+            "label": "ChatGPT",
+            "href": "/agents/chatgpt/",
+            "icon": "/ai-logos/openai-bw.svg"
           },
           {
-            "label": "Next.js",
-            "href": "/frameworks/nextjs/"
+            "label": "Claude",
+            "href": "/agents/claude/",
+            "icon": "/ai-logos/claude-orange.svg"
           },
           {
-            "label": "TanStack Start",
-            "href": "/frameworks/tanstack-start/"
+            "label": "OpenClaw",
+            "href": "/agents/openclaw/",
+            "icon": "/ai-logos/openclaw.svg"
           },
           {
-            "label": "Hugo",
-            "href": "/frameworks/hugo/"
+            "label": "Hermes",
+            "href": "/agents/hermes/",
+            "icon": "/ai-logos/hermes.svg"
           },
           {
-            "label": "Nuxt.js",
-            "href": "/frameworks/nuxt/"
+            "label": "Grok Bot",
+            "href": "/agents/grok/",
+            "icon": "/ai-logos/grok-bot.svg"
           },
           {
-            "label": "SvelteKit",
-            "href": "/frameworks/sveltekit/"
+            "label": "Muse",
+            "href": "/agents/muse/",
+            "icon": "/ai-logos/muse.svg"
           }
         ]
       },
       {
-        "title": "Agents",
-        "links": [
+        "title": "Frameworks",
+        "items": [
           {
-            "label": "ChatGPT",
-            "href": "/agents/chatgpt/"
+            "label": "Astro",
+            "href": "/frameworks/astro/",
+            "icon": "/ssg-logos/astro.svg"
           },
           {
-            "label": "Claude",
-            "href": "/agents/claude/"
+            "label": "Next.js",
+            "href": "/frameworks/nextjs/",
+            "icon": "/ssg-logos/nextjs.svg"
           },
           {
-            "label": "OpenClaw",
-            "href": "/agents/openclaw/"
+            "label": "TanStack Start",
+            "href": "/frameworks/tanstack-start/",
+            "icon": "/ssg-logos/tanstack-start.png"
           },
           {
-            "label": "Hermes",
-            "href": "/agents/hermes/"
+            "label": "Hugo",
+            "href": "/frameworks/hugo/",
+            "icon": "/ssg-logos/hugo.svg"
           },
           {
-            "label": "Grok Bot",
-            "href": "/agents/grok/"
+            "label": "Jekyll",
+            "href": "/frameworks/jekyll/",
+            "icon": "/ssg-logos/jekyll.svg"
           },
           {
-            "label": "Muse",
-            "href": "/agents/muse/"
+            "label": "Gatsby",
+            "href": "/frameworks/gatsby/",
+            "icon": "/ssg-logos/gatsby.svg"
+          },
+          {
+            "label": "Eleventy",
+            "href": "/frameworks/eleventy/",
+            "icon": "/ssg-logos/eleventy.svg"
+          },
+          {
+            "label": "Nuxt.js",
+            "href": "/frameworks/nuxt/",
+            "icon": "/ssg-logos/nuxtjs.svg"
+          },
+          {
+            "label": "SvelteKit",
+            "href": "/frameworks/sveltekit/",
+            "icon": "/ssg-logos/svelte.svg"
+          },
+          {
+            "label": "Docusaurus",
+            "href": "/frameworks/docusaurus/",
+            "icon": "/ssg-logos/docusaurus.svg"
+          },
+          {
+            "label": "VuePress",
+            "href": "/frameworks/vuepress/",
+            "icon": "/ssg-logos/vuepress.svg"
+          },
+          {
+            "label": "MkDocs",
+            "href": "/frameworks/mkdocs/",
+            "icon": "/ssg-logos/mkdocs.svg"
+          },
+          {
+            "label": "Zola",
+            "href": "/frameworks/zola/",
+            "icon": "/ssg-logos/zola.png"
           }
         ]
       },
       {
         "title": "AI site builders",
-        "links": [
+        "items": [
           {
             "label": "Lovable",
-            "href": "/agents/"
+            "href": "/agents/",
+            "icon": "/ai-logos/lovable.svg"
           },
           {
             "label": "Bolt",
-            "href": "/agents/"
+            "href": "/agents/",
+            "icon": "/ai-logos/bolt.svg"
           },
           {
             "label": "Emergent",
-            "href": "/agents/"
+            "href": "/agents/",
+            "icon": "/ai-logos/emergent.png"
           },
           {
             "label": "Claude Code",
-            "href": "/docs/agents/"
+            "href": "/docs/agents/",
+            "icon": "/ai-logos/claude-orange.svg"
           },
           {
             "label": "Codex",
-            "href": "/docs/agents/"
+            "href": "/docs/agents/",
+            "icon": "/ai-logos/openai-bw.svg"
           },
           {
             "label": "Cursor",
-            "href": "/docs/agents/"
+            "href": "/docs/agents/",
+            "icon": "/ai-logos/cursor.svg"
           }
         ]
       },
       {
         "title": "Comparisons",
-        "links": [
+        "items": [
           {
             "label": "vs Webflow",
             "href": "/compare/webflow/"
@@ -242,21 +329,70 @@
           {
             "label": "vs Contentful",
             "href": "/compare/contentful/"
+          },
+          {
+            "label": "vs Sanity",
+            "href": "/compare/sanity/"
+          },
+          {
+            "label": "vs Storyblok",
+            "href": "/compare/storyblok/"
+          },
+          {
+            "label": "vs Strapi",
+            "href": "/compare/strapi/"
+          },
+          {
+            "label": "vs Payload CMS",
+            "href": "/compare/payload/"
+          },
+          {
+            "label": "vs Drupal",
+            "href": "/compare/drupal/"
+          },
+          {
+            "label": "vs Ghost",
+            "href": "/compare/ghost/"
+          },
+          {
+            "label": "vs Decap CMS",
+            "href": "/compare/decap-cms/"
+          },
+          {
+            "label": "vs TinaCMS",
+            "href": "/compare/tinacms/"
+          },
+          {
+            "label": "vs Pages CMS",
+            "href": "/compare/pages-cms/"
+          },
+          {
+            "label": "vs Keystatic",
+            "href": "/compare/keystatic/"
+          },
+          {
+            "label": "vs Sveltia CMS",
+            "href": "/compare/sveltia-cms/"
+          },
+          {
+            "label": "vs CloudCannon",
+            "href": "/compare/cloudcannon/"
+          },
+          {
+            "label": "vs Mintlify",
+            "href": "/compare/mintlify/"
+          },
+          {
+            "label": "vs GitBook",
+            "href": "/compare/gitbook/"
+          },
+          {
+            "label": "vs Feather",
+            "href": "/compare/feather/"
           }
         ]
       }
-    ],
-    "legal": [
-      {
-        "label": "Terms",
-        "href": "/terms/"
-      },
-      {
-        "label": "Privacy",
-        "href": "/privacy/"
-      }
-    ],
-    "menuTitle": "Product"
+    ]
   },
   "notFound": {
     "title": "Page not found",
@@ -411,20 +547,30 @@
           "icon": "simple-icons:github"
         }
       ],
-      "mockup": {
-        "steps": [
-          "Build",
-          "Edit",
-          "Deploy",
-          "Live"
-        ],
-        "agentsTitle": "You build it with any agent",
-        "inputLabel": "Build a site for Acme Studio",
-        "siteBrand": "Acme Studio",
-        "siteNav": "Services · Contact",
-        "siteHeadline": "A better website, faster",
-        "siteText": "Fast, reliable service, wherever you are.",
-        "siteCta": "Book a call"
+      "aiPrompt": {
+        "label": "AI Prompt",
+        "title": "Set up Startup with one prompt",
+        "prompt": "Set up Startup for this repository so my team can edit its content.\n\nUse the Startup MCP server to inspect the repository, then create the .startup configuration and commit it.\n\nKeep my existing framework, hosting and design. Follow this setup guide:",
+        "guideUrl": "https://example.com/docs/install/",
+        "copyLabel": "Copy prompt",
+        "copiedLabel": "Copied",
+        "agents": [
+          {
+            "name": "Claude",
+            "icon": "simple-icons:claude",
+            "href": "https://claude.ai/new?q={prompt}"
+          },
+          {
+            "name": "Codex",
+            "icon": "simple-icons:openai",
+            "href": "https://chatgpt.com/?q={prompt}"
+          },
+          {
+            "name": "OpenCode",
+            "icon": "simple-icons:opencode",
+            "href": "https://opencode.ai/"
+          }
+        ]
       }
     },
     "marquee": {
@@ -480,8 +626,62 @@
         "secondaryCode": "npx create-startup@latest",
         "secondarySuffix": "yourself",
         "secondaryHref": "/docs/install/",
-        "visual": "/startup/how-terminal.webp",
-        "visualAlt": "Claude Code terminal running create-startup for a roofing website"
+        "terminal": {
+          "prompt": "Set up Startup for this repository so my team can edit its content.",
+          "pastedLabel": "[Pasted text +5 lines]",
+          "command": "npx create-startup@latest --yes",
+          "modeLabel": "Mode: single",
+          "sitesLabel": "Sites: 1",
+          "configPath": "- .startup/sites/site/config.jsonc",
+          "frameworkLabel": "framework:",
+          "framework": "astro",
+          "urlLabel": "website_url:",
+          "url": "https://your-studio.com",
+          "collectionsLabel": "collections:",
+          "collections": "4 (high)",
+          "initLabel": "Initialization complete.",
+          "createdLabel": "- .startup/sites/site/config.jsonc (created)",
+          "commitCommand": "git add .startup && git commit -m \"Set up Startup\" && git push",
+          "successText": "Startup is set up for your-studio.com. Open this link to finish adding the site:",
+          "successLink": "app.startup.dev/acme/studio-site?setup=add",
+          "inputPlaceholder": "Paste the setup prompt",
+          "agents": [
+            {
+              "name": "Claude Code",
+              "logo": "/ai-logos/claude-orange.svg",
+              "path": "~/acme/studio-site"
+            },
+            {
+              "name": "Codex",
+              "logo": "/ai-logos/openai-bw.svg",
+              "path": "~/acme/studio-site"
+            },
+            {
+              "name": "Cursor",
+              "logo": "/ai-logos/cursor.svg",
+              "path": "~/acme/studio-site"
+            },
+            {
+              "name": "OpenCode",
+              "logo": "/ai-logos/opencode.svg",
+              "path": "~/acme/studio-site"
+            },
+            {
+              "name": "Pi",
+              "logo": "/ai-logos/pi.svg",
+              "path": "~/acme/studio-site"
+            }
+          ],
+          "readyTitle": "your-studio.com is ready",
+          "readyBadge": "Site added",
+          "readyNote": "Read from .startup on main. Invite your client next.",
+          "readyChips": [
+            "Pages",
+            "Services",
+            "Blog",
+            "Locations"
+          ]
+        }
       },
       "stepTwo": {
         "number": "02",
@@ -502,7 +702,12 @@
           }
         ],
         "agentsLabel": "Agents connected",
-        "agentBadge": "Draft only"
+        "agentBadge": "Draft only",
+        "eyebrow": "02 · Access",
+        "metric": "Draft only",
+        "icon": "lucide:users",
+        "linkLabel": "See access controls",
+        "linkHref": "/features/editorial-workflow/"
       },
       "stepThree": {
         "number": "03",
@@ -515,22 +720,88 @@
           "Vercel",
           "Netlify"
         ],
-        "actionLabel": "Open preview"
+        "actionLabel": "Open preview",
+        "eyebrow": "03 · Review",
+        "metric": "Preview ready",
+        "icon": "lucide:eye",
+        "linkLabel": "How reviews work",
+        "linkHref": "/features/editorial-workflow/",
+        "previewTitle": "A better website, faster",
+        "previewText": "Fast, reliable service, wherever you are."
+      },
+      "stepFour": {
+        "number": "04",
+        "eyebrow": "04 · Publish",
+        "metric": "Git commit",
+        "icon": "lucide:git-commit",
+        "title": "Publish from your repo",
+        "text": "Every approval becomes a clean commit. Your host deploys it, and the site stays code you own.",
+        "commitCommand": "git commit -m \"Publish home page\"",
+        "branch": "main",
+        "status": "Deployed to production",
+        "hash": "8f3c2a1",
+        "linkLabel": "See the publishing flow",
+        "linkHref": "/features/editorial-workflow/"
       }
     },
     "control": {
       "label": "The control plane for code-first websites",
       "title": "AI made websites cheap to build. It didn’t make them easy to run.",
       "intro": "The site shipped in an afternoon. Then everyone needs a change, and none of them should need your codebase, or you.",
-      "visual": "/startup/control-plane.webp",
-      "visualAlt": "Diagram showing a site built on day one and content changes from marketing, clients, founders and AI agents flowing through Startup draft, review and published stages"
+      "terminal": {
+        "label": "Day one",
+        "command": "claude \"build our new studio site\"",
+        "stack": "Astro · 14 pages · deployed",
+        "live": "Live at your-studio.com"
+      },
+      "tasksLabel": "Day two",
+      "tasks": [
+        {
+          "name": "Marketing",
+          "text": "Update pricing for Q4",
+          "initial": "M",
+          "color": "bg-amber-500"
+        },
+        {
+          "name": "Client",
+          "text": "Swap the hero photo",
+          "initial": "C",
+          "color": "bg-sky-500"
+        },
+        {
+          "name": "Founder",
+          "text": "Publish the case study",
+          "initial": "F",
+          "color": "bg-emerald-500"
+        },
+        {
+          "name": "Claude",
+          "text": "Refresh 20 location pages",
+          "icon": "simple-icons:claude",
+          "color": "bg-white"
+        }
+      ],
+      "stages": [
+        {
+          "label": "Draft",
+          "color": "bg-sky-500"
+        },
+        {
+          "label": "Review",
+          "color": "bg-violet-500"
+        },
+        {
+          "label": "Published",
+          "color": "bg-emerald-500"
+        }
+      ],
+      "note": "Every publish is a commit to your repo."
     },
     "workflow": {
       "label": "One workflow",
       "title": "People and agents, same rules",
       "intro": "Whoever starts the change, it ends the same way: a draft, a review, and a commit.",
-      "visual": "/startup/workflow-app.webp",
-      "visualAlt": "Startup content editor showing a service page with fields, media, areas and review controls",
+      "visualAlt": "Startup content editor showing a Website redesign service page with copy, pricing, media, areas and review controls",
       "steps": [
         {
           "number": "01",
@@ -557,22 +828,21 @@
     "changeRequests": {
       "badge": "New",
       "label": "Change requests",
-      "title": "Feedback pinned to the page, not buried in email",
-      "intro": "Clients click the thing they want changed. Each pin becomes a change request your coding agent can pick up with one copied prompt. When the fix deploys, Startup finds the preview and checks every pin against it.",
-      "visual": "/startup/change-requests.webp",
-      "visualAlt": "A client feedback pin on a phone number and an image inside a live preview, with the change request listed beside it",
+      "title": "Point at the page, not at a screenshot",
+      "intro": "Clients mark the exact heading, image or button they mean. Every pin becomes a change request your agent can pick up, and the preview proves what changed.",
+      "visualAlt": "Client feedback pinned to a call button and a hero image inside a Northstar Studio site preview, with the change request listed beside it",
       "features": [
         {
-          "title": "Select element",
-          "text": "Feedback lands on the exact heading, image or button."
+          "title": "Pin the element",
+          "text": "Feedback lands on the exact heading, image or button, with the context intact."
         },
         {
-          "title": "Copy prompt",
-          "text": "Hand open feedback to Claude Code, Codex or Cursor."
+          "title": "Hand off the prompt",
+          "text": "Send open feedback to Claude Code, Codex or Cursor in one copy."
         },
         {
-          "title": "Verify on the preview",
-          "text": "Pins show as changed, still matching, or gone."
+          "title": "Check the preview",
+          "text": "Pins resolve as changed, still matching, or gone before you publish."
         }
       ]
     },
@@ -673,12 +943,10 @@
     "seo": {
       "badge": "Soon",
       "label": "SEO",
-      "title": "The SEO plugin, without the plugin",
-      "intro": "A search preview and a pre-publish checklist in the editor, and Search Console next to the page it’s about. See what each page ranks for, and turn a page-two keyword into a content task for a writer or your agent.",
-      "editor": "/startup/seo-editor.webp",
-      "editorAlt": "Startup editor with an SEO panel showing a search preview, checklist and internal links",
-      "search": "/startup/seo-search.webp",
-      "searchAlt": "Google Search Console performance chart with clicks, impressions, average position and top queries"
+      "title": "SEO that lives next to the page",
+      "intro": "A live search preview and a pre-publish checklist sit inside the editor. Search Console sits next to the page it describes, so a page-two query can become a content task for a writer or an agent.",
+      "editorAlt": "Startup editor with a Brand sprint service page open beside an SEO panel showing a search preview, checklist and ranking health",
+      "searchAlt": "Google Search Console performance chart for Northstar Studio with clicks, impressions, average position and top queries"
     },
     "founder": {
       "title": "heyo! it’s",
@@ -699,11 +967,10 @@
     },
     "agencies": {
       "label": "For agencies",
-      "title": "Every client site, one workspace",
-      "intro": "Build with Astro or Next.js and your favourite agent. Every client gets a safe place to edit, and you see every site, review and agent at a glance, with no WordPress to patch.",
+      "title": "Every client site, one calm workspace",
+      "intro": "Give each client a safe place to edit, keep every project in view, and let agents handle the repetitive work. No WordPress to patch, no dashboard to maintain.",
       "linkLabel": "Startup for agencies",
       "linkHref": "/for-agencies/",
-      "visual": "/startup/agencies-dashboard.webp",
       "visualAlt": "Startup agency workspace listing five client sites with live, review and draft states"
     },
     "cost": {

@@ -10,7 +10,7 @@ const { data } = Astro.props;
 
 <section class="grid items-center gap-6 border-y border-neutral-200 px-8 py-12 md:grid-cols-[170px_1fr] lg:px-16">
   <p class="text-sm leading-snug text-neutral-500">{data.label}</p>
-  <Marquee time={34} class="min-w-0">
+  <Marquee time={24} class="min-w-0">
     <div class="flex items-center gap-14 pr-14">
       {
         data.brands.map((brand: { name: string; icon: string }) => (

@@ -1,0 +1,40 @@
+---
+import { Card } from "@/ui/card";
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  data: any;
+}
+const { data } = Astro.props;
+---
+
+<section class="relative z-10 -mt-10 px-3 md:px-4">
+  <Card class="mx-auto max-w-[1320px] rounded-2xl border border-[#dcecf5] bg-white p-0 shadow-[0_18px_50px_-30px_rgba(18,34,79,0.35)] ring-0">
+    <div class="grid grid-cols-2 divide-x divide-y divide-[#eef6fa] lg:grid-cols-4 lg:divide-y-0">
+      {
+        data.items.map((item: any) => (
+          <div class="p-5 sm:p-6">
+            <p class="text-[20px] font-semibold tracking-tight text-[#12224f] sm:text-[24px]">{item.value}</p>
+            <p class="mt-1 text-[12px] leading-snug text-[#6b7785]">{item.label}</p>
+          </div>
+        ))
+      }
+    </div>
+    <div class="grid border-t border-[#eef6fa] sm:grid-cols-2">
+      {
+        data.awards.map((award: any) => (
+          <div class="group flex items-center gap-3 border-b border-[#eef6fa] px-5 py-4 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0">
+            <span class="grid size-9 shrink-0 place-items-center rounded-full bg-[#e3f4fc] text-[#12224f]">
+              <Icon name="lucide:award" class="size-4" aria-hidden="true" />
+            </span>
+            <span class="min-w-0">
+              <span class="block text-[12px] font-semibold text-[#12224f]">{award.title}</span>
+              <span class="block text-[11px] text-[#7a8794]">{award.text}</span>
+            </span>
+            <Icon name="lucide:arrow-right" class="ml-auto size-3.5 text-[#9fb3c2] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </div>
+        ))
+      }
+    </div>
+  </Card>
+</section>

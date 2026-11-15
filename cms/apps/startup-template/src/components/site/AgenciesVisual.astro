@@ -1,0 +1,84 @@
+---
+interface Props {
+  title?: string;
+}
+const { title = "Startup agency workspace listing five client sites with live, review and draft states" } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 768 300"
+  class="block h-auto w-full"
+  role="img"
+  aria-labelledby="agencies-visual-title"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <title id="agencies-visual-title">{title}</title>
+  <style>
+    .ag-ui { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .ag-row { font-size: 10px; fill: #374151; }
+    .ag-meta { font-size: 8.5px; fill: #9ca3af; }
+    .ag-pill { font-size: 7.5px; font-weight: 500; }
+  </style>
+
+  <defs>
+    <clipPath id="ag-shell-clip">
+      <rect x="0" y="0" width="768" height="300" rx="12" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#ag-shell-clip)">
+    <rect x="0" y="0" width="768" height="300" fill="#ffffff" />
+    <rect x="0.5" y="0.5" width="767" height="299" rx="11.5" fill="none" stroke="#e5e7eb" />
+
+    <rect x="20" y="18" width="20" height="20" rx="4" fill="#2563eb" />
+    <path d="M31 22h3.5L25.5 34h-3.5L31 22Z" fill="#ffffff" />
+    <text x="50" y="33" class="ag-ui" font-size="12" font-weight="600" fill="#111827">Northstar Studio</text>
+    <text x="168" y="33" class="ag-ui" font-size="8.5" fill="#9ca3af">12 sites · 31 people · 4 waiting for review</text>
+
+    <rect x="660" y="16" width="88" height="24" rx="6" fill="#111827" />
+    <text x="704" y="31" text-anchor="middle" class="ag-ui" font-size="8.5" font-weight="500" fill="#ffffff">+ Add site</text>
+
+    <line x1="0" y1="56" x2="768" y2="56" stroke="#e5e7eb" />
+
+    <g class="ag-ui">
+      <rect x="20" y="70" width="24" height="24" rx="6" fill="#f9fafb" stroke="#e5e7eb" />
+      <text x="32" y="86" text-anchor="middle" font-size="8" fill="#9ca3af">A</text>
+      <text x="58" y="86" class="ag-row" font-size="10.5" font-weight="500">northstar.studio</text>
+      <rect x="154" y="72" width="32" height="17" rx="8.5" fill="#ecfdf5" stroke="#a7f3d0" />
+      <text x="170" y="84" text-anchor="middle" class="ag-pill" fill="#059669">Live</text>
+      <text x="748" y="86" text-anchor="end" class="ag-meta">Client editing</text>
+      <line x1="20" y1="104" x2="748" y2="104" stroke="#f3f4f6" />
+
+      <rect x="20" y="118" width="24" height="24" rx="6" fill="#f9fafb" stroke="#e5e7eb" />
+      <text x="32" y="134" text-anchor="middle" font-size="8" fill="#9ca3af">N</text>
+      <text x="58" y="134" class="ag-row" font-size="10.5" font-weight="500">harbor-dental.com</text>
+      <rect x="164" y="120" width="44" height="17" rx="8.5" fill="#f5f3ff" stroke="#ddd6fe" />
+      <text x="186" y="132" text-anchor="middle" class="ag-pill" fill="#7c3aed">Review</text>
+      <text x="748" y="134" text-anchor="end" class="ag-meta">2 changes waiting</text>
+      <line x1="20" y1="152" x2="748" y2="152" stroke="#f3f4f6" />
+
+      <rect x="20" y="166" width="24" height="24" rx="6" fill="#f9fafb" stroke="#e5e7eb" />
+      <text x="32" y="182" text-anchor="middle" font-size="8" fill="#9ca3af">P</text>
+      <text x="58" y="182" class="ag-row" font-size="10.5" font-weight="500">papercrane.co</text>
+      <rect x="146" y="168" width="32" height="17" rx="8.5" fill="#ecfdf5" stroke="#a7f3d0" />
+      <text x="162" y="180" text-anchor="middle" class="ag-pill" fill="#059669">Live</text>
+      <text x="748" y="182" text-anchor="end" class="ag-meta">Agent connected</text>
+      <line x1="20" y1="200" x2="748" y2="200" stroke="#f3f4f6" />
+
+      <rect x="20" y="214" width="24" height="24" rx="6" fill="#f9fafb" stroke="#e5e7eb" />
+      <text x="32" y="230" text-anchor="middle" font-size="8" fill="#9ca3af">F</text>
+      <text x="58" y="230" class="ag-row" font-size="10.5" font-weight="500">fieldnotes.dev</text>
+      <rect x="150" y="216" width="34" height="17" rx="8.5" fill="#eff6ff" stroke="#bfdbfe" />
+      <text x="167" y="228" text-anchor="middle" class="ag-pill" fill="#2563eb">Draft</text>
+      <text x="748" y="230" text-anchor="end" class="ag-meta">Pricing page update</text>
+      <line x1="20" y1="248" x2="748" y2="248" stroke="#f3f4f6" />
+
+      <rect x="20" y="262" width="24" height="24" rx="6" fill="#f9fafb" stroke="#e5e7eb" />
+      <text x="32" y="278" text-anchor="middle" font-size="8" fill="#9ca3af">O</text>
+      <text x="58" y="278" class="ag-row" font-size="10.5" font-weight="500">oakandash.co</text>
+      <rect x="144" y="264" width="32" height="17" rx="8.5" fill="#ecfdf5" stroke="#a7f3d0" />
+      <text x="160" y="276" text-anchor="middle" class="ag-pill" fill="#059669">Live</text>
+      <text x="748" y="278" text-anchor="end" class="ag-meta">Updated 2h ago</text>
+    </g>
+  </g>
+</svg>

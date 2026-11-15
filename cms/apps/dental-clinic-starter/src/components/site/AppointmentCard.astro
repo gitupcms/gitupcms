@@ -1,0 +1,63 @@
+---
+import { Badge } from "@/ui/badge";
+import { Button } from "@/ui/button";
+import { Card } from "@/ui/card";
+import { Field, FieldLabel } from "@/ui/field";
+import { Input } from "@/ui/input";
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  data: any;
+}
+const { data } = Astro.props;
+---
+
+<section id="appointment" class="px-3 py-10 md:px-4 md:py-14">
+  <Card class="mx-auto max-w-[1320px] rounded-2xl border border-[#dcecf5] bg-white p-5 shadow-[0_18px_50px_-30px_rgba(18,34,79,0.25)] ring-0 sm:p-7 lg:p-9">
+    <div class="grid gap-8 lg:grid-cols-[0.9fr_1.5fr] lg:gap-12">
+      <div>
+        <Badge variant="outline" shape="pill" class="rounded-full border-[#dcecf5] bg-[#e3f4fc] px-3 py-1 text-[11px] font-semibold text-[#12224f]">{data.badge}</Badge>
+        <h2 class="mt-4 font-heading text-[28px] font-semibold leading-tight tracking-[-0.03em] text-[#12224f] sm:text-[34px]">{data.title}</h2>
+        <div class="mt-6 flex flex-wrap gap-x-5 gap-y-2">
+          {data.steps.map((step: string, index: number) => (
+            <span class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7a8794]">
+              <span class="text-[#38bdf8]">0{index + 1}</span>
+              {step}
+            </span>
+          ))}
+        </div>
+        <p class="mt-5 max-w-xs text-[13px] leading-relaxed text-[#6b7785]">{data.note}</p>
+      </div>
+      <div>
+        <p class="text-[13px] font-semibold text-[#12224f]">{data.question}</p>
+        <div class="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+          {data.options.map((option: any) => (
+            <Button type="button" variant="outline" class="group h-auto min-h-[86px] flex-col items-start justify-between gap-3 rounded-xl border-[#dcecf5] bg-white p-4 text-left shadow-none hover:border-[#b9d6e6] hover:bg-[#f7fbfd]">
+              <span class="flex w-full items-center justify-between">
+                <span class="grid size-8 place-items-center rounded-lg bg-[#e3f4fc] text-[#12224f]">
+                  <Icon name={option.icon} class="size-4" aria-hidden="true" />
+                </span>
+                <Icon name="lucide:arrow-right" class="size-3.5 text-[#9fb3c2] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+              <span class="text-[12px] font-medium leading-snug text-[#12224f]">{option.label}</span>
+            </Button>
+          ))}
+        </div>
+        <form class="mt-5 grid gap-3 sm:grid-cols-[1fr_1fr_auto]" action="#" method="post">
+          <Field class="gap-1.5">
+            <FieldLabel for="appointment-name" class="text-[11px] text-[#6b7785]">{data.nameLabel}</FieldLabel>
+            <Input id="appointment-name" name="name" placeholder={data.namePlaceholder} required class="h-10 rounded-lg border-[#dcecf5] bg-white" />
+          </Field>
+          <Field class="gap-1.5">
+            <FieldLabel for="appointment-phone" class="text-[11px] text-[#6b7785]">{data.phoneLabel}</FieldLabel>
+            <Input id="appointment-phone" name="phone" type="tel" placeholder={data.phonePlaceholder} required class="h-10 rounded-lg border-[#dcecf5] bg-white" />
+          </Field>
+          <Button type="submit" class="btn-emphasis mt-auto h-10 rounded-lg px-5 text-[12px] font-semibold shadow-none">
+            {data.submitLabel}
+            <Icon name="lucide:arrow-right" class="size-3.5" aria-hidden="true" />
+          </Button>
+        </form>
+      </div>
+    </div>
+  </Card>
+</section>

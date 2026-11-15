@@ -1,0 +1,50 @@
+---
+import SectionIntro from "@/components/site/SectionIntro.astro";
+import { Card } from "@/ui/card";
+import { Button } from "@/ui/button";
+import SiteImage from "@/components/SiteImage.astro";
+import { Icon } from "astro-icon/components";
+import { href, siteText } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+  data: any;
+}
+const { locale, data } = Astro.props;
+const t = await siteText(locale);
+---
+
+<section id="team" class="bg-white px-4 py-16 md:py-24">
+  <div class="mx-auto max-w-[1320px]">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <SectionIntro label={data.label} title={data.title} intro={data.intro} />
+      <Button as="a" href={href(locale, "/about/")} variant="outline" class="h-10 rounded-xl border-[#dcecf5] bg-white px-4 text-[12px] font-semibold text-[#12224f] shadow-none hover:bg-[#e3f4fc]">
+        {t.actions!.readMore}
+        <Icon name="lucide:arrow-right" class="size-3.5" aria-hidden="true" />
+      </Button>
+    </div>
+    <p class="mt-5 text-[12px] font-medium text-[#7a8794]">{data.note}</p>
+    <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        data.items.map((doctor: any) => (
+          <Card class="group overflow-hidden rounded-2xl border border-[#dcecf5] bg-[#f7fbfd] p-0 shadow-none ring-0">
+            <SiteImage
+              src={doctor.image}
+              alt={doctor.name}
+              widths={[300, 480, 720]}
+              sizes="(min-width: 1024px) 300px, 100vw"
+              width={480}
+              height={480}
+              class="aspect-square w-full object-cover"
+            />
+            <div class="p-5">
+              <h3 class="text-[16px] font-semibold tracking-tight text-[#12224f]">{doctor.name}</h3>
+              <p class="mt-1 text-[12px] leading-snug text-[#6b7785]">{doctor.role}</p>
+              <p class="mt-3 border-t border-[#dcecf5] pt-3 text-[11px] font-medium text-[#38bdf8]">{doctor.note}</p>
+            </div>
+          </Card>
+        ))
+      }
+    </div>
+  </div>
+</section>

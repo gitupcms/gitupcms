@@ -1,0 +1,151 @@
+---
+import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger } from "@/ui/navigation-menu";
+import { HamburgerMenu, HamburgerMenuGroup, HamburgerMenuItem } from "@/ui/hamburger-menu";
+import { Button } from "@/ui/button";
+import { Icon } from "astro-icon/components";
+import Brand from "@/components/site/Brand.astro";
+import DentalMegaMenu from "@/components/site/DentalMegaMenu.astro";
+import { href, menu, menuHref, phoneHref, settings, siteText } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const s = await settings();
+const nav = t.nav!;
+const richMenus = [t.navMenus?.about, t.navMenus?.treatments];
+const topbar = t.topbar!;
+const navItems = (await menu(locale, "header")).map((item) => ({
+  ...item,
+  href: menuHref(locale, item.href),
+  children: item.children?.map((child) => ({ ...child, href: menuHref(locale, child.href) })),
+}));
+const homeHref = href(locale, "/");
+const contactHref = href(locale, "/contact/");
+const aiHref = href(locale, "/#ai");
+const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address)}`;
+---
+
+<div class="bg-[#12224f] text-white">
+  <div class="mx-auto flex h-10 max-w-[1320px] items-center justify-between gap-4 px-4 text-[11px] text-white/80 lg:px-8">
+    <a href={mapHref} target="_blank" rel="noreferrer" class="inline-flex min-w-0 items-center gap-1.5 hover:text-white">
+      <Icon name="lucide:map-pin" class="size-3.5 shrink-0 text-[#7dd3fc]" aria-hidden="true" />
+      <span class="truncate">{s.address}</span>
+    </a>
+    <span class="hidden items-center gap-1.5 lg:inline-flex">
+      <Icon name="lucide:clock" class="size-3.5 text-[#7dd3fc]" aria-hidden="true" />
+      {topbar.hours}
+    </span>
+    <a href={phoneHref(s.phone)} class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-medium text-white hover:text-[#7dd3fc]">
+      <Icon name="lucide:phone" class="size-3.5 text-[#7dd3fc]" aria-hidden="true" />
+      {s.phone}
+    </a>
+  </div>
+</div>
+
+<header data-nav class="sticky top-0 z-40 border-b border-[#dcecf5] bg-white/95 backdrop-blur transition-shadow data-[scrolled=true]:shadow-[0_10px_30px_-20px_rgba(18,34,79,0.35)]">
+  <div class="mx-auto hidden h-[76px] max-w-[1320px] items-center gap-6 px-4 lg:flex lg:px-8">
+    <Brand href={homeHref} imgClass="h-10 w-auto" />
+    <NavigationMenu viewport={false} class="ml-4 hidden flex-none items-center justify-start lg:flex" aria-label={nav.primary} openOnFocus>
+      <NavigationMenuList class="gap-6">
+        {
+          navItems.map((item, i) => {
+            const mega = richMenus[i];
+            return (
+            <NavigationMenuItem value={`nav-${i}`}>
+              {item.children?.length ? (
+                <>
+                  <NavigationMenuTrigger class="h-auto bg-transparent px-0 py-0 text-[14px] font-medium text-[#333a45] hover:bg-transparent hover:text-[#12224f] data-[state=open]:bg-transparent data-[state=open]:text-[#12224f]">
+                    {item.label}
+                  </NavigationMenuTrigger>
+                  {mega ? (
+                    <NavigationMenuContent
+                      side="bottom"
+                      align="center"
+                      class="fixed left-1/2 top-[var(--nav-panel-top,76px)] z-50 !h-auto w-[min(1160px,calc(100vw-24px))] -translate-x-1/2 !bg-white !p-4 rounded-2xl border border-[#dcecf5] shadow-[0_16px_40px_-20px_rgba(18,34,79,0.35)]"
+                    >
+                      <DentalMegaMenu locale={locale} variant={i === 0 ? "about" : "treatments"} data={mega} />
+                    </NavigationMenuContent>
+                  ) : (
+                    <NavigationMenuContent side="bottom" align="start" class="absolute left-0 top-full z-50 mt-2 !h-auto w-72 rounded-xl border border-[#dcecf5] !bg-white p-2 shadow-2xl ring-1 ring-[#12224f]/5">
+                      <div class="grid gap-1">
+                        {item.children.map((child) => (
+                          <NavigationMenuLink href={child.href} class="block rounded-lg px-3 py-2 text-[13px] font-medium text-[#333a45] transition-colors hover:bg-[#e3f4fc] hover:text-[#12224f]">
+                            {child.label}
+                          </NavigationMenuLink>
+                        ))}
+                      </div>
+                    </NavigationMenuContent>
+                  )}
+                </>
+              ) : (
+                <NavigationMenuLink href={item.href} class="text-[14px] font-medium text-[#333a45] transition-colors hover:text-[#12224f]">
+                  {item.label}
+                </NavigationMenuLink>
+              )}
+            </NavigationMenuItem>
+            );
+          })
+        }
+      </NavigationMenuList>
+    </NavigationMenu>
+    <div class="ml-auto flex items-center gap-2.5">
+      <Button as="a" href={aiHref} variant="secondary" class="h-10 rounded-xl bg-[#e3f4fc] px-4 text-[13px] font-semibold text-[#12224f] hover:bg-[#bae6fd]">
+        <Icon name="lucide:bot" class="size-4" aria-hidden="true" />
+        {nav.askAi}
+      </Button>
+      <Button as="a" href={contactHref} class="btn-emphasis h-10 rounded-xl px-4 text-[13px] font-semibold shadow-none">
+        <Icon name="lucide:calendar" class="size-4" aria-hidden="true" />
+        {nav.appointment}
+      </Button>
+    </div>
+  </div>
+
+  <HamburgerMenu
+    class="bg-white lg:hidden"
+    aria-label={nav.primary}
+    triggerLabel={nav.openMenu}
+    barClass="h-[76px] border-b-0 px-4"
+    triggerClass="size-9 rounded-lg border border-[#dcecf5] bg-white text-[#12224f]"
+    panelClass="mt-0 max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-[#dcecf5] bg-white p-4"
+  >
+    <Brand slot="brand" href={homeHref} imgClass="h-9 w-auto" />
+    <Button slot="actions" as="a" href={contactHref} class="btn-emphasis h-9 rounded-lg px-3 text-[12px] font-semibold shadow-none">
+      {nav.appointment}
+    </Button>
+    {
+      navItems.map((item) =>
+        item.children?.length ? (
+          <HamburgerMenuGroup label={item.label} class="[&>summary]:text-sm [&>summary]:font-medium [&>summary]:text-[#12224f]">
+            {item.children.map((child) => (
+              <HamburgerMenuItem href={child.href} class="py-2 text-[14px] text-[#333a45]">
+                {child.label}
+              </HamburgerMenuItem>
+            ))}
+          </HamburgerMenuGroup>
+        ) : (
+          <HamburgerMenuItem href={item.href} class="border-b border-[#eef6fa] py-3 text-[14px] text-[#12224f] last:border-b-0">
+            {item.label}
+          </HamburgerMenuItem>
+        ),
+      )
+    }
+    <Button as="a" href={aiHref} variant="secondary" class="mt-4 w-full rounded-xl bg-[#e3f4fc] text-[#12224f]">
+      <Icon name="lucide:bot" class="size-4" aria-hidden="true" />
+      {nav.askAi}
+    </Button>
+  </HamburgerMenu>
+</header>
+
+<script is:inline>
+  const header = document.querySelector("header[data-nav]");
+  const setPanelTop = () => {
+    if (!header) return;
+    document.documentElement.style.setProperty("--nav-panel-top", `${header.offsetHeight + 2}px`);
+  };
+  setPanelTop();
+  window.addEventListener("scroll", setPanelTop, { passive: true });
+  window.addEventListener("resize", setPanelTop);
+</script>

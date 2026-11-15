@@ -1,24 +1,161 @@
 ---
 import SectionIntro from "@/components/site/SectionIntro.astro";
-import SiteImage from "@/components/SiteImage.astro";
+import { Icon } from "astro-icon/components";
+import { settings } from "@/lib/i18n";
 
 interface Props {
   data: any;
 }
 const { data } = Astro.props;
+const s = await settings();
+
+const delayClass = (index: number) =>
+  index === 1
+    ? "[animation-delay:250ms]"
+    : index === 2
+      ? "[animation-delay:500ms]"
+      : index === 3
+        ? "[animation-delay:750ms]"
+        : "";
 ---
 
 <section class="border-t border-neutral-200 px-6 py-24 sm:py-32 lg:px-16">
   <div class="mx-auto max-w-[1070px]">
     <SectionIntro label={data.label} title={data.title} intro={data.intro} icon="lucide:sparkles" />
-    <SiteImage
-      src={data.visual}
-      alt={data.visualAlt}
-      widths={[720, 1070, 1600]}
-      sizes="(min-width: 1280px) 1070px, 100vw"
-      width={1070}
-      height={237}
-      class="mt-16 w-full rounded-xl"
-    />
+
+    <div class="mt-16 grid items-center gap-5 lg:grid-cols-[250px_16px_minmax(0,1fr)_52px_220px] lg:gap-4 xl:grid-cols-[280px_18px_minmax(0,1fr)_64px_250px]">
+      <div class="mx-auto flex min-h-[232px] w-full max-w-[360px] animate-float-soft flex-col rounded-2xl bg-[#111111] p-4 font-mono text-[11px] leading-relaxed text-neutral-200 shadow-[0_24px_50px_-32px_rgba(0,0,0,0.55)] ring-1 ring-white/5 lg:mx-0 lg:max-w-none">
+        <div class="flex items-center gap-2 text-[9px] uppercase tracking-[0.18em] text-neutral-500">
+          <span class="flex gap-1" aria-hidden="true">
+            <span class="size-1.5 rounded-full bg-white/15"></span>
+            <span class="size-1.5 rounded-full bg-white/15"></span>
+            <span class="size-1.5 rounded-full bg-white/15"></span>
+          </span>
+          <Icon name="lucide:terminal" class="ml-1 size-3" aria-hidden="true" />
+          {data.terminal.label}
+        </div>
+
+        <div class="mt-4 space-y-2.5">
+          <div class="break-words text-neutral-200">
+            <span class="text-emerald-400">›</span>
+            {" "}
+            {data.terminal.command}
+          </div>
+          <div class="flex items-center gap-1.5 text-neutral-500">
+            <Icon name="lucide:check" class="size-3 text-emerald-400" aria-hidden="true" />
+            {data.terminal.stack}
+          </div>
+          <div class="flex items-center gap-1.5 text-emerald-400">
+            <span class="relative flex size-1.5 shrink-0" aria-hidden="true">
+              <span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex size-1.5 rounded-full bg-emerald-400"></span>
+            </span>
+            {data.terminal.live}
+          </div>
+        </div>
+
+        <div class="mt-auto h-1 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+          <span class="block h-full w-2/3 animate-shimmer rounded-full bg-gradient-to-r from-emerald-400/40 via-emerald-400 to-emerald-400/40"></span>
+        </div>
+        <div class="mt-3 flex items-center gap-1 text-neutral-600" aria-hidden="true">
+          <span>$</span>
+          <span class="h-3 w-1 animate-pulse bg-neutral-400"></span>
+        </div>
+      </div>
+
+      <div class="hidden items-center justify-center lg:flex" aria-hidden="true">
+        <span class="rotate-180 text-[9px] font-medium uppercase tracking-[0.3em] text-neutral-400 [writing-mode:vertical-rl]">
+          {data.tasksLabel}
+        </span>
+      </div>
+
+      <div class="min-w-0">
+        <span class="mb-3 block text-[9px] font-medium uppercase tracking-[0.24em] text-neutral-400 lg:hidden">
+          {data.tasksLabel}
+        </span>
+        <div class="grid gap-2">
+          {
+            data.tasks.map((task: any, index: number) => (
+              <div
+                class:list={[
+                  "animate-card-row flex items-center gap-3 rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors hover:border-neutral-300",
+                  delayClass(index),
+                ]}
+              >
+                {task.icon ? (
+                  <span class="grid size-8 shrink-0 place-items-center rounded-lg border border-neutral-200 bg-white">
+                    <Icon name={task.icon} class="size-4 text-neutral-700" aria-hidden="true" />
+                  </span>
+                ) : (
+                  <span
+                    class:list={[
+                      "grid size-8 shrink-0 place-items-center rounded-lg text-[11px] font-semibold text-white",
+                      task.color,
+                    ]}
+                  >
+                    {task.initial}
+                  </span>
+                )}
+                <div class="flex min-w-0 items-baseline gap-1.5">
+                  <span class="shrink-0 text-[12px] font-medium text-neutral-900">{task.name}</span>
+                  <span class="truncate text-[11px] text-neutral-500">{task.text}</span>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="hidden h-[232px] items-center justify-center lg:flex lg:-mr-3 xl:-mr-4" aria-hidden="true">
+        <svg viewBox="0 0 64 232" fill="none" class="h-[232px] w-full text-neutral-400">
+          <defs>
+            <marker id="cp-arrow" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto">
+              <path d="M0 0 6 3 0 6Z" fill="currentColor" />
+            </marker>
+          </defs>
+          <path d="M2 26 C 28 26 28 104 60 104" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 6" stroke-linecap="round" class="animate-dash" />
+          <path d="M2 86 C 28 86 32 112 60 112" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 6" stroke-linecap="round" marker-end="url(#cp-arrow)" class="animate-dash [animation-delay:150ms]" />
+          <path d="M2 146 C 28 146 36 120 60 120" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 6" stroke-linecap="round" marker-end="url(#cp-arrow)" class="animate-dash [animation-delay:300ms]" />
+          <path d="M2 206 C 28 206 28 128 60 128" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 6" stroke-linecap="round" marker-end="url(#cp-arrow)" class="animate-dash [animation-delay:450ms]" />
+        </svg>
+      </div>
+
+      <div class="mx-auto w-full max-w-[360px] animate-float-soft rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_18px_40px_-32px_rgba(18,34,79,0.25)] [animation-delay:600ms] lg:mx-0 lg:max-w-none">
+        <div class="flex items-center gap-2">
+          <span class="grid size-7 place-items-center rounded-lg bg-primary text-primary-foreground">
+            <svg viewBox="0 0 24 24" class="size-4" fill="currentColor" aria-hidden="true">
+              <path d="M13.8 3h4.9L9.1 21H4.2L13.8 3Z"></path>
+            </svg>
+          </span>
+          <span class="text-[13px] font-semibold text-neutral-900">{s.brand}</span>
+        </div>
+
+        <div class="mt-4 space-y-2">
+          {
+            data.stages.map((stage: any, index: number) => (
+              <div
+                class:list={[
+                  "animate-card-row flex items-center justify-between gap-2 rounded-lg border border-neutral-200 bg-[#f8fafc] px-3 py-2.5",
+                  delayClass(index),
+                ]}
+              >
+                <span class="flex items-center gap-2 text-[11px] text-neutral-600">
+                  <span class:list={["size-1.5 rounded-full", stage.color]} aria-hidden="true" />
+                  {stage.label}
+                </span>
+                {index === data.stages.length - 1 && (
+                  <span class="flex items-center gap-1 text-[9px] font-medium text-emerald-600">
+                    <span class="size-1.5 animate-pulse rounded-full bg-emerald-500" aria-hidden="true" />
+                    Live
+                  </span>
+                )}
+              </div>
+            ))
+          }
+        </div>
+
+        <p class="mt-4 border-t border-neutral-100 pt-3 text-[10px] leading-relaxed text-neutral-400">{data.note}</p>
+      </div>
+    </div>
   </div>
 </section>

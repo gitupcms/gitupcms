@@ -1,0 +1,31 @@
+---
+import { Marquee } from "@/ui/marquee";
+import SiteImage from "@/components/SiteImage.astro";
+
+interface Props {
+  data: any;
+}
+const { data } = Astro.props;
+---
+
+<section class="px-4 pb-4 pt-10 md:pt-14">
+  <div class="mx-auto max-w-[1320px]">
+    <p class="text-center text-[11px] font-medium uppercase tracking-[0.16em] text-[#8a97a3]">{data.label}</p>
+    <Marquee time={32} class="mt-5">
+      <div class="flex items-center gap-14 pr-14">
+        {
+          data.items.map((item: any) => (
+            <SiteImage
+              src={item.image}
+              alt={item.name}
+              width={140}
+              height={48}
+              quality="low"
+              class="h-7 w-auto max-w-[120px] object-contain opacity-75 sm:h-8"
+            />
+          ))
+        }
+      </div>
+    </Marquee>
+  </div>
+</section>

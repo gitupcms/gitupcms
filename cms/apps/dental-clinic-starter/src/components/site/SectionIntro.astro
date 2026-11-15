@@ -1,0 +1,24 @@
+---
+import { Badge } from "@/ui/badge";
+
+interface Props {
+  label: string;
+  title: string;
+  intro?: string;
+  align?: "left" | "center";
+  class?: string;
+}
+
+const { label, title, intro, align = "left", class: className = "" } = Astro.props;
+---
+
+<div class:list={[align === "center" ? "text-center" : "", className]}>
+  <Badge variant="outline" shape="pill" class="inline-flex w-fit items-center gap-2 rounded-full border-[#dcecf5] bg-white px-3 py-1 text-[12px] font-medium text-[#12224f]">
+    <span class="size-1.5 rounded-full bg-[#38bdf8]"></span>
+    {label}
+  </Badge>
+  <h2 class:list={["mt-5 font-heading text-[34px] font-semibold leading-[1.12] tracking-[-0.03em] text-[#12224f] sm:text-[44px]", align === "center" ? "mx-auto max-w-3xl" : "max-w-3xl"]}>
+    {title}
+  </h2>
+  {intro && <p class:list={["mt-4 max-w-2xl text-[15px] leading-relaxed text-[#5b6573]", align === "center" ? "mx-auto" : ""]}>{intro}</p>}
+</div>

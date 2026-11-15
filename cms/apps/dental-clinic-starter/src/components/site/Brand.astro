@@ -1,0 +1,23 @@
+---
+import { settings } from "@/lib/i18n";
+
+interface Props {
+  href?: string;
+  inverse?: boolean;
+  class?: string;
+  imgClass?: string;
+}
+
+const { href = "/", inverse = false, class: className = "", imgClass = "h-10 w-auto" } = Astro.props;
+const s = await settings();
+---
+
+<a href={href} class:list={["inline-flex shrink-0 items-center", className]} aria-label={s.brand}>
+  <img
+    src={inverse ? "/brand/logo-light.svg" : "/brand/logo.svg"}
+    alt={s.brand}
+    width="474"
+    height="131"
+    class={imgClass}
+  />
+</a>

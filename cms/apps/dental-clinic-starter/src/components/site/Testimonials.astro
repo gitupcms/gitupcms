@@ -1,0 +1,44 @@
+---
+import SectionIntro from "@/components/site/SectionIntro.astro";
+import { Carousel, CarouselSlide } from "@/ui/carousel";
+import { Card } from "@/ui/card";
+import { Avatar, AvatarFallback } from "@/ui/avatar";
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  data: any;
+}
+const { data } = Astro.props;
+---
+
+{
+  data.items.length > 0 && (
+    <section class="bg-white px-4 py-16 md:py-24">
+      <div class="mx-auto max-w-[1320px]">
+        <SectionIntro label={data.label} title={data.title} intro={data.intro} />
+        <Carousel class="mt-10 gap-4 pb-3" align="start">
+          {data.items.map((item: any) => (
+            <CarouselSlide class="flex w-[330px] shrink-0">
+              <Card class="flex h-full flex-col rounded-2xl border border-[#dcecf5] bg-[#f7fbfd] p-5 shadow-none ring-0">
+                <div class="flex items-center gap-0.5 text-[#f5c542]">
+                  {Array.from({ length: item.rating ?? 5 }).map(() => <Icon name="lucide:star" class="size-3.5 fill-current" aria-hidden="true" />)}
+                </div>
+                <p class="mt-4 flex-1 text-[13px] leading-relaxed text-[#4f6070]">“{item.quote}”</p>
+                <div class="mt-5 flex items-center gap-3 border-t border-[#dcecf5] pt-4">
+                  <Avatar class="size-9">
+                    <AvatarFallback class="bg-[#e3f4fc] text-[12px] font-semibold text-[#12224f]">{item.name.slice(0, 1)}</AvatarFallback>
+                  </Avatar>
+                  <div class="min-w-0">
+                    <p class="truncate text-[12px] font-semibold text-[#12224f]">{item.name}</p>
+                    <p class="truncate text-[11px] text-[#6b7785]">{item.role}</p>
+                  </div>
+                  <Icon name="simple-icons:google" class="ml-auto size-4 shrink-0" aria-hidden="true" />
+                </div>
+              </Card>
+            </CarouselSlide>
+          ))}
+        </Carousel>
+      </div>
+    </section>
+  )
+}

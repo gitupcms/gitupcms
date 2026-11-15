@@ -1,0 +1,25 @@
+---
+import SectionIntro from "@/components/site/SectionIntro.astro";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/ui/accordion";
+
+interface Props {
+  data: any;
+}
+const { data } = Astro.props;
+---
+
+<section class="px-4 py-16 md:py-24">
+  <div class="mx-auto max-w-[1320px]">
+    <SectionIntro label={data.label} title={data.title} />
+    <div class="mt-10 rounded-2xl border border-[#dcecf5] bg-white px-5 py-2 sm:px-7">
+      <Accordion type="single" class="space-y-0 divide-y divide-[#eef6fa]">
+        {data.items.map((item: any, index: number) => (
+          <AccordionItem value={`faq-${index}`} class="border-0 bg-transparent data-[state=open]:border-0 data-[state=open]:bg-transparent data-[state=open]:shadow-none">
+            <AccordionTrigger class="min-h-0 px-0 py-4 text-[14px] font-semibold text-[#12224f] hover:text-[#12224f]">{item.question}</AccordionTrigger>
+            <AccordionContent class="[&>div]:border-0 [&>div]:px-0 [&>div]:pb-4 [&>div]:pt-0 [&>div]:text-[13px] [&>div]:leading-relaxed [&>div]:text-[#6b7785]">{item.answer}</AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    </div>
+  </div>
+</section>

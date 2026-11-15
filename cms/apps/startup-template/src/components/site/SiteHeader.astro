@@ -36,7 +36,7 @@ const signInHref = "https://app.startup.dev";
     >
       <Brand href={homeHref} />
 
-      <NavigationMenu viewport={false} class="ml-8 hidden flex-none items-center justify-start lg:flex" aria-label={nav.primary} openOnFocus>
+      <NavigationMenu viewport={false} delayClose={160} class="ml-8 hidden flex-none items-center justify-start lg:flex" aria-label={nav.primary} openOnFocus data-safe-triangle>
         <NavigationMenuList class="gap-8">
           {
             navItems.map((item, i) => {
@@ -86,7 +86,7 @@ const signInHref = "https://app.startup.dev";
         </NavigationMenuList>
       </NavigationMenu>
 
-      <div class="ml-auto flex items-center gap-3 lg:ml-0">
+      <div class="ml-auto flex items-center gap-3">
         <a href={signInHref} class="hidden text-[14px] font-medium text-neutral-700 transition-colors hover:text-neutral-950 sm:inline-flex">
           {nav.signIn}
         </a>

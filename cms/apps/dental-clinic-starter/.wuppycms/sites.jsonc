@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "sites": [
+    {
+      "key": "root",
+      "name": "Istanbul Dental Center",
+      "media": "public",
+      "publishing": "review",
+      "collections": [
+        "site",
+        "settings",
+        "treatments",
+        "doctors",
+        "posts"
+      ]
+    }
+  ]
+}

@@ -14,7 +14,6 @@ import Agencies from "@/components/site/Agencies.astro";
 import Cost from "@/components/site/Cost.astro";
 import Pricing from "@/components/site/Pricing.astro";
 import Faq from "@/components/site/Faq.astro";
-import Cta from "@/components/site/Cta.astro";
 import { localePaths, siteText } from "@/lib/i18n";
 
 export const getStaticPaths = localePaths;
@@ -38,5 +37,4 @@ const home = t.home!;
   <Cost locale={locale} data={home.cost} />
   <Pricing locale={locale} data={home.pricing} />
   <Faq data={home.faq} />
-  <Cta locale={locale} data={home.cta} />
 </Layout>

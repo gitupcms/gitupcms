@@ -1,0 +1,69 @@
+---
+import { Badge } from "@/ui/badge";
+import { Button } from "@/ui/button";
+import { Icon } from "astro-icon/components";
+import SiteImage from "@/components/SiteImage.astro";
+import { href, settings } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+  data: any;
+}
+const { locale, data } = Astro.props;
+const s = await settings();
+const aiHref = href(locale, "/#ai");
+---
+
+<section class="px-3 pt-3 md:px-4 md:pt-4">
+  <div class="relative mx-auto min-h-[640px] max-w-[1408px] overflow-hidden rounded-[24px] bg-[#12224f] md:min-h-[700px] md:rounded-[28px]">
+    <SiteImage
+      src={data.image}
+      alt={data.imageAlt}
+      widths={[720, 1200, 1700]}
+      sizes="100vw"
+      width={1700}
+      height={837}
+      loading="eager"
+      fetchpriority="high"
+      class="absolute inset-0 h-full w-full object-cover"
+    />
+    <div class="absolute inset-0 bg-gradient-to-t from-[#0d1a3f] via-[#0d1a3f]/55 to-[#12224f]/10"></div>
+    <div class="relative flex min-h-[640px] flex-col justify-end p-6 md:min-h-[700px] md:p-10 lg:p-14">
+      <div class="grid items-end gap-8 lg:grid-cols-[1.15fr_0.85fr]">
+        <div>
+          <Badge variant="outline" shape="pill" class="inline-flex w-fit items-center gap-2 rounded-full border-white/20 bg-white/10 px-3 py-1 text-[11px] font-medium text-white/90 backdrop-blur">
+            <span class="size-1.5 rounded-full bg-[#7dd3fc]"></span>
+            {data.label}
+          </Badge>
+          <h1 class="mt-5 max-w-[700px] font-heading text-[46px] font-semibold leading-[1.02] tracking-[-0.035em] text-white sm:text-[64px] lg:text-[76px]">
+            {data.title}
+            <span class="block text-[#7dd3fc]">{data.titleAccent}</span>
+          </h1>
+        </div>
+        <div class="max-w-xl">
+          <p class="text-[14px] leading-relaxed text-white/80 md:text-[15px]">{data.text}</p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <Button as="a" href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" variant="secondary" class="h-11 rounded-xl bg-whatsapp px-4 text-[13px] font-semibold text-white shadow-none hover:bg-[#16a34a]">
+              <Icon name="simple-icons:whatsapp" class="size-4" aria-hidden="true" />
+              {data.whatsappLabel}
+            </Button>
+            <Button as="a" href={aiHref} variant="outline" class="h-11 rounded-xl border-white/20 bg-white px-4 text-[13px] font-semibold text-[#12224f] shadow-none hover:bg-[#e3f4fc] hover:text-[#12224f]">
+              <Icon name="lucide:bot" class="size-4" aria-hidden="true" />
+              {data.aiLabel}
+            </Button>
+          </div>
+          <div class="mt-5 flex flex-wrap items-center gap-3 text-[12px] text-white/75">
+            <span class="grid size-7 place-items-center rounded-full bg-white text-[#12224f]">
+              <Icon name="simple-icons:google" class="size-4" aria-hidden="true" />
+            </span>
+            <span class="text-[15px] font-semibold text-white">{data.ratingValue}</span>
+            <span class="flex items-center gap-0.5 text-[#f5c542]">
+              {Array.from({ length: 5 }).map(() => <Icon name="lucide:star" class="size-3.5 fill-current" aria-hidden="true" />)}
+            </span>
+            <span>{data.ratingText}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,6 +1,8 @@
 ---
-import Brand from "@/components/site/Brand.astro";
+import { Button } from "@/ui/button";
+import { Card } from "@/ui/card";
 import { LinkGroup, LinkGroupItem, LinkGroupList, LinkGroupTitle } from "@/ui/link-group";
+import { Icon } from "astro-icon/components";
 import { href, menu, menuHref, settings, siteText } from "@/lib/i18n";
 
 interface Props {
@@ -10,6 +12,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = await siteText(locale);
 const footer = t.footer!;
+const cta = t.home!.cta;
 const s = await settings();
 const footerMenu = (await menu(locale, "footer")).map((link) => ({
   ...link,
@@ -19,48 +22,113 @@ const columns = [
   { title: footer.menuTitle, links: footerMenu },
   ...(footer.columns ?? []),
 ];
-const legal = (footer.legal ?? []).map((link: any) => ({
+const socials = (footer.socials ?? []).map((link: any) => ({
   ...link,
-  href: menuHref(locale, link.href),
+  href: link.href?.startsWith("/") ? href(locale, link.href) : link.href,
 }));
-const homeHref = href(locale, "/");
+const status = footer.status;
+const primaryHref = cta.primaryHref?.startsWith("/") ? href(locale, cta.primaryHref) : cta.primaryHref;
+const secondaryHref = cta.secondaryHref?.startsWith("/") ? href(locale, cta.secondaryHref) : cta.secondaryHref;
 const year = new Date().getFullYear();
 ---
 
-<footer class="border-t border-neutral-200 bg-[#f4f4f4]">
-  <div class="mx-auto max-w-[1070px] px-8 py-16 lg:px-16">
-    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16">
-      <div>
-        <Brand href={homeHref} textClass="text-[24px]" />
-        <p class="mt-5 max-w-sm text-sm leading-relaxed text-neutral-500">{footer.tagline}</p>
-      </div>
-      <div class="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
-        {
-          columns.map((column) => (
-            <LinkGroup class="gap-3">
-              <LinkGroupTitle class="text-[13px] font-semibold text-neutral-900">{column.title}</LinkGroupTitle>
-              <LinkGroupList class="gap-2">
-                {column.links.map((link: any) => (
-                  <LinkGroupItem class="[&_a]:text-[13px] [&_a]:text-neutral-500 [&_a]:hover:text-neutral-900 [&_a]:hover:no-underline">
-                    <a href={link.href}>{link.label}</a>
-                  </LinkGroupItem>
-                ))}
-              </LinkGroupList>
-            </LinkGroup>
-          ))
-        }
-      </div>
-    </div>
+<footer class="w-full px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+  <div class="mx-auto max-w-[1216px]">
+    <div class="rounded-[36px] border border-[#e5e7eb] bg-[#f3f4f6] p-1">
+      <Card class="relative mb-1.5 flex flex-col items-start justify-between gap-8 overflow-hidden rounded-[32px] bg-white p-5 shadow-none ring-0 sm:p-12 lg:flex-row lg:items-end">
+        <div class="max-w-xl">
+          <h2 class="font-sans text-3xl font-medium tracking-[-0.02em] text-[#111827] sm:text-[36px] sm:leading-10">{cta.title}</h2>
+          <p class="mt-3 max-w-[528px] text-base leading-6 text-[#6b7280]">{cta.text}</p>
+        </div>
+        <div class="relative z-10 flex shrink-0 flex-wrap items-center gap-3">
+          <Button as="a" href={primaryHref} variant="secondary" class="h-11 rounded-xl bg-[#111827] px-6 text-[15px] font-medium text-white shadow-none hover:bg-[#1f2937]">
+            {cta.primaryLabel}
+          </Button>
+          <Button as="a" href={secondaryHref} variant="outline" class="h-11 rounded-xl border-[#e5e7eb] bg-white px-6 text-[15px] font-medium text-[#111827] shadow-none hover:bg-[#f9fafb] hover:text-[#111827]">
+            {cta.secondaryLabel}
+          </Button>
+        </div>
+        <img src="/images/footer/vector.svg" alt="" width="256" height="236" class="pointer-events-none absolute right-0 top-0 select-none" loading="lazy" />
+      </Card>
 
-    <div class="mt-14 flex flex-col gap-4 border-t border-neutral-200 pt-6 text-[12px] text-neutral-500 sm:flex-row sm:items-center sm:justify-between">
-      <p>© {year} {s.brand}. {footer.rights}</p>
-      <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+      <Card class="relative flex flex-col gap-12 overflow-hidden rounded-[32px] bg-white px-5 pb-16 pt-12 shadow-none ring-0 sm:px-12 sm:pb-24">
+        <div class="flex flex-col justify-between gap-12 xl:flex-row">
+        <div class="flex flex-col justify-between gap-8 xl:max-w-[302px]">
+          <div class="flex flex-col gap-10">
+            <p class="text-base leading-6 text-[#6b7280]">{footer.tagline}</p>
+            <div class="flex items-center gap-2">
+              {
+                socials.map((social: any) => (
+                  <a
+                    href={social.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={social.label}
+                    class="flex size-8 items-center justify-center rounded-[9px] bg-white text-[#9ca3af] shadow-[0_1px_1px_0.5px_rgba(51,51,51,0.04),0_3px_3px_-1.5px_rgba(51,51,51,0.02),0_0_0_1px_#e5e7eb] transition-colors hover:bg-[#f9fafb] hover:text-[#111827]"
+                  >
+                    <Icon name={social.icon} class="size-4" aria-hidden="true" />
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+          {
+            status && (
+              <a href={status.href} target="_blank" rel="noreferrer" class="inline-flex w-fit items-center gap-2.5 rounded-xl px-3 py-1.5 transition-opacity hover:opacity-80">
+                <span class="relative flex size-1.5 shrink-0">
+                  <span class="absolute inline-flex size-full animate-ping rounded-full bg-[#22c55e] opacity-75"></span>
+                  <span class="relative inline-flex size-1.5 rounded-full bg-[#22c55e]"></span>
+                </span>
+                <span class="text-sm font-medium leading-5 text-[#006fff]">{status.label}</span>
+              </a>
+            )
+          }
+        </div>
+
+        <div class="grid grid-cols-2 gap-10 font-medium md:grid-cols-4 lg:gap-12">
+          {
+            columns.map((column) => (
+              <LinkGroup class="gap-9">
+                <LinkGroupTitle class="mb-0 text-base font-medium leading-6 text-[#0e0b3d]">{column.title}</LinkGroupTitle>
+                <LinkGroupList class="gap-3.5">
+                  {column.links.map((link: any) => (
+                    <LinkGroupItem class="[&_a]:text-sm [&_a]:font-normal [&_a]:leading-5 [&_a]:text-[#6b7280] [&_a]:hover:text-black [&_a]:hover:no-underline">
+                      <a href={link.href}>{link.label}</a>
+                    </LinkGroupItem>
+                  ))}
+                </LinkGroupList>
+              </LinkGroup>
+            ))
+          }
+        </div>
+        </div>
+
+        {footer.groups && footer.groups.length > 0 && (
+          <div class="space-y-5 border-t border-[#e5e7eb] pt-10 text-[13px]">
+            {footer.groups.map((group: any) => (
+              <div class="flex flex-col gap-2 sm:flex-row sm:gap-6">
+                <div class="w-28 shrink-0 font-medium text-[#111827]">{group.title}</div>
+                <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-[#6b7280]">
+                  {group.items.map((item: any) => (
+                    <a href={menuHref(locale, item.href)} class="inline-flex items-center gap-1.5 transition-colors hover:text-[#111827]">
+                      {item.icon && <img src={item.icon} alt="" loading="lazy" class="size-3.5 shrink-0 object-contain" />}
+                      {item.label}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div class="pointer-events-none absolute bottom-0 left-5 select-none sm:left-12">
+          <span class="font-sans text-[96px] font-semibold leading-none tracking-[-0.06em] text-[#111827] opacity-[0.04]">{s.brand}</span>
+        </div>
+      </Card>
+
+      <div class="flex flex-col gap-4 px-5 py-6 text-[13px] text-[#6b7280] sm:flex-row sm:items-center sm:justify-between sm:px-12">
+        <p>© {year} {s.brand} - {footer.rights}</p>
         <span>{footer.madeBy}</span>
-        {
-          legal.map((link: any) => (
-            <a class="transition-colors hover:text-neutral-900" href={link.href}>{link.label}</a>
-          ))
-        }
       </div>
     </div>
   </div>
