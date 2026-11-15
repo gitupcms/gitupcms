@@ -89,6 +89,8 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
           // A pasted link names one business: the one with its Google id, else the same name (it is the only result when Google opened it directly).
           const byId = r.kgmid ? r.places.filter((p: Place) => p.kgmid === r.kgmid) : [];
           const exact = byId.length ? byId : r.places.filter((p: Place) => p.title.trim().toLowerCase() === String(r.query).trim().toLowerCase());
+          // Google lists the business in the visitor's language (Özgen → Ozgen); the link has the name as its owner wrote it.
+          if (byId.length) setPlaces(r.places.map((p: Place) => (p.kgmid === r.kgmid ? { ...p, title: r.query } : p)));
           setFilter("all");
           setPicked(new Set((exact.length ? exact : r.places.slice(0, 1)).map((p: Place) => p.id)));
         } else {
