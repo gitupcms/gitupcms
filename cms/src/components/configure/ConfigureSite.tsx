@@ -331,6 +331,7 @@ function SiteSection({ api, draft, update }: SectionProps & { api: string }) {
   };
   return (
     <>
+      <TemplateUpdateBanner api={api} />
       <Intro>Where the site lives. The address is Astro's <code>site</code> option, used for canonical URLs and the sitemap.</Intro>
       <div className="overflow-hidden rounded-xl border">
         <div className="bg-muted/60 flex items-center gap-2 border-b px-3 py-2">
@@ -367,6 +368,57 @@ function SiteSection({ api, draft, update }: SectionProps & { api: string }) {
         {note && <span className="text-destructive text-xs font-normal">{note}</span>}
       </label>
     </>
+  );
+}
+
+/** A newer version of the template the site was made from: opens the pull request that brings it in. */
+function TemplateUpdateBanner({ api }: { api: string }) {
+  const [info, setInfo] = useState<{ template: string; update: string[]; add: string[]; remove: string[]; skipped: unknown[] } | null>(null);
+  const [state, setState] = useState<{ busy?: boolean; error?: string; pr?: { number: number; url: string } }>({});
+  useEffect(() => {
+    fetch(`${api}/template-update`)
+      .then((r) => r.json())
+      .then((j) => j.data?.available && setInfo(j.data))
+      .catch(() => {});
+  }, [api]);
+  if (!info) return null;
+  const open = async () => {
+    setState({ busy: true });
+    try {
+      const res = await fetch(`${api}/template-update`, { method: "POST" });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error ?? res.statusText);
+      setState({ pr: body.data.review });
+    } catch (e: any) {
+      setState({ error: e.message });
+    }
+  };
+  const changed = info.update.length + info.add.length + info.remove.length;
+  return (
+    <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm">
+      {state.pr ? (
+        <p>
+          Template update pull request opened:{" "}
+          <a className="underline" href={state.pr.url} target="_blank" rel="noopener">
+            #{state.pr.number}
+          </a>
+          . Review and merge it on GitHub.
+        </p>
+      ) : (
+        <>
+          <p className="max-w-2xl">
+            <strong>Template update available.</strong> {changed} file{changed === 1 ? "" : "s"} from the {info.template} template
+            {info.skipped.length ? `; ${info.skipped.length} you edited stay as they are` : ""}. Content and media are not touched.
+          </p>
+          <div className="flex items-center gap-2">
+            {state.error && <span role="alert" className="text-destructive text-xs">{state.error}</span>}
+            <button type="button" className={button("primary", "sm")} disabled={state.busy} onClick={open}>
+              {state.busy ? "Opening…" : "Open pull request"}
+            </button>
+          </div>
+        </>
+      )}
+    </div>
   );
 }
 

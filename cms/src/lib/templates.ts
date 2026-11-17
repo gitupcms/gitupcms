@@ -14,9 +14,10 @@ import { editAstroConfig, readAstroConfig } from "./configedit";
 import { HttpError } from "./github";
 import { applyI18nKit } from "./i18nkit";
 import { adaptToBusiness, type Business } from "./sitecopy";
+import { isSiteOwned, MANIFEST, SKIP, templateVersion, trackedFiles, type Manifest } from "./templateupdate";
 
 const ROOT = join(process.cwd(), "apps");
-const SKIP = new Set(["node_modules", "dist", ".astro", ".git", ".vercel", ".netlify"]);
+const run = promisify(execFile);
 
 /**
  * `lang`: the language the template is written in, the default locale to offer.
@@ -97,6 +98,34 @@ export const listTemplates = (): Template[] => {
     });
 };
 
+/** Stages a copied template in a new git repo and lists what git would commit (honouring its .gitignore): path → blob sha. */
+const stagedFiles = async (dir: string) => {
+  if (!existsSync(join(dir, ".git"))) await run("git", ["init", "-q"], { cwd: dir });
+  await run("git", ["add", "-A"], { cwd: dir });
+  const { stdout } = await run("git", ["ls-files", "-s", "-z"], { cwd: dir, maxBuffer: 16 * 1024 * 1024 });
+  // "<mode> <sha> <stage>\t<path>"
+  return new Map(stdout.split("\0").filter(Boolean).map((line) => [line.slice(line.indexOf("\t") + 1), line.split(" ")[1]] as [string, string]));
+};
+
+/**
+ * A template's current files as a site made from it would get them (localized to `i18n`),
+ * leaving out the site's own content and media.
+ */
+export const templateFiles = async (id: string, i18n: TemplateI18n | null) => {
+  const template = listTemplates().find((t) => t.id === id);
+  if (!template) throw new HttpError("Template not found.", 404);
+  const dir = mkdtempSync(join(tmpdir(), "gitupcms-template-"));
+  try {
+    cpSync(join(ROOT, id), dir, { recursive: true, filter: (src) => !SKIP.has(basename(src)) });
+    if (i18n) localizeTemplate(dir, i18n);
+    const files = new Map<string, { hash: string; content: Buffer }>();
+    for (const [path, hash] of await stagedFiles(dir)) if (!isSiteOwned(path)) files.set(path, { hash, content: readFileSync(join(dir, path)) });
+    return { template, version: templateVersion(join(ROOT, id)), files };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
 export const validRepoName = (name: unknown): name is string => typeof name === "string" && /^[A-Za-z0-9._-]{1,100}$/.test(name) && !/^\.+$/.test(name);
 
 /** Creates `owner/name` and pushes the template files as its first commit. */
@@ -144,8 +173,12 @@ export const createFromTemplate = async (
       GIT_CONFIG_VALUE_0: `Authorization: Basic ${auth}`,
     };
     const git = (...args: string[]) =>
-      promisify(execFile)("git", ["-c", "user.name=Gitupcms", "-c", "user.email=gitupcms@users.noreply.github.com", ...args], { cwd: dir, env, maxBuffer: 16 * 1024 * 1024 });
+      run("git", ["-c", "user.name=Gitupcms", "-c", "user.email=gitupcms@users.noreply.github.com", ...args], { cwd: dir, env, maxBuffer: 16 * 1024 * 1024 });
     await git("init", "-q", "-b", "main");
+    // What the template wrote, so a later template version updates only the files the site never edited.
+    const manifest: Manifest = { template: template.id, version: templateVersion(join(ROOT, template.id)), i18n: params.i18n ?? null, files: trackedFiles(await stagedFiles(dir)) };
+    mkdirSync(dirname(join(dir, MANIFEST)), { recursive: true });
+    writeFileSync(join(dir, MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
     await git("add", "-A"); // Also honours the template's own .gitignore.
     await git("commit", "-q", "-m", `Create site from the ${template.name} template (via Gitupcms)`);
     await git("push", "-q", `https://github.com/${repo.full_name}.git`, "main");
