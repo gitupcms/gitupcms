@@ -371,16 +371,23 @@ function SiteSection({ api, draft, update }: SectionProps & { api: string }) {
   );
 }
 
+// Files the site has its own version of; "already in the site" needs no word.
+const isEdit = (s: { reason: string }) => s.reason !== "already in the site";
+
 /** A newer version of the template the site was made from: opens the pull request that brings it in. */
 function TemplateUpdateBanner({ api }: { api: string }) {
-  const [info, setInfo] = useState<{ template: string; update: string[]; add: string[]; remove: string[]; skipped: unknown[] } | null>(null);
+  const [info, setInfo] = useState<{ template: string; to: string; update: string[]; add: string[]; remove: string[]; skipped: { path: string; reason: string }[] } | null>(null);
   const [state, setState] = useState<{ busy?: boolean; error?: string; pr?: { number: number; url: string } }>({});
   useEffect(() => {
     fetch(`${api}/template-update`)
       .then((r) => r.json())
-      .then((j) => j.data?.available && setInfo(j.data))
+      .then((j) => (j.data?.available || j.data?.skipped?.some(isEdit)) && setInfo(j.data))
       .catch(() => {});
   }, [api]);
+  // Dismissing is remembered per template version, so the next template change speaks up again.
+  const key = `template-notice:${api}`;
+  const [hidden, setHidden] = useState<string | null>(null);
+  useEffect(() => setHidden(localStorage.getItem(key)), [key]);
   if (!info) return null;
   const open = async () => {
     setState({ busy: true });
@@ -394,6 +401,34 @@ function TemplateUpdateBanner({ api }: { api: string }) {
     }
   };
   const changed = info.update.length + info.add.length + info.remove.length;
+  const kept = info.skipped.filter(isEdit);
+  if (!changed)
+    return hidden === info.to ? null : (
+      <div className="bg-muted/40 flex items-start justify-between gap-3 rounded-lg border p-3 text-sm">
+        <div>
+        <p>
+          <strong>The template changed, but not in files you left untouched.</strong> {kept.length} file{kept.length === 1 ? "" : "s"} you edited {kept.length === 1 ? "stays" : "stay"} as {kept.length === 1 ? "it is" : "they are"}; compare with the template to bring the change in by hand:
+        </p>
+        <ul className="text-muted-foreground mt-1 list-inside list-disc text-xs">
+          {kept.map((k) => (
+            <li key={k.path}>
+              <code>{k.path}</code>
+            </li>
+          ))}
+        </ul>
+        </div>
+        <button
+          type="button"
+          className={button("ghost", "sm")}
+          onClick={() => {
+            localStorage.setItem(key, info.to);
+            setHidden(info.to);
+          }}
+        >
+          Dismiss
+        </button>
+      </div>
+    );
   return (
     <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm">
       {state.pr ? (
@@ -408,7 +443,7 @@ function TemplateUpdateBanner({ api }: { api: string }) {
         <>
           <p className="max-w-2xl">
             <strong>Template update available.</strong> {changed} file{changed === 1 ? "" : "s"} from the {info.template} template
-            {info.skipped.length ? `; ${info.skipped.length} you edited stay as they are` : ""}. Content and media are not touched.
+            {kept.length ? `; ${kept.length} you edited ${kept.length === 1 ? "stays" : "stay"} as ${kept.length === 1 ? "it is" : "they are"}` : ""}. Content and media are not touched.
           </p>
           <div className="flex items-center gap-2">
             {state.error && <span role="alert" className="text-destructive text-xs">{state.error}</span>}

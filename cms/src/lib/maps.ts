@@ -108,7 +108,7 @@ export const startLinkSearch = async (userId: string, link: string, lang: string
   const { name, lat, lon, lang: urlLang, kgmid } = await resolvePlaceLink(link);
   const { id } = await engine("/api/v1/jobs", {
     method: "POST",
-    body: JSON.stringify({ name, keywords: [name], lang: urlLang || lang, country, ...(lat && lon && { lat, lon }), depth: 1, max_time: 300, reviews_max: 5 }),
+    body: JSON.stringify({ name, keywords: [name], lang: urlLang || lang, country, ...(lat && lon && { lat, lon }), ...(kgmid && /^\/[gm]\/[\w-]{2,40}$/.test(kgmid) && { kgmid }), depth: 1, max_time: 300, reviews_max: 5 }),
   });
   db.prepare("INSERT INTO maps_job (id, user_id, query, kgmid) VALUES (?, ?, ?, ?)").run(id, userId, name, kgmid ?? null);
   return id as string;
@@ -138,6 +138,7 @@ export const searchResult = async (userId: string, id: string) => {
           userReviews: reviewsOf(r.user_reviews),
           categories: (r.categories || r.category || "").split(" | ").filter(Boolean),
           description: r.descriptions || "",
+          services: (r.services || "").split(" | ").filter(Boolean),
           country: countryOf(r.complete_address),
           kgmid: r.kgmid || "",
         }))

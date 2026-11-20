@@ -16,6 +16,8 @@ export type Place = {
   userReviews: Review[];
   /** All of the place's Google categories, the first one is `category`. */
   categories?: string[];
+  /** The owner's own Services list on Google (only for a place found by its link; often empty). */
+  services?: string[];
   /** The owner's description of the business on Google. */
   description?: string;
   /** Google's knowledge-graph id ("/g/113kbp7nn"); a share link carries the same one, which tells the exact business among namesakes. */

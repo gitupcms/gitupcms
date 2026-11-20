@@ -181,6 +181,8 @@ JOB_PROPS = {
     "socials": {"type": "boolean", "description": "visit each website's homepage for Instagram, Facebook, LinkedIn, "
                                                  "TikTok, YouTube and X links"},
     "reviews_max": {"type": "integer", "description": "0-5 reviews per place from its panel, one page load per place (headless supported)"},
+    "kgmid": {"type": "string", "description": "the knowledge-graph id (/g/...) of the one business a link names: "
+                                               "adds its owner's Services list as the services column"},
     "proxies": {"type": "array", "items": {"type": "string"},
                 "description": "http(s)://[user:pass@]host:port or socks5://host:port; one per keyword in turn, "
                                "and the next one when Google refuses a keyword"},

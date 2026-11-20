@@ -51,8 +51,10 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
   const [depth, setDepth] = useState(1);
   const [mode, setMode] = useState<"search" | "link">(location.search.includes("from=link") ? "link" : "search");
   const [link, setLink] = useState("");
-  // The services of one chosen business, editable: Google shows the owner's own list only in its app, so it can be pasted here.
+  // The services of one chosen business, editable: the engine reads the owner's own list for a linked business only, so it can be pasted here too.
   const [servicesText, setServicesText] = useState<string | null>(null);
+  // When Google has no Services list: services the AI suggests for the business, to pick from.
+  const [suggested, setSuggested] = useState<{ id: string; lang: string; list: string[]; busy: boolean } | null>(null);
   const [job, setJob] = useState<{ id: string; percent: number; places: number; link?: boolean } | null>(null);
   const [places, setPlaces] = useState<Place[]>([]);
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -142,6 +144,14 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
   const counts = { all: places.length, none: places.filter((p) => !p.website).length, has: places.filter((p) => p.website).length };
   const shown = useMemo(() => places.filter((p) => (filter === "all" ? true : filter === "none" ? !p.website : Boolean(p.website))), [places, filter]);
   const selected = places.filter((p) => picked.has(p.id));
+  const only = selected.length === 1 ? selected[0] : null;
+  useEffect(() => {
+    if (step !== 2 || !only || only.services?.length || suggested?.id === only.id && suggested.lang === def) return;
+    const lang = def;
+    setSuggested({ id: only.id, lang, list: [], busy: true });
+    api("/api/maps/services", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: only.title, categories: only.categories, description: only.description, lang }) })
+      .then((r) => setSuggested((c) => (c?.lang === lang ? { id: only.id, lang, list: r.services ?? [], busy: false } : c)), () => setSuggested((c) => (c?.lang === lang ? { id: only.id, lang, list: [], busy: false } : c)));
+  }, [step === 2, only?.id, def]);
   const allShown = shown.length > 0 && shown.every((p) => picked.has(p.id));
   const toggle = (ids: string[], on: boolean) => setPicked((s) => new Set(on ? [...s, ...ids] : [...s].filter((id) => !ids.includes(id))));
 
@@ -169,7 +179,9 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
     }
   };
 
-  const servicesOf = (p: Place) => (selected.length === 1 && servicesText !== null ? servicesText.split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean) : (p.categories ?? []));
+  // The owner's Services list when Google has one (a place found by its link), else its categories.
+  const googleServices = (p: Place) => (p.services?.length ? p.services : (p.categories ?? []));
+  const servicesOf = (p: Place) => (selected.length === 1 && servicesText !== null ? servicesText.split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean) : googleServices(p));
 
   // One repository at a time: each is a git push of the whole template.
   const create = async () => {
@@ -351,11 +363,34 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
               Services
               <textarea
                 className={inputClass + " min-h-20 py-2"}
-                value={servicesText ?? (selected[0].categories ?? []).join(", ")}
+                value={servicesText ?? (only?.services?.length ? googleServices(only).join(", ") : "")}
                 onChange={(e) => setServicesText(e.target.value)}
                 placeholder="Boiler installation, thermostat fitting, gas pipework…"
               />
-              <span className="text-muted-foreground text-xs font-normal">The site's service pages are written from these. They start as the business's Google categories; if the Maps listing shows a "Hizmetler" / "Services" list, paste it here.</span>
+              <span className="text-muted-foreground text-xs font-normal">
+                The site's service pages are written from these.{" "}
+                {selected[0].services?.length ? "From Google's Services list." : "Google has no Services list for this business: pick from the suggestions below or type your own, separated by commas."}
+              </span>
+              {!selected[0].services?.length && (suggested?.busy || !!suggested?.list.length) && (
+                <span className="flex flex-wrap items-center gap-1.5 pt-1">
+                  {suggested.busy && <Loader2 className="size-4 animate-spin" />}
+                  {suggested.list.map((x) => {
+                    const now = (servicesText ?? "").split(/[\n,;]+/).map((y) => y.trim()).filter(Boolean);
+                    const on = now.some((y) => y.toLowerCase() === x.toLowerCase());
+                    return (
+                      <button
+                        key={x}
+                        type="button"
+                        aria-pressed={on}
+                        className={button(on ? "primary" : "outline", "sm")}
+                        onClick={() => setServicesText((on ? now.filter((y) => y.toLowerCase() !== x.toLowerCase()) : [...now, x]).join(", "))}
+                      >
+                        {x}
+                      </button>
+                    );
+                  })}
+                </span>
+              )}
             </label>
           )}
           <fieldset className="grid gap-2">

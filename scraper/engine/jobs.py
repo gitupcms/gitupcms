@@ -28,7 +28,7 @@ COLUMNS = ["input_id", "link", "title", "category", "address", "open_hours", "po
            "price_range", "data_id", "street_view_url", "place_id", "images", "reservations",
            "order_online", "menu", "owner", "complete_address", "credit_cards_accepted", "about",
            "user_reviews", "user_reviews_extended", "emails"]
-EXTRA = ["categories", "kgmid"]
+EXTRA = ["categories", "kgmid", "services"]  # services: the owner's list, only for a job given a kgmid
 SOCIALS = ["instagram", "facebook", "linkedin", "tiktok", "youtube", "x"]  # the names scripts/scrape.py --socials uses
 RENAME = {"open_state": "status", "description": "descriptions"}  # details.FIELDS name -> CSV column
 
@@ -58,6 +58,7 @@ def utc_now():
 
 # ── Job body ──
 LANG = re.compile(r"[A-Za-z]{2}")  # fullmatch: "$" would let "en\n" through
+KGMID = re.compile(r"/[gm]/[\w-]{2,40}")  # fullmatch: Google's knowledge-graph id, "/g/11xnx1fr2t"
 PROXY_SCHEMES = ("http", "https", "socks5", "socks5h")
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")  # NUL breaks csv on Python 3.9; the rest never belongs in a search
 
@@ -126,6 +127,11 @@ def validate(body):
         lat, lon = _coords(lat, lon)  # canonical text: "1e1", "+30.5" or "٣٠" would go into the URL as typed
     if body.get("max_time") in (None, 0):
         raise ValueError("missing max time")
+    kgmid = body.get("kgmid")
+    if kgmid in (None, ""):
+        kgmid = ""
+    elif not isinstance(kgmid, str) or not KGMID.fullmatch(kgmid):
+        raise ValueError("invalid kgmid: a knowledge-graph id such as /g/11xnx1fr2t")
     data = {"keywords": [k.strip() for k in kws], "lang": lang.lower(), "country": country.lower(),
             "lat": str(lat).strip(), "lon": str(lon).strip(),
             "zoom": _int(body, "zoom", 15, 1, 21, "zoom"),
@@ -136,7 +142,7 @@ def validate(body):
             "verify_emails": _bool(body, "verify_emails"), "socials": _bool(body, "socials"),
             "browser_sites": _bool(body, "browser_sites"),
             "reviews_max": _int(body, "reviews_max", 0, 0, REVIEWS_MAX, "reviews_max"),
-            "proxies": _proxies(body.get("proxies"))}
+            "proxies": _proxies(body.get("proxies")), "kgmid": kgmid}
     if data["browser_sites"]:
         from website_browser import check_available
         try:
@@ -744,6 +750,9 @@ class Worker(threading.Thread):
                 stage = "reviews" if reviews else "websites"
                 save(stage=stage, bytes=self.store.append(jid, [], cols), blocked=blocked, retried=retries,
                      failed=len(errors), last_error=errors[-1] if errors else "", timed_out=timed_out["yes"])
+            if d.get("kgmid") and stage != "search" and rows and self._browser and not (stop.is_set() or blocked):
+                if self.add_services(rows, d, [x for x in proxies if x not in bad] or proxies):
+                    self.store.rewrite(jid, rows, cols)
             if stage == "reviews" and rows and self._browser and not (stop.is_set() or blocked):
                 n = self.add_reviews(rows, d, deadline, stop, [x for x in proxies if x not in bad] or proxies,
                                      save, notes)
@@ -822,6 +831,35 @@ class Worker(threading.Thread):
                 page.close()
             if ctx and not self._browser.cdp.closed:
                 self._browser.dispose(ctx)
+
+    def add_services(self, rows, d, proxies):
+        """The owner's Services list for the one business a link job names by its kgmid (never for a
+        search: one more page per place is slow and gets an IP blocked). True when a row got one."""
+        mine = [r for r in rows if r.get("kgmid") == d["kgmid"]] or (rows if len(rows) == 1 else [])
+        if not mine or mine[0].get("services"):
+            return False
+        ctx = page = None
+        try:
+            proxy = proxies[0] if proxies else None
+            ctx = self._browser.context(proxy)
+            page = Page(self._browser.cdp, context=ctx)
+            _, user, password = browser.split_proxy(proxy) if proxy else ("", "", "")
+            auth = browser.ProxyAuth(page, user, password) if user or password else None
+            try:
+                got = maps.place_services(page, mine[0]["title"], d["kgmid"], d["lang"], d.get("country", ""))
+            finally:
+                if auth:
+                    auth.close()
+        except (CDPError, OSError):  # the services are extra: the job goes on without them
+            got = []
+        finally:
+            if page and not self._browser.cdp.closed:
+                page.close()
+            if ctx and not self._browser.cdp.closed:
+                self._browser.dispose(ctx)
+        if got:
+            mine[0]["services"] = " | ".join(got)
+        return bool(got)
 
     def add_reviews(self, rows, d, deadline, stop, proxies, save=lambda: None, notes=None):
         """Review count, stars histogram and up to reviews_max reviews per place, from each place's

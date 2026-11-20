@@ -295,3 +295,131 @@ def place_panel(page, url, timeout=10):
         return ""
     finally:
         page.cdp.unsubscribe("Network.responseReceived", q, page.sid)
+
+
+# The owner's "Services" list of a business: Google shows it only on its mobile search page (not in
+# the Maps panel data, not on the desktop page), under a "Services" tab, ending in "All services".
+MOBILE_UA = ("Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) "
+             "Chrome/126.0.0.0 Mobile Safari/537.36")
+SERVICES_TAB = ("Services", "Hizmetler")
+SERVICES_END = ("All services", "Tüm hizmetler")
+_COUNT_LINE = re.compile(r"^[\d.,]+[KMB]?\+?$")  # "233+": the photo count above the list
+JS_SERVICES_TAB = """(() => {
+  const words = %s;
+  const e = [...document.querySelectorAll('a,button,[role=tab],[role=link],div,span')]
+    .find(x => x.children.length == 0 && x.innerText && words.includes(x.innerText.trim()));
+  if (!e) return false;
+  (e.closest('a,button,[role=tab],[role=link]') || e).click();
+  return true;
+})()""" % json.dumps(SERVICES_TAB, ensure_ascii=False)
+
+
+def parse_services(text, limit=30):
+    """The service names in the text of Google's mobile search page: the lines right above
+    "All services", up to the category line ("Mechanical engineer in Istanbul‧Open") or the photo
+    count ("233+") above them. [] when there is no such block."""
+    lines = [x.strip() for x in (text or "").splitlines()]
+    for i, line in enumerate(lines):
+        if line not in SERVICES_END:
+            continue
+        out = []
+        for x in reversed(lines[max(0, i - limit - 1):i]):
+            if not x or "‧" in x or _COUNT_LINE.match(x):
+                return list(dict.fromkeys(reversed(out)))
+            out.append(x)
+    return []  # shortcut: a block without a boundary line within `limit` lines is not trusted
+
+JS_CARD = """(name => {
+  const n = name.trim().toLowerCase();
+  const e = [...document.querySelectorAll('div,span,a')]
+    .find(x => x.children.length == 0 && x.innerText && x.innerText.trim().toLowerCase().startsWith(n));
+  if (!e) return false;
+  e.click();
+  return true;
+})(%s)"""
+# The row "Hizmetler: A, B and C" of the side panel opens a dialog with the whole list. `%d` picks
+# which of the row's ancestors (0 = the text itself) receives the click.
+JS_ROW = """(up => {
+  const words = %s;
+  const rows = [...document.querySelectorAll('div,span,a,b')].filter(x => x.innerText && x.innerText.length < 600
+    && words.some(w => x.innerText.trim().startsWith(w + ':')));
+  let e = rows[rows.length - 1];
+  if (!e) return false;
+  for (let i = 0; i < up && e.parentElement; i++) e = e.parentElement;
+  e.click();
+  return true;
+})(%%d)""" % json.dumps(SERVICES_TAB, ensure_ascii=False)
+JS_DIALOG = "(() => [...document.querySelectorAll('[role=dialog]')].map(x => x.innerText).join('\\n=====\\n'))()"
+_NOT_SERVICE = re.compile(r"(https?://|www\.|\.com\b|\+?\d[\d ()-]{6,})", re.I)
+
+
+def parse_dialog_services(text, name="", limit=30):
+    """The service names in the "Hizmetler"/"Services" dialog of the side panel: the lines under
+    its title, without the website, phone and address lines Google appends to the list."""
+    for block in (text or "").split("====="):
+        lines = [x.strip() for x in block.strip().splitlines() if x.strip()]
+        if lines and lines[0] in SERVICES_TAB:
+            out = []
+            for x in lines[1:]:
+                if _NOT_SERVICE.search(x):
+                    break
+                if x.lower() not in name.lower():  # the tail of the business's own title is not a service
+                    out.append(x)
+            return list(dict.fromkeys(out))[:limit]
+    return []
+
+
+def local_services(page, name, lang="en", country="", wait=3):
+    """The owner's Services list read from Google's local results (desktop): search the business
+    by name, open its card, open the "Services" row of the side panel. [] when anything is missing."""
+    page.navigate("https://www.google.com/search?" + urllib.parse.urlencode(
+        {"q": name, "udm": "local", "hl": lang, **({"gl": country} if country else {})}))
+    if "/sorry/" in (page.url() or "") or not page.wait_for(JS_CARD % json.dumps(name, ensure_ascii=False), timeout=10):
+        return []
+    time.sleep(wait)
+    if not page.wait_for(JS_ROW % 0, timeout=8):
+        return []
+    for up in range(5):  # the clickable part is some ancestor of the row's text
+        if up:
+            page.eval(JS_ROW % up)
+        for _ in range(8):
+            time.sleep(0.5)
+            got = parse_dialog_services(page.eval(JS_DIALOG) or "", name)
+            if got:
+                return got
+    return []
+
+
+def place_services(page, name, kgmid, lang="en", country="", wait=4):
+    """The owner's Services list of one business (its name and knowledge-graph id), read from
+    Google's mobile search page in `page`; [] when it has none or anything fails. The tab's
+    mobile emulation is undone afterwards."""
+    try:
+        for _ in range(2):  # the local results page is the likelier source; Google serves it unevenly
+            page.send("Emulation.setDeviceMetricsOverride", {"width": 1440, "height": 1000, "deviceScaleFactor": 1, "mobile": False})
+            for k, v in CONSENT_COOKIES.items():
+                page.set_cookie(k, v, ".google.com")
+            got = local_services(page, name, lang, country)
+            if got:
+                return got
+        page.send("Emulation.setDeviceMetricsOverride", {"width": 412, "height": 900, "deviceScaleFactor": 2, "mobile": True})
+        page.send("Emulation.setUserAgentOverride", {"userAgent": MOBILE_UA})
+        for k, v in CONSENT_COOKIES.items():
+            page.set_cookie(k, v, ".google.com")
+        page.navigate("https://www.google.com/search?" + urllib.parse.urlencode(
+            {"q": name, "kgmid": kgmid, "hl": lang, **({"gl": country} if country else {})}))
+        if "/sorry/" in (page.url() or ""):
+            return []
+        text = page.eval("document.body.innerText") or ""
+        if not parse_services(text) and page.eval(JS_SERVICES_TAB):
+            time.sleep(wait)
+            text = page.eval("document.body.innerText") or ""
+        return parse_services(text)
+    except (CDPError, OSError):
+        return []
+    finally:
+        try:
+            page.send("Emulation.clearDeviceMetricsOverride")
+            page.send("Emulation.setUserAgentOverride", {"userAgent": page.cdp.user_agent or ""})
+        except (CDPError, OSError):
+            pass
