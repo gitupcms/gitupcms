@@ -17,6 +17,7 @@ import {
   MousePointerClick,
   Pencil,
   RotateCw,
+  Boxes,
   Settings2,
   Smartphone,
   Tablet,
@@ -35,7 +36,7 @@ import { Select } from "@/components/ui/select/react";
 import { t, type Key } from "@/lib/i18n-react";
 import CodeView from "./CodeView";
 import RunView, { type Run } from "./RunView";
-import ComponentsPanel, { drawComments, post as postJson, setLook, type Inserted } from "./ComponentsPanel";
+import ComponentsPanel, { COMPONENT_DRAG, drawComments, post as postJson, setLook, type Inserted } from "./ComponentsPanel";
 import LayersPanel from "./LayersPanel";
 import FeedbackPanel from "./FeedbackPanel";
 import DeployButton from "./DeployButton";
@@ -235,6 +236,9 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
   const [chatId, setChatId] = useState<string>(() => crypto.randomUUID());
   const [showHistory, setShowHistory] = useState(false);
   const [prompt, setPrompt] = useState("");
+  // Components dropped on the chat: the AI edits their files.
+  const [comps, setComps] = useState<string[]>([]);
+  const [dropping, setDropping] = useState(false);
   const [busy, setBusy] = useState(false);
   // While the AI or an apply/undo runs, the chat can't be switched (its answer would land in another chat).
   const locked = busy || messages.some((m) => m.role === "assistant" && (m.state === "applying" || m.state === "undoing"));
@@ -704,8 +708,9 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
     if (!text || locked) return;
     const picked = state.current.picks;
     const images = typed ? attachments : [];
-    say({ role: "user", text, picks: picked.map((p) => p.label), images: images.length || undefined });
-    if (typed) setPrompt(""), setAttachments([]);
+    const files = typed ? comps : [];
+    say({ role: "user", text, picks: [...picked.map((p) => p.label), ...files.map((f) => f.split("/").pop()!)], images: images.length || undefined });
+    if (typed) setPrompt(""), setAttachments([]), setComps([]);
     setShowHistory(false);
     setBusy(true);
     let live: Run = { steps: [], current: 0, actions: [], thoughts: "", started: Date.now() };
@@ -721,6 +726,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
           page: state.current.path,
           elements: picked.map(({ html, text, source, line, position }) => ({ html, text, source, line, position })),
           attachments: images,
+          components: files,
           translate,
         }),
       });
@@ -759,7 +765,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
     } catch (err: any) {
       say({ role: "assistant", text: err.message, error: true, run: live.steps.length ? { ...live, ended: Date.now(), failed: true } : undefined });
       // The request is kept to send again.
-      if (typed) setPrompt((p) => p || text), setAttachments((a) => (a.length ? a : images));
+      if (typed) setPrompt((p) => p || text), setAttachments((a) => (a.length ? a : images)), setComps((c) => (c.length ? c : files));
     }
     setRun(null);
     setBusy(false);
@@ -857,7 +863,18 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
   return (
     <div className="-m-4 flex h-[calc(100dvh-3.5rem)] flex-col md:-m-6 lg:flex-row">
       {/* Chat */}
-      <section className="flex min-h-0 min-w-0 flex-col border-b lg:w-[360px] lg:shrink-0 lg:border-r lg:border-b-0">
+      <section
+        className={`flex min-h-0 min-w-0 flex-col border-b lg:w-[360px] lg:shrink-0 lg:border-r lg:border-b-0 ${dropping ? "ring-primary ring-2 ring-inset" : ""}`}
+        onDragOver={(e) => e.dataTransfer.types.includes(COMPONENT_DRAG) && (e.preventDefault(), setDropping(true))}
+        onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setDropping(false)}
+        onDrop={(e) => {
+          const path = e.dataTransfer.getData(COMPONENT_DRAG);
+          if (!path) return;
+          e.preventDefault();
+          setDropping(false);
+          setComps((all) => (all.includes(path) || all.length >= 4 ? all : [...all, path]));
+        }}
+      >
         <div className="flex items-center gap-1 border-b px-2 py-2">
           <a href={api.replace(/^\/api/, "")} aria-label={t("visual.backToSite")} title={t("common.back")} className={button("ghost", "icon")}>
             <ArrowLeft />
@@ -1044,6 +1061,15 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
                 ))}
               </div>
             )}
+            {comps.map((c) => (
+              <div key={c} className="flex items-center gap-2 rounded-lg border border-orange-500/40 bg-orange-500/10 px-2 py-1.5 text-xs">
+                <Boxes className="size-3.5 shrink-0 text-orange-500" />
+                <span className="min-w-0 flex-1 truncate" title={c}>{c.split("/").pop()!.replace(/\.astro$/, "")}</span>
+                <button type="button" aria-label={t("visual.removeAttachment", { name: c })} onClick={() => setComps(comps.filter((x) => x !== c))} className="text-muted-foreground hover:text-foreground">
+                  <X className="size-3.5" />
+                </button>
+              </div>
+            ))}
             {attachments.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {attachments.map((a, i) => (

@@ -152,6 +152,9 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     elements.forEach((e) => !e.source && (e.likely = renderingComponents(components, str(e.html, 3000), str(e.text, 300))[0]));
     paths.unshift(...new Set(elements.flatMap((e) => (e.likely && !paths.includes(e.likely) ? [e.likely] : []))));
   }
+  // Components the user dropped on the chat: their files first.
+  const attached = (Array.isArray(body.components) ? body.components : []).slice(0, 4).map((c: unknown) => repoPathOf(site, str(c, 300))).filter((p: string | null): p is string => !!p && p.startsWith("src/components/") && !!site.sha(p) && isEditable(p));
+  paths.unshift(...attached.filter((p: string) => !paths.includes(p)));
   add(route);
   emit({ type: "step", index: 1 });
   const contents = await read(site, paths.slice(0, 6));
@@ -170,7 +173,10 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     `Request: ${instruction}`,
     elements.length
       ? `Selected elements:\n${elements.map((e, i) => `#${i + 1}${e.source ? ` (rendered by ${repoPathOf(site, str(e.source, 1000)) ?? e.source}${Number(e.line) > 0 ? ` line ${Number(e.line)}` : ""})` : e.likely ? ` (probably rendered by ${e.likely})` : ""}; ${placementHint(e.position)}:\n${str(e.html, 3000)}`).join("\n\n")}`
-      : "No element selected: the request is about the whole page.",
+      : attached.length
+        ? "No element selected: the request is about the attached components."
+        : "No element selected: the request is about the whole page.",
+    attached.length ? `Attached components (the user dropped these files on the chat; the request is about them, edit them):\n${attached.join("\n")}` : "",
     attachments.length ? `Attached images (shown to you; saved to the site when the change is applied), use these URLs for them:\n${attachments.map((a: { url: string }, i: number) => `#${i + 1}: ${a.url}`).join("\n")}` : "",
     `Files:\n${files.map((p) => `--- ${p}\n${contents.get(p)}`).join("\n\n")}`,
     `Other files (not shown; ask with "need"):\n${others().join("\n")}`,

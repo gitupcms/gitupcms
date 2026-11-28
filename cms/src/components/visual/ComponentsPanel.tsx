@@ -29,6 +29,8 @@ const isolate = (html: string, data: Pick<Data, "blocks" | "container">) => {
   if (last && !last.textContent?.trim() && !last.querySelector("img,svg,video,picture,canvas,iframe,input,button,textarea,select")) return null;
   return `<!doctype html>${doc.documentElement.outerHTML}`;
 };
+/** Drag data type: dropping a component on the chat attaches it for the AI (a plain-text type would type the path into the prompt). */
+export const COMPONENT_DRAG = "application/x-gitupcms-component";
 const PREVIEW = { width: 1200, scale: 0.36, height: 700 };
 
 const nameOf = (path: string) => path.split("/").pop()!.replace(/\.astro$/, "");
@@ -187,7 +189,7 @@ export default function ComponentsPanel({ api, page, doc, refresh, onInserted, o
                   draggable={!c.missing.length && !busy}
                   onMouseEnter={(e) => !c.missing.length && showTip(c.path, e.currentTarget)}
                   onMouseLeave={hideTip}
-                  onDragStart={(e) => (hideTip(), (dragged.current = c.path), e.dataTransfer.setData("text/plain", c.path), (e.dataTransfer.effectAllowed = "copy"))}
+                  onDragStart={(e) => (hideTip(), (dragged.current = c.path), e.dataTransfer.setData(COMPONENT_DRAG, c.path), (e.dataTransfer.effectAllowed = "copy"))}
                   onDragEnd={() => ((dragged.current = null), setOver(null))}
                   title={c.missing.length ? t("visual.needsAsk", { list: c.missing.join(", ") }) : t("visual.dragHint")}
                   className={`flex min-w-0 items-center gap-2 rounded-lg border px-2 py-1.5 ${c.missing.length ? "opacity-50" : "hover:bg-muted cursor-grab"}`}

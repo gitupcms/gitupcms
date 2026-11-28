@@ -208,3 +208,5 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - Denenmedi: o düzeltmeden sonra CMS karanlık modunu açıp kapatınca önizleme (arka plan bir sonraki çizime kadar geri gelebilir; kalıcı çözüm bileşenin sonraki sürümünde). Cloudflare'e yayımlanmış site.
 
 - Components hover preview: previews render in the background right after the panel opens (one at a time), components that draw nothing without scripts (comments widget) show "No preview" instead of a blank card. Checked on production (CtaBanner, Home show; comments says no preview). Not tested: switching pages while the background render is still running (a stale card could appear), many-component sites (render cost).
+
+- AI Editor: a component dragged from the Components panel onto the chat becomes a chip (up to 4) instead of typing its path; the AI gets those files first and is told the request is about them. Checked on production (drag, empty textarea, AI proposed an edit in CtaBanner.astro; nothing applied). Not tested: dropping several components, narrow screens, Firefox drag, the chip after a failed send. No unit test (logic lives in the edit route).
