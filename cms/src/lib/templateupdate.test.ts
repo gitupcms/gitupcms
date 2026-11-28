@@ -77,3 +77,10 @@ test("templateVersion changes with a file and ignores skipped folders", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("planUpdate keeps the site's comments key: the component may be added, never replaced", () => {
+  const path = "src/components/GitupcmsComments.astro";
+  const manifest: Manifest = { template: "t", version: "v1", files: { [path]: "keyed" } };
+  assert.deepEqual(planUpdate({ manifest, repoFiles: new Map([[path, "keyed"]]), newFiles: new Map([[path, { hash: "placeholder" }]]) }), { update: [], add: [], skipped: [], remove: [] });
+  assert.deepEqual(planUpdate({ manifest: { ...manifest, files: {} }, repoFiles: new Map(), newFiles: new Map([[path, { hash: "placeholder" }]]) }).add, [path]);
+});

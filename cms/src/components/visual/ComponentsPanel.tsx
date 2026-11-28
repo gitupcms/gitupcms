@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Blocks, GripVertical, Loader2, Plus, X } from "lucide-react";
 import { button, inputClass, sectionLabel } from "@/components/ui/island";
+import { t } from "@/lib/i18n-react";
+import { instantRender } from "@/lib/instant";
 
-export type Data = { file: string; blocks: { label: string; props: { name: string; value: string }[] }[] | null; container: string | null; wrap?: string; components: { path: string; missing: string[]; plugin?: string }[] };
+export type Data = { file: string; blocks: { label: string; component?: boolean; props: { name: string; value: string }[] }[] | null; container: string | null; wrap?: string; components: { path: string; missing: string[]; plugin?: string }[] };
 export type Inserted = { name: string; file: string; undo?: { path: string; before: string | null; after: string | null }[]; review?: { number: number; url: string } };
 
 /** The preview's elements for a page's body blocks: the body element's children, when their count matches the blocks. */
@@ -12,6 +14,19 @@ export const bodyKids = (d: Document, data: Pick<Data, "blocks" | "container">) 
   const kids = body ? [...body.children].filter((e) => !/^(SCRIPT|STYLE|TEMPLATE|LINK)$/.test(e.tagName)) : [];
   return { body, kids, mapped: !!body && kids.length === (data.blocks?.length ?? -1) };
 };
+
+/** The preview page with `component` added at the end of the body, cut down to just that component (everything else on the page hidden). */
+const isolate = (html: string, data: Pick<Data, "blocks" | "container">) => {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const { body, kids, mapped } = bodyKids(doc, { container: data.container, blocks: [...(data.blocks ?? []), { label: "", props: [] }] });
+  if (mapped && body) {
+    kids.slice(0, -1).forEach((k) => ((k as HTMLElement).style.display = "none"));
+    // Everything beside the body element or its ancestors (header, footer, other sections, chat widgets) goes too.
+    for (let e: Element | null = body; e && e !== doc.body; e = e.parentElement) [...(e.parentElement?.children ?? [])].forEach((n) => n !== e && !/^(SCRIPT|STYLE|TEMPLATE|LINK)$/.test(n.tagName) && ((n as HTMLElement).style.display = "none"));
+  }
+  return `<!doctype html>${doc.documentElement.outerHTML}`;
+};
+const PREVIEW = { width: 1200, scale: 0.36, height: 700 };
 
 const nameOf = (path: string) => path.split("/").pop()!.replace(/\.astro$/, "");
 const DROP_LINE = "position:fixed;height:3px;background:#3b82f6;border-radius:2px;pointer-events:none;z-index:2147483647;box-shadow:0 0 0 2px #fff";
@@ -26,7 +41,14 @@ export default function ComponentsPanel({ api, page, doc, refresh, onInserted, o
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState("");
   const [over, setOver] = useState<number | null>(null);
+  const [tip, setTip] = useState<{ path: string; top: number; left: number } | null>(null);
+  const [previews, setPreviews] = useState<Record<string, string | null>>({});
+  const asideRef = useRef<HTMLElement>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const asked = useRef(new Set<string>());
   const dragged = useRef<string | null>(null);
+  // A drop can land while a commit runs (the drag started before): one at a time.
+  const running = useRef(false);
 
   useEffect(() => {
     let live = true;
@@ -38,7 +60,33 @@ export default function ComponentsPanel({ api, page, doc, refresh, onInserted, o
     return () => void (live = false);
   }, [api, page, refresh]);
 
+  // A new page or a commit changes what a component looks like in it.
+  useEffect(() => (asked.current.clear(), setPreviews({})), [page, refresh]);
+
+  /** Hover preview: the page rendered in the browser with the component added, in a scripts-off frame. */
+  const preview = async (path: string) => {
+    if (!data?.blocks || asked.current.has(path)) return;
+    asked.current.add(path);
+    try {
+      const res = await post(api, { action: "previewInsert", page, component: path, index: data.blocks.length });
+      const out = await instantRender(api.replace(/\/visual\/edit$/, ""), page, res.files, false);
+      setPreviews((p) => ({ ...p, [path]: isolate(out.html, data) }));
+    } catch {
+      setPreviews((p) => ({ ...p, [path]: null }));
+    }
+  };
+  const showTip = (path: string, el: HTMLElement) => {
+    clearTimeout(hoverTimer.current);
+    hoverTimer.current = setTimeout(() => {
+      setTip({ path, top: el.getBoundingClientRect().top, left: asideRef.current!.getBoundingClientRect().right + 8 });
+      void preview(path);
+    }, 350);
+  };
+  const hideTip = () => (clearTimeout(hoverTimer.current), setTip(null));
+
   const insert = async (component: string, index: number) => {
+    if (running.current) return;
+    running.current = true;
     setBusy(true);
     setError("");
     try {
@@ -47,6 +95,7 @@ export default function ComponentsPanel({ api, page, doc, refresh, onInserted, o
     } catch (e: any) {
       setError(e.message);
     }
+    running.current = false;
     setBusy(false);
   };
 
@@ -95,12 +144,12 @@ export default function ComponentsPanel({ api, page, doc, refresh, onInserted, o
   });
 
   return (
-    <aside className="bg-background absolute top-3 bottom-3 left-3 z-10 flex w-72 flex-col overflow-hidden rounded-xl border shadow-lg" aria-label="Components">
+    <aside ref={asideRef} className="bg-background absolute top-3 bottom-3 left-3 z-10 flex w-72 flex-col overflow-hidden rounded-xl border shadow-lg" aria-label={t("visual.components")}>
       <div className="flex items-center justify-between border-b px-3 py-2">
         <span className="flex items-center gap-1.5 text-sm font-medium">
-          <Blocks className="size-4" /> Add to page {busy && <Loader2 className="size-3.5 animate-spin" />}
+          <Blocks className="size-4" /> {t("visual.addToPage")} {busy && <Loader2 className="size-3.5 animate-spin" />}
         </span>
-        <button type="button" className={button("ghost", "icon")} aria-label="Close components" title="Close" onClick={onClose}>
+        <button type="button" className={button("ghost", "icon")} aria-label={t("visual.closeComponents")} title={t("common.close")} onClick={onClose}>
           <X />
         </button>
       </div>
@@ -113,19 +162,21 @@ export default function ComponentsPanel({ api, page, doc, refresh, onInserted, o
         {!data ? (
           !error && <Loader2 className="text-muted-foreground mx-auto size-4 animate-spin" />
         ) : !data.blocks ? (
-          <p className="text-muted-foreground text-xs">{data.file} has no layout body (it is one component): add components inside that component, or start a new page from Pages.</p>
+          <p className="text-muted-foreground text-xs">{t("visual.noBody", { file: data.file })}</p>
         ) : (
           <>
-            {!data.file.startsWith("src/pages/") && <p className="text-muted-foreground text-xs">This page renders {data.file}: components go there, so every page using it (each language) gets them.</p>}
-            <input aria-label="Search components" placeholder="Search components" className={`${inputClass} h-8`} value={query} onChange={(e) => setQuery(e.target.value)} />
+            {!data.file.startsWith("src/pages/") && <p className="text-muted-foreground text-xs">{t("visual.rendersComponents", { file: data.file })}</p>}
+            <input aria-label={t("visual.searchComponents")} placeholder={t("visual.searchComponents")} className={`${inputClass} h-8`} value={query} onChange={(e) => setQuery(e.target.value)} />
             <ul className="grid grid-cols-1 gap-1">
               {shown.map((c) => (
                 <li
                   key={c.path}
                   draggable={!c.missing.length && !busy}
-                  onDragStart={(e) => ((dragged.current = c.path), e.dataTransfer.setData("text/plain", c.path), (e.dataTransfer.effectAllowed = "copy"))}
+                  onMouseEnter={(e) => !c.missing.length && showTip(c.path, e.currentTarget)}
+                  onMouseLeave={hideTip}
+                  onDragStart={(e) => (hideTip(), (dragged.current = c.path), e.dataTransfer.setData("text/plain", c.path), (e.dataTransfer.effectAllowed = "copy"))}
                   onDragEnd={() => ((dragged.current = null), setOver(null))}
-                  title={c.missing.length ? `Needs ${c.missing.join(", ")}: ask the AI to add it.` : "Drag onto the page, or add at the end"}
+                  title={c.missing.length ? t("visual.needsAsk", { list: c.missing.join(", ") }) : t("visual.dragHint")}
                   className={`flex min-w-0 items-center gap-2 rounded-lg border px-2 py-1.5 ${c.missing.length ? "opacity-50" : "hover:bg-muted cursor-grab"}`}
                 >
                   <GripVertical className="text-muted-foreground size-3.5 shrink-0" />
@@ -133,24 +184,24 @@ export default function ComponentsPanel({ api, page, doc, refresh, onInserted, o
                     <span className="flex items-center gap-1.5 text-sm">
                       <span className="truncate">{nameOf(c.path)}</span>
                       {c.plugin ? (
-                        <span className="rounded border px-1 text-[10px] font-medium text-blue-600 dark:text-blue-400">PLUGIN</span>
+                        <span className="rounded border px-1 text-[10px] font-medium text-blue-600 dark:text-blue-400">{t("visual.pluginBadge")}</span>
                       ) : (
                         <span className="rounded border px-1 text-[10px] font-medium text-orange-600 dark:text-orange-400">ASTRO</span>
                       )}
                     </span>
-                    <span className="text-muted-foreground block truncate text-[11px]">{c.plugin ? `${c.plugin} plugin · adds ${c.path}` : c.missing.length ? `needs ${c.missing.join(", ")}` : c.path}</span>
+                    <span className="text-muted-foreground block truncate text-[11px]">{c.plugin ? t("visual.pluginAdds", { plugin: c.plugin, path: c.path }) : c.missing.length ? t("visual.needs", { list: c.missing.join(", ") }) : c.path}</span>
                   </span>
                   {!c.missing.length && (
-                    <button type="button" className={button("ghost", "icon")} disabled={busy} aria-label={`Add ${nameOf(c.path)} at the end`} title="Add at the end" onClick={() => insert(c.path, data.blocks!.length)}>
+                    <button type="button" className={button("ghost", "icon")} disabled={busy} aria-label={t("visual.addAtEndOf", { name: nameOf(c.path) })} title={t("visual.addAtEnd")} onClick={() => insert(c.path, data.blocks!.length)}>
                       <Plus />
                     </button>
                   )}
                 </li>
               ))}
-              {!shown.length && <li className="text-muted-foreground text-xs">{data.components.length ? "No components match." : "No components in src/components."}</li>}
+              {!shown.length && <li className="text-muted-foreground text-xs">{data.components.length ? t("visual.noMatch") : t("visual.noComponents")}</li>}
             </ul>
             <div>
-              <p className={`${sectionLabel} mb-1`}>Page body</p>
+              <p className={`${sectionLabel} mb-1`}>{t("visual.pageBody")}</p>
               <ol className="grid grid-cols-1 text-xs">
                 {data.blocks.map((b, i) => (
                   <li key={i}>
@@ -161,13 +212,24 @@ export default function ComponentsPanel({ api, page, doc, refresh, onInserted, o
                   </li>
                 ))}
                 <li {...slot(data.blocks.length)} className={`text-muted-foreground mt-1 rounded-md border border-dashed px-2 py-2 text-center ${over === data.blocks.length ? "border-blue-500 text-blue-500" : ""}`}>
-                  {data.blocks.length ? "Drop here to add at the end" : "Empty body: drop a component here or on the page"}
+                  {data.blocks.length ? t("visual.dropEnd") : t("visual.emptyBody")}
                 </li>
               </ol>
             </div>
           </>
         )}
       </div>
+      {tip && (
+        <div className="bg-background pointer-events-none fixed z-50 overflow-hidden rounded-lg border shadow-lg" style={{ top: Math.max(8, Math.min(tip.top, window.innerHeight - PREVIEW.height * PREVIEW.scale - 16)), left: tip.left, width: PREVIEW.width * PREVIEW.scale, height: PREVIEW.height * PREVIEW.scale }}>
+          {previews[tip.path] ? (
+            <iframe title={nameOf(tip.path)} sandbox="" srcDoc={previews[tip.path]!} tabIndex={-1} style={{ width: PREVIEW.width, height: PREVIEW.height, border: 0, transform: `scale(${PREVIEW.scale})`, transformOrigin: "0 0" }} />
+          ) : previews[tip.path] === null ? (
+            <p className="text-muted-foreground p-3 text-xs">{t("visual.previewFailed")}</p>
+          ) : (
+            <Loader2 className="text-muted-foreground m-3 size-4 animate-spin" />
+          )}
+        </div>
+      )}
     </aside>
   );
 }
@@ -183,10 +245,17 @@ export const drawComments = (d: Document) => {
   drawn.forEach((stop) => stop());
   drawn = [];
   shown = d;
-  const els = [...d.querySelectorAll<HTMLElement>("[data-gitupcms-comments], [data-gitupcms-comments]")];
+  const els = [...d.querySelectorAll<HTMLElement>("[data-gitupcms-comments]")];
   if (!els.length) return;
   const theme = look.theme === "AUTO" ? (d.documentElement.classList.contains("dark") ? "DARK" : "LIGHT") : look.theme;
-  const draw = () => (drawn = els.flatMap((el) => window.GitupcmsComments?.preview(el, { ...look, theme }) ?? []));
+  const draw = () =>
+    (drawn = els.flatMap((el) => {
+      const stop = window.GitupcmsComments?.preview(el, { ...look, theme });
+      // AUTO was resolved above, but on the live site it paints no background of its own.
+      // shortcut: a CMS dark-mode toggle paints it again until the next redraw; fix in the widget (read el.ownerDocument) at its next release.
+      if (look.theme === "AUTO") el.shadowRoot?.querySelector(".wc-root")?.removeAttribute("data-solid");
+      return stop ?? [];
+    }));
   if (window.GitupcmsComments) return draw();
   let script = document.querySelector<HTMLScriptElement>("script[data-gitupcms-preview]");
   if (!script) (script = Object.assign(document.createElement("script"), { src: "/comments/embed.js", async: true })), (script.dataset.gitupcmsPreview = ""), document.head.append(script);
@@ -199,7 +268,7 @@ export const setLook = (next: Look) => {
 
 export const post = async (url: string, body: unknown) => {
   const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const json = await res.json().catch(() => ({ error: "Unexpected response." }));
+  const json = await res.json().catch(() => ({ error: t("visual.unexpected") }));
   if (!res.ok) throw new Error(json.error ?? res.statusText);
   return json.data;
 };

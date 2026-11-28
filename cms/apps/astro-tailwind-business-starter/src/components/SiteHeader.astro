@@ -42,7 +42,7 @@ const isActive = (url: string) => Astro.url.pathname === url || (url !== href(lo
       <span class="text-white/70 font-medium">{t.topbar}</span>
       <div class="flex items-stretch h-9">
         <a href={phoneHref(s.phone)} dir="ltr" class="inline-flex items-center gap-2 border-l border-white/10 px-4 font-bold text-white/90 hover:text-primary transition-colors text-[11px]"><Phone size={13} /> {s.phone}</a>
-        <a href={`mailto:${s.email}`} class="inline-flex items-center gap-2 border-l border-white/10 px-4 font-bold text-white/90 hover:text-primary transition-colors text-[11px]"><Mail size={13} /> {s.email}</a>
+        {s.email && <a href={`mailto:${s.email}`} class="inline-flex items-center gap-2 border-l border-white/10 px-4 font-bold text-white/90 hover:text-primary transition-colors text-[11px]"><Mail size={13} /> {s.email}</a>}
         <LanguageSwitcher translated={translated} class="topbar-language border-l border-white/10 px-4 font-bold text-white/90 text-[11px]" />
       </div>
     </div>

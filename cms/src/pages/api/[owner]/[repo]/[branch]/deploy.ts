@@ -5,10 +5,11 @@ import { deployToWorkers, workerName } from "@/lib/cloudflare";
 import { db } from "@/lib/db";
 import { buildSite, devPreviewEnabled } from "@/lib/devserver";
 import { HttpError } from "@/lib/github";
+import { errorText, type Key } from "@/lib/i18n";
 import { upgradeMessage } from "@/lib/plans";
 import { loadSite, requireEditor } from "@/lib/site";
 
-type Deploy = { step: string; progress: number; running: boolean; url?: string; error?: string };
+type Deploy = { step: Key; vars?: Record<string, number>; progress: number; running: boolean; url?: string; error?: string };
 // shortcut: deploy state lives in memory, so a CMS restart forgets the last result (and stops a running build).
 const deploys: Map<string, Deploy> = ((globalThis as any).__gitupcmsDeploys ??= new Map());
 
@@ -23,11 +24,14 @@ const cloudflareToken = async (userId: string) => {
   );
 };
 
+/** A deploy as the editor shows it: its step in the viewer's language. */
+const shown = (d: Deploy | undefined, t: (key: Key, vars?: Record<string, number>) => string) => (d ? { ...d, step: t(d.step, d.vars) } : null);
+
 /** The last deploy of this branch: what it is doing, its address, or why it failed. */
 export const GET: APIRoute = (ctx) =>
   json(async () => {
     const site = await loadSite(ctx);
-    return deploys.get(`${site.owner}/${site.repo}/${site.branch}`) ?? null;
+    return shown(deploys.get(`${site.owner}/${site.repo}/${site.branch}`), site.t);
   });
 
 /** Builds the branch and deploys it to the user's Cloudflare Workers; `{ connect: true }` when Cloudflare must be connected first. */
@@ -36,23 +40,24 @@ export const POST: APIRoute = (ctx) =>
     const site = await loadSite(ctx);
     requireEditor(site);
     if (!site.plan.publish) throw new HttpError(upgradeMessage("Deploying", "solo"), 402);
-    if (!process.env.CLOUDFLARE_CLIENT_ID || !devPreviewEnabled()) throw new HttpError("Deploying to Cloudflare is not set up on this server.", 400);
+    if (!process.env.CLOUDFLARE_CLIENT_ID || !devPreviewEnabled()) throw new HttpError(site.t("visual.err.deployOff"), 400);
     const token = await cloudflareToken(ctx.locals.user!.id);
     if (!token) return { connect: true };
     const key = `${site.owner}/${site.repo}/${site.branch}`;
-    if (deploys.get(key)?.running) return deploys.get(key);
+    if (deploys.get(key)?.running) return shown(deploys.get(key), site.t);
     // One build at a time: a build takes a CPU and a gigabyte of memory.
-    if ([...deploys.values()].some((d) => d.running)) throw new HttpError("Another site is being deployed. Try again in a minute.", 409);
-    const d: Deploy = { step: "Starting", progress: 0, running: true };
+    if ([...deploys.values()].some((d) => d.running)) throw new HttpError(site.t("visual.err.deployBusy"), 409);
+    const d: Deploy = { step: "visual.step.starting", progress: 0, running: true };
     deploys.set(key, d);
     (async () => {
       const dist = await buildSite(site, d);
       d.progress = 92;
-      d.url = await deployToWorkers(token, dist, workerName(site.repo), (step) => (d.step = step));
-      d.step = "Deployed";
+      d.url = await deployToWorkers(token, dist, workerName(site.repo), (step, vars) => ((d.step = step), (d.vars = vars)));
+      d.step = "visual.step.deployed";
+      d.vars = undefined;
       d.progress = 100;
     })()
-      .catch((e) => (d.error = String(e.stderr || e.message).trim().slice(-1500)))
+      .catch((e) => (d.error = String(e.stderr || errorText(site.t, e)).trim().slice(-1500)))
       .finally(() => (d.running = false));
-    return d;
+    return shown(d, site.t);
   });

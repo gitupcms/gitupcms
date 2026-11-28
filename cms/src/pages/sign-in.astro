@@ -1,10 +1,12 @@
 ---
 import Base from "@/layouts/Base.astro";
+import LanguageMenu from "@/components/app/LanguageMenu.astro";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
+const { t } = Astro.locals;
 const redirect = Astro.url.searchParams.get("redirect");
 // Only same-site paths, so the sign-in link cannot bounce users to another site.
 const callbackURL = redirect?.startsWith("/") && !redirect.startsWith("//") ? redirect : "/";
@@ -12,29 +14,30 @@ const email = Astro.url.searchParams.get("email") ?? "";
 const expired = Astro.url.searchParams.has("expired");
 ---
 
-<Base title="Sign in">
+<Base title={t("signIn.title")}>
   <div class="flex min-h-screen items-center justify-center p-4">
+    <div class="absolute top-3 right-3"><LanguageMenu /></div>
     <Card class="w-full max-w-sm">
       <CardHeader>
         <CardTitle>Gitupcms</CardTitle>
-        <CardDescription>The zero-config CMS for Astro sites. Sign in to edit the content of your sites.</CardDescription>
+        <CardDescription>{t("signIn.tagline")}</CardDescription>
       </CardHeader>
       <CardContent class="flex flex-col gap-4">
-        {expired && <p class="text-destructive text-sm" role="alert">GitHub no longer accepts your sign-in (the token was revoked or expired). Sign in with GitHub again.</p>}
-        <Button class="w-full" data-github data-callback={callbackURL}>Sign in with GitHub</Button>
+        {expired && <p class="text-destructive text-sm" role="alert">{t("signIn.expired")}</p>}
+        <Button class="w-full" data-github data-callback={callbackURL}>{t("signIn.github")}</Button>
         <div class="text-muted-foreground flex items-center gap-3 text-xs">
-          <span class="bg-border h-px flex-1"></span>or with an invitation<span class="bg-border h-px flex-1"></span>
+          <span class="bg-border h-px flex-1"></span>{t("signIn.orInvitation")}<span class="bg-border h-px flex-1"></span>
         </div>
         <form class="flex flex-col gap-2" data-email-form>
-          <Label for="email">Email</Label>
+          <Label for="email">{t("signIn.email")}</Label>
           <Input id="email" name="email" type="email" required autocomplete="email" placeholder="name@example.com" value={email} />
-          <Button type="submit" variant="outline" class="w-full">Send me a code</Button>
+          <Button type="submit" variant="outline" class="w-full">{t("signIn.sendCode")}</Button>
         </form>
         <form class="hidden flex-col gap-2" data-code-form data-callback={callbackURL}>
-          <Label for="otp">Code</Label>
+          <Label for="otp">{t("signIn.code")}</Label>
           <Input id="otp" name="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="123456" />
           <p class="text-muted-foreground text-xs" data-sent></p>
-          <Button type="submit" class="w-full">Sign in</Button>
+          <Button type="submit" class="w-full">{t("signIn.submit")}</Button>
         </form>
         <p class="text-destructive hidden text-sm" role="alert" data-error></p>
       </CardContent>

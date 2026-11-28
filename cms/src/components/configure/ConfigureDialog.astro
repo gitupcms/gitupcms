@@ -14,7 +14,7 @@ const section = Astro.url.searchParams.get("configure");
 
 <Dialog id="configure-dialog" defaultOpen={Boolean(section)}>
   <DialogContent showCloseButton={false} class="flex h-[min(820px,calc(100vh-4rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-6xl">
-    <DialogTitle class="sr-only">Configure site</DialogTitle>
+    <DialogTitle class="sr-only">{Astro.locals.t("configure.title")}</DialogTitle>
     <ConfigureSite client:only="react" api={Astro.props.api} section={section} dialogId="configure-dialog" />
   </DialogContent>
 </Dialog>

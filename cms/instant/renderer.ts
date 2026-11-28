@@ -489,7 +489,8 @@ const localeOf = (pathname: string, i18n: any) => {
 };
 
 const renderOnce = async (pathname: string) => {
-  const page = await findPage(pathname);
+  // An unknown address shows the site's 404 page, as the built site would.
+  const page = (await findPage(pathname)) ?? (await findPage("/404"));
   if (!page) throw new Error(`No page in src/pages renders ${pathname}.`);
   const url = new URL(pathname, ctx.config.site ?? "http://localhost");
   const request = new Request(url);

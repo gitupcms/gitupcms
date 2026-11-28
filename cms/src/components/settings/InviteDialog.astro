@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import type { Key } from "@/lib/i18n";
 import { listSites, ROLES, type managedWorkspaces } from "@/lib/workspaces";
 import { Copy } from "@lucide/astro";
 
@@ -14,64 +15,67 @@ interface Props {
 const { workspace } = Astro.props;
 const sites = listSites(workspace.id);
 const api = `/api/workspaces/${workspace.id}`;
-const label = (role: string) => role[0].toUpperCase() + role.slice(1);
+const { t } = Astro.locals;
+const label = (role: string) => t(`role.${role}` as Key);
+const hints = Object.fromEntries(Object.keys(ROLES).map((r) => [r, t(`roleHint.${r}` as Key)]));
+const texts = { pickSite: t("invite.pickSite"), unexpected: t("members.unexpected") };
 ---
 
 <Dialog id="invite-dialog">
   <DialogContent class="sm:max-w-lg">
     <form class="grid gap-4" data-invite-form>
       <DialogHeader>
-        <DialogTitle>Create Invite Link</DialogTitle>
-        <DialogDescription>Generate a shareable link to invite team members to this workspace</DialogDescription>
+        <DialogTitle>{t("invite.title")}</DialogTitle>
+        <DialogDescription>{t("invite.desc")}</DialogDescription>
       </DialogHeader>
       <div class="grid gap-2">
-        <Label for="role">Role</Label>
+        <Label for="role">{t("invite.role")}</Label>
         <Select name="role" defaultValue="editor" class="w-full">
           <SelectTrigger id="role" class="w-full"><SelectValue /></SelectTrigger>
           <SelectContent>{Object.keys(ROLES).map((r) => <SelectItem value={r}>{label(r)}</SelectItem>)}</SelectContent>
         </Select>
-        <p class="text-muted-foreground text-xs" data-role-hint>{ROLES.editor}</p>
+        <p class="text-muted-foreground text-xs" data-role-hint>{hints.editor}</p>
       </div>
       <div class="grid gap-2">
-        <Label for="scope">Scope</Label>
+        <Label for="scope">{t("invite.scope")}</Label>
         <Select name="scope" defaultValue="all" class="w-full">
           <SelectTrigger id="scope" class="w-full"><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All sites</SelectItem>
-            <SelectItem value="selected" disabled={!sites.length}>Selected sites</SelectItem>
+            <SelectItem value="all">{t("members.allSites")}</SelectItem>
+            <SelectItem value="selected" disabled={!sites.length}>{t("invite.selectedSites")}</SelectItem>
           </SelectContent>
         </Select>
-        <p class="text-muted-foreground text-xs">Limit this invite to selected sites when needed</p>
+        <p class="text-muted-foreground text-xs">{t("invite.scopeHint")}</p>
         <fieldset class="hidden max-h-48 flex-col gap-2 overflow-y-auto rounded-lg border p-3" data-sites>
-          <legend class="sr-only">Sites</legend>
+          <legend class="sr-only">{t("invite.sites")}</legend>
           {sites.map((s) => <Checkbox name="sites" value={`${s.owner}/${s.repo}`}>{s.owner}/{s.repo}</Checkbox>)}
         </fieldset>
       </div>
       <div class="grid gap-2">
-        <Label for="days">Expires in (days)</Label>
+        <Label for="days">{t("invite.expires")}</Label>
         <Input id="days" name="days" type="number" min="1" max="30" value="7" required />
       </div>
       <p class="text-destructive hidden text-sm" role="alert" data-error></p>
       <DialogFooter>
-        <DialogClose class="hover:bg-muted static h-9 justify-center rounded-lg border px-4 text-sm font-medium">Cancel</DialogClose>
-        <Button type="submit">Generate Link</Button>
+        <DialogClose class="hover:bg-muted static h-9 justify-center rounded-lg border px-4 text-sm font-medium">{t("common.cancel")}</DialogClose>
+        <Button type="submit">{t("invite.generate")}</Button>
       </DialogFooter>
     </form>
     <div class="hidden gap-4" data-invite-result>
       <DialogHeader>
-        <DialogTitle>Invite link ready</DialogTitle>
-        <DialogDescription>Anyone with this link can join until it expires. They sign in with GitHub or with a code sent to their email.</DialogDescription>
+        <DialogTitle>{t("invite.readyTitle")}</DialogTitle>
+        <DialogDescription>{t("invite.readyDesc")}</DialogDescription>
       </DialogHeader>
       <div class="flex gap-2">
-        <Input readonly aria-label="Invite link" data-invite-url class="flex-1" />
-        <Button variant="outline" size="icon" aria-label="Copy link" data-copy-result><Copy /></Button>
+        <Input readonly aria-label={t("invite.linkLabel")} data-invite-url class="flex-1" />
+        <Button variant="outline" size="icon" aria-label={t("invite.copyLabel")} data-copy-result><Copy /></Button>
       </div>
-      <DialogFooter><Button data-done>Done</Button></DialogFooter>
+      <DialogFooter><Button data-done>{t("common.done")}</Button></DialogFooter>
     </div>
   </DialogContent>
 </Dialog>
 
-<script define:vars={{ api, ROLES }}>
+<script define:vars={{ api, hints, texts }}>
 
   const form = document.querySelector("[data-invite-form]");
   const error = form.querySelector("[data-error]");
@@ -79,7 +83,7 @@ const label = (role: string) => role[0].toUpperCase() + role.slice(1);
   // Bejamas Select roots keep their value in data-value and emit select:change.
   const role = form.querySelector("[data-slot=select][data-name=role]");
   const scope = form.querySelector("[data-slot=select][data-name=scope]");
-  role.addEventListener("select:change", (e) => (form.querySelector("[data-role-hint]").textContent = ROLES[e.detail.value]));
+  role.addEventListener("select:change", (e) => (form.querySelector("[data-role-hint]").textContent = hints[e.detail.value]));
   scope.addEventListener("select:change", (e) => {
     sitesBox.classList.toggle("hidden", e.detail.value !== "selected");
     sitesBox.classList.toggle("flex", e.detail.value === "selected");
@@ -87,7 +91,7 @@ const label = (role: string) => role[0].toUpperCase() + role.slice(1);
 
   const send = async (path, method, body) => {
     const res = await fetch(api + path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const json = await res.json().catch(() => ({ error: "Unexpected response." }));
+    const json = await res.json().catch(() => ({ error: texts.unexpected }));
     if (!res.ok) throw new Error(json.error);
     return json.data;
   };
@@ -97,7 +101,7 @@ const label = (role: string) => role[0].toUpperCase() + role.slice(1);
     event.preventDefault();
     const button = form.querySelector("button[type=submit]");
     const sites = scope.dataset.value === "selected" ? [...form.querySelectorAll("input[name=sites]:checked")].map((i) => i.value) : null;
-    if (sites && !sites.length) return error.classList.remove("hidden"), (error.textContent = "Pick at least one site.");
+    if (sites && !sites.length) return error.classList.remove("hidden"), (error.textContent = texts.pickSite);
     button.disabled = true;
     try {
       const { token } = await send("/invites", "POST", { role: role.dataset.value, sites, days: Number(form.days.value) });

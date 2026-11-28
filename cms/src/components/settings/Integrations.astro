@@ -9,22 +9,24 @@ interface Props {
   workspace: ReturnType<typeof managedWorkspaces>[number];
 }
 const { workspace } = Astro.props;
+const { t } = Astro.locals;
+const texts = { confirm: t("integrations.deleteConfirm", { name: "{name}" }), failed: t("integrations.deleteFailed") };
 const integrations = listIntegrations(workspace.id);
 const api = `/api/workspaces/${workspace.id}/integrations`;
 ---
 
 <div class="flex flex-col gap-6">
   <div class="flex items-center justify-between gap-4">
-    <p class="text-muted-foreground text-sm">Connect S3-compatible storage once, then reuse it across site media libraries.</p>
-    {integrations.length > 0 && <Button size="sm" class="shrink-0" data-open-dialog="integration-dialog"><Plus /> Add integration</Button>}
+    <p class="text-muted-foreground text-sm">{t("integrations.intro")}</p>
+    {integrations.length > 0 && <Button size="sm" class="shrink-0" data-open-dialog="integration-dialog"><Plus /> {t("integrations.add")}</Button>}
   </div>
   {
     integrations.length === 0 ? (
       <div class="flex flex-col items-center gap-3 rounded-xl border px-6 py-16 text-center">
         <span class="bg-muted flex size-14 items-center justify-center rounded-full"><Database class="size-6" /></span>
-        <p class="font-medium">No media integrations</p>
-        <p class="text-muted-foreground max-w-sm text-sm">Add AWS S3 or Cloudflare R2 credentials to make object storage available in site media settings.</p>
-        <Button size="sm" data-open-dialog="integration-dialog"><Plus /> Add integration</Button>
+        <p class="font-medium">{t("integrations.emptyTitle")}</p>
+        <p class="text-muted-foreground max-w-sm text-sm">{t("integrations.emptyDesc")}</p>
+        <Button size="sm" data-open-dialog="integration-dialog"><Plus /> {t("integrations.add")}</Button>
       </div>
     ) : (
       <ul class="divide-y rounded-lg border">
@@ -40,7 +42,7 @@ const api = `/api/workspaces/${workspace.id}/integrations`;
               </p>
             </div>
             <Badge variant="secondary" shape="pill" class="ml-auto shrink-0">{PROVIDERS[i.provider]}</Badge>
-            <Button variant="ghost" size="icon-sm" aria-label={`Delete ${i.name}`} data-remove-integration={i.key} data-name={i.name}><Trash2 /></Button>
+            <Button variant="ghost" size="icon-sm" aria-label={t("integrations.delete", { name: i.name })} data-remove-integration={i.key} data-name={i.name}><Trash2 /></Button>
           </li>
         ))}
       </ul>
@@ -48,14 +50,14 @@ const api = `/api/workspaces/${workspace.id}/integrations`;
   }
 </div>
 
-<script define:vars={{ api }}>
+<script define:vars={{ api, texts }}>
   document.querySelectorAll("[data-remove-integration]").forEach((button) =>
     button.addEventListener("click", async () => {
-      if (!confirm(`Delete ${button.dataset.name}? Its stored credentials are removed.`)) return;
+      if (!confirm(texts.confirm.replace("{name}", button.dataset.name))) return;
       button.disabled = true;
       const res = await fetch(api, { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: button.dataset.removeIntegration }) });
       if (res.ok) return location.reload();
-      alert((await res.json().catch(() => ({}))).error ?? "Could not delete the integration.");
+      alert((await res.json().catch(() => ({}))).error ?? texts.failed);
       button.disabled = false;
     }),
   );

@@ -16,6 +16,7 @@ import { checkRedirects, editRedirects, readRedirects } from "@/lib/redirects";
 import { commitForReview, reviewMode } from "@/lib/review";
 import { loadSite, requireAdmin, requireEditor, type Site } from "@/lib/site";
 import { previewUrl } from "@/lib/visual";
+import { assertPublicUrl } from "@/lib/publicurl";
 import { crawl } from "@/lib/seo/crawl";
 import { DESCRIPTION, findingsOf, TITLE } from "@/lib/seo/checks";
 import { readAlt, showsImage, writeAlt } from "@/lib/seo/alt";
@@ -32,12 +33,15 @@ const str = (v: unknown, max: number) => String(v ?? "").slice(0, max);
 /** The site the check reads: the live site, else the local `astro dev` copy once it is running. */
 const siteBase = async (site: Site) => {
   const live = await previewUrl(site);
-  if (live) return { url: live, dev: false };
+  if (live) {
+    await assertPublicUrl(live, site.t);
+    return { url: live, dev: false };
+  }
   if (!devPreviewEnabled()) throw new HttpError("Set the site's address (Settings → Preview URL) so Gitupcms SEO can read it.", 409);
   const dev = devPreview(site);
   if ("url" in dev) return { url: dev.url, dev: true };
   if ("error" in dev) throw new HttpError(`The site's preview didn't start: ${dev.error.slice(-300)}`, 502);
-  throw new HttpError(`Starting the site's preview (${dev.step}). Try again in a moment.`, 409);
+  throw new HttpError(`Starting the site's preview (${site.t(dev.step)}). Try again in a moment.`, 409);
 };
 
 const text = async (site: Site, path: string) => {

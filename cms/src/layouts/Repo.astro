@@ -14,12 +14,13 @@ import SettingsDialog from "@/components/settings/SettingsDialog.astro";
 import ConfigureDialog from "@/components/configure/ConfigureDialog.astro";
 import type { Site } from "@/lib/site";
 import { managedWorkspaces } from "@/lib/workspaces";
-import { ArrowRightLeft, BellRing, Blocks, Check, MessageSquare, MessageSquareDot, ChevronRight, ChevronsUpDown, Cloud, ExternalLink, Database, FileStack, FileText, FolderOpen, GitPullRequest, Logs, Menu, PanelLeft, Plus, SearchCheck, Settings, SlidersHorizontal, WandSparkles } from "@lucide/astro";
+import { ArrowRightLeft, BellRing, Blocks, Check, MessageSquare, MessageSquareDot, ChevronRight, ChevronsUpDown, Cloud, ExternalLink, Database, FileStack, FileText, FolderOpen, GitPullRequest, Logs, Menu, Moon, PanelLeft, Plus, SearchCheck, Settings, SlidersHorizontal, Sun, WandSparkles } from "@lucide/astro";
 import { menuFiles } from "@/lib/manage";
 import { ASTRO_CONFIGS, PAGES_COLLECTION } from "@/lib/detect";
 import { isPage } from "@/lib/menulinks";
 import { SETTINGS_COLLECTION } from "@/lib/pagesettings";
 import { Button } from "@/components/ui/button";
+import LanguageMenu from "@/components/app/LanguageMenu.astro";
 import { previewUrl } from "@/lib/visual";
 import { enabledPlugins } from "@/lib/plugins";
 import { pendingCount, siteByRepo } from "@/plugins/comments/lib/comments";
@@ -33,6 +34,7 @@ interface Props {
   crumbs?: { label: string; href?: string }[];
 }
 const { site, title, crumbs = [] } = Astro.props;
+const { t } = Astro.locals;
 // The live site: Preview URL setting, repo website, or astro.config `site`.
 const siteUrl = await previewUrl(site);
 const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
@@ -44,52 +46,52 @@ const commentSite = plugins.has("comments") && site.canEdit ? siteByRepo(site.ow
 const pending = commentSite ? pendingCount(commentSite.key) : 0;
 const hasPages = site.tree.entries.some((e) => e.type === "blob" && isPage(e.path));
 const pluginItems: { href: string; label: string; icon: typeof Blocks; badge?: number }[] = [
-  ...(plugins.has("comments") && site.canEdit ? [{ href: `${base}/comments`, label: "Comments", icon: MessageSquare, badge: pending }] : []),
+  ...(plugins.has("comments") && site.canEdit ? [{ href: `${base}/comments`, label: t("nav.comments"), icon: MessageSquare, badge: pending }] : []),
   ...(plugins.has("seo") && site.canEdit ? [{ href: `${base}/seo`, label: "Gitupcms SEO", icon: SearchCheck, badge: proposedCount(site.owner, site.repo) }] : []),
-  ...(site.canAdmin ? [{ href: `${base}/plugins`, label: "All plugins", icon: Blocks }] : []),
+  ...(site.canAdmin ? [{ href: `${base}/plugins`, label: t("nav.allPlugins"), icon: Blocks }] : []),
 ];
 const groups = [
   // The menus collection has its own page under Manage.
   // Pages: every src/pages file (Astro's routes), Markdown ones editable like entries.
-  { label: "Content", items: [...(hasPages ? [{ href: `${base}/pages`, label: "Pages", icon: FileText }] : []), ...site.schema.collections.filter((c) => !c.data && c.name !== PAGES_COLLECTION && !(c.name === "menus" && hasMenus)).map((c) => ({ href: `${base}/collection/${c.name}`, label: c.label, icon: FileStack }))] },
-  { label: "Site data", items: site.schema.collections.filter((c) => c.data && !(c.name === "menuLocations" && hasMenus) && c.name !== SETTINGS_COLLECTION).map((c) => ({ href: `${base}/collection/${c.name}`, label: c.label, icon: Database })) },
+  { label: t("nav.content"), items: [...(hasPages ? [{ href: `${base}/pages`, label: t("nav.pages"), icon: FileText }] : []), ...site.schema.collections.filter((c) => !c.data && c.name !== PAGES_COLLECTION && !(c.name === "menus" && hasMenus)).map((c) => ({ href: `${base}/collection/${c.name}`, label: c.label, icon: FileStack }))] },
+  { label: t("nav.siteData"), items: site.schema.collections.filter((c) => c.data && !(c.name === "menuLocations" && hasMenus) && c.name !== SETTINGS_COLLECTION).map((c) => ({ href: `${base}/collection/${c.name}`, label: c.label, icon: Database })) },
   {
-    label: "Site",
+    label: t("nav.site"),
     items: [
-      { href: `${base}/editor`, label: "AI Editor", icon: WandSparkles },
-      { href: `${base}/editor?feedback`, label: "Feedback", icon: MessageSquareDot, badge: openPins(site.owner, site.repo) },
-      ...(site.config.publishing.mode === "review" ? [{ href: `${base}/reviews`, label: "Reviews", icon: GitPullRequest }] : []),
+      { href: `${base}/editor`, label: t("nav.aiEditor"), icon: WandSparkles },
+      { href: `${base}/editor?feedback`, label: t("nav.feedback"), icon: MessageSquareDot, badge: openPins(site.owner, site.repo) },
+      ...(site.config.publishing.mode === "review" ? [{ href: `${base}/reviews`, label: t("nav.reviews"), icon: GitPullRequest }] : []),
     ],
   },
   {
     // Menus on every Astro site (the page explains how a theme gets menus); Redirects need an astro.config.
-    label: "Manage",
+    label: t("nav.manage"),
     items: [
-      ...(site.isAstro && site.canEdit ? [{ href: `${base}/menus`, label: "Menus", icon: Menu }] : []),
-      ...(site.canAdmin && ASTRO_CONFIGS.some((p) => site.sha(p)) ? [{ href: `${base}/redirects`, label: "Redirects", icon: ArrowRightLeft }] : []),
+      ...(site.isAstro && site.canEdit ? [{ href: `${base}/menus`, label: t("nav.menus"), icon: Menu }] : []),
+      ...(site.canAdmin && ASTRO_CONFIGS.some((p) => site.sha(p)) ? [{ href: `${base}/redirects`, label: t("nav.redirects"), icon: ArrowRightLeft }] : []),
       // Gitupcms's plugins, folded under one item: their pages once switched on, and the plugins page for admins.
-      ...(pluginItems.length ? [{ href: `${base}/plugins`, label: "Plugins", icon: Blocks, children: pluginItems }] : []),
+      ...(pluginItems.length ? [{ href: `${base}/plugins`, label: t("nav.plugins"), icon: Blocks, children: pluginItems }] : []),
     ],
   },
   {
-    label: "Media",
+    label: t("nav.media"),
     items: [
       ...site.schema.media.map((m) => ({ href: `${base}/media/${m.name}`, label: m.label, icon: FolderOpen })),
       ...site.config.libraries.filter((l) => typeof l.source === "object").map((l) => ({ href: `${base}/media/${l.key}`, label: l.name, icon: Cloud })),
     ],
   },
   {
-    label: "Admin",
+    label: t("nav.admin"),
     items: site.canAdmin
       ? [
-          { href: `${base}/actions`, label: "Actions", icon: Logs },
-          { href: "?configure=site", label: "Configuration", icon: SlidersHorizontal },
+          { href: `${base}/actions`, label: t("nav.actions"), icon: Logs },
+          { href: "?configure=site", label: t("nav.configuration"), icon: SlidersHorizontal },
         ]
       : [],
   },
   {
-    label: "Workspace",
-    items: managedWorkspaces(site.user.id).length ? [{ href: `?settings=general&workspace=${workspaceId}`, label: "Settings", icon: Settings }] : [],
+    label: t("nav.workspace"),
+    items: managedWorkspaces(site.user.id).length ? [{ href: `?settings=general&workspace=${workspaceId}`, label: t("nav.settings"), icon: Settings }] : [],
   },
 ].filter((g) => g.items.length);
 const isActive = (href: string) => path === decodeURIComponent(href) || path.startsWith(`${decodeURIComponent(href)}/`);
@@ -103,7 +105,7 @@ const isActive = (href: string) => path === decodeURIComponent(href) || path.sta
     </script>
     <aside
       class="bg-sidebar text-sidebar-foreground fixed inset-y-0 left-0 z-40 hidden w-64 shrink-0 flex-col border-r group-data-[mobile-open]/layout:flex md:sticky md:top-0 md:flex md:h-screen md:group-data-[collapsed]/layout:hidden"
-      aria-label="Sidebar"
+      aria-label={t("nav.sidebar")}
     >
       <div class="flex h-14 shrink-0 items-center border-b px-4">
         <a href="/" class="font-semibold">Gitupcms</a>
@@ -119,7 +121,7 @@ const isActive = (href: string) => path === decodeURIComponent(href) || path.sta
                     <summary class="hover:bg-sidebar-accent flex cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-2 font-medium outline-none [&::-webkit-details-marker]:hidden">
                       <item.icon class="size-4" />
                       <span class="truncate">{item.label}</span>
-                      {item.children.some((c) => c.badge) && <span class="size-2 rounded-full bg-red-600 group-open/plugins:hidden" title="Waiting for you" />}
+                      {item.children.some((c) => c.badge) && <span class="size-2 rounded-full bg-red-600 group-open/plugins:hidden" title={t("header.waiting")} />}
                       <ChevronRight class="text-muted-foreground ml-auto size-4 transition-transform group-open/plugins:rotate-90" />
                     </summary>
                     <div class="ml-4 flex flex-col gap-0.5 border-l pl-2">
@@ -147,10 +149,10 @@ const isActive = (href: string) => path === decodeURIComponent(href) || path.sta
                   <item.icon class="size-4" />
                   <span class="truncate">{item.label}</span>
                   {"badge" in item && !!item.badge && (
-                    <span class="ml-auto flex items-center gap-1 rounded-full bg-red-600 px-1.5 py-0.5 text-[11px] leading-none font-semibold text-white tabular-nums" title={`${item.badge} comment${item.badge === 1 ? "" : "s"} waiting for approval`}>
+                    <span class="ml-auto flex items-center gap-1 rounded-full bg-red-600 px-1.5 py-0.5 text-[11px] leading-none font-semibold text-white tabular-nums" title={t("header.pendingComments", { n: item.badge })}>
                       <BellRing class="size-3" aria-hidden="true" />
                       {item.badge > 99 ? "99+" : item.badge}
-                      <span class="sr-only">pending</span>
+                      <span class="sr-only">{t("header.pending")}</span>
                     </span>
                   )}
                 </a>
@@ -171,21 +173,21 @@ const isActive = (href: string) => path === decodeURIComponent(href) || path.sta
 
     <div class="flex min-w-0 flex-1 flex-col">
       <header class="bg-background sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b px-3 md:px-4">
-        <button type="button" class="hover:bg-muted inline-flex size-8 shrink-0 items-center justify-center rounded-md" aria-label="Toggle sidebar" data-sidebar-toggle>
+        <button type="button" class="hover:bg-muted inline-flex size-8 shrink-0 items-center justify-center rounded-md" aria-label={t("header.toggleSidebar")} data-sidebar-toggle>
           <PanelLeft class="size-4" />
         </button>
         <Breadcrumb class="min-w-0">
           <BreadcrumbList class="flex-nowrap">
             <BreadcrumbItem class="min-w-0">
               <DropdownMenu>
-                <DropdownMenuTrigger variant="ghost" class="hover:bg-muted text-foreground flex h-9 min-w-0 items-center gap-2 rounded-lg px-2 text-sm font-medium" aria-label="Switch site">
+                <DropdownMenuTrigger variant="ghost" class="hover:bg-muted text-foreground flex h-9 min-w-0 items-center gap-2 rounded-lg px-2 text-sm font-medium" aria-label={t("header.switchSite")}>
                   <img src={`https://github.com/${site.owner}.png?size=40`} alt="" class="size-5 shrink-0 rounded" />
                   <span class="truncate">{site.name}</span>
                   <span class="text-muted-foreground hidden truncate font-normal sm:inline">{site.branch}</span>
                   <ChevronsUpDown class="text-muted-foreground size-4 shrink-0" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" class="w-64">
-                  <DropdownMenuLabel>Sites</DropdownMenuLabel>
+                  <DropdownMenuLabel>{t("header.sites")}</DropdownMenuLabel>
                   <DropdownMenuItem>
                     <a href={base} class="flex w-full min-w-0 items-center gap-2">
                       <img src={`https://github.com/${site.owner}.png?size=40`} alt="" class="size-5 shrink-0 rounded" />
@@ -196,7 +198,7 @@ const isActive = (href: string) => path === decodeURIComponent(href) || path.sta
                   <div data-site-list></div>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem>
-                    <a href="/" class="flex w-full items-center gap-2"><Plus class="size-4" /> Add site</a>
+                    <a href="/" class="flex w-full items-center gap-2"><Plus class="size-4" /> {t("header.addSite")}</a>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -227,9 +229,13 @@ const isActive = (href: string) => path === decodeURIComponent(href) || path.sta
         </Breadcrumb>
         <div class="ml-auto flex shrink-0 items-center gap-2">
           <slot name="actions" />
+          <LanguageMenu />
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={t("header.toggleTheme")} data-theme-toggle>
+            <Sun class="hidden dark:block" /><Moon class="dark:hidden" />
+          </Button>
           {/* Live site, else /view starts the local preview of a site that is not deployed yet. */}
-          <Button as="a" href={siteUrl ?? `${base}/view`} data-view-site={`${base}/view`} target="_blank" rel="noopener" variant="outline" size="sm" aria-label="View site (opens in a new tab)">
-            <ExternalLink /> <span class="hidden sm:inline">View site</span>
+          <Button as="a" href={siteUrl ?? `${base}/view`} data-view-site={`${base}/view`} target="_blank" rel="noopener" variant="outline" size="sm" aria-label={t("header.viewSiteNewTab")}>
+            <ExternalLink /> <span class="hidden sm:inline">{t("header.viewSite")}</span>
           </Button>
         </div>
       </header>
@@ -240,6 +246,11 @@ const isActive = (href: string) => path === decodeURIComponent(href) || path.sta
   {site.canAdmin && <ConfigureDialog api={`/api${base}`} />}
 </Base>
 
+<script is:inline>
+  document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+    localStorage.theme = document.documentElement.classList.toggle("dark") ? "dark" : "light";
+  });
+</script>
 <script define:vars={{ visit: { owner: site.owner, repo: site.repo, branch: site.branch, name: site.name } }}>
   // Recently visited sites: home page list + site switcher (same key and shape as Pages CMS, plus the site name).
   try {

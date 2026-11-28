@@ -45,7 +45,8 @@ export const whatsappNumber = (phone: string, country: string) => {
 export const placeSettings = (p: Place, country: string) => ({
   brand: p.title,
   ...(p.phone && { phone: p.phone, whatsapp: whatsappNumber(p.phone, country) }),
-  ...(p.emails && { email: p.emails.split(/[,;\s]+/)[0] }),
+  // Google rarely has an email: empty hides it (the template's example address must not stay on a real business).
+  email: p.emails?.split(/[,;\s]+/)[0] ?? "",
   ...(p.address && { address: p.address }),
   ...(p.reviewsLink && { googleReviewsUrl: p.reviewsLink }),
   ...(Number(p.rating) > 0 && { googleRating: Number(p.rating).toFixed(1) }),

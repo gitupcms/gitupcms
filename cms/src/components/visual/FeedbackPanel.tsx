@@ -10,12 +10,13 @@ import { button, inputClass, tabList, tabTrigger } from "@/components/ui/island"
 import { post } from "@/lib/post";
 import type { Pin } from "@/lib/feedback";
 import { timeAgo } from "@/lib/time";
+import { t, type Key } from "@/lib/i18n-react";
 
 type Seen = "changed" | "matches" | "gone";
-const SEEN: Record<Seen, { label: string; tone: string }> = {
-  changed: { label: "Changed on preview", tone: "text-emerald-600 dark:text-emerald-400" },
-  matches: { label: "Still matches", tone: "text-sky-600 dark:text-sky-400" },
-  gone: { label: "Element not found", tone: "text-amber-600 dark:text-amber-400" },
+const SEEN: Record<Seen, { label: Key; tone: string }> = {
+  changed: { label: "visual.fb.changed", tone: "text-emerald-600 dark:text-emerald-400" },
+  matches: { label: "visual.fb.matches", tone: "text-sky-600 dark:text-sky-400" },
+  gone: { label: "visual.fb.gone", tone: "text-amber-600 dark:text-amber-400" },
 };
 // Own attributes, so the editor's AI picks and hover outlines don't clear them (or the other way round).
 const STYLE = `[data-gitupcms-fb-hover]{outline:2px dashed #8b5cf6!important;outline-offset:2px!important;cursor:crosshair!important}
@@ -52,7 +53,7 @@ const find = (d: Document, selector: string) => {
 type Props = { api: string; page: string; doc: () => Document | null; refresh: number; go: (path: string) => void; onClose: () => void };
 
 export default function FeedbackPanel({ api, page, doc, refresh, go, onClose }: Props) {
-  const [data, setData] = useState<{ pins: Pin[]; me: string; canEdit: boolean; canAdmin: boolean } | null>(null);
+  const [data, setData] = useState<{ pins: (Pin & { mine: boolean })[]; me: string; canEdit: boolean; canAdmin: boolean } | null>(null);
   const [picking, setPicking] = useState(false);
   const [draft, setDraft] = useState<{ el: Element; note: string } | null>(null);
   const [seen, setSeen] = useState<Record<number, Seen>>({});
@@ -181,7 +182,7 @@ export default function FeedbackPanel({ api, page, doc, refresh, go, onClose }: 
     act(`copy:${ids?.join() ?? "all"}`, async () => {
       const { prompt } = await post(`${api}/feedback`, { action: "prompt", ids });
       await navigator.clipboard.writeText(prompt);
-      setMessage({ text: "Prompt copied: paste it into Claude Code, Codex or Cursor in the site's repository." });
+      setMessage({ text: t("visual.fb.copied") });
     });
   const show = (p: Pin) => {
     setActive(p.id);
@@ -194,13 +195,13 @@ export default function FeedbackPanel({ api, page, doc, refresh, go, onClose }: 
   const list = pins.filter((p) => p.status === tab);
   const open = pins.filter((p) => p.status === "open").length;
   return (
-    <aside className={`bg-background absolute top-3 right-3 z-10 flex ${picking ? "" : "bottom-3"} w-96 max-w-[calc(100%-1.5rem)] flex-col overflow-hidden rounded-xl border shadow-lg`} aria-label="Feedback">
+    <aside className={`bg-background absolute top-3 right-3 z-10 flex ${picking ? "" : "bottom-3"} w-96 max-w-[calc(100%-1.5rem)] flex-col overflow-hidden rounded-xl border shadow-lg`} aria-label={t("nav.feedback")}>
       <div className="flex items-center gap-2 border-b px-3 py-2">
-        <span className="text-sm font-medium">Feedback</span>
+        <span className="text-sm font-medium">{t("nav.feedback")}</span>
         <button type="button" aria-pressed={picking} className={`${button(picking ? "primary" : "outline", "sm")} ml-auto`} onClick={() => (setPicking(!picking), cancelDraft())}>
-          <Crosshair /> {picking ? "Click an element…" : "Select element"}
+          <Crosshair /> {picking ? t("visual.fb.clickElement") : t("visual.fb.select")}
         </button>
-        <button type="button" className={button("ghost", "icon")} aria-label="Close feedback" title="Close" onClick={onClose}>
+        <button type="button" className={button("ghost", "icon")} aria-label={t("visual.fb.close")} title={t("common.close")} onClick={onClose}>
           <X />
         </button>
       </div>
@@ -208,30 +209,30 @@ export default function FeedbackPanel({ api, page, doc, refresh, go, onClose }: 
       <div className={`${picking ? "hidden" : "flex"} min-h-0 flex-1 flex-col gap-3 overflow-auto p-3`}>
         <div className="flex items-center gap-2">
           <span className={tabList} role="tablist">
-            {(["open", "done"] as const).map((t) => (
-              <button key={t} type="button" role="tab" aria-selected={tab === t} data-state={tab === t ? "active" : undefined} className={tabTrigger} onClick={() => setTab(t)}>
-                {t === "open" ? "Open" : "Done"} <span className="text-muted-foreground tabular-nums">{pins.filter((p) => p.status === t).length}</span>
+            {(["open", "done"] as const).map((s) => (
+              <button key={s} type="button" role="tab" aria-selected={tab === s} data-state={tab === s ? "active" : undefined} className={tabTrigger} onClick={() => setTab(s)}>
+                {s === "open" ? t("visual.fb.open") : t("common.done")} <span className="text-muted-foreground tabular-nums">{pins.filter((p) => p.status === s).length}</span>
               </button>
             ))}
           </span>
           {data?.canEdit && open > 0 && (
             <button type="button" className={`${button("outline", "sm")} ml-auto`} disabled={!!busy} onClick={() => copy()}>
-              {busy === "copy:all" ? <Loader2 className="animate-spin" /> : <Copy />} Copy prompt
+              {busy === "copy:all" ? <Loader2 className="animate-spin" /> : <Copy />} {t("visual.fb.copyPrompt")}
             </button>
           )}
         </div>
         {message && <p role={message.error ? "alert" : "status"} className={`text-sm ${message.error ? "text-destructive" : "text-muted-foreground"}`}>{message.text}</p>}
         {draft ? (
           <form className="flex flex-col gap-2 rounded-lg border border-violet-500/40 bg-violet-500/5 p-3" onSubmit={(e) => (e.preventDefault(), saveDraft())}>
-            <p className="text-muted-foreground truncate text-xs">On {page} · <code>{draft.el.tagName.toLowerCase()}</code> {snippetOf(draft.el) && `“${snippetOf(draft.el).slice(0, 60)}”`}</p>
-            <textarea autoFocus className={`${inputClass} min-h-20 py-2`} placeholder="What should change? e.g. “Make the phone number bigger on mobile”" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} aria-label="Feedback" />
+            <p className="text-muted-foreground truncate text-xs">{t("visual.fb.on", { page }).split("{tag}")[0]}<code>{draft.el.tagName.toLowerCase()}</code>{t("visual.fb.on", { page }).split("{tag}")[1]} {snippetOf(draft.el) && `“${snippetOf(draft.el).slice(0, 60)}”`}</p>
+            <textarea autoFocus className={`${inputClass} min-h-20 py-2`} placeholder={t("visual.fb.placeholder")} value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} aria-label={t("nav.feedback")} />
             <div className="flex justify-end gap-2">
-              <button type="button" className={button("ghost", "sm")} onClick={cancelDraft}><X /> Cancel</button>
-              <button type="submit" className={button("primary", "sm")} disabled={!draft.note.trim() || !!busy}>{busy === "add" ? <Loader2 className="animate-spin" /> : <Check />} Pin it</button>
+              <button type="button" className={button("ghost", "sm")} onClick={cancelDraft}><X /> {t("common.cancel")}</button>
+              <button type="submit" className={button("primary", "sm")} disabled={!draft.note.trim() || !!busy}>{busy === "add" ? <Loader2 className="animate-spin" /> : <Check />} {t("visual.fb.pin")}</button>
             </div>
           </form>
         ) : (
-          !list.length && <p className="text-muted-foreground rounded-lg border p-4 text-sm">{tab === "open" ? "No open feedback. Click “Select element”, pick something on the page and say what should change." : "Nothing done yet."}</p>
+          !list.length && <p className="text-muted-foreground rounded-lg border p-4 text-sm">{tab === "open" ? t("visual.fb.noneOpen") : t("visual.fb.noneDone")}</p>
         )}
         <ul className="flex flex-col gap-2">
           {list.map((p) => {
@@ -241,21 +242,21 @@ export default function FeedbackPanel({ api, page, doc, refresh, go, onClose }: 
                 <button type="button" className="flex w-full items-center gap-2 text-left" onClick={() => show(p)}>
                   <span className="rounded bg-violet-600 px-1.5 text-xs font-semibold text-white">F{p.id}</span>
                   <span className="truncate font-medium">{p.author}</span>
-                  <span className="text-muted-foreground text-xs capitalize">{p.role}</span>
+                  <span className="text-muted-foreground text-xs">{t(p.role === "owner" ? "members.owner" : (`role.${p.role}` as Key))}</span>
                   <span className={`ml-auto shrink-0 text-xs ${state ? SEEN[state].tone : "text-muted-foreground"}`}>
-                    {state ? <>{state === "changed" && <Check className="mr-0.5 inline size-3" />}{SEEN[state].label}</> : <>{p.path} <ExternalLink className="inline size-3" /></>}
+                    {state ? <>{state === "changed" && <Check className="mr-0.5 inline size-3" />}{t(SEEN[state].label)}</> : <>{p.path} <ExternalLink className="inline size-3" /></>}
                   </span>
                 </button>
                 <p className="mt-1.5 whitespace-pre-wrap">{p.note}</p>
                 <div className="text-muted-foreground mt-2 flex items-center gap-1 text-xs">
-                  <span className="mr-auto">{timeAgo(new Date(p.created))}{p.doneBy && ` · done by ${p.doneBy}`}</span>
-                  {data?.canEdit && p.status === "open" && <button type="button" className={button("ghost", "sm")} disabled={!!busy} title="Copy a prompt for your coding agent" onClick={() => copy([p.id])}><Copy /> Prompt</button>}
+                  <span className="mr-auto">{timeAgo(new Date(p.created), document.documentElement.lang || "en")}{p.doneBy && ` · ${t("visual.fb.doneBy", { name: p.doneBy })}`}</span>
+                  {data?.canEdit && p.status === "open" && <button type="button" className={button("ghost", "sm")} disabled={!!busy} title={t("visual.fb.promptHint")} onClick={() => copy([p.id])}><Copy /> {t("visual.fb.prompt")}</button>}
                   {data?.canEdit && (
                     <button type="button" className={button("ghost", "sm")} disabled={!!busy} onClick={() => act(`status:${p.id}`, () => post(`${api}/feedback`, { action: "status", id: p.id, status: p.status === "open" ? "done" : "open" }))}>
-                      {p.status === "open" ? <><Check /> Done</> : <><Undo2 /> Reopen</>}
+                      {p.status === "open" ? <><Check /> {t("common.done")}</> : <><Undo2 /> {t("visual.fb.reopen")}</>}
                     </button>
                   )}
-                  {(p.author === data?.me || data?.canAdmin) && <button type="button" className={button("ghost", "icon")} disabled={!!busy} title="Delete" aria-label="Delete" onClick={() => act(`delete:${p.id}`, () => post(`${api}/feedback`, { action: "delete", id: p.id }))}><Trash2 /></button>}
+                  {(p.mine || data?.canAdmin) && <button type="button" className={button("ghost", "icon")} disabled={!!busy} title={t("visual.delete")} aria-label={t("visual.delete")} onClick={() => act(`delete:${p.id}`, () => post(`${api}/feedback`, { action: "delete", id: p.id }))}><Trash2 /></button>}
                 </div>
               </li>
             );

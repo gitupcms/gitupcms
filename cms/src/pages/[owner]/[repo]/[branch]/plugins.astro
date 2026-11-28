@@ -8,7 +8,7 @@ import { MessageSquare, SearchCheck } from "@lucide/astro";
 
 const site = await loadSitePage(Astro);
 if (site instanceof Response) return site;
-if (!site.canAdmin) return new Response("Only admins of this site can manage plugins.", { status: 403 });
+if (!site.canAdmin) return new Response(site.t("site.err.plugins"), { status: 403 });
 const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
 const on = enabledPlugins(site.owner, site.repo);
 const ICONS = { comments: MessageSquare, seo: SearchCheck };

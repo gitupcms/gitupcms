@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { HttpError } from "@/lib/github";
 // Gitupcms SEO's scheduled site checks run in the server process.
 import "@/lib/seo/schedule";
+import { langFromCookie, translator } from "@/lib/i18n";
 import { livePreviewEnabled, startPreviewProxy } from "@/lib/previewproxy";
 
 startPreviewProxy();
@@ -31,6 +32,8 @@ const OPTIONAL = ["/invite/"];
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
+  context.locals.lang = langFromCookie(context.request.headers.get("cookie"));
+  context.locals.t = translator(context.locals.lang);
   if (pathname.startsWith("/_") || PUBLIC.some((p) => pathname.startsWith(p))) return next();
 
   // The API is for the CMS's own pages: a site's code in a preview subdomain must not call it with the user's cookies.

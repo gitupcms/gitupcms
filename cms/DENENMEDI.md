@@ -1,0 +1,208 @@
+# Denenmedikler ve bilinmesi gerekenler
+
+Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yeniden kontrol edilir.
+
+## Denenmedi
+
+- Components panelinde üstüne gelince önizleme: canlıda CtaBanner ve Brand ile görüldü (yalnız o bileşen). Koyu tema, dar ekran ve sayfası `<main>` dışında blok barındıran siteler denenmedi. Önizleme sandbox'lı çerçevede çalıştığı için siteye ait yazı tipi dosyaları CORS yüzünden yüklenmiyor (yedek yazı tipi görünür). İlk önizleme birkaç saniye sürer (tarayıcı içi oluşturucu yüklenir), sonrakiler önbellekten.
+- Layers'ta Kaldır (çöp kutusu): API'den ekle→kaldır gidiş dönüşü canlıda dosyayı bire bir geri getirdi, düğmeler canlıda göründü. Düğmeye tıklayıp Undo ile geri alma ve yeni değişiklik varken eski Undo'nun pasif görünmesi tarayıcıda elle denenmedi (yalnızca kod ve birim testi).
+- Sohbetle site oluşturma: işletme türüyle arama sonuç ekranı ve boyut kartındaki İleri (link yolu denendi, arama yolu şehir kartına kadar).
+- Google'ın verdiği hizmet listesinin kartta önceden işaretli gelmesi.
+- Sohbet ekranı: koyu tema ve ana sayfadaki "Add clients" düğmesi.
+- Blog yorumları: yorum yazmak (Google/GitHub ile giriş gerekiyor). Widget yalnızca açılıp yorum API'sinden 200 aldığı görüldü.
+- 7 günlük deneme canlıda görülmedi; sunucuda `PLANS=1` olup olmadığı kontrol edilemedi.
+- Dental ve startup şablonlarında yorum alanının yazı gövdesindeki görünüşü (yalnızca business starter canlıda görüldü).
+- Mevcut `ortodonti-klinigi-dr-ibrahim-burak-aydin` sitesinde örnek e-posta (`hello@example.com`) hâlâ duruyor; e-posta düzeltmesi yalnızca yeni sitelerde.
+
+## Bilinmesi gerekenler
+
+- AI Editör'de aynı dosyaya sonradan yapılan değişiklik varsa eski değişikliğin Undo'su pasif olur (önce yenisini geri al); dosya değişmişken geri almak sonraki işi ezerdi. Bileşeni sonradan kaldırmak için Layers'taki Kaldır kullanılır.
+- GitHub CI'ın otomatik tetikleri kapalı (2026-11-25): push, PR ve günlük zamanlama yok, yalnızca elle başlar. Günlük sentetik izleme de durdu; yerel kancalar (commit/push) sürüyor. GitHub'da dal korumasında zorunlu `verify`/`build` kontrolü açma. Elle koşu denenmedi (yalnızca YAML'ın geçerli olduğu ve tek tetiğin `workflow_dispatch` olduğu görüldü).
+- Mevcut siteler (yorum eklentisi öncesi) yorumsuz kalır; Comments → Install'dan elle eklenir.
+- Aynı isimli repo varsa sitenin oluşturulması "repository already exists" ile durur; sohbet yeni isim sormuyor.
+- Seçilen hizmet sayısı şablondaki hizmet sayfasından fazlaysa sayfa kopyalanır (en fazla 12); hangi sayfaya hangi hizmetin yazılacağını AI seçer.
+- Eski `MapsWizard` yedek olarak kodda duruyor.
+- Kartlar Bejamas bileşeni değil, düz eleman + `island.ts` sınıfları. Soru şemasında ek alanlar: `required`, `selected`.
+- Ana sayfada "Add clients" artık tüm çalışma alanlarında görünen tek bir sohbet linki.
+- Önizlemede (AI Editor) sayfa script'leri kaldırıldığı için yorum widget'ı orada boş görünür.
+
+## Temizlik (kullanıcı tarafı)
+
+- `fuatcangnc/gitupcms-update-test` (herkese açık) ve sunucudaki `gitupcms-fuatcangnc__gitupcms-update-test__main-dev` konteyneri.
+- Test siteleri: `dr-biren-prof-dr-sibel-biren`, `ortodonti-klinigi-dr-ibrahim-burak-aydin`.
+
+## Şehir kartı placeholder'ı
+
+- Canlıda (Playwright ile) görüldü: placeholder, açıklama ve yazdıkça gelen şehir listesi. Claude in Chrome eklentisi bağlı değildi, gerçek Chrome'da bakılmadı.
+- Sunucu derlemesi ilk seferde çalışmamıştı (log dosyası izin hatası); ikinci seferde derlendi. Sonraki deploy'larda log'u `/tmp` yerine terminale yönlendir.
+
+## Medya entegrasyonu (R2 / S3) gerçek testi
+
+- R2 gerçek hesapla denendi: kütüphane kurma, listeleme, yükleme, Media sayfasında görünme çalışıyor (`gitupcms-test.png`, 8 bayt, bucket `gitupcms-test-media`).
+- Bulunan hata: bucket kökünü listelerken boş `prefix=` parametresi R2'de 403 SignatureDoesNotMatch veriyordu. Boş prefix artık gönderilmiyor (`lib/s3.ts`, test eklendi). AWS S3'te aynı davranış denenmedi.
+- Tarayıcıdan dosya seçip "Upload" düğmesine basılmadı; yükleme `/bucket` API'sine doğrudan POST ile denendi. R2'de Public Development URL açıldı (`pub-9ac7…r2.dev`), kütüphanenin taban adresi buna çevrildi; Gitupcms listede doğru URL'yi veriyor ve dosya sunucudan bu URL ile 200 / image/png açıldı. Kullanıcının kendi bilgisayarından r2.dev'e TLS bağlantısı kurulamadı (curl 35, muhtemelen yerel ağ); bu bilgisayarın tarayıcısında resim `ERR_SSL_PROTOCOL_ERROR` ile kırık göründü (yerel ağ/sağlayıcı engeli sanılıyor). Kullanıcı resim adresinin başka yerden açıldığını doğruladı; yani yükleme, listeleme ve public URL uçtan uca çalışıyor. Yerel ağda r2.dev engelinin kesin sebebi doğrulanmadı.
+- AWS S3 gerçek hesapla denendi (us-east-1, yalnızca o bucket'a yetkili IAM kullanıcısı): kütüphane kurma, listeleme, yükleme çalıştı. Public URL denenmedi (bucket public yapılmadı, taban adres `https://example.com`). Test sonunda AWS bucket'ı, IAM kullanıcısı ve anahtarı silindi. Sahte adres kullanıldığı için S3 tarafında Media sayfasında resim önizlemesi denenmedi.
+- Temizlik bitti (2026-11-23): `test-r3` ve `test-r2-aws` entegrasyonları, "Test R3" / "Test R2 aws" kütüphane ayarları, R2 Public Development URL, `gitupcms-test-media` bucket'ı ve R2 token'ı (`gitupcms-test-media token`) silindi. Not: dosya seçicideki "Upload" düğmesi ve S3 public URL / önizleme hâlâ denenmedi.
+
+## Karanlık mod düğmesi (2026-11-23)
+- Admin başlığına (Repo.astro, "View site"ın solu) güneş/ay ikonlu düğme eklendi. Seçim `localStorage.theme` içinde tutulur, Base.astro açılışta onu okur; seçim yoksa işletim sistemi ayarı geçerli.
+- Canlıya dağıtıldı ve app.gitupcms.com'da denendi (2026-11-23): düğme başlıkta görünüyor, tıklayınca karanlık moda geçiyor, sayfa yenilenince seçim korunuyor. Açık moda geri dönüş ve sayfalar arası geçiş ayrıca denenmedi.
+- Sadece site içi sayfalarda (Repo layout) düğme var; giriş sayfası ve repo listesi seçimi okur ama düğmesi yok.
+
+## Panel dili: 7 dil (2026-11-23)
+- Altyapı kuruldu (`src/lib/i18n*`, `LanguageMenu.astro`, başlıkta dil menüsü, çerez `lang`). Canlıda denendi: menüden Almanca ve Türkçe seçilince kenar çubuğu ve başlık çevrildi, yenilemede korundu, İngilizceye dönüş çalıştı.
+- Henüz çevrilen: kenar çubuğu, başlık, kullanıcı menüsü, giriş sayfasının sabit metinleri. Çeviriler benim yazdığım; anadili konuşan biri gözden geçirmedi.
+- Çevrilmeyenler (panelin çoğu): bütün React bileşenleri (`components/**/*.tsx`: SEO, medya, ayarlar, yapılandırma, editör, yorumlar vb.), diğer `.astro` sayfaları, API hata mesajları, giriş sayfasındaki betiğin hata metinleri. React tarafı için dil bilgisi (`document.documentElement.lang`) hazır ama `t()` karşılığı yok; sıradaki iş.
+- Giriş sayfasında dil menüsü sağ üst köşede; tarayıcıda görsel olarak denenmedi (sadece başlıktaki menü denendi).
+- Kuralı README'ye yazdım: panele eklenen her şey 7 dilde olmalı.
+
+## Ayarlar ekranı 7 dilde (2026-11-23)
+- Çevrilen: çalışma alanı ayarları penceresinin tamamı (Genel, Üyeler, Web siteleri, Entegrasyonlar, Plan), davet ve entegrasyon pencereleri, onay/uyarı metinleri, rol adları ve açıklamaları, plan adları/açıklamaları, "ne kadar önce" ifadeleri ve tarihler (dile göre), pencerelerin "Kapat" etiketi. Canlıda denendi: 7 dilde 5 sekme açıldı (ham anahtar kalmadı), Türkçede davet ve entegrasyon pencerelerinin metinleri okundu, Almanca "Schließen" doğrulandı.
+- Denenmedi: silme/davet/plan değiştirme düğmelerinin çalışması ve onay kutularındaki çevrilmiş metinler (kimseyi silmemek için tıklanmadı); açılır seçim listelerinin (rol, kapsam) çevrilmiş görünümü ekran görüntüsüyle bakılmadı.
+- Çevrilmeyenler: sunucudan dönen hata mesajları (API, İngilizce), planların fiyat/ek ücret değerleri ("+$4.99" vb.), plan adları (Preview/Solo/Team/Agency marka adı olarak aynı), sağlayıcı adları (AWS S3, Cloudflare R2). Çeviriler benim yazdığım, anadili konuşan biri gözden geçirmedi.
+- Sıradaki ekranlar: repo listesi, SEO, medya, yapılandırma, editör, yorumlar (çoğu React bileşeni; React için çeviri yolu henüz yok).
+
+## Ana sayfa (proje listesi) 7 dilde (2026-11-23)
+- Çevrilen: `pages/index.astro` tamamı (çalışma alanı satırı, site/kişi çoğulları, rozetler, son ziyaretler, depo arama, şablon kartları ve "Şablonu kopyala" penceresi, dil kutusu, ilerleme ve doğrulama metinleri, "Seninle paylaşılanlar"). 45 yeni `home.*` anahtarı. Canlıda denendi: 7 dilde ham anahtar yok, konsol hatası yok, Türkçede şablon penceresi, son ziyaretler ve arama kutusu okundu.
+- Denenmedi: "Şablondan kopya oluştur" akışı (depo açar, tıklanmadı); doğrulama hata metinleri (ör. yanlış dil kodu) tarayıcıda tetiklenmedi; fr/es/pt/it ekran görüntüsüyle yerleşim kontrolü yapılmadı.
+- Çevrilmeyenler: sunucudan gelen ilerleme adımı ve hata metinleri (`/api/templates`), `/clients/new` ve `/invite/[token]` sayfaları.
+
+## Davet sayfası ve /clients/new kabuğu 7 dilde (2026-11-23)
+- Çevrilen: `/invite/[token]` sayfasının tamamı (süresi dolmuş, katıl, kabul et, hata metni, rol adı dile göre) ve `/clients/new` sayfasının kabuğu (başlık, geri bağlantısı, Agency planı ve scraper uyarıları). 15 yeni anahtar (`join.*`, `clientsNew.*`). Canlıda denendi: 7 dilde süresi dolmuş davet sayfası ve `/clients/new` başlığı doğru, ham anahtar yok.
+- Denenmedi: geçerli davet sayfası (katıl / kabul et) ve "Daveti kabul et" düğmesi; test daveti açmak çalışma alanında kayıt oluşturacağı için yapılmadı. `/clients/new` içindeki Agency/scraper uyarıları bu hesapta görünmediği için ekranda okunmadı.
+- Çevrilmeyen: `/clients/new` içindeki Maps sohbeti ve sihirbazı (`MapsChat`, `MapsWizard`, `ClarifyingQuestions`, React); sunucudan gelen hata metinleri.
+
+## React köprüsü + Maps sohbeti 7 dilde (2026-11-23)
+- Köprü: `src/lib/i18n-react.ts` → `t(key, vars)`; dili `<html lang>` üzerinden okur (tüm adalar `client:only`). Yeni React ekranlarında bunu kullan.
+- Çevrilen: `ClarifyingQuestions`, `MapsChat`, `MapsWizard`, `ListDetail` (medya ve sayfa listelerinin sayı/sayfalama metinleri de dahil). 120 yeni anahtar (`maps.*`, `questions.*`, `list.*`, `common.back`). Türkçede marka adı "Google Maps" olarak tek tipe çekildi.
+- Canlıda denendi: `/clients/new` açılış ekranı (başlık, açıklama, düğmeler, yazı kutusu ipucu) 7 dilde doğru, ham anahtar yok.
+- Denenmedi: sohbetin devamı (soru kartları, şehir/hizmet seçimi, sonuç listesi, site oluşturma). Gerçek scraper ve repo oluşturduğu için tıklanmadı. `ListDetail` çevirisi medya/sayfalar ekranlarında bakılmadı. "About N" boyut seçeneği etiketi aynı zamanda cevap değeri; dil değişince eşleşmesi kodda doğru görünüyor ama çalıştırılmadı. `MapsWizard`'ı kimse içe aktarmıyor (muhtemelen kullanılmıyor).
+
+## SEO ekranı 7 dilde (2026-11-24)
+- Çevrilen: `seo.astro` açıklaması, `SeoApp.tsx`, `Agents.tsx`, `shared.ts` (bölüm başlıkları, durumlar, ajan adları/açıklamaları, hızlı istek düğmeleri, sayılar, tarihler sayfa diliyle). 218 yeni `seo.*` anahtarı. Canlıda denendi: 7 dilde ekran açıldı, ham anahtar yok, sayfa hatası yok, Genel bakış/Sorunlar vb. başlıklar çevrilmiş.
+- Denenmedi: bir kontrol çalıştırmak, öneriyi onaylamak/geri almak, ajanların çalışması (AI çağrısı ve commit yaptığı için). Ekran görüntüsüyle yerleşim kontrolü yok: uzun Almanca/Fransızca etiketler dar yerlerde (ajan klasör adları, dar durum sütunu) taşabilir.
+- Çevrilmeyen (İngilizce kalıyor): sunucunun ürettiği bulgu başlıkları ve ipuçları (`lib/seo/checks.ts`), AI yanıtları, API hata metinleri, depo notları, "salt okunur" 403 yanıtı. AI'a giden sabit istemler İngilizce; hızlı istek düğmelerinin metni artık kullanıcının dilinde AI'a gidiyor.
+
+## Medya kitaplığı 7 dilde (2026-11-24)
+- Çevrilen: `MediaLibrary.tsx`, `BucketLibrary.tsx`, `ImageEditor.tsx`, medya sayfasının 404 metni. 106 yeni `media.*` anahtarı. Tarih ve sayılar sayfa diliyle biçimleniyor. "Convert Webp" etiketi "Convert to WebP" oldu.
+- Canlıda denendi: `kadikoy-adiyaman-cig-kofte` deposunun medya sayfası 7 dilde açıldı, ham anahtar yok, sayfa hatası yok; Almanca düğme/etiket adları (Rasteransicht, Medien hochladen, Ungenutzte aufräumen…) okundu.
+- Denenmedi: yükleme, silme, yeniden adlandırma, görsel düzenleyici, "kullanılmayanları temizle", S3/R2 kitaplık görünümü (BucketLibrary). Hepsi dosya değiştirdiği için tıklanmadı. Bu sayfada ekran görüntüsü iki kez zaman aşımına uğradı, görsel yerleşim kontrol edilemedi.
+- Risk: meşgul durumu (`busy`) çevrilmiş metinle karşılaştırılıyor; iki durum anahtarının çevirisi aynıysa karışabilir (şimdilik yalnızca tr/it'te `media.uploading` ile `media.loading`, ama bu karşılaştırmalarda kullanılmıyor).
+- Çevrilmeyen: sunucu hata metinleri, config'ten gelen kitaplık adları ("Repository media" dahil, `ConfigureSite.tsx` ile birlikte ele alınacak), dosya adları.
+
+## Yapılandırma penceresi (Configure site) 7 dilde (2026-11-24)
+- Çevrilen: `ConfigureSite.tsx` (6 bölüm: Siteniz, İçerik, Site verileri, Diller, Medya, Yayınlama) ve `ConfigureDialog.astro` (ekran okuyucu başlığı). 166 yeni `configure.*` anahtarı; cümle içindeki `<code>` parçaları için yerel `tx()` yardımcısı. Dil adları sayfa diliyle.
+- Canlıda denendi: 7 dilde pencere açıldı, başlık ve 6 bölüm adı çevrilmiş; Almanca ve Türkçede 6 bölümün hepsi gezildi, ham anahtar yok, sayfa hatası yok. Bulunan hata: gizli başlık "Configure site" İngilizceydi, düzeltildi.
+- Denenmedi: Kaydet / site ekleme / koleksiyon-alan düzenleme / medya kitaplığı ekleme / yayın modu değiştirme (depoya yazdığı için tıklanmadı); fr/es/pt/it bölümleri tek tek gezilmedi (yalnız ilk bölüm okundu); ekran görüntüsüyle yerleşim kontrolü yok.
+- Çevrilmeyen: depoya yazılan veriler (varsayılan kitaplık adları "Repository media", "External URLs", yollar, anahtarlar), sunucu hata metinleri, sunucunun gönderdiği "Read-only here" gerekçesi (`c.reason`), örnek değerler (your-site.com, field_name).
+- Dil eklemek: `src/lib/i18n/<kod>.ts` oluştur + `src/lib/i18n.ts` içinde import, `LANGS`, `messages` (3 satır). Eksik anahtar `astro check`'te hata verir.
+
+## Koleksiyon, Sayfalar, Menüler, Yönlendirmeler 7 dilde (2026-11-24)
+- Çevrilen: `CollectionBrowser`, `PagesBrowser` (SetupBanner dahil), `PageSettingsEditor`, `MenusEditor`, `RedirectsManager` ve ilgili Astro sayfaları (yeni/düzenle sayfaları dahil). 218 yeni anahtar (`collection.*` 31, `pages.*` 80, `menus.*` 82, `redirects.*` 25). Göreli zamanlar `timeAgo` ile sayfa dilinde.
+- Canlıda denendi: `kadikoy-adiyaman-cig-kofte` deposunda koleksiyon, sayfalar, menüler, yönlendirmeler 7 dilde açıldı; ham anahtar yok, sayfa hatası yok; başlıklar ve sayaçlar çevrilmiş.
+- Denenmedi: kaydetme, silme, menü/yönlendirme ekleme, sayfa ayarı kaydetme, yeni kayıt sayfası ve düzenleme sayfaları (içerik yazdığı için dokunulmadı). Ekran görüntüsüyle yerleşim kontrolü yok.
+- Çevrilmeyen: repo içeriği (koleksiyon/alan adları, kayıt başlıkları, menü anahtarları, yollar), sunucu hata metinleri, sunucu hata sayfaları ("Collection not found.", "You have read-only access…", "Only admins…": birçok sayfada ortak, tek kararla yapılacak). Koleksiyon etiketlerinden tekil ad türetme yalnızca İngilizce.
+- Dikkat: `PagesBrowser.tsx` içinde dil rozeti `p.language.length <= 5` ise gösteriliyor; çevrilmiş uzun bir metin (ör. "Tüm diller") bu koşuldan dolayı gizlenir. Şu anki çeviriler 5'ten uzun, bu hâliyle bir sorun değil ama yeni dil eklenirken göz önünde tutulmalı.
+
+## Editör (kayıt formu), İncelemeler, Eylemler 7 dilde (2026-11-24)
+- Çevrilen: `EntryForm`, `SeoPanel`, `MarkdownField`, `ReviewBar`, `editor/seo.ts` (kontrol metinleri; kimlik olarak İngilizce metin korundu, sözlük anahtarları eklendi), `editor.astro`, `reviews.astro`, `actions.astro`, `[branch]/index.astro`. 142 yeni anahtar (`editor.*`, `review.*`, `actions.*`). `astro check` 0 hata.
+- Canlıda denendi: İncelemeler ve Eylemler sayfaları 7 dilde açıldı, ham anahtar yok, sayfa hatası yok.
+- Denenmedi: kayıt formunun kendisi (canlıda açılmadı), kaydetme, yayınlama, onaylama/reddetme, SEO panelinde uzun de/fr etiketlerin yerleşimi. Çeviriler anadili konuşanlarca gözden geçirilmedi.
+- Çevrilmeyen: `/editor` sayfasındaki Görsel Editör (`components/visual/*`, ~2200 satır: "AI Editor / History / Pick elements…"; başlık çevrili, gövde İngilizce), sunucu hata metinleri, şema/alan adları, SEO yüzdeleri.
+- Not: `/editor` konsolundaki 1 hata + 4 uyarı kendi kodumuzdan değil; kullanıcının site önizlemesinden (`og-image.png` localhost'a istek, Mixed Content / ERR_CONNECTION_REFUSED).
+
+## Görsel Editör (AI Editor, /editor) 7 dilde (2026-11-24)
+- Çevrilen: `components/visual/{VisualEditor,CodeView,ComponentsPanel,DeployButton,FeedbackPanel,LayersPanel,RunView}.tsx`. 186 yeni `visual.*` anahtarı. `astro check` 0 hata. Önceki "Çevrilmeyen: Görsel Editör" notu artık geçersiz.
+- Çevrilmeyen: AI'a giden sabit istemler ("Remove the selected element(s)…"), sunucu hata metinleri, `deploy.step`, geri bildirimdeki rol değeri, teknik sabitler (`astro dev`, örnek URL). Sohbet geçmişi localStorage'da: eski mesajlar yazıldığı dilde kalır.
+- Risk: `lookError.startsWith("Only admins")` sunucunun İngilizce metnine bağlı (mantığa dokunulmadı). Çoğul ayrımı yalnızca "yer" ve "işlem" için var, diğerleri "edit(s)" kalıbında.
+- Deploy notu: `rsync -az` artık `/opt/gitupcms` (sahibi gitupcms) için izin hatası veriyor; `-rlz --no-perms --no-owner --no-group --rsync-path="sudo -u gitupcms rsync"` ile çalıştı.
+- Canlıda denendi: `/editor` 7 dilde açıldı, gövde metni çevrili, ham anahtar yok (Chrome DevTools aracıyla, sayfa hatası ve yerleşim bakılmadı).
+- Denenmedi: sohbet gönderme, öğe seçip değiştirme, yayına alma, geri bildirim gönderme (AI çağrısı/commit yaptığı için). Ekran görüntüsüyle yerleşim kontrolü yok.
+
+## Yönlendirmeler sayfası canlı testi (2026-11-24)
+- Denendi (canlı, `kadikoy-adiyaman-cig-kofte`, sentetik kayıtlarla, Chrome DevTools aracıyla): yeni ekleme (301, 302, `[slug]` kalıbı), 5 durum kodu seçeneğinin listelenmesi, düzenleme (hedef + 308), arama (eşleşen/eşleşmeyen), silme, kaydet (GitHub'a `astro.config.mjs` commit'i; 301 sade metin, diğerleri nesne olarak yazıldı), yeniden yüklemede kalıcılık, zincir (`/test-zincir` → `/test-eski-sayfa` kaydedilince doğrudan son hedefe `/test-duzenlendi` bağlandı), boş liste kaydı (`redirects` bloğu dosyadan kalktı), "404 page" sekmesi (yalnızca bilgi metni + AI Editor bağlantısı). Test kayıtları silindi, depo eski haline döndü (2 commit: `410b198`, `5618669`).
+- Bulunan küçük hata: kaydettikten sonra sekme sayacı eski değerde kalıyor ("Redirects (0)" ya da silme sonrası "(3)"), sayfa yenilenince doğrusu görünüyor. Düzeltilmedi.
+- Denenmedi: kaydedilen yönlendirmenin sitede gerçekten çalışması (site yeniden derlenmedi/ziyaret edilmedi); aynı kaynağa iki kayıt, boş alanla "Keep" (form `required`), geçersiz yol (`/` ile başlamayan), salt okunur üyeyle ekran, sunucu hata mesajları (sha çakışması). Not: arama kutusunu aracın `fill ""` komutuyla boşaltmak listeyi geri getirmedi; klavyeyle silince çalıştı (araç sınırı, sayfa hatası değil).
+
+## Yönlendirmeler: bulunan hata düzeltildi, denenmeyenler denendi (2026-11-24)
+- Düzeltilen: kaydettikten sonra sekme sayacı eski değerde kalıyordu. Etiket `<span data-redirects-tab>` içine alındı, `RedirectsManager` kayıttan sonra sayıyı güncelliyor. Canlıda denendi: kayıttan sonra "Redirects (1)".
+- Canlıda denendi (kayıtlar API/arayüzle, sonra silindi): boş alanlı form geçersiz sayılıyor (gönderilmiyor); aynı kaynağa iki kayıt `"/t1" is redirected twice.` ile reddediliyor; `/` ile başlamayan yol reddediliyor; yanlış sha 409 ("changed on GitHub… Reload"); ikinci 404 oluşturma 409; dizi olmayan gövde, 299 durum kodu, döngü (`/a`↔`/b`), kendine yönlendirme, 1001 kayıt 400 ile reddediliyor; dış adres (`https://…`) hedef olarak kabul ediliyor; yazılan `astro.config.mjs` sürümleri `node --check` ile geçerli.
+- Denenmedi / yapılamadı: kaydedilen yönlendirmenin sitede gerçekten yönlendirmesi. Site GitHub Pages'te yayında değil; `View site` yolu `/t1` için bilinmeyen yolla aynı 404'ü verdi (önizleme sunucusu yönlendirmeyi göstermiyor ya da çekmeye yetişmedi, ayırt edilemedi). Salt okunur üyeyle ekran (ikinci kullanıcı gerekir). `create404` ile yeni 404 sayfası oluşturma (site zaten 404 sayfasına sahip, yalnızca 409 yolu denendi).
+- Çevrilmeyen: sunucu doğrulama mesajları İngilizce (`is redirected twice`, `must be a path starting with /` …).
+- Not: test sitenin deposuna bu turda 4 ek "Update redirects" commit'i düştü (`28e0f27`…`441a40f`); son durumda config'te yönlendirme yok.
+
+## Yönlendirmeler: sunucu mesajları 7 dilde, 404 butonu düzeltildi (2026-11-24)
+- Çevrilen: sunucu doğrulama ve API hata mesajları (`redirects.err.*`, 14 anahtar, 7 dil). `checkRedirects` artık `RedirectError(key, vars)` fırlatıyor, API istek diline göre çeviriyor. Canlıda 7 dilde denendi.
+- Yeni kural: dinamik kaynak (`/blog/[slug]`) için hedef sitede gerçek bir sayfa olmalı (`redirects.err.route`); yoksa Astro derlemesi `InvalidRedirectDestination` ile kırılıyordu. Yalnızca statik sitelerde uygulanır (`output: "server"` atlanır). Testler eklendi.
+- Bulunan hata, düzeltildi: "Özel 404 sayfası oluştur" butonu hep "Bir şeyler ters gitti." veriyordu. Sebep: `dataset.create404` `data-create-404` özniteliğini okumuyor (rakamdan önceki tire büyük harfe çevrilmez), istek `undefined` adresine gidiyordu. `getAttribute("data-create-404")` ile düzeltildi. Canlıda geçici dalda (`tmp-404-test`) denendi: buton sayfayı yeniledi ve `src/pages/404.astro` oluştu. Dal silindi.
+- Yerelde gerçek `astro build` ile statik yönlendirmelerin (`meta refresh`) sayfaları üretildiği görüldü.
+- Denenmedi: kaydedilen yönlendirmenin canlı sitede yönlendirmesi (site yayında değil), salt okunur üyeyle ekran (ikinci kullanıcı gerekir), `redirects.err.route` mesajının canlıda 7 dilde görünmesi (yalnızca birim testi), `redirects.err.admin` (yönetici olmayan 403) canlıda.
+- Not: test sitenin deposuna test sırasında geçici dalda ve main'de ek commit'ler düştü; son durumda main'de yönlendirme yok.
+
+## Yönlendirmeler: `redirects.err.route` canlıda (2026-11-24)
+- Canlıda 7 dilde denendi (`lang` çerezi + API'ye `/blog/[slug]` → `/yok-sayfa`): hepsi 400 ve çevrili mesaj, depoya yazılmadı. Önceki "denenmedi" maddesi geçersiz.
+- Hâlâ denenmedi: yönetici olmayan 403 metni ve salt okunur üye ekranı (ikinci kullanıcı gerekir), yönlendirmenin yayındaki sitede çalışması (site yayında değil; yerel `astro build` çıktısı doğrulandı).
+
+## Yönlendirme gerçek sitede çalışıyor mu (2026-11-24)
+- Denendi: test sitenin klonuna `editRedirects` ile `/eski` → `/` (301) ve `/zincir` → `/eski` (302) yazıldı, gerçek `astro build` yapıldı, `dist` yerelde sunuldu, Chrome'da `/zincir` açıldı: `/eski` üzerinden `/` ana sayfasına gitti. Statik sitede yönlendirme `meta refresh` sayfasıdır (gerçek 301/302 başlığı değil, barındırıcıya bağlı); durum kodu yalnızca `output: "server"` sitede başlık olur. Yayındaki alan adında denenmedi (site yayında değil).
+- Hâlâ denenmedi: salt okunur üye ekranı ve yönetici olmayan 403 metni. Üye eklemek GitHub ile giriş yapan ikinci bir hesap ister; hesap açmayı ben yapmam. Not: `requireAdmin` (`lib/site.ts`) hata metni İngilizce sabit, başka sayfalarda da kullanılıyor.
+
+## Yetki hata metinleri 7 dilde (2026-11-24)
+- Çevrilen: `requireAdmin` / `requireEditor` (`lib/site.ts`) ve sayfalardaki "salt okunur erişim" / "yalnızca yöneticiler eklentileri yönetir" 403 metinleri (`site.err.admin|readOnly|plugins`, 7 dil). `site.t` istek diline göre çevirir.
+- Canlıda denendi (yönetici olarak): redirects, plugins, seo, menus sayfaları 200, API hata metni çevrili. `astro check` 0 hata.
+- Denenmedi: metinlerin gerçekten görünmesi (yönetici olmayan/salt okunur üye gerekir). `LayersPanel` hâlâ `startsWith("Only admins")` bakıyor: çevrili sunucu metniyle eşleşmez, tema/renk hatası artık sunucunun çevrili metniyle gösterilir (`visual.lookAdmins` özel cümlesi yalnızca eski İngilizce durumda).
+
+## E2E testleri (Playwright) kuruldu (2026-11-24)
+- Eklendi: `@playwright/test`, `playwright.config.ts`, `e2e/{login,site,pages.spec,redirects.spec}.ts`, `pnpm e2e` ve `pnpm e2e:login`. 52 test: 7 dil × 7 sayfa (açılıyor, ham anahtar yok, sayfa hatası yok) + Yönlendirmeler (listede ekle/sil kaydetmeden, API geçersiz girdiyi reddediyor, hata metni `lang` çerezine uyuyor). Depoya hiçbir şey yazmaz.
+- `--list` ile 52 test listelendi, `astro check` 0 hata. **Henüz koşturulmadı**: `e2e/.auth.json` (GitHub girişi) yok; `pnpm e2e:login` ile bir kez giriş yapılmalı. Tarayıcı olarak kurulu Chrome kullanılıyor (`channel: "chrome"`).
+- Denenmedi: tüm testlerin geçmesi; ham anahtar düzenli ifadesi yanlış pozitif verebilir; Yönlendirmeler testindeki düğme/etiket seçicileri 7 dilde ilk koşuda ayarlanabilir. CI'a bağlanmadı.
+
+## E2E ilk koşu (2026-11-24)
+- Production'a karşı koşturuldu: 52 testin 50'si ilk seferde geçti (7 dil × 7 sayfa). 2 API testi kendi hatamdan düştü (sahte sha 409 verip doğrulamayı maskeledi); gerçek sha sayfanın `astro-island` `props`'undan okunarak düzeltildi, `redirects.spec.ts` 3/3 geçti. Tam takım düzeltmeden sonra yeniden koşturulmadı.
+- Denenmedi: testlerin bilerek kırılan bir değişiklikte gerçekten düştüğü (yalnızca geçtikleri görüldü); ham anahtar düzenli ifadesinin kapsamı; salt okunur üye ve CI.
+
+## Test yapısı: kapılar, mutasyon, sentetik veri, e2e paketi (2026-11-24)
+- Kuruldu (ayrıntı `cms/TESTING.md`): `pnpm verify` (check + 173 birim test), `pnpm verify:full` (+ mutasyon + derleme), git kapıları (`.githooks/pre-commit`, `pre-push`), `.github/workflows/ci.yml` (verify → build; main'de mutasyon; zamanlı e2e), 7 dil sözlük testi (18), sentetik veri üreteci + 4 özellik testi (200 tohum), Stryker mutasyon (redirects 96.8, i18n 96.0, menulinks 97.5, imageref 98.5; toplam 97.2), `e2e` paketi harness'i (`tests/sign-in.e2e.ts`, `MIGRATION.md`).
+- Bulunan ve düzeltilen gerçek hata: `isLang` (`lib/i18n.ts`) `value in LANGS` ile prototipe de bakıyordu; `lang=toString`/`constructor` çerezi çeviriciyi çökertiyordu. `Object.hasOwn` ile düzeldi, canlıda çerezle denendi (en'e düşüyor).
+- Canlıda denendi: Playwright 52/52, `e2e` paketi 2/2, derleme + deploy.
+- Denenmedi: CI iş akışı GitHub'da hiç koşmadı (yalnızca YAML ayrıştırıldı; `pnpm/action-setup` `version: 12` ve `E2E_AUTH` sırrı varsayımı); GitHub'da dal koruması (zorunlu kontroller) elle açılmalı; mutasyon "gerçek taban" skoru (yeni testler olmadan) ölçülmedi; testlerin bilerek bozulan kodda düştüğü yalnızca mutasyon testi (Stryker) üzerinden kanıtlı, e2e için değil; `e2e` paketiyle girişli testler taşınamadı (GitHub girişi betiklenemez), `MIGRATION.md`'de `stays`; ajanlı (`agent.act`) test yok (model yapılandırılmadı).
+- Not: `pnpm mutate` bir koşu ~15 dk; PR'larda koşmaz, main'e girişte ve zamanlamada koşar.
+
+## CI GitHub'da başlamıyor (2026-11-24)
+- `ci.yml` push'ta `startup_failure` veriyor, hiç iş başlamıyor. Tek satırlık `echo hi` iş akışı da (geçici `ping.yml`, silindi) aynı sonucu verdi: sorun dosyada değil, hesap/depo düzeyinde (özel depo + Actions faturalandırma/harcama sınırı ya da kısıtı olası; GitHub ayrıntı vermiyor, doğrulanamadı). Çözmek hesap ayarı: Settings → Billing / Actions. O zamana kadar kapı yalnızca yerel git kancalarıdır (`.githooks`).
+- Git kancaları artık yalnızca hata olursa çıktı veriyor.
+
+## CI çalışıyor (2026-11-25)
+- Ödeme sorunu giderilince `workflow_dispatch` koşusu: verify, build, mutation, e2e hepsi başarılı. E2E işinde `E2E_AUTH` sırrı yok: girişli Playwright testleri atlandı, yalnızca `e2e` paketi (giriş gerektirmeyen) koştu.
+- Dakika kotası için: zamanlama günde bire indi; mutasyon push'ta yalnızca `cms/src/lib`, `stryker.config.json` ya da `package.json` değişince koşar (yeni `changes` işi). Bu `changes` işi bu commit'e kadar denenmedi.
+- Denenmedi: `E2E_AUTH` ile girişli e2e'nin CI'da koşması.
+- Mutasyon günlük zamanlamadan da çıkarıldı (`changes` işi `schedule`'da `lib=false` verir); zamanlama yalnızca e2e/sentetik izlemeyi koşturur. Zamanlı koşuda mutasyonun gerçekten atlandığı henüz görülmedi (ilk zamanlı koşu 04:17 UTC).
+
+## Yapay zekâ editörü baştan sona canlı test (2026-11-25)
+- Chrome DevTools ile canlıda denendi (Claude in Chrome eklentisi bağlı değildi): sohbetle bölüm ekleme/silme/öncesine-sonrasına ekleme, çoklu seçim, görsel ekleyip uygulama, Vazgeç, Geri al, diğer dillere çevirme, geçmiş, metin düzenleme + yayımlama, görsel değiştirme, Bileşenler, Katmanlar, Geri bildirim, Kod, cihaz düğmeleri, adres çubuğu (404 dahil), önizleme adresi, yorum ayarları, Anında ve canlı önizleme. Test deposu her yazan denemeden sonra Geri al ile eski ağacına (`616dcbb`) döndü.
+- Son turda bulunup düzeltilen: AI ikinci kez dosya isteyince "Bu değişikliği yapamadım" (artık 3 tura kadar, `lib/need.ts`); metin düzenlemede çift tırnak YAML başlığını bozuyordu (`lib/textedit.ts`); olmayan sayfada Katmanlar yanlış hata veriyordu; "Anında" sonradan açılınca bekleyen öneri görünmüyordu.
+
+### Denenmedi
+- "Yayına al" (Cloudflare Workers'a yayın): herkese açık yayın olduğu için basılmadı.
+- Salt okunur / yönetici olmayan üye (ikinci hesap gerekir).
+- Tek tırnaklı YAML (`'It''s'`) olan bir metni ikinci kez düzenlemek: metin kaynakta bulunmayabilir (kodda görülen sınır). Blok (`|`, `>`) YAML değerleri ve TOML frontmatter denenmedi.
+
+### Bilinmesi gerekenler
+- Yapay zekânın kendi yazdığı frontmatter commit'ten önce YAML olarak doğrulanmıyor; bozuk çıktı mümkün, Geri al ile dönülür.
+- Canlı (Anında kapalı) modda seçili öğe yoksa bekleyen öneri önizlemede görünmez; Anında açınca görünür.
+- Yorum teması "Koyu" açık renkli sitede yorum yazısını beyaz üstüne beyaz yapıyor (eklenti widget'ının koyu arka planı yok; eklenti kaynağında düzeltilmeli).
+- Barındırılan CMS önizleme adresinde localhost ve özel ağ adreslerini reddeder. DNS rebinding'e karşı koruma yok.
+- `instant/renderer.ts` teknik hata metinleri İngilizce. Dev sunucusu HTML'i dışındaki yanıtlarda localhost adresleri değiştirilmez.
+
+## YAML güvenliği (2026-11-25)
+- OpenCode yazdı, Opus denetledi (bir belirsizlik hatası düzeltildi): bozuk YAML (frontmatter, .yml) öneriye alınmaz; tek tırnaklı değer (`'It''s'`) ikinci düzenlemede bulunur. Birim testleri geçti (192), canlıya dağıtıldı.
+- Denenmedi: canlıda tek tırnaklı başlıklı bir yazı (test sitesinde yok) ve gerçek AI'ın bozuk YAML üretmesi.
+
+## Yorumlar 0.1.2: zorlanan Koyu/Açık tema (2026-11-25)
+
+- Canlıdaki `/comments/embed.js` beyaz sayfada `preview()` ile denendi: Koyu ve Açık kendi arka planını çiziyor, Otomatik saydam.
+- Bulundu: yuvarlak köşe 0.1.2'de uygulanmıyor (`--radius-xl` tanımsız). `gitupcms/` kaynağında düzeltildi; eklenti deposuna push ve npm 0.1.3 yayını yapılmadı.
+- Tarayıcıda denendi (aynı gün): editörde Katmanlar → Tema → Koyu; sitenin önizleme adresinde gerçek bileşen koyu ve okunuyor. Ayar Otomatik / #2563eb / 8'e geri alındı.
+- Köşe düzeltmesi: `gitupcms/` içinde derlenen `embed.js` boş sayfaya yüklenip denendi (8px → 11.2px, 20px → 28px). Canlıda değil.
+- Bulundu ve düzeltildi (CMS): Otomatik temada editör önizlemesi canlıdan farklı olarak arka plan çiziyordu. Canlıda doğrulandı.
+- Denenmedi: o düzeltmeden sonra CMS karanlık modunu açıp kapatınca önizleme (arka plan bir sonraki çizime kadar geri gelebilir; kalıcı çözüm bileşenin sonraki sürümünde). Cloudflare'e yayımlanmış site.

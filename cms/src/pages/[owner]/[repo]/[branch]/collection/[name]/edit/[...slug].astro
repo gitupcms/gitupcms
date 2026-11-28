@@ -8,6 +8,7 @@ import { readOnBranch, reviewBranch, reviewMode, reviewState } from "@/lib/revie
 import { parse } from "@/lib/serialization";
 import { editorProps, loadSitePage, structuredDataFile } from "@/lib/site";
 
+const { t } = Astro.locals;
 const site = await loadSitePage(Astro);
 if (site instanceof Response) return site;
 const collection = site.schema.collections.find((c) => c.name === Astro.params.name);
@@ -31,7 +32,7 @@ const gh = `https://github.com/${site.owner}/${site.repo}`;
 const ref = `${encodeURIComponent(review?.branch ?? site.branch)}/${entry.path}`;
 ---
 
-<Repo site={site} title={entry.slug} crumbs={[{ label: collection.label, href: props.listUrl }, { label: `Editing "${String(entry.data[collection.primary] || entry.slug)}"` }]}>
+<Repo site={site} title={entry.slug} crumbs={[{ label: collection.label, href: props.listUrl }, { label: t("collection.editing", { name: String(entry.data[collection.primary] || entry.slug) }) }]}>
   <div slot="actions" id="entry-actions" class="flex items-center gap-2"></div>
   {review && <ReviewBar client:only="react" api={props.api} listUrl={props.listUrl} review={review} />}
   <EntryForm client:only="react" {...props} structuredData={await structuredDataFile(site)} readOnly={!site.canEdit} githubUrl={`${gh}/blob/${ref}`} historyUrl={`${gh}/commits/${ref}`} />

@@ -4,3 +4,9 @@ dist
 data
 .env
 public/instant
+e2e/.auth.json
+test-results/
+playwright-report/
+reports/
+.stryker-tmp/
+.e2e/

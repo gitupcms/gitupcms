@@ -3,6 +3,8 @@
  * The renderer (instant/renderer.ts, built to /instant/renderer.js) runs in a sandboxed iframe with an opaque origin,
  * so the site's code can't reach the CMS's cookies or API; this side only feeds it the repo's source and gets HTML back.
  */
+import { t } from "./i18n-react";
+
 type Source = { sha: string; files: Record<string, string>; paths: string[] };
 type Call = (req: unknown) => Promise<{ pathname: string; html: string }>;
 
@@ -29,8 +31,8 @@ let host: Promise<Call> | null = null;
 const start = () =>
   (host ??= (async () => {
     const [code, wasm] = await Promise.all([
-      fetch("/instant/renderer.js").then((r) => (r.ok ? r.text() : Promise.reject(new Error("The instant preview isn't built on this server (pnpm build:instant).")))),
-      fetch("/instant/astro.wasm").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("The instant preview isn't built on this server (pnpm build:instant).")))),
+      fetch("/instant/renderer.js").then((r) => (r.ok ? r.text() : Promise.reject(new Error(t("visual.err.instantMissing"))))),
+      fetch("/instant/astro.wasm").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(t("visual.err.instantMissing"))))),
     ]);
     const frame = document.createElement("iframe");
     frame.sandbox.add("allow-scripts");
@@ -64,7 +66,7 @@ const loadSource = (api: string, fresh: boolean) => {
       api,
       fetch(`${api}/visual/source`)
         .then(async (r) => ((await r.json()) as { data?: Source; error?: string }))
-        .then((r) => r.data ?? Promise.reject(new Error(r.error ?? "Couldn't read the site's files.")))
+        .then((r) => r.data ?? Promise.reject(new Error(r.error ?? t("visual.err.siteFiles"))))
         .catch((e) => (sources.delete(api), Promise.reject(e))),
     );
   return sources.get(api)!;
@@ -73,10 +75,19 @@ const loadSource = (api: string, fresh: boolean) => {
 /** Renders `pathname` with `overrides` (path -> content, e.g. an AI proposal) on top of the repo; `fresh` re-reads the repo. */
 export const instantRender = async (api: string, pathname: string, overrides: Record<string, string>, fresh: boolean) => {
   const [call, source] = await Promise.all([start(), loadSource(api, fresh)]);
-  return call({
+  const raw = `${location.origin}${api}/raw?path=`;
+  const out = await call({
     pathname,
     files: { ...source.files, ...overrides },
     paths: [...new Set([...source.paths, ...Object.keys(overrides)])],
-    raw: `${location.origin}${api}/raw?path=`,
+    raw,
+  }).catch((e: Error) => {
+    // No page for the address and no 404 page: say it in the user's language.
+    if (e.message.startsWith("No page in src/pages renders")) throw Object.assign(new Error(t("visual.err.pageNotFound", { path: pathname })), { notFound: true });
+    throw e;
   });
+  // An image not committed yet (an AI proposal's attachment) is a data URL in `overrides`, shown in place of its file.
+  let html = out.html;
+  for (const [path, content] of Object.entries(overrides)) if (content.startsWith("data:image/")) html = html.replaceAll(raw + encodeURIComponent(path), content);
+  return { ...out, html };
 };

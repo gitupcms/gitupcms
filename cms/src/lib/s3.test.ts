@@ -25,3 +25,10 @@ test("listing follows continuation tokens", async (t) => {
   assert.deepEqual(objects.map((o) => o.key), ["m/2.png", "m/1.png"]);
   assert.match(urls[1], /continuation-token=a%26b/);
 });
+
+test("listing the bucket root sends no empty prefix", async (t) => {
+  const urls: string[] = [];
+  t.mock.method(globalThis, "fetch", async (url: string) => (urls.push(url), new Response("<ListBucketResult></ListBucketResult>")));
+  await listObjects({ ...bucket, bucket: "b" }, "");
+  assert.doesNotMatch(urls[0], /prefix/);
+});

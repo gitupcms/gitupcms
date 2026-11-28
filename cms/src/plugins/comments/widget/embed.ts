@@ -187,6 +187,7 @@ class Widget {
   applyTheme() {
     const dark = this.dark;
     this.root.dataset.theme = dark ? "dark" : "light";
+    this.root.toggleAttribute("data-solid", (this.theme?.theme ?? "AUTO") !== "AUTO");
     const color = this.theme?.primaryColor ?? "#2563eb";
     this.root.style.setProperty("--primary", color);
     this.root.style.setProperty("--primary-foreground", readableOn(color));

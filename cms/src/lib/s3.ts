@@ -53,7 +53,9 @@ export const listObjects = async (b: Bucket, prefix: string) => {
   const objects: { key: string; size: number; modified: string | null }[] = [];
   let token: string | undefined;
   for (let page = 0; page < 20; page++) {
-    const query: Record<string, string> = { "list-type": "2", prefix: prefix ? `${prefix}/` : "", "max-keys": "1000" };
+    // An empty prefix is left out: R2 signs `prefix=` differently and answers 403.
+    const query: Record<string, string> = { "list-type": "2", "max-keys": "1000" };
+    if (prefix) query.prefix = `${prefix}/`;
     if (token) query["continuation-token"] = token;
     const xml = await send(b, "GET", "", query, null);
     for (const [, c] of xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) objects.push({ key: unescape(tag(c, "Key") ?? ""), size: Number(tag(c, "Size") ?? 0), modified: tag(c, "LastModified") ?? null });

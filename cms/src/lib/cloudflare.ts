@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { extensionOf } from "./detect.ts";
 import { HttpError } from "./github.ts";
+import { TextError, type Key } from "./i18n.ts";
 
 const API = "https://api.cloudflare.com/client/v4";
 /** Workers deployed by Gitupcms carry this tag, so a deploy never overwrites a Worker of the same name made elsewhere. */
@@ -67,18 +68,18 @@ export const redirectRules = (dir: string) =>
 const WORKER = "export default { fetch: (request, env) => env.ASSETS.fetch(request) };\n";
 
 /** Uploads `dist` as the Worker `name` and returns its workers.dev address. */
-export const deployToWorkers = async (token: string, dist: string, name: string, step: (text: string) => void) => {
+export const deployToWorkers = async (token: string, dist: string, name: string, step: (key: Key, vars?: Record<string, number>) => void) => {
   if (existsSync(join(dist, "_worker.js")) || existsSync(join(dist, "server")))
-    throw new HttpError("This site renders pages on a server (an Astro adapter). Only static sites can be deployed to Cloudflare for now.", 400);
+    throw new TextError("visual.err.cfServer");
   // shortcut: deploys to the first account the user granted; add an account picker if people connect several.
   const [account] = (await cf(token, "/accounts")) as { id: string }[];
-  if (!account) throw new HttpError("Your Cloudflare connection has no account. Connect Cloudflare again and pick an account.", 400);
+  if (!account) throw new TextError("visual.err.cfAccount");
   const base = `/accounts/${account.id}/workers`;
   const { subdomain } = (await cf(token, `${base}/subdomain`).catch(() => ({}))) as { subdomain?: string };
-  if (!subdomain) throw new HttpError("Your Cloudflare account has no workers.dev subdomain yet. Open Workers & Pages in the Cloudflare dashboard once to pick one, then deploy again.", 400);
+  if (!subdomain) throw new TextError("visual.err.cfSubdomain");
   const existing = ((await cf(token, `${base}/scripts`)) as { id: string; tags: string[] | null }[]).find((s) => s.id === name);
   if (existing && !existing.tags?.includes(TAG))
-    throw new HttpError(`Your Cloudflare account already has a Worker named "${name}" that Gitupcms did not make, so it was left alone. Rename or delete it in Cloudflare to deploy here.`, 409);
+    throw new TextError("visual.err.cfWorker", { name });
 
   // _headers and _redirects are routing rules on Workers, not files to serve.
   const rules = Object.fromEntries(["_headers", "_redirects"].filter((f) => existsSync(join(dist, f))).map((f) => [f, readFileSync(join(dist, f), "utf8")]));
@@ -87,12 +88,12 @@ export const deployToWorkers = async (token: string, dist: string, name: string,
   if (pages) rules._redirects = [rules._redirects, pages].filter(Boolean).join("\n");
   const manifest = assetManifest(dist, ["/_headers", "/_redirects"]);
   const pathOf = new Map(Object.entries(manifest).map(([path, { hash }]) => [hash, path]));
-  step("Checking which files changed");
+  step("visual.step.cfCheck");
   const session = (await cf(token, `${base}/scripts/${name}/assets-upload-session`, { method: "POST", body: JSON.stringify({ manifest }) })) as { jwt: string; buckets: string[][] };
   // With nothing new to upload the session token is already the completion token.
   let jwt = session.jwt;
   for (const [i, bucket] of session.buckets.entries()) {
-    step(`Uploading files (${i + 1}/${session.buckets.length})`);
+    step("visual.step.cfUpload", { i: i + 1, n: session.buckets.length });
     const form = new FormData();
     for (const hash of bucket) {
       const path = pathOf.get(hash)!;
@@ -104,7 +105,7 @@ export const deployToWorkers = async (token: string, dist: string, name: string,
     if (body.result?.jwt) jwt = body.result.jwt;
   }
 
-  step("Publishing the Worker");
+  step("visual.step.cfPublish");
   const metadata = {
     main_module: "worker.js",
     compatibility_date: "2026-01-01",

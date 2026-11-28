@@ -55,7 +55,7 @@ export const POST: APIRoute = ({ request, locals }) =>
     const { data: me } = await octokit.users.getAuthenticated();
     // Only text values: they replace the template's placeholder business details.
     const settings = body.settings && typeof body.settings === "object" ? Object.fromEntries(Object.entries(body.settings).filter(([, v]) => typeof v === "string").map(([k, v]) => [k, (v as string).slice(0, 500)])) : undefined;
-    const created = await createFromTemplate(octokit, { template: String(body.template), owner: String(body.owner || me.login), name: body.name, login: me.login, token, i18n, settings, business: parseBusiness(body.business) });
+    const created = await createFromTemplate(octokit, { template: String(body.template), owner: String(body.owner || me.login), name: body.name, login: me.login, token, i18n, settings, business: parseBusiness(body.business), email: me.email ?? undefined });
     addSite(locals.user!.id, created.owner, created.repo);
     // Many sites at once (Google Maps) skip the preview: each one installs a whole site.
     if (body.preview === false) return { ...created, preview: false };
@@ -71,5 +71,6 @@ export const GET: APIRoute = ({ url, locals }) =>
   json(async () => {
     if (!locals.user || !getGithubToken(locals.user.id)) throw new HttpError("Not signed in.", 401);
     const [owner, repo, branch] = ["owner", "repo", "branch"].map((k) => url.searchParams.get(k) ?? "");
-    return devPreviewStatus({ owner, repo, branch });
+    const status = devPreviewStatus({ owner, repo, branch });
+    return status && "step" in status && status.step ? { ...status, step: locals.t(status.step) } : status;
   });

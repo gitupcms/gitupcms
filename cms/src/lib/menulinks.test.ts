@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { entryLink, isEntryRoute, pageLanguages, pageLinks } from "./menulinks.ts";
+import { entryLink, isEntryRoute, isPage, pageLanguages, pageLinks, pageName, pageUrl } from "./menulinks.ts";
 
 test("pageLinks: static pages, also under a language folder", () => {
   assert.deepEqual(
@@ -29,4 +29,48 @@ test("pageLanguages prefixes the default language only with prefixDefaultLocale"
   assert.equal(pageLanguages("src/pages/[lang]/index.astro", { ...i18n, prefixDefaultLocale: true })[0].url, "/en/");
   assert.deepEqual(pageLanguages("src/pages/about.astro", i18n), []);
   assert.deepEqual(pageLanguages("src/pages/[...locale]/about.astro", null), []);
+});
+
+test("isPage and pageUrl: whole paths only, `_` anywhere in the folder tree, a language parameter only when it is the whole segment", () => {
+  assert.equal(isPage("src/pages/about.astro"), true);
+  assert.equal(isPage("x/src/pages/about.astro"), false);
+  assert.equal(isPage("src/pages/about.astro.bak"), false);
+  assert.equal(isPage("src/pages/blog/sub/_x.astro"), false);
+  assert.equal(pageUrl("src/pages/[lang]x/a.astro"), "/[lang]x/a/");
+  assert.equal(pageUrl("src/pages/index/about.astro"), "/index/about/");
+  assert.equal(pageUrl("src/pages/docs/src/pages/x.astro"), "/docs/src/pages/x/");
+  assert.equal(pageUrl("src/pages/[...locale]/index.astro"), "/");
+});
+
+test("pageName: the last plain segment, or Home", () => {
+  assert.equal(pageName("src/pages/[...locale]/about-us.astro"), "About us");
+  assert.equal(pageName("src/pages/our--team_page.md"), "Our team page");
+  assert.equal(pageName("src/pages/docs/guides/setup.astro"), "Setup");
+  assert.equal(pageName("src/pages/blog/[slug].astro"), "Blog");
+  assert.equal(pageName("src/pages/[...locale]/index.astro"), "Home");
+});
+
+test("pageLinks: shorter paths first, then by name; only the site's own 404/500 are left out", () => {
+  assert.deepEqual(
+    pageLinks(["src/pages/ab/c.astro", "src/pages/a/z.astro", "src/pages/zeta.astro", "src/pages/alpha.astro", "src/pages/index.astro", "src/pages/blog/404.astro", "src/pages/4040.astro", "src/pages/40/4.astro", "src/pages/500.md"]).map((l) => l.href),
+    ["/", "/4040/", "/alpha/", "/zeta/", "/40/4/", "/a/z/", "/ab/c/", "/blog/404/"],
+  );
+});
+
+test("entryLink drops only a final /index", () => {
+  assert.deepEqual(entryLink("src/pages/blog/[slug].astro", "blog/indexing.md", undefined), { label: "Indexing", href: "/blog/blog/indexing/" });
+  assert.deepEqual(entryLink("src/pages/blog/[slug].astro", "xx/post.md", "  "), { label: "Post", href: "/blog/xx/post/" });
+});
+
+test("menulinks edge cases: one language, entry route shapes, entry slugs", () => {
+  assert.deepEqual(pageLanguages("src/pages/[...locale]/about.astro", { locales: ["en"], defaultLocale: "en", prefixDefaultLocale: false }), []);
+  assert.equal(pageUrl("src/pages/x[lang]/a.astro"), "/x[lang]/a/");
+  assert.equal(pageUrl("src/pages/guide.mdx"), "/guide/");
+  assert.equal(isEntryRoute("src/components/[slug].astro"), false);
+  assert.equal(isEntryRoute("src/pages/blog/[slug]x.astro"), false);
+  assert.equal(isEntryRoute("src/pages/blog/x[slug].astro"), false);
+  assert.equal(isEntryRoute("src/pages/a/b/[slug].astro"), true);
+  assert.equal(isEntryRoute("src/pages/blog/[cat]/[slug].astro"), false);
+  assert.deepEqual(entryLink("src/pages/docs/blog/[slug].astro", "v1.2/post.md", 5), { label: "Post", href: "/docs/blog/v1.2/post/" });
+  assert.deepEqual(entryLink("src/pages/blog/[...slug].astro", "tr/guides/setup/deep.md", ""), { label: "Deep", href: "/blog/guides/setup/deep/", locale: "tr" });
 });

@@ -8,6 +8,7 @@ import MarkdownField from "./MarkdownField";
 import { Select } from "@/components/ui/select/react";
 import { $status, $values } from "./store";
 import { slugify, toFieldValue, toRepoPath, type LinkSettings } from "./paths";
+import { t } from "@/lib/i18n-react";
 
 // Same token classes as the Bejamas Input/Textarea/NativeSelect, so the island matches the shell.
 const inputClass =
@@ -126,33 +127,33 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
 
   const save = async () => {
     const missing = missingRequired(collection.fields, values);
-    if (missing.length) return $status.set({ state: "error", message: `Required: ${missing.join(", ")}` });
-    if (!slug) return $status.set({ state: "error", message: "Filename is required." });
+    if (missing.length) return $status.set({ state: "error", message: t("editor.required", { fields: missing.join(", ") }) });
+    if (!slug) return $status.set({ state: "error", message: t("editor.filenameRequired") });
     $status.set({ state: "saving" });
     const res = await fetch(`${api}/entries`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ collection: collection.name, slug, sha: sha || undefined, data: clean(collection.fields, values) }),
     });
-    const json = await res.json().catch(() => ({ error: "Unexpected response." }));
+    const json = await res.json().catch(() => ({ error: t("members.unexpected") }));
     if (!res.ok) return $status.set({ state: "error", message: json.error });
     setSaved(JSON.stringify(values));
     if (!entry) return (location.href = `${editUrl}/${json.data.slug}`);
     setSha(json.data.sha);
     // First change sent to review: reload to show the review bar.
     if (json.data.review && !document.getElementById("review-bar")) return location.reload();
-    $status.set({ state: "saved", message: json.data.review ? "Saved for review." : "Saved and committed." });
+    $status.set({ state: "saved", message: t(json.data.review ? "editor.savedReview" : "editor.savedCommitted") });
   };
 
   const remove = async () => {
-    if (!entry || !confirm(`Delete "${entry.slug}"? This commits the deletion to GitHub.`)) return;
+    if (!entry || !confirm(t("editor.confirmDelete", { name: entry.slug }))) return;
     $status.set({ state: "saving" });
     const res = await fetch(`${api}/entries`, {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ collection: collection.name, slug: entry.slug, sha }),
     });
-    const json = await res.json().catch(() => ({ error: "Unexpected response." }));
+    const json = await res.json().catch(() => ({ error: t("members.unexpected") }));
     if (!res.ok) return $status.set({ state: "error", message: json.error });
     setSaved(JSON.stringify(values));
     location.href = listUrl;
@@ -214,13 +215,13 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
           <div className="group relative size-28 overflow-hidden rounded-lg border">
             <img src={preview} alt={String(value)} title={String(value)} className="size-full object-cover" />
             <div className="bg-background/90 absolute right-1.5 bottom-1.5 flex rounded-md border shadow-xs">
-              <a href={preview} target="_blank" rel="noreferrer" className={iconButtonClass} aria-label="Open image" title="Open image">
+              <a href={preview} target="_blank" rel="noreferrer" className={iconButtonClass} aria-label={t("editor.openImage")} title={t("editor.openImage")}>
                 <ArrowUpRight className="size-3.5" />
               </a>
-              <button type="button" className={iconButtonClass} onClick={pick} aria-label="Change image" title="Change image">
+              <button type="button" className={iconButtonClass} onClick={pick} aria-label={t("editor.changeImage")} title={t("editor.changeImage")}>
                 <ImagePlus className="size-3.5" />
               </button>
-              <button type="button" className={iconButtonClass} onClick={() => onChange("")} aria-label="Remove image" title="Remove image">
+              <button type="button" className={iconButtonClass} onClick={() => onChange("")} aria-label={t("editor.removeImage")} title={t("editor.removeImage")}>
                 <Trash2 className="size-3.5" />
               </button>
             </div>
@@ -228,7 +229,7 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
         ) : (
           <button type="button" id={id} onClick={pick} className="hover:bg-muted text-muted-foreground flex size-28 flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-xs">
             <ImagePlus className="size-5" />
-            Add image
+            {t("editor.addImage")}
           </button>
         );
       }
@@ -274,30 +275,30 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
         </button>
       )}
       {historyUrl && (
-        <a href={historyUrl} target="_blank" rel="noreferrer" className={squareButtonClass} aria-label="History" title="History">
+        <a href={historyUrl} target="_blank" rel="noreferrer" className={squareButtonClass} aria-label={t("editor.history")} title={t("editor.history")}>
           <History className="size-4" />
         </a>
       )}
       {readOnly ? (
-        <span className="text-muted-foreground text-sm">View only</span>
+        <span className="text-muted-foreground text-sm">{t("editor.viewOnly")}</span>
       ) : (
         <button type="button" className={primaryButtonClass} onClick={save} disabled={status.state === "saving"}>
-          {status.state === "saving" ? "Saving…" : entry ? "Save" : "Create"}
+          {status.state === "saving" ? t("media.saving") : entry ? t("seo.save") : t("menus.create")}
         </button>
       )}
       {entry && (
         <details className="relative">
-          <summary className={`${squareButtonClass} cursor-pointer list-none`} aria-label="More actions" title="More actions">
+          <summary className={`${squareButtonClass} cursor-pointer list-none`} aria-label={t("editor.moreActions")} title={t("editor.moreActions")}>
             <MoreVertical className="size-4" />
           </summary>
           <div className="bg-popover text-popover-foreground absolute right-0 z-50 mt-1 flex w-48 flex-col rounded-lg border p-1 shadow-md">
             {githubUrl && (
               <a href={githubUrl} target="_blank" rel="noreferrer" className="hover:bg-muted flex items-center gap-2 rounded-md px-2 py-1.5 text-sm">
-                <ExternalLink className="size-4" /> View on GitHub
+                <ExternalLink className="size-4" /> {t("editor.viewOnGithub")}
               </a>
             )}
             {!readOnly && !collection.data && <button type="button" onClick={remove} disabled={status.state === "saving"} className="text-destructive hover:bg-destructive/10 flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm">
-              <Trash2 className="size-4" /> Delete
+              <Trash2 className="size-4" /> {t("media.delete")}
             </button>}
           </div>
         </details>
@@ -313,7 +314,7 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
         {status.message && <p role="status" className={`text-sm sm:hidden ${status.state === "error" ? "text-destructive" : "text-muted-foreground"}`}>{status.message}</p>}
         {!entry && (
           <div className="flex flex-col gap-2">
-            <label htmlFor="__filename" className="text-sm leading-none font-medium">Filename</label>
+            <label htmlFor="__filename" className="text-sm leading-none font-medium">{t("media.filename")}</label>
             <input
               id="__filename"
               className={inputClass}
@@ -346,7 +347,7 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
       {picker && (
         <MediaPicker
           api={api}
-          libraries={libraries ?? (media ? [{ key: "default", name: "Media", kind: "repo", ...media }] : [])}
+          libraries={libraries ?? (media ? [{ key: "default", name: t("nav.media"), kind: "repo", ...media }] : [])}
           entryPath={entryPath}
           onClose={() => setPicker(null)}
           onPick={(value) => {
@@ -410,12 +411,12 @@ export function MediaPicker({ api, libraries, entryPath, onPick, onClose, onUplo
         : [];
   // "url" libraries may only link inside their prefix.
   const prefix = lib?.kind === "url" ? lib.base : "";
-  const customError = custom.trim() && prefix && !custom.trim().startsWith(prefix) ? `Links in ${lib!.name} start with ${prefix}` : "";
+  const customError = custom.trim() && prefix && !custom.trim().startsWith(prefix) ? t("editor.linksStart", { name: lib!.name, prefix }) : "";
 
   return (
-    <dialog ref={ref} onClose={onClose} aria-label="Select an image" className="bg-background text-foreground m-auto w-[min(56rem,calc(100vw-2rem))] rounded-xl border p-0 shadow-lg backdrop:bg-black/50">
+    <dialog ref={ref} onClose={onClose} aria-label={t("editor.selectImage")} className="bg-background text-foreground m-auto w-[min(56rem,calc(100vw-2rem))] rounded-xl border p-0 shadow-lg backdrop:bg-black/50">
       {libraries.length > 1 && (
-        <div role="tablist" aria-label="Media libraries" className="flex gap-1 overflow-x-auto border-b px-3 pt-3">
+        <div role="tablist" aria-label={t("editor.libraries")} className="flex gap-1 overflow-x-auto border-b px-3 pt-3">
           {libraries.map((l, i) => (
             <button key={l.key} type="button" role="tab" aria-selected={i === tab} onClick={() => setTab(i)} className={`-mb-px shrink-0 border-b-2 px-3 py-1.5 text-sm ${i === tab ? "border-foreground font-medium" : "text-muted-foreground border-transparent"}`}>
               {l.name}
@@ -424,14 +425,14 @@ export function MediaPicker({ api, libraries, entryPath, onPick, onClose, onUplo
         </div>
       )}
       <div className="flex items-center gap-2 border-b p-3">
-        {lib?.kind !== "url" && <input className={inputClass} placeholder={`Search ${lib?.name ?? "images"}`} value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search images" autoFocus />}
+        {lib?.kind !== "url" && <input className={inputClass} placeholder={lib ? t("editor.searchIn", { name: lib.name }) : t("editor.searchImages")} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={t("editor.searchImages")} autoFocus />}
         {(lib?.kind === "bucket" || (lib?.kind === "repo" && onUpload)) && (
           <label className={`${buttonClass} h-9 cursor-pointer`}>
-            {uploading ? "Uploading…" : "Upload"}
+            {uploading ? t("media.uploading") : t("media.uploadButton")}
             <input type="file" accept="image/*" className="sr-only" disabled={uploading} onChange={(e) => e.target.files?.[0] && (lib.kind === "repo" ? onUpload!(e.target.files[0]) : upload(e.target.files[0]))} />
           </label>
         )}
-        <button type="button" className={`${buttonClass} ml-auto h-9`} onClick={() => ref.current?.close()}>Cancel</button>
+        <button type="button" className={`${buttonClass} ml-auto h-9`} onClick={() => ref.current?.close()}>{t("common.cancel")}</button>
       </div>
       {lib?.kind !== "url" && (
         <div className="grid max-h-[60vh] grid-cols-3 gap-2 overflow-y-auto p-3 sm:grid-cols-5">
@@ -443,17 +444,17 @@ export function MediaPicker({ api, libraries, entryPath, onPick, onClose, onUplo
           ))}
           {lib?.kind === "bucket" && bucket.error && <p role="alert" className="text-destructive col-span-full text-sm">{bucket.error}</p>}
           {lib?.kind === "bucket" && !bucket.files && !bucket.error ? (
-            <p className="text-muted-foreground col-span-full py-8 text-center text-sm">Loading…</p>
+            <p className="text-muted-foreground col-span-full py-8 text-center text-sm">{t("media.loading")}</p>
           ) : (
-            tiles.length === 0 && <p className="text-muted-foreground col-span-full py-8 text-center text-sm">No images found.</p>
+            tiles.length === 0 && <p className="text-muted-foreground col-span-full py-8 text-center text-sm">{t("editor.noImages")}</p>
           )}
         </div>
       )}
       {!onUpload && <form className="flex flex-col gap-1 border-t p-3" onSubmit={(e) => (e.preventDefault(), custom.trim() && !customError && onPick(custom.trim()))}>
         <div className="flex items-center gap-2">
           {/* Typed values are stored exactly as entered. */}
-          <input className={inputClass} placeholder={prefix ? `${prefix}photo.jpg` : "Or a path / URL, e.g. https://example.com/photo.jpg"} value={custom} onChange={(e) => setCustom(e.target.value)} aria-label="Image path or URL" autoFocus={lib?.kind === "url"} />
-          <button type="submit" className={`${buttonClass} h-9`} disabled={!!customError}>Use</button>
+          <input className={inputClass} placeholder={prefix ? `${prefix}photo.jpg` : t("editor.urlPlaceholder")} value={custom} onChange={(e) => setCustom(e.target.value)} aria-label={t("editor.imageUrl")} autoFocus={lib?.kind === "url"} />
+          <button type="submit" className={`${buttonClass} h-9`} disabled={!!customError}>{t("editor.use")}</button>
         </div>
         {customError && <p className="text-destructive text-xs">{customError}</p>}
       </form>}
@@ -501,8 +502,8 @@ function ListField({ items, onChange, label, summary, renderItem }: { items: any
           <button
             type="button"
             className="text-muted-foreground hover:text-foreground mt-2 cursor-grab rounded active:cursor-grabbing"
-            aria-label={`Move ${label} item ${i + 1} (arrow keys)`}
-            title="Drag to reorder"
+            aria-label={t("editor.moveItem", { label, n: i + 1 })}
+            title={t("menus.drag")}
             onPointerDown={() => setGrab(i)}
             onPointerUp={() => setGrab(null)}
             onKeyDown={(e) => {
@@ -515,7 +516,7 @@ function ListField({ items, onChange, label, summary, renderItem }: { items: any
             {summary ? (
               <details open={open.has(i)} onToggle={(e) => toggle(i, e.currentTarget.open)} className="group bg-muted/30 rounded-lg border">
                 <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm [&::-webkit-details-marker]:hidden">
-                  <span className={`flex-1 truncate ${summary(item) ? "" : "text-muted-foreground"}`}>{summary(item) || `${label} item ${i + 1}`}</span>
+                  <span className={`flex-1 truncate ${summary(item) ? "" : "text-muted-foreground"}`}>{summary(item) || t("editor.item", { label, n: i + 1 })}</span>
                   <ChevronDown className="text-muted-foreground size-4 shrink-0 transition-transform group-open:rotate-180" />
                 </summary>
                 <div className="border-t p-3">{renderItem(item, i)}</div>
@@ -524,7 +525,7 @@ function ListField({ items, onChange, label, summary, renderItem }: { items: any
               renderItem(item, i)
             )}
           </div>
-          <button type="button" className="text-muted-foreground hover:text-destructive hover:bg-muted mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg" onClick={() => onChange(items.filter((_, j) => j !== i))} aria-label={`Remove ${label} item ${i + 1}`} title="Remove">
+          <button type="button" className="text-muted-foreground hover:text-destructive hover:bg-muted mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg" onClick={() => onChange(items.filter((_, j) => j !== i))} aria-label={t("editor.removeItem", { label, n: i + 1 })} title={t("configure.remove")}>
             <Trash2 className="size-4" />
           </button>
         </div>
@@ -540,11 +541,11 @@ function FieldRow({ field, id, onAdd, children }: { field: Field; id: string; on
       <label htmlFor={id} className="flex items-center text-sm leading-none font-medium">
         {labelOf(field.name)}
         {onAdd && (
-          <button type="button" onClick={onAdd} className="hover:bg-muted ml-2 inline-flex size-6 items-center justify-center rounded-md border" aria-label={`Add ${labelOf(field.name)} item`} title="Add item">
+          <button type="button" onClick={onAdd} className="hover:bg-muted ml-2 inline-flex size-6 items-center justify-center rounded-md border" aria-label={t("editor.addItemFor", { label: labelOf(field.name) })} title={t("editor.addItem")}>
             <Plus className="size-3.5" />
           </button>
         )}
-        {field.required && <span className="bg-muted text-muted-foreground ml-2 rounded-full px-2 py-0.5 text-xs font-normal">* Required</span>}
+        {field.required && <span className="bg-muted text-muted-foreground ml-2 rounded-full px-2 py-0.5 text-xs font-normal">* {t("configure.required")}</span>}
       </label>
       {children}
     </div>

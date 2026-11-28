@@ -15,13 +15,14 @@ import { toLocations } from "@/lib/menulocations";
 import { loadSitePage } from "@/lib/site";
 import { routes } from "@/lib/visual";
 
+const { t, lang } = Astro.locals;
 const site = await loadSitePage(Astro);
 if (site instanceof Response) return site;
-if (!site.canEdit) return new Response("You have read-only access to this site.", { status: 403 });
+if (!site.canEdit) return new Response(site.t("site.err.readOnly"), { status: 403 });
 const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
 const paths = menuFiles(site);
 const texts = await readBlobs(site.octokit, site.owner, site.repo, site.tree.entries.filter((e) => paths.includes(e.path)));
-const languages = new Intl.DisplayNames(["en"], { type: "language" });
+const languages = new Intl.DisplayNames([lang], { type: "language" });
 const nameOf = (stem: string) => {
   try {
     const name = languages.of(stem);
@@ -58,11 +59,11 @@ const sections = [{ name: "Pages", links: sources.pages }, ...sources.collection
 const links = [...new Set([...files.flatMap((f) => Object.values(f.menus).flat().flatMap((i: any) => [i?.href, ...(i?.children ?? []).map((c: any) => c?.href)])), ...routes(site), ...sections.flatMap((s) => s.links.map((l) => l.href))].filter((l) => typeof l === "string"))].sort();
 ---
 
-<Repo site={site} title="Menus" crumbs={[{ label: "Menus" }]}>
+<Repo site={site} title={t("nav.menus")} crumbs={[{ label: t("nav.menus") }]}>
   <div class="mx-auto flex max-w-6xl flex-col gap-4">
     <div>
-      <h1 class="text-lg font-medium tracking-tight">Menus</h1>
-      <p class="text-muted-foreground text-sm">The site's navigation, one file per language. Create menus, then pick which one each display location (header, footer, or your own like sidebar) shows. Links starting with / open in the same language.</p>
+      <h1 class="text-lg font-medium tracking-tight">{t("nav.menus")}</h1>
+      <p class="text-muted-foreground text-sm">{t("menus.intro")}</p>
     </div>
     {
       files.length ? (
@@ -70,7 +71,7 @@ const links = [...new Set([...files.flatMap((f) => Object.values(f.menus).flat()
         <div class="grid items-start gap-x-6 gap-y-4 lg:grid-cols-[19rem_minmax(0,1fr)]">
           <MenusEditor client:only="react" api={`/api${base}`} files={files} links={links} locations={locations} autoAdd={autoAdd} />
           <aside class="flex flex-col gap-2 lg:col-start-1 lg:row-start-3 in-data-[menu-tab=locations]:hidden" data-menu-sources>
-            <p class="text-muted-foreground text-xs font-medium tracking-wider uppercase">Add menu items</p>
+            <p class="text-muted-foreground text-xs font-medium tracking-wider uppercase">{t("menus.addItems")}</p>
             <div class="rounded-xl border px-3">
               <Accordion multiple defaultValue={["Pages"]}>
                 {sections.map((s, i) => {
@@ -78,7 +79,7 @@ const links = [...new Set([...files.flatMap((f) => Object.values(f.menus).flat()
                   return (
                     <AccordionItem value={s.name} data-menu-section>
                       <AccordionTrigger>
-                        <span class="flex items-center gap-2"><Icon class="text-muted-foreground size-4" /> {s.name}</span>
+                        <span class="flex items-center gap-2"><Icon class="text-muted-foreground size-4" /> {i === 0 ? t("nav.pages") : s.name}</span>
                       </AccordionTrigger>
                       <AccordionContent>
                         {s.links.length ? (
@@ -92,24 +93,24 @@ const links = [...new Set([...files.flatMap((f) => Object.values(f.menus).flat()
                             ))}
                           </ul>
                         ) : (
-                          <p class="text-muted-foreground text-sm">Nothing to add.</p>
+                          <p class="text-muted-foreground text-sm">{t("menus.nothing")}</p>
                         )}
-                        <Button size="sm" variant="outline" class="mt-3 w-full" data-menu-add><Plus /> Add to menu</Button>
+                        <Button size="sm" variant="outline" class="mt-3 w-full" data-menu-add><Plus /> {t("menus.addToMenu")}</Button>
                       </AccordionContent>
                     </AccordionItem>
                   );
                 })}
                 <AccordionItem value="custom" class="border-b-0">
                   <AccordionTrigger>
-                    <span class="flex items-center gap-2"><Link2 class="text-muted-foreground size-4" /> Custom link</span>
+                    <span class="flex items-center gap-2"><Link2 class="text-muted-foreground size-4" /> {t("menus.customLink")}</span>
                   </AccordionTrigger>
                   <AccordionContent>
                     <form class="flex flex-col gap-2 py-1" data-menu-custom>
                       <Label for="menu-custom-href">URL</Label>
-                      <Input id="menu-custom-href" name="href" size="sm" required list="menu-links" placeholder="/page/ or https://…" pattern="(/|#|https?://|mailto:|tel:).*" />
-                      <Label for="menu-custom-label">Label</Label>
+                      <Input id="menu-custom-href" name="href" size="sm" required list="menu-links" placeholder={t("menus.linkPh")} pattern="(/|#|https?://|mailto:|tel:).*" />
+                      <Label for="menu-custom-label">{t("menus.label")}</Label>
                       <Input id="menu-custom-label" name="label" size="sm" required />
-                      <Button type="submit" size="sm" variant="outline" class="mt-1 w-full"><Plus /> Add to menu</Button>
+                      <Button type="submit" size="sm" variant="outline" class="mt-1 w-full"><Plus /> {t("menus.addToMenu")}</Button>
                     </form>
                   </AccordionContent>
                 </AccordionItem>
@@ -118,9 +119,7 @@ const links = [...new Set([...files.flatMap((f) => Object.values(f.menus).flat()
           </aside>
         </div>
       ) : (
-        <p class="text-muted-foreground rounded-lg border border-dashed p-8 text-center text-sm">
-          This site has no menus. A theme gets them from a <code>menus</code> content collection of JSON files, one per language (e.g. <code>src/content/menus/en.json</code>).
-        </p>
+        <p class="text-muted-foreground rounded-lg border border-dashed p-8 text-center text-sm" set:html={t("menus.none", { code: "<code>menus</code>", file: "<code>src/content/menus/en.json</code>" })} />
       )
     }
   </div>
@@ -129,34 +128,34 @@ const links = [...new Set([...files.flatMap((f) => Object.values(f.menus).flat()
     <DialogContent class="sm:max-w-md">
       <form class="grid gap-4" data-menu-create>
         <DialogHeader>
-          <DialogTitle>Create a menu</DialogTitle>
-          <DialogDescription>Add links to it after it's created.</DialogDescription>
+          <DialogTitle>{t("menus.createTitle")}</DialogTitle>
+          <DialogDescription>{t("menus.createDesc")}</DialogDescription>
         </DialogHeader>
         <div class="grid gap-2">
-          <Label for="menu-name" class={field}>Menu name</Label>
-          <Input id="menu-name" name="label" required maxlength={80} placeholder="Main menu" autocomplete="off" />
+          <Label for="menu-name" class={field}>{t("menus.menuName")}</Label>
+          <Input id="menu-name" name="label" required maxlength={80} placeholder={t("menus.menuNamePh")} autocomplete="off" />
         </div>
         <div class="grid gap-2">
-          <Label for="menu-key" class={field}>Key</Label>
+          <Label for="menu-key" class={field}>{t("configure.key")}</Label>
           <Input id="menu-key" name="key" required pattern="[a-z][a-z0-9\-]{0,40}" placeholder="main-menu" autocomplete="off" />
-          <p class="text-muted-foreground text-xs">Lowercase letters, numbers and hyphens. Generated from the name until you edit it.</p>
+          <p class="text-muted-foreground text-xs">{t("menus.keyHint")}</p>
         </div>
         <div class="grid gap-2">
-          <Label for="menu-location" class={field}>Location</Label>
+          <Label for="menu-location" class={field}>{t("media.field.location")}</Label>
           <NativeSelect id="menu-location" name="location" class="w-full" />
         </div>
         <div class="grid gap-2">
-          <Label for="menu-language" class={field}>Language (optional)</Label>
+          <Label for="menu-language" class={field}>{t("menus.languageOptional")}</Label>
           <NativeSelect id="menu-language" name="language" class="w-full">
-            <NativeSelectOption value="">All languages</NativeSelectOption>
+            <NativeSelectOption value="">{t("pages.allLanguages")}</NativeSelectOption>
             {files.map((f) => <NativeSelectOption value={f.path}>{f.name}</NativeSelectOption>)}
           </NativeSelect>
-          <p class="text-muted-foreground text-xs">A language variant replaces the menu with the same key for that language.</p>
+          <p class="text-muted-foreground text-xs">{t("menus.variantHint")}</p>
         </div>
         <p class="text-destructive hidden text-sm" role="alert" data-error></p>
         <DialogFooter>
-          <DialogClose class="hover:bg-muted static h-9 justify-center rounded-lg border px-4 text-sm font-medium">Cancel</DialogClose>
-          <Button type="submit"><Plus /> Create menu</Button>
+          <DialogClose class="hover:bg-muted static h-9 justify-center rounded-lg border px-4 text-sm font-medium">{t("common.cancel")}</DialogClose>
+          <Button type="submit"><Plus /> {t("menus.createMenu")}</Button>
         </DialogFooter>
       </form>
     </DialogContent>
@@ -164,6 +163,7 @@ const links = [...new Set([...files.flatMap((f) => Object.values(f.menus).flat()
 </Repo>
 
 <script>
+  import { t } from "@/lib/i18n-react";
   // The panel hands links to MenusEditor (a React island) through window events.
   const add = (links: { label: string; href: string }[]) => links.length && window.dispatchEvent(new CustomEvent("gitupcms:menu-add", { detail: links }));
   document.addEventListener("click", (e) => {
@@ -205,7 +205,7 @@ const links = [...new Set([...files.flatMap((f) => Object.values(f.menus).flat()
     keyEdited = false;
     form.reset();
     error.classList.add("hidden");
-    form.location.replaceChildren(...[{ value: "", label: "Not assigned" }, ...detail.locations].map((l) => new Option(l.label, l.value)));
+    form.location.replaceChildren(...[{ value: "", label: t("menus.notAssigned") }, ...detail.locations].map((l) => new Option(l.label, l.value)));
     form.location.value = detail.locations[0]?.value ?? "";
     dialog.dispatchEvent(new CustomEvent("dialog:set", { detail: { open: true } }));
   });
@@ -217,7 +217,7 @@ const links = [...new Set([...files.flatMap((f) => Object.values(f.menus).flat()
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
     if (keys.includes(data.key)) {
-      error.textContent = `A menu "${data.key}" already exists.`;
+      error.textContent = t("menus.exists", { key: data.key });
       return error.classList.remove("hidden");
     }
     window.dispatchEvent(new CustomEvent("gitupcms:menu-create", { detail: data }));

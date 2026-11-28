@@ -13,17 +13,19 @@ interface Props {
 }
 const { workspace } = Astro.props;
 const api = `/api/workspaces/${workspace.id}/integrations`;
+const { t } = Astro.locals;
+const texts = { failed: t("integ.saveFailed") };
 ---
 
 <Dialog id="integration-dialog">
   <DialogContent class="sm:max-w-xl">
     <form class="grid gap-4" data-integration-form>
       <DialogHeader>
-        <DialogTitle>Add media integration</DialogTitle>
-        <DialogDescription>Credentials are encrypted and stored on the workspace. Site configs only reference the integration key.</DialogDescription>
+        <DialogTitle>{t("integ.title")}</DialogTitle>
+        <DialogDescription>{t("integ.desc")}</DialogDescription>
       </DialogHeader>
       <div class="grid gap-2">
-        <Label for="provider">Provider</Label>
+        <Label for="provider">{t("integ.provider")}</Label>
         <Select name="provider" defaultValue="r2" class="w-full">
           <SelectTrigger id="provider" class="w-full"><SelectValue /></SelectTrigger>
           <SelectContent>{Object.entries(PROVIDERS).map(([value, label]) => <SelectItem value={value}>{label}</SelectItem>)}</SelectContent>
@@ -31,55 +33,55 @@ const api = `/api/workspaces/${workspace.id}/integrations`;
       </div>
       <div class="grid gap-4 sm:grid-cols-2">
         <div class="grid gap-2">
-          <Label for="integration-name">Display name</Label>
+          <Label for="integration-name">{t("integ.displayName")}</Label>
           <Input id="integration-name" name="name" required maxlength="60" placeholder="Marketing R2" />
         </div>
         <div class="grid gap-2">
-          <Label for="integration-key">Integration key</Label>
+          <Label for="integration-key">{t("integ.key")}</Label>
           <Input id="integration-key" name="key" required pattern="[a-z0-9][a-z0-9\-]{0,39}" placeholder="marketing-r2" />
         </div>
       </div>
       <div class="grid gap-2" data-only="r2">
-        <Label for="account-id">Account ID</Label>
-        <Input id="account-id" name="accountId" placeholder="Cloudflare account ID" pattern="[a-fA-F0-9]{32}" />
+        <Label for="account-id">{t("integ.accountId")}</Label>
+        <Input id="account-id" name="accountId" placeholder={t("integ.accountPlaceholder")} pattern="[a-fA-F0-9]{32}" />
       </div>
       <div class="grid gap-4 sm:grid-cols-2">
         <div class="grid gap-2">
-          <Label for="access-key-id">Access key ID</Label>
+          <Label for="access-key-id">{t("integ.accessKeyId")}</Label>
           <Input id="access-key-id" name="accessKeyId" required autocomplete="off" />
         </div>
         <div class="grid gap-2">
-          <Label for="secret-access-key">Secret access key</Label>
+          <Label for="secret-access-key">{t("integ.secret")}</Label>
           <Input id="secret-access-key" name="secretAccessKey" type="password" required autocomplete="new-password" />
         </div>
       </div>
       <div class="grid gap-4 sm:grid-cols-2">
         <div class="hidden gap-2" data-only="s3">
-          <Label for="region">Region</Label>
+          <Label for="region">{t("integ.region")}</Label>
           <Input id="region" name="region" placeholder="us-east-1" />
         </div>
         <div class="grid gap-2">
-          <Label for="endpoint">Endpoint</Label>
-          <Input id="endpoint" name="endpoint" type="url" placeholder="Optional" />
+          <Label for="endpoint">{t("integ.endpoint")}</Label>
+          <Input id="endpoint" name="endpoint" type="url" placeholder={t("integ.optional")} />
         </div>
       </div>
       <p class="text-destructive hidden text-sm" role="alert" data-error></p>
       <DialogFooter>
-        <DialogClose class="hover:bg-muted static h-9 justify-center rounded-lg border px-4 text-sm font-medium">Cancel</DialogClose>
-        <Button type="submit" disabled data-save><KeyRound /> Save integration</Button>
+        <DialogClose class="hover:bg-muted static h-9 justify-center rounded-lg border px-4 text-sm font-medium">{t("common.cancel")}</DialogClose>
+        <Button type="submit" disabled data-save><KeyRound /> {t("integ.save")}</Button>
       </DialogFooter>
     </form>
   </DialogContent>
 </Dialog>
 
-<script define:vars={{ api }}>
+<script define:vars={{ api, texts }}>
   const form = document.querySelector("[data-integration-form]");
   const save = form.querySelector("[data-save]");
   const error = form.querySelector("[data-error]");
   const provider = form.querySelector("[data-slot=select][data-name=provider]");
   const syncProvider = () => {
     form.querySelectorAll("[data-only]").forEach((el) => {
-      const on = el.dataset.only === provider.dataset.value;
+      const on = el.dataset.only === (provider.dataset.value || provider.dataset.defaultValue);
       el.classList.toggle("hidden", !on);
       el.classList.toggle("grid", on);
       el.querySelector("input").required = on && el.dataset.only === "r2";
@@ -102,7 +104,7 @@ const api = `/api/workspaces/${workspace.id}/integrations`;
     error.classList.add("hidden");
     const res = await fetch(api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
     if (res.ok) return location.reload();
-    error.textContent = (await res.json().catch(() => ({}))).error ?? "Could not save the integration.";
+    error.textContent = (await res.json().catch(() => ({}))).error ?? texts.failed;
     error.classList.remove("hidden");
     save.disabled = false;
   });

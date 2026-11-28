@@ -28,6 +28,7 @@ import {
 } from "lexical";
 import { Bold, Code, Heading2, Heading3, Italic, Link, List, ListOrdered, Pilcrow, Quote, Redo2, Strikethrough, Undo2 } from "lucide-react";
 import { NODES, canEditVisually, fromMarkdown, toMarkdown } from "./markdown";
+import { t, type Key } from "@/lib/i18n-react";
 
 // Blank lines are kept as empty paragraphs (so markdown round-trips), so blocks carry no margins of their own.
 const theme = {
@@ -60,7 +61,7 @@ export default function MarkdownField({ id, label, value, onChange }: Props) {
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <label htmlFor={id} className="text-sm leading-none font-medium">{label}</label>
-        <div role="tablist" aria-label={`${label} mode`} className="bg-muted flex rounded-md p-0.5 text-xs">
+        <div role="tablist" aria-label={t("editor.md.mode", { label })} className="bg-muted flex rounded-md p-0.5 text-xs">
           {(["editor", "source"] as const).map((m) => (
             <button
               key={m}
@@ -68,16 +69,16 @@ export default function MarkdownField({ id, label, value, onChange }: Props) {
               role="tab"
               aria-selected={mode === m}
               onClick={() => switchTo(m)}
-              className="text-muted-foreground aria-selected:bg-background aria-selected:text-foreground rounded px-2 py-0.5 capitalize aria-selected:shadow-xs"
+              className="text-muted-foreground aria-selected:bg-background aria-selected:text-foreground rounded px-2 py-0.5 aria-selected:shadow-xs"
             >
-              {m}
+              {t(m === "editor" ? "editor.md.editor" : "editor.md.source")}
             </button>
           ))}
         </div>
       </div>
       {mode === "editor" && lossy && (
         <p role="note" className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
-          This body has formatting the editor rewrites (HTML, MDX, tables or escapes). Edits here may change it; use Source to keep it exactly as is.
+          {t("editor.md.lossy")}
         </p>
       )}
       {mode === "editor" ? (
@@ -87,7 +88,7 @@ export default function MarkdownField({ id, label, value, onChange }: Props) {
             <div className="relative">
               <RichTextPlugin
                 contentEditable={<ContentEditable id={id} aria-label={label} className="min-h-80 px-4 py-3 text-sm leading-7 outline-none" />}
-                placeholder={<div className="text-muted-foreground pointer-events-none absolute top-3 left-4 text-sm">Start writing…</div>}
+                placeholder={<div className="text-muted-foreground pointer-events-none absolute top-3 left-4 text-sm">{t("editor.md.placeholder")}</div>}
                 ErrorBoundary={LexicalErrorBoundary}
               />
             </div>
@@ -140,38 +141,38 @@ function Toolbar() {
     });
   const heading = (tag: HeadingTagType) => () => setBlock(() => $createHeadingNode(tag));
 
-  const format = (f: TextFormatType, label: string, Icon: typeof Bold) => (
-    <button type="button" className={toolButton} aria-label={label} title={label} aria-pressed={formats.has(f)} onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, f)}>
+  const format = (f: TextFormatType, key: Key, Icon: typeof Bold) => (
+    <button type="button" className={toolButton} aria-label={t(key)} title={t(key)} aria-pressed={formats.has(f)} onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, f)}>
       <Icon className="size-4" />
     </button>
   );
-  const action = (label: string, Icon: typeof Bold, run: () => void) => (
-    <button type="button" className={toolButton} aria-label={label} title={label} onClick={run}>
+  const action = (key: Key, Icon: typeof Bold, run: () => void) => (
+    <button type="button" className={toolButton} aria-label={t(key)} title={t(key)} onClick={run}>
       <Icon className="size-4" />
     </button>
   );
 
   return (
-    <div role="toolbar" aria-label="Formatting" className="flex flex-wrap items-center gap-0.5 border-b p-1">
-      {action("Undo", Undo2, () => editor.dispatchCommand(UNDO_COMMAND, undefined))}
-      {action("Redo", Redo2, () => editor.dispatchCommand(REDO_COMMAND, undefined))}
+    <div role="toolbar" aria-label={t("editor.md.toolbar")} className="flex flex-wrap items-center gap-0.5 border-b p-1">
+      {action("seo.undo", Undo2, () => editor.dispatchCommand(UNDO_COMMAND, undefined))}
+      {action("editor.md.redo", Redo2, () => editor.dispatchCommand(REDO_COMMAND, undefined))}
       <span className="bg-border mx-1 h-5 w-px" />
-      {action("Paragraph", Pilcrow, () => setBlock(() => $createParagraphNode()))}
-      {action("Heading 2", Heading2, heading("h2"))}
-      {action("Heading 3", Heading3, heading("h3"))}
+      {action("editor.md.paragraph", Pilcrow, () => setBlock(() => $createParagraphNode()))}
+      {action("editor.md.h2", Heading2, heading("h2"))}
+      {action("editor.md.h3", Heading3, heading("h3"))}
       <span className="bg-border mx-1 h-5 w-px" />
-      {format("bold", "Bold", Bold)}
-      {format("italic", "Italic", Italic)}
-      {format("strikethrough", "Strikethrough", Strikethrough)}
-      {format("code", "Inline code", Code)}
-      {action("Link", Link, () => {
-        const url = prompt("Link URL (leave empty to remove)");
+      {format("bold", "editor.md.bold", Bold)}
+      {format("italic", "editor.md.italic", Italic)}
+      {format("strikethrough", "editor.md.strike", Strikethrough)}
+      {format("code", "editor.md.code", Code)}
+      {action("menus.link", Link, () => {
+        const url = prompt(t("editor.md.linkPrompt"));
         if (url !== null) editor.dispatchCommand(TOGGLE_LINK_COMMAND, url.trim() || null);
       })}
       <span className="bg-border mx-1 h-5 w-px" />
-      {action("Bulleted list", List, () => editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined))}
-      {action("Numbered list", ListOrdered, () => editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined))}
-      {action("Quote", Quote, () => setBlock(() => $createQuoteNode()))}
+      {action("editor.md.bullets", List, () => editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined))}
+      {action("editor.md.numbers", ListOrdered, () => editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined))}
+      {action("editor.md.quote", Quote, () => setBlock(() => $createQuoteNode()))}
     </div>
   );
 }

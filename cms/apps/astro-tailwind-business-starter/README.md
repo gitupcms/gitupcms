@@ -27,6 +27,13 @@ A translation keeps the same file name in every locale (`posts/de/welcome.md` tr
 others at `/<locale>/`. The language switcher and hreflang tags come from `src/components/i18n/`
 (the Gitupcms language kit) and follow the same config. Arabic pages are right-to-left.
 
+## Comments
+
+Blog posts end with `<GitupcmsComments />` (`src/components/GitupcmsComments.astro`). In the template it is an empty
+placeholder. When Gitupcms creates a site from this template it replaces the file with the Gitupcms comments widget
+(with that site's own key) and switches the Comments plugin on. Keep the file name and the `<GitupcmsComments />` tag.
+A template update never overwrites this file.
+
 ## Commands
 
 ```sh

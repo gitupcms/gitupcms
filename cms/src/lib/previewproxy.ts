@@ -127,6 +127,9 @@ const proxy = (req: IncomingMessage, res: ServerResponse, target: string) => {
       const tag = `<script src="/__gitupcms/bridge.js" data-parent="${cmsOrigin()}"></script>`;
       let html = Buffer.concat(chunks).toString("utf8");
       html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + tag) : tag + html;
+      // astro dev builds absolute URLs (Astro.url: og:image, canonical) from its own address; the browser knows only this host.
+      // shortcut: only HTML is rewritten, not CSS or JSON, upgrade if a site's styles name absolute URLs.
+      if (req.headers.host && /^(localhost|127\.0\.0\.1)$/.test(url.hostname)) html = html.replaceAll(url.origin, `${host()!.scheme}://${req.headers.host}`);
       out["cache-control"] = "no-store";
       res.writeHead(up.statusCode ?? 502, out);
       res.end(html);

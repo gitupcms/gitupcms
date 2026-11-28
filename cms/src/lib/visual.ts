@@ -2,6 +2,8 @@
 import { db } from "./db";
 import { extensionOf, type TreeEntry } from "./detect";
 import { HttpError, readBlobs } from "./github";
+import { matchRoute } from "./route";
+import type { Key } from "./i18n";
 import type { Site } from "./site";
 import { countText, countWholeText } from "./textedit";
 
@@ -33,13 +35,13 @@ export const previewUrl = async (site: Site): Promise<string | null> => {
   return url && !/example\.(com|org)|localhost/.test(url) ? url : null;
 };
 
-export const checkPreviewUrl = (value: unknown) => {
+export const checkPreviewUrl = (value: unknown, t: (key: Key) => string) => {
   if (value === null || value === "") return null;
   try {
     const url = new URL(String(value));
     if (url.protocol === "http:" || url.protocol === "https:") return url.origin + url.pathname.replace(/\/$/, "");
   } catch {}
-  throw new HttpError("Preview URL must start with http:// or https://.", 400);
+  throw new HttpError(t("visual.err.previewScheme"), 400);
 };
 
 /** Static routes from src/pages, for the page picker. Dynamic routes are left to the address bar. */
@@ -50,22 +52,9 @@ export const routes = (site: Site) =>
     .map((r) => (r.endsWith("/") ? r : `${r}/`))
     .sort((a, b) => a.split("/").length - b.split("/").length || a.localeCompare(b));
 
-/** The src/pages file that renders `path`, trying static files before [param] routes. */
-export const routeFile = (site: Site, path: string) => {
-  const clean = path.split(/[?#]/)[0].replace(/^\/+|\/+$/g, "");
-  const files = site.tree.entries.filter((e) => e.type === "blob" && /^src\/pages\/.+\.(astro|md|mdx)$/.test(e.path)).map((e) => e.path);
-  const strip = (p: string) => p.slice("src/pages/".length).replace(/\.(astro|md|mdx)$/, "").replace(/(^|\/)index$/, "");
-  const exact = files.find((f) => strip(f) === clean);
-  if (exact) return exact;
-  const parts = clean.split("/");
-  return (
-    files.find((f) => {
-      const route = strip(f).split("/");
-      if (route.at(-1)?.startsWith("[...")) return parts.length >= route.length - 1 && route.slice(0, -1).every((r, i) => r === parts[i] || /^\[.+\]$/.test(r));
-      return route.length === parts.length && route.every((r, i) => r === parts[i] || /^\[.+\]$/.test(r));
-    }) ?? null
-  );
-};
+/** The src/pages file that renders `path`. */
+export const routeFile = (site: Site, path: string) =>
+  matchRoute(site.tree.entries.filter((e) => e.type === "blob" && /^src\/pages\/.+\.(astro|md|mdx)$/.test(e.path)).map((e) => e.path), path);
 
 /** `/Users/me/site/src/components/Hero.astro` (from astro dev) -> `src/components/Hero.astro`. */
 export const repoPathOf = (site: Site, file: string) => {
@@ -79,7 +68,7 @@ export const repoPathOf = (site: Site, file: string) => {
 export const locateText = async (site: Site, text: string, files: TreeEntry[] = sourceFiles(site)) => {
   const contents = await readBlobs(site.octokit, site.owner, site.repo, files);
   return files
-    .map((f) => ({ path: f.path, count: countText(contents.get(f.path) ?? "", text), whole: countWholeText(contents.get(f.path) ?? "", text) }))
+    .map((f) => ({ path: f.path, count: countText(contents.get(f.path) ?? "", text, f.path), whole: countWholeText(contents.get(f.path) ?? "", text, f.path) }))
     .filter((r) => r.count > 0)
     .sort((a, b) => a.count - b.count);
 };

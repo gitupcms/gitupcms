@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import ReactCrop, { centerCrop, makeAspectCrop, type PercentCrop } from "react-image-crop";
 import "react-image-crop/dist/ReactCrop.css";
 import { encodeImage } from "./encode";
+import { t } from "@/lib/i18n-react";
 
 const ASPECTS = [
-  { label: "Free", value: undefined },
+  { label: "media.aspectFree", value: undefined },
   { label: "1:1", value: 1 },
   { label: "4:3", value: 4 / 3 },
   { label: "16:9", value: 16 / 9 },
@@ -62,10 +63,10 @@ export function ImageEditor({ src, name, onClose, onSave }: { src: string; name:
     >
       <div className="grid gap-4 p-5">
         <div className="grid gap-1">
-          <h2 id="image-editor-title" className="text-lg font-semibold">Edit image</h2>
-          <p className="text-muted-foreground text-sm">Drag to crop {name}. Saving replaces the file in one commit.</p>
+          <h2 id="image-editor-title" className="text-lg font-semibold">{t("media.editImage")}</h2>
+          <p className="text-muted-foreground text-sm">{t("media.cropHelp", { name })}</p>
         </div>
-        <div className="flex flex-wrap gap-1" role="group" aria-label="Aspect ratio">
+        <div className="flex flex-wrap gap-1" role="group" aria-label={t("media.aspectRatio")}>
           {ASPECTS.map((a) => (
             <button
               key={a.label}
@@ -74,7 +75,7 @@ export function ImageEditor({ src, name, onClose, onSave }: { src: string; name:
               onClick={() => pickAspect(a.value)}
               className={`h-7 rounded-md border px-2.5 text-xs ${aspect === a.value ? "bg-muted font-medium" : "text-muted-foreground hover:bg-muted/60"}`}
             >
-              {a.label}
+              {a.value ? a.label : t("media.aspectFree")}
             </button>
           ))}
         </div>
@@ -86,7 +87,7 @@ export function ImageEditor({ src, name, onClose, onSave }: { src: string; name:
         {error && <p className="text-destructive text-sm" role="alert">{error}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" className="hover:bg-muted h-9 rounded-lg border px-4 text-sm font-medium" onClick={() => dialog.current?.close()}>
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="button"
@@ -94,7 +95,7 @@ export function ImageEditor({ src, name, onClose, onSave }: { src: string; name:
             disabled={saving || !crop.width || !crop.height}
             onClick={() => void save()}
           >
-            {saving ? "Saving…" : "Save"}
+            {saving ? t("media.saving") : t("seo.save")}
           </button>
         </div>
       </div>

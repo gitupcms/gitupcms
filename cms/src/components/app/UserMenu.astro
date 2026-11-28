@@ -12,11 +12,12 @@ import {
 import { managedWorkspaces } from "@/lib/workspaces";
 
 const user = Astro.locals.user!;
+const { t } = Astro.locals;
 const settings = managedWorkspaces(user.id).length > 0;
 ---
 
 <DropdownMenu>
-  <DropdownMenuTrigger class="flex items-center gap-2 rounded-lg p-1 hover:bg-muted" aria-label="Account">
+  <DropdownMenuTrigger class="flex items-center gap-2 rounded-lg p-1 hover:bg-muted" aria-label={t("user.account")}>
     <Avatar class="size-7">
       {user.image && <AvatarImage src={user.image} alt="" />}
       <AvatarFallback>{user.name?.[0]?.toUpperCase()}</AvatarFallback>
@@ -25,9 +26,9 @@ const settings = managedWorkspaces(user.id).length > 0;
   <DropdownMenuContent align="end">
     <DropdownMenuLabel>{user.githubUsername ?? user.name}</DropdownMenuLabel>
     <DropdownMenuSeparator />
-    <DropdownMenuItem><a href="/" class="w-full">Repositories</a></DropdownMenuItem>
-    {settings && <DropdownMenuItem><a href="?settings=general" class="w-full">Settings</a></DropdownMenuItem>}
-    <DropdownMenuItem><button type="button" data-sign-out class="w-full text-left">Sign out</button></DropdownMenuItem>
+    <DropdownMenuItem><a href="/" class="w-full">{t("user.repositories")}</a></DropdownMenuItem>
+    {settings && <DropdownMenuItem><a href="?settings=general" class="w-full">{t("nav.settings")}</a></DropdownMenuItem>}
+    <DropdownMenuItem><button type="button" data-sign-out class="w-full text-left">{t("user.signOut")}</button></DropdownMenuItem>
   </DropdownMenuContent>
 </DropdownMenu>
 

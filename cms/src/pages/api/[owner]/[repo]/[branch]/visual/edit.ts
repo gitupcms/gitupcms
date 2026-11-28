@@ -4,17 +4,20 @@ import { json } from "@/lib/api";
 import { complete } from "@/lib/ai";
 import { syncDevPreview } from "@/lib/devserver";
 import { translateChanges } from "@/lib/translate";
+import { answerWithFiles } from "@/lib/need";
 import { commitFiles, HttpError, readBlobs, type Change } from "@/lib/github";
 import { commitForReview, reviewMode } from "@/lib/review";
 import { loadSite, requireEditor, type Site } from "@/lib/site";
 import { applyEdit, replaceText, textSources } from "@/lib/textedit";
+import { yamlOk } from "@/lib/yamlcheck";
 import { addsBeside, placementError, placementHint, renderingComponents } from "@/lib/placement";
 import { freePath } from "@/lib/media";
 import { isEditable, locateText, repoPathOf, routeFile, sourceFiles } from "@/lib/visual";
 import { countImageRefs, IMAGE_FILE, imageFileOf, swapImageRef } from "@/lib/imageref";
+import { errorText, type Key } from "@/lib/i18n";
 import { COMPONENT_PATH, componentSource, siteByRepo } from "@/plugins/comments/lib/comments";
 import { pluginEnabled } from "@/lib/plugins";
-import { astroImports, bodyTag, insertComponent, missingProps, moveBlock, pageBlocks, setBlockProp, containerClass, pageComponent } from "@/lib/blocks";
+import { astroImports, bodyTag, insertComponent, missingProps, moveBlock, removeBlock, pageBlocks, setBlockProp, containerClass, pageComponent } from "@/lib/blocks";
 
 type Element = { html?: string; text?: string; source?: string; line?: number; position?: string; /** Our guess at its component when there is no source. */ likely?: string };
 type Attachment = { name?: string; data?: string };
@@ -28,7 +31,7 @@ const attachmentsOf = (site: Site, body: any) => {
   const taken = new Set<string>();
   return (Array.isArray(body.attachments) ? body.attachments : []).slice(0, 4).map((a: Attachment, i: number) => {
     const match = IMAGE_DATA.exec(str(a.data, MAX_IMAGE * 1.4));
-    if (!match) throw new HttpError(`Attachment ${i + 1} is not an image (or over 5 MB).`, 400);
+    if (!match) throw new HttpError(site.t("visual.err.attachment", { n: i + 1 }), 400);
     const ext = match[1] === "jpeg" ? "jpg" : match[1] === "svg+xml" ? "svg" : match[1];
     const stem = str(a.name, 100).replace(/\.[^.]*$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "image";
     const path = freePath((p) => site.sha(p) || taken.has(p), media.input, `${stem}.${ext}`);
@@ -40,7 +43,7 @@ const attachmentsOf = (site: Site, body: any) => {
 
 /** Progress for the editor: a fixed plan, the step being worked on, files read, and the model's reasoning. */
 type Emit = (event: { type: "plan"; steps: string[] } | { type: "step"; index: number } | { type: "action"; label: string } | { type: "thought"; text: string }) => void;
-const PLAN = ["Find the code behind the selection", "Read the files", "Think it through", "Write the change", "Check the edits"];
+const PLAN: Key[] = ["visual.step.find", "visual.step.read", "visual.step.think", "visual.step.write", "visual.step.check"];
 
 /** What a commit replaced, so it can be undone: each path's blob sha before and after. */
 type UndoFile = { path: string; before: string | null; after: string | null };
@@ -68,7 +71,7 @@ const read = async (site: Site, paths: string[]) => {
 
 /** Live text edits: { page, changes: [{ from, to, source? }] } -> one commit. */
 const saveText = async (site: Site, body: any) => {
-  if (!Array.isArray(body.changes) || !body.changes.length || body.changes.length > 100) throw new HttpError("Nothing to save.", 400);
+  if (!Array.isArray(body.changes) || !body.changes.length || body.changes.length > 100) throw new HttpError(site.t("visual.err.nothingSave"), 400);
   const page = routeFile(site, str(body.page, 500));
   const files = new Map<string, string>();
   const pairs = new Map<string, { before: string; after: string }[]>();
@@ -82,7 +85,7 @@ const saveText = async (site: Site, body: any) => {
     const contentOf = async (path: string) => files.get(path) ?? (await read(site, [path])).get(path) ?? "";
     // The element's own file (known under astro dev) first: its text may also come from props or content.
     if (source && isEditable(source)) {
-      const next = replaceText(await contentOf(source), from, to);
+      const next = replaceText(await contentOf(source), from, to, source);
       if (next != null) {
         done(source, next, from, to);
         continue;
@@ -91,16 +94,16 @@ const saveText = async (site: Site, body: any) => {
     let candidates = (await locateText(site, from)).filter((r) => r.count === 1).map((r) => r.path);
     if (candidates.length > 1 && page && candidates.includes(page)) candidates = [page];
     if (candidates.length !== 1) {
-      failed.push({ from, reason: candidates.length ? `found in ${candidates.length} files (${candidates.slice(0, 3).join(", ")})` : "not found in the source" });
+      failed.push({ from, reason: candidates.length ? site.t("visual.err.inFiles", { n: candidates.length, files: candidates.slice(0, 3).join(", ") }) : site.t("visual.err.notInSource") });
       continue;
     }
     const path = candidates[0];
-    const next = replaceText(await contentOf(path), from, to);
-    if (next == null) failed.push({ from, reason: `not unique in ${path}` });
+    const next = replaceText(await contentOf(path), from, to, path);
+    if (next == null) failed.push({ from, reason: site.t("visual.err.notUnique", { path }) });
     else done(path, next, from, to);
   }
 
-  const translated = body.translate && files.size ? await translateChanges(site.tree.entries.map((e) => e.path), [...files].map(([path, content]) => ({ path, content, pairs: pairs.get(path)! })), async (p) => (await read(site, [p])).get(p) ?? null, { skip: new Set(files.keys()) }) : null;
+  const translated = body.translate && files.size ? await translateChanges(site.tree.entries.map((e) => e.path), [...files].map(([path, content]) => ({ path, content, pairs: pairs.get(path)! })), async (p) => (await read(site, [p])).get(p) ?? null, { skip: new Set(files.keys()), t: site.t }) : null;
   translated?.files.forEach((content, path) => files.set(path, content));
 
   if (files.size) {
@@ -126,11 +129,11 @@ Rules:
 /** { instruction, page, elements } -> proposed edits with the new file contents. Nothing is committed. */
 const proposeAi = async (site: Site, body: any, emit: Emit) => {
   const instruction = str(body.instruction, 4000).trim();
-  if (!instruction) throw new HttpError("Describe the change.", 400);
+  if (!instruction) throw new HttpError(site.t("visual.err.describe"), 400);
   const elements: Element[] = (Array.isArray(body.elements) ? body.elements : []).slice(0, 10);
   const page = str(body.page, 500) || "/";
   const attachments = attachmentsOf(site, body);
-  emit({ type: "plan", steps: PLAN });
+  emit({ type: "plan", steps: PLAN.map((k) => site.t(k)) });
   emit({ type: "step", index: 0 });
 
   const paths: string[] = [];
@@ -157,8 +160,8 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     const c = contents.get(p);
     return c != null && (budget -= c.length) >= 0;
   });
-  files.forEach((p) => emit({ type: "action", label: `Read ${p}` }));
-  attachments.forEach((a: { path: string }) => emit({ type: "action", label: `Looked at the attached image (${a.path.split("/").pop()})` }));
+  files.forEach((p) => emit({ type: "action", label: site.t("visual.act.read", { path: p }) }));
+  attachments.forEach((a: { path: string }) => emit({ type: "action", label: site.t("visual.act.image", { name: a.path.split("/").pop()! }) }));
 
   // Paths only: the AI asks for the ones it needs (a selection's component when the preview has no source attributes).
   const others = () => sourceFiles(site).map((e) => e.path).filter((p) => !files.includes(p)).slice(0, 400);
@@ -188,7 +191,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     try {
       return JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
     } catch {
-      throw new HttpError("The AI answer was not valid JSON. Try again.", 502);
+      throw new HttpError(site.t("visual.err.badJson"), 502);
     }
   };
   // An addition on the wrong side of a selected element (the picked Before/After) is sent back once to be fixed.
@@ -196,62 +199,71 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     elements.flatMap((e, i) => {
       const html = Array.isArray(answer.html) ? str(answer.html[i], 50_000) : "";
       const side = placementError(str(e.html, 3000), html, e.position);
-      if (side) return [side];
+      if (side) return [{ ai: side, user: side }];
       // The preview html is the AI's claim: an addition only lands next to the element when the file rendering it changes.
       // shortcut: checks the file, not the line within it; compare edit offsets with e.line if additions still land elsewhere in that file.
       const source = e.source ? repoPathOf(site, str(e.source, 1000)) : null;
       const edited = (Array.isArray(answer.edits) ? answer.edits : []).some((x: any) => str(x?.path, 300).replace(/^\/+/, "") === source);
+      const file = `${source}${Number(e.line) > 0 ? ` line ${Number(e.line)}` : ""}`;
       return source && addsBeside(str(e.html, 3000), html) && !edited
-        ? [`Selected element #${i + 1} is rendered by ${source}${Number(e.line) > 0 ? ` line ${Number(e.line)}` : ""}, but no edit changes that file, so the addition would not render next to it. Write it there (with a <slot /> or optional prop if only this page should get it).`]
+        ? [{ ai: `Selected element #${i + 1} is rendered by ${file}, but no edit changes that file, so the addition would not render next to it. Write it there (with a <slot /> or optional prop if only this page should get it).`, user: site.t("visual.err.misplaced", { n: i + 1, file }) }]
         : [];
     });
-  let parsed: any = parse(reply);
-  const need = Array.isArray(parsed.need) && !(Array.isArray(parsed.edits) && parsed.edits.length) ? parsed.need.map((p: unknown) => str(p, 300).replace(/^\/+/, "")).filter((p: string) => isEditable(p) && site.sha(p) && !files.includes(p)).slice(0, 3) : [];
-  if (need.length) {
+  let parsed: any = await answerWithFiles<any>(parse(reply), async (asked) => {
+    const need = asked.map((p) => str(p, 300).replace(/^\/+/, "")).filter((p) => isEditable(p) && site.sha(p) && !files.includes(p)).slice(0, 3);
+    if (!need.length) return null;
     const more = await read(site, need);
-    for (const [path, content] of more) if (content != null && (budget -= content.length) >= 0) contents.set(path, content), files.push(path), emit({ type: "action", label: `Read ${path}` });
+    for (const [path, content] of more) if (content != null && (budget -= content.length) >= 0) contents.set(path, content), files.push(path), emit({ type: "action", label: site.t("visual.act.read", { path }) });
     prompt = promptFor();
     reply = await complete(SYSTEM, prompt, { timeoutMs: 300_000, images: attachments.map((a: { data: string }) => a.data), onReasoning: (text) => emit({ type: "thought", text }) });
-    parsed = parse(reply);
-  }
+    return parse(reply);
+  });
   let wrong = misplaced(parsed);
   if (wrong.length) {
-    emit({ type: "action", label: "Moving the addition to the chosen side of the selection" });
-    parsed = parse(await complete(SYSTEM, `${prompt}\n\nYour previous answer:\n${reply}\n\nProblem: ${wrong.join(" ")}\nAnswer again with the full JSON.`, { timeoutMs: 300_000, images: attachments.map((a: { data: string }) => a.data) }));
+    emit({ type: "action", label: site.t("visual.act.moving") });
+    parsed = parse(await complete(SYSTEM, `${prompt}\n\nYour previous answer:\n${reply}\n\nProblem: ${wrong.map((w) => w.ai).join(" ")}\nAnswer again with the full JSON.`, { timeoutMs: 300_000, images: attachments.map((a: { data: string }) => a.data) }));
     wrong = misplaced(parsed);
   }
 
   const next = new Map<string, { content: string; sha: string | null; edits: { search: string; replace: string }[] }>();
-  const errors: string[] = [...wrong];
+  const errors: string[] = wrong.map((w) => w.user);
   for (const e of Array.isArray(parsed.edits) ? parsed.edits : []) {
     const path = str(e.path, 300).replace(/^\/+/, "");
     const search = typeof e.search === "string" ? e.search : "";
     const replace = typeof e.replace === "string" ? e.replace : "";
     if (!isEditable(path)) {
-      errors.push(`${path}: not an editable source file`);
+      errors.push(`${path}: ${site.t("visual.err.notEditableShort")}`);
       continue;
     }
     const current = next.get(path) ?? { content: contents.get(path) ?? (await read(site, [path])).get(path) ?? "", sha: site.sha(path) ?? null, edits: [] };
     try {
       if (!search) {
-        if (current.sha) throw new Error("already exists");
+        if (current.sha) throw new Error(site.t("visual.err.exists"));
         current.content = replace;
       } else current.content = applyEdit(current.content, search, replace);
       current.edits.push({ search, replace });
       next.set(path, current);
     } catch (err: any) {
-      errors.push(`${path}: ${err.message}`);
+      errors.push(`${path}: ${errorText(site.t, err)}`);
+    }
+  }
+  // A broken YAML file would make the site fail to build; leave it out unless it was already broken.
+  for (const [path, f] of next) {
+    const before = contents.get(path) ?? (await read(site, [path])).get(path) ?? null;
+    if (!yamlOk(path, before, f.content)) {
+      next.delete(path);
+      errors.push(`${path}: ${site.t("visual.err.badYaml")}`);
     }
   }
   if (body.translate && next.size) {
-    emit({ type: "action", label: "Translating the change into the other languages" });
+    emit({ type: "action", label: site.t("visual.act.translating") });
     const translated = await translateChanges(
       site.tree.entries.map((e) => e.path),
       [...next].map(([path, f]) => ({ path, content: f.content, pairs: f.edits.map((e) => ({ before: e.search, after: e.replace })) })),
       async (p) => (await read(site, [p])).get(p) ?? null,
-      { skip: new Set(next.keys()), onDone: (path, locale) => emit({ type: "action", label: `Translated into ${locale} (${path})` }) },
+      { skip: new Set(next.keys()), t: site.t, onDone: (path, locale) => emit({ type: "action", label: site.t("visual.act.translated", { locale, path }) }) },
     );
-    translated.files.forEach((content, path) => next.set(path, { content, sha: site.sha(path) ?? null, edits: [] }));
+    translated.files.forEach((content, path) => next.set(path, { content, sha: site.sha(path) ?? null, edits: translated.edits.get(path) ?? [] }));
     errors.push(...translated.errors);
   }
   return {
@@ -261,7 +273,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
       ...[...next].map(([path, f]) => ({ path, ...f })),
       // Images go along only when the edits use them.
       ...attachments
-        .filter((a: { url: string }) => [...next.values()].some((f) => f.content.includes(a.url)))
+        .filter((a: { path: string }) => [...next.values()].some((f) => countImageRefs(f.content, a.path.split("/").pop()!, a.path) > 0))
         .map((a: { path: string; url: string; base64: string }) => ({ path: a.path, url: a.url, sha: null, content: a.base64, binary: true, edits: [] })),
     ],
     errors,
@@ -270,19 +282,19 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
 
 /** { files: [{ path, sha, content }], message } -> one commit; a file changed since the proposal is refused. */
 const apply = async (site: Site, body: any) => {
-  if (!Array.isArray(body.files) || !body.files.length || body.files.length > 100) throw new HttpError("Nothing to apply.", 400);
+  if (!Array.isArray(body.files) || !body.files.length || body.files.length > 100) throw new HttpError(site.t("visual.err.nothingApply"), 400);
   const changes: Change[] = body.files.map((f: any) => {
     const path = str(f.path, 300);
     if (f.binary) {
       // New images only, into the media folder.
       const media = site.schema.media[0]?.input ?? "public/images";
-      if (!path.startsWith(`${media}/`) || path.includes("..") || site.sha(path) || !/\.(png|jpg|webp|gif|avif|svg)$/.test(path)) throw new HttpError(`${path}: images can only be added to ${media}/.`, 400);
-      if (typeof f.content !== "string" || f.content.length > MAX_IMAGE * 1.4 || !/^[A-Za-z0-9+/=]+$/.test(f.content)) throw new HttpError(`${path}: invalid image.`, 400);
+      if (!path.startsWith(`${media}/`) || path.includes("..") || site.sha(path) || !/\.(png|jpg|webp|gif|avif|svg)$/.test(path)) throw new HttpError(site.t("visual.err.imageFolder", { path, folder: media }), 400);
+      if (typeof f.content !== "string" || f.content.length > MAX_IMAGE * 1.4 || !/^[A-Za-z0-9+/=]+$/.test(f.content)) throw new HttpError(site.t("visual.err.invalidImage", { path }), 400);
       return { path, content: f.content };
     }
-    if (!isEditable(path)) throw new HttpError(`${path} is not an editable source file.`, 400);
-    if ((site.sha(path) ?? null) !== (f.sha ?? null)) throw new HttpError(`${path} changed on GitHub since the AI read it. Ask again.`, 409);
-    if (typeof f.content !== "string" || f.content.length > 512 * 1024) throw new HttpError(`${path}: invalid content.`, 400);
+    if (!isEditable(path)) throw new HttpError(site.t("visual.err.notEditable", { path }), 400);
+    if ((site.sha(path) ?? null) !== (f.sha ?? null)) throw new HttpError(site.t("visual.err.changedSince", { path }), 409);
+    if (typeof f.content !== "string" || f.content.length > 512 * 1024) throw new HttpError(site.t("visual.err.invalidContent", { path }), 400);
     // commitFiles takes base64.
     return { path, content: Buffer.from(String(f.content), "utf8").toString("base64") };
   });
@@ -292,15 +304,15 @@ const apply = async (site: Site, body: any) => {
 
 /** { files: UndoFile[], message } -> puts each file back to its `before` blob, if nobody changed it since. */
 const undo = async (site: Site, body: any) => {
-  if (!Array.isArray(body.files) || !body.files.length || body.files.length > 100) throw new HttpError("Nothing to undo.", 400);
+  if (!Array.isArray(body.files) || !body.files.length || body.files.length > 100) throw new HttpError(site.t("visual.err.nothingUndo"), 400);
   const media = site.schema.media[0]?.input ?? "public/images";
   const sha = (v: unknown) => (v == null ? null : /^[0-9a-f]{40}$/.test(String(v)) ? String(v) : "x");
   const changes: Change[] = body.files.map((f: any) => {
     const path = str(f.path, 300);
     const [before, after] = [sha(f.before), sha(f.after)];
     // Images: the media folder's, or one put next to the image it replaced.
-    if ((!isEditable(path) && !path.startsWith(`${media}/`) && !(IMAGE_FILE.test(path) && /^(src|public)\//.test(path))) || path.split("/").includes("..") || before === "x" || after === "x") throw new HttpError(`${path}: cannot undo.`, 400);
-    if ((site.sha(path) ?? null) !== after) throw new HttpError(`${path} changed again since this edit, so it was not undone.`, 409);
+    if ((!isEditable(path) && !path.startsWith(`${media}/`) && !(IMAGE_FILE.test(path) && /^(src|public)\//.test(path))) || path.split("/").includes("..") || before === "x" || after === "x") throw new HttpError(site.t("visual.err.cannotUndo", { path }), 400);
+    if ((site.sha(path) ?? null) !== after) throw new HttpError(site.t("visual.err.changedAgain", { path }), 409);
     return before ? { path, sha: before } : { path, delete: true as const };
   });
   return commitWithUndo(site, `Undo: ${str(body.message, 200).replace(/\s+/g, " ").trim() || "visual edit"} (via Gitupcms)`, changes);
@@ -318,7 +330,8 @@ const palette = async (site: Site) => {
 
 const astroPage = (site: Site, page: string) => {
   const file = routeFile(site, page);
-  if (!file?.endsWith(".astro")) throw new HttpError("Components can be added to .astro pages only.", 400);
+  if (!file) throw new HttpError(site.t("visual.err.pageNotFound", { path: page }), 404);
+  if (!file.endsWith(".astro")) throw new HttpError(site.t("visual.err.astroOnly"), 400);
   return file;
 };
 
@@ -344,7 +357,7 @@ const blocks = async (site: Site, body: any) => {
   const list = pageBlocks(src);
   return {
     file,
-    blocks: list?.map((b) => ({ label: b.label, props: b.props })) ?? null,
+    blocks: list?.map((b) => ({ label: b.label, component: b.component, props: b.props })) ?? null,
     container: list ? bodyTag(src) : null,
     // For the comments' "Container" width: the class the site centres its content with.
     wrap: containerClass([...(await read(site, site.tree.entries.filter((e) => e.type === "blob" && /^src\/.+\.css$/.test(e.path)).slice(0, 20).map((e) => e.path))).values()].map((c) => c ?? "")),
@@ -352,26 +365,38 @@ const blocks = async (site: Site, body: any) => {
   };
 };
 
-/** { page, component, index } -> the component added to the page body before block `index`, as one commit. */
-const insert = async (site: Site, body: any) => {
+/** The page file with `component` added before block `index`, and the comments component too when the site doesn't have it yet. */
+const withComponent = async (site: Site, body: any) => {
   const file = await bodyFile(site, str(body.page, 500));
   const component = str(body.component, 300);
   const key = component === COMPONENT_PATH ? commentsKey(site) : undefined;
-  if (component === file || (!key && !(await palette(site)).includes(component))) throw new HttpError(`${component} is not a component of this site.`, 400);
+  if (component === file || (!key && !(await palette(site)).includes(component))) throw new HttpError(site.t("visual.err.notComponent", { component }), 400);
   const files = await read(site, key ? [file] : [file, component]);
   const added = key ? componentSource(key) : null;
   let next: string;
   try {
     next = insertComponent(files.get(file) ?? "", file, component, added ?? files.get(component) ?? "", Math.max(0, Number(body.index) || 0));
   } catch (e: any) {
-    throw new HttpError(e.message, 400);
+    throw new HttpError(errorText(site.t, e), 400);
   }
+  return { file, component, next, added };
+};
+
+/** { page, component, index } -> the component added to the page body before block `index`, as one commit. */
+const insert = async (site: Site, body: any) => {
+  const { file, component, next, added } = await withComponent(site, body);
   const name = component.split("/").pop()!.replace(/\.astro$/, "");
   const committed = await commitWithUndo(site, `Add ${name} to ${file.replace(/^src\/pages\//, "")} (via Gitupcms)`, [
     { path: file, content: Buffer.from(next, "utf8").toString("base64") },
     ...(added ? [{ path: COMPONENT_PATH, content: Buffer.from(added, "utf8").toString("base64") }] : []),
   ]);
   return { paths: [file], ...committed };
+};
+
+/** { page, component, index } -> the files an insert would write, for a hover preview. Nothing is committed. */
+const previewInsert = async (site: Site, body: any) => {
+  const { file, next, added } = await withComponent(site, body);
+  return { files: { [file]: next, ...(added ? { [COMPONENT_PATH]: added } : {}) } };
 };
 
 /** { page, from, to } -> body block `from` moved to before block `to`, as one commit. */
@@ -382,10 +407,24 @@ const move = async (site: Site, body: any) => {
   try {
     next = moveBlock(src, Number(body.from), Number(body.to));
   } catch (e: any) {
-    throw new HttpError(e.message, 400);
+    throw new HttpError(errorText(site.t, e), 400);
   }
-  if (next === src) throw new HttpError("The block is already there.", 400);
+  if (next === src) throw new HttpError(site.t("visual.err.alreadyThere"), 400);
   const committed = await commitWithUndo(site, `Reorder ${file.replace(/^src\/pages\//, "")} (via Gitupcms)`, [{ path: file, content: Buffer.from(next, "utf8").toString("base64") }]);
+  return { paths: [file], ...committed };
+};
+
+/** { page, index } -> body block `index` removed (with its import when unused), as one commit. */
+const remove = async (site: Site, body: any) => {
+  const file = await bodyFile(site, str(body.page, 500));
+  const src = (await read(site, [file])).get(file) ?? "";
+  let next: string;
+  try {
+    next = removeBlock(src, Number(body.index));
+  } catch (e: any) {
+    throw new HttpError(errorText(site.t, e), 400);
+  }
+  const committed = await commitWithUndo(site, `Remove a block from ${file.replace(/^src\/pages\//, "")} (via Gitupcms)`, [{ path: file, content: Buffer.from(next, "utf8").toString("base64") }]);
   return { paths: [file], ...committed };
 };
 
@@ -398,16 +437,16 @@ const setProp = async (site: Site, body: any) => {
   try {
     next = setBlockProp(src, Number(body.index), name, body.value == null ? null : str(body.value, 300));
     // The comments' width was a `width` prop before it became a class: the old prop goes when the class is set.
-    if (name === "class" && /^(Gitupcms|Gitupcms)Comments$/.test(pageBlocks(next)?.[Number(body.index)]?.label ?? "")) next = setBlockProp(next, Number(body.index), "width", null);
+    if (name === "class" && /^GitupcmsComments$/.test(pageBlocks(next)?.[Number(body.index)]?.label ?? "")) next = setBlockProp(next, Number(body.index), "width", null);
   } catch (e: any) {
-    throw new HttpError(e.message, 400);
+    throw new HttpError(errorText(site.t, e), 400);
   }
   const comments = COMPONENT_PATH;
   const key = name === "class" && site.sha(comments) ? siteByRepo(site.owner, site.repo)?.key : undefined;
   const old = key ? ((await read(site, [comments])).get(comments) ?? "") : "";
   // Only our own generated file (its header) is replaced; a component you wrote yourself is left alone.
   const upgrade = key && /Comments by \w+ \(self-hosted at/.test(old) && !/@layer base/.test(old) ? componentSource(key, comments) : null;
-  if (next === src && !upgrade) throw new HttpError("Nothing to change.", 400);
+  if (next === src && !upgrade) throw new HttpError(site.t("visual.err.nothingChange"), 400);
   // An older comments component (no @layer base: a Tailwind class can't override its width) is updated in the same commit.
   const committed = await commitWithUndo(site, `Set ${name} in ${file.replace(/^src\/pages\//, "")} (via Gitupcms)`, [
     { path: file, content: Buffer.from(next, "utf8").toString("base64") },
@@ -424,7 +463,7 @@ const setProp = async (site: Site, body: any) => {
  */
 const replaceImage = async (site: Site, body: any) => {
   const old = imageFileOf(site.tree.entries.filter((e) => e.type === "blob").map((e) => e.path), str(body.url, 4000));
-  if (!old) throw new HttpError("Could not tell which file in the repo this image is (a remote or generated image?). Ask the AI instead.", 400);
+  if (!old) throw new HttpError(site.t("visual.err.whichImage"), 400);
   const name = old.split("/").pop()!;
   const dir = old.slice(0, old.lastIndexOf("/"));
 
@@ -434,14 +473,14 @@ const replaceImage = async (site: Site, body: any) => {
   if (body.from != null) {
     const from = str(body.from, 500);
     const sha = site.sha(from);
-    if (!sha || !IMAGE_FILE.test(from) || !/^(src|public)\//.test(from) || from.split("/").includes("..")) throw new HttpError("Pick an image from the library.", 400);
-    if (from === old) throw new HttpError("That is the image already there.", 400);
+    if (!sha || !IMAGE_FILE.test(from) || !/^(src|public)\//.test(from) || from.split("/").includes("..")) throw new HttpError(site.t("visual.err.pickLibrary"), 400);
+    if (from === old) throw new HttpError(site.t("visual.err.sameImage"), 400);
     // Another folder: the same blob next to the old file (a file of that name with other bytes gets a new name).
     next = from.slice(0, from.lastIndexOf("/")) === dir ? from : freePath((p) => site.sha(p) && site.sha(p) !== sha, dir, from.split("/").pop()!);
     if (!site.sha(next)) changes.push({ path: next, sha });
   } else {
     const match = IMAGE_DATA.exec(str(body.image?.data, MAX_IMAGE * 1.4));
-    if (!match) throw new HttpError("Pick an image under 5 MB.", 400);
+    if (!match) throw new HttpError(site.t("visual.err.imageSize"), 400);
     const ext = match[1] === "jpeg" ? "jpg" : match[1] === "svg+xml" ? "svg" : match[1];
     const stem = str(body.image?.name, 100).replace(/\.[^.]*$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "image";
     next = freePath((p) => site.sha(p), dir, `${stem}.${ext}`);
@@ -452,16 +491,16 @@ const replaceImage = async (site: Site, body: any) => {
   const located = (await locateText(site, name)).map((r) => r.path);
   const contents = await read(site, located);
   const found = located
-    .map((file) => ({ file, count: countImageRefs(contents.get(file) ?? "", name) }))
+    .map((file) => ({ file, count: countImageRefs(contents.get(file) ?? "", name, old) }))
     .filter((f) => f.count > 0)
     .sort((a, b) => Number(b.file === page) - Number(a.file === page));
-  if (!found.length) throw new HttpError(`${name} is not named in the site's code (it may come from a CMS or a remote source).`, 400);
+  if (!found.length) throw new HttpError(site.t("visual.err.notNamed", { name }), 400);
   const wanted = Array.isArray(body.in) ? body.in.map((f: unknown) => str(f, 500)) : null;
   if (!wanted && (found.length > 1 || found[0].count > 1)) return { choices: found.slice(0, 20), name };
   const files = wanted ?? [found[0].file];
-  if (!files.length || files.some((f: string) => !found.some((x) => x.file === f))) throw new HttpError(`${name} is no longer named there. Try again.`, 409);
+  if (!files.length || files.some((f: string) => !found.some((x) => x.file === f))) throw new HttpError(site.t("visual.err.noLongerNamed", { name }), 409);
   const newName = next.split("/").pop()!;
-  for (const file of files) changes.push({ path: file, content: Buffer.from(swapImageRef(contents.get(file)!, name, newName), "utf8").toString("base64") });
+  for (const file of files) changes.push({ path: file, content: Buffer.from(swapImageRef(contents.get(file)!, name, newName, old), "utf8").toString("base64") });
   const committed = await commitWithUndo(site, `Replace ${name} with ${newName} (via Gitupcms)`, changes);
   return { image: next, files, ...committed };
 };
@@ -479,7 +518,7 @@ const streamAi = (site: Site, body: any) => {
             send({ type: "result", data: await proposeAi(site, body, send) });
           } catch (e: any) {
             if (!(e instanceof HttpError)) console.error(e);
-            send({ type: "error", error: e.message || "Something went wrong." });
+            send({ type: "error", error: errorText(site.t, e) || site.t("redirects.wrong") });
           }
           controller.close();
         })();
@@ -502,9 +541,11 @@ export const POST: APIRoute = async (ctx) => {
     if (body.action === "image") return replaceImage(site, body);
     if (body.action === "blocks") return blocks(site, body);
     if (body.action === "insert") return insert(site, body);
+    if (body.action === "previewInsert") return previewInsert(site, body);
     if (body.action === "move") return move(site, body);
+    if (body.action === "remove") return remove(site, body);
     if (body.action === "prop") return setProp(site, body);
-    throw new HttpError("Unknown action.", 400);
+    throw new HttpError(ctx.locals.t("visual.err.unknownAction"), 400);
   });
   return stream ?? res;
 };

@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronUp, GripVertical, Layers, Loader2, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, ChevronUp, GripVertical, Layers, Loader2, SlidersHorizontal, Trash2, X } from "lucide-react";
 import { button, inputClass } from "@/components/ui/island";
 import { Select } from "@/components/ui/select/react";
+import { t, type Key } from "@/lib/i18n-react";
 import { bodyKids, post, setLook, type Data, type Inserted, type Look } from "./ComponentsPanel";
 
-/** The comments component, by its name before (GitupcmsComments) or after (GitupcmsComments) the rename. */
-const isComments = (label: string) => /^(Gitupcms|Gitupcms)Comments$/.test(label);
+const isComments = (label: string) => label === "GitupcmsComments";
 
 // The width is a Tailwind max-w class in the component's `class`; none = the component's own default (48rem).
-const WIDTHS = [
-  { value: "", label: "Default", css: "" },
-  { value: "max-w-xl", label: "Narrow", css: "36rem" },
-  { value: "max-w-5xl", label: "Wide", css: "64rem" },
-  { value: "max-w-none", label: "Full width", css: "none" },
+const WIDTHS: { value: string; label: Key; css: string }[] = [
+  { value: "", label: "visual.width.default", css: "" },
+  { value: "max-w-xl", label: "visual.width.narrow", css: "36rem" },
+  { value: "max-w-5xl", label: "visual.width.wide", css: "64rem" },
+  { value: "max-w-none", label: "visual.width.full", css: "none" },
 ];
 
 /** Layers: the page body's blocks in order; drag one (or use the arrows) to move it, each move one commit to the page file. */
@@ -57,13 +57,27 @@ export default function LayersPanel({ api, page, doc, refresh, onMoved, onClose 
     return () => void (live = false);
   }, [api, page, refresh]);
 
+  /** One commit: block `i` removed from the page (its import too, when unused). */
+  const remove = async (i: number) => {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await post(api, { action: "remove", page, index: i });
+      onMoved({ name: t("visual.blockRemoved", { name: data!.blocks![i].label || t("visual.block") }), file: res.paths[0], undo: res.undo?.length ? res.undo : undefined, review: res.review });
+    } catch (e: any) {
+      setError(e.message);
+    }
+    setBusy(false);
+  };
+
   const move = async (from: number, to: number) => {
-    if (to === from || to === from + 1) return;
+    if (busy || to === from || to === from + 1) return;
     setBusy(true);
     setError("");
     try {
       const res = await post(api, { action: "move", page, from, to });
-      onMoved({ name: `Moved ${data!.blocks![from].label || "block"}`, file: res.paths[0], undo: res.undo?.length ? res.undo : undefined, review: res.review });
+      onMoved({ name: t("visual.moved", { name: data!.blocks![from].label || t("visual.block") }), file: res.paths[0], undo: res.undo?.length ? res.undo : undefined, review: res.review });
     } catch (e: any) {
       setError(e.message);
     }
@@ -74,7 +88,7 @@ export default function LayersPanel({ api, page, doc, refresh, onMoved, onClose 
   const showWidth = (cls: string) => {
     const w = widths.find((w) => w.value && cls.split(/\s+/).includes(w.value));
     // The site's own container class is real CSS already, so it goes on at once; Tailwind's max-w-* gets the same width inline.
-    doc()?.querySelectorAll<HTMLElement>(".gitupcms-comments, .gitupcms-comments").forEach((el) => {
+    doc()?.querySelectorAll<HTMLElement>(".gitupcms-comments").forEach((el) => {
       if (data?.wrap) el.classList.toggle(data.wrap, cls.split(/\s+/).includes(data.wrap));
       el.style.maxWidth = w ? w.css : "";
     });
@@ -88,13 +102,13 @@ export default function LayersPanel({ api, page, doc, refresh, onMoved, onClose 
 
   /** One commit: attribute `name` of block `i` set to `value` (null removes it). The list reloads with the preview. */
   const setProp = async (i: number, name: string, value: string | null) => {
-    if (!name || value === (data!.blocks![i].props.find((p) => p.name === name)?.value ?? null)) return;
+    if (busy || !name || value === (data!.blocks![i].props.find((p) => p.name === name)?.value ?? null)) return;
     if (name === "class") showWidth(value ?? "");
     setBusy(true);
     setError("");
     try {
       const res = await post(api, { action: "prop", page, index: i, name, value });
-      onMoved({ name: `Set ${name} of ${data!.blocks![i].label}`, file: res.paths[0], undo: res.undo?.length ? res.undo : undefined, review: res.review });
+      onMoved({ name: t("visual.setProp", { prop: name, name: data!.blocks![i].label }), file: res.paths[0], undo: res.undo?.length ? res.undo : undefined, review: res.review });
       setDraft({ name: "", value: "" });
     } catch (e: any) {
       setError(e.message);
@@ -116,7 +130,7 @@ export default function LayersPanel({ api, page, doc, refresh, onMoved, onClose 
   useEffect(() => () => highlight(null), [data]);
 
   const wrap = data?.wrap ?? "container";
-  const widths = [...WIDTHS.slice(0, 3), { value: wrap, label: "Container", css: "none" }, WIDTHS[3]];
+  const widths = [...WIDTHS.slice(0, 3), { value: wrap, label: "visual.width.container" as Key, css: "none" }, WIDTHS[3]];
   const widthOf = (b: { props: { name: string; value: string }[] }) => (cls(b).includes(wrap) ? wrap : (WIDTHS.find((w) => w.value && cls(b).includes(w.value))?.value ?? ""));
   // Container = the site's class plus max-w-none, which lifts the component's own 48rem.
   const withWidth = (b: { props: { name: string; value: string }[] }, v: string) =>
@@ -129,12 +143,12 @@ export default function LayersPanel({ api, page, doc, refresh, onMoved, onClose 
   });
 
   return (
-    <aside className="bg-background absolute top-3 right-3 bottom-3 z-10 flex w-80 max-w-[calc(100%-1.5rem)] flex-col overflow-hidden rounded-xl border shadow-lg" aria-label="Layers">
+    <aside className="bg-background absolute top-3 right-3 bottom-3 z-10 flex w-80 max-w-[calc(100%-1.5rem)] flex-col overflow-hidden rounded-xl border shadow-lg" aria-label={t("visual.layers")}>
       <div className="flex items-center justify-between border-b px-3 py-2">
         <span className="flex items-center gap-1.5 text-sm font-medium">
-          <Layers className="size-4" /> Layers {busy && <Loader2 className="size-3.5 animate-spin" />}
+          <Layers className="size-4" /> {t("visual.layers")} {busy && <Loader2 className="size-3.5 animate-spin" />}
         </span>
-        <button type="button" className={button("ghost", "icon")} aria-label="Close layers" title="Close" onClick={onClose}>
+        <button type="button" className={button("ghost", "icon")} aria-label={t("visual.closeLayers")} title={t("common.close")} onClick={onClose}>
           <X />
         </button>
       </div>
@@ -147,10 +161,10 @@ export default function LayersPanel({ api, page, doc, refresh, onMoved, onClose 
         {!data ? (
           !error && <Loader2 className="text-muted-foreground mx-auto size-4 animate-spin" />
         ) : !data.blocks ? (
-          <p className="text-muted-foreground text-xs">{data.file} has no layout body (it is one component), so it has no layers to reorder.</p>
+          <p className="text-muted-foreground text-xs">{t("visual.noLayers", { file: data.file })}</p>
         ) : (
           <>
-            {!data.file.startsWith("src/pages/") && <p className="text-muted-foreground text-xs">This page renders {data.file}: moves change that file, so every page using it changes too.</p>}
+            {!data.file.startsWith("src/pages/") && <p className="text-muted-foreground text-xs">{t("visual.rendersLayers", { file: data.file })}</p>}
             <ol className="flex flex-col" onMouseLeave={() => highlight(null)}>
               {blocks.map((b, i) => (
                 <li key={`${i}-${b.label}`} {...slot(i)}>
@@ -167,31 +181,34 @@ export default function LayersPanel({ api, page, doc, refresh, onMoved, onClose 
                     <span className="text-muted-foreground w-4 shrink-0 text-right text-[11px] tabular-nums">{i + 1}</span>
                     <span className="min-w-0 flex-1 truncate font-mono text-xs">{b.label || "…"}</span>
                     <span className="flex opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
-                      {b.label[0] === b.label[0]?.toUpperCase() && (
-                        <button type="button" className={button("ghost", "icon")} aria-label={`Settings of ${b.label}`} aria-expanded={open === i} title="Settings" onClick={(e) => (e.stopPropagation(), setOpen(open === i ? null : i))}>
+                      {b.component && (
+                        <button type="button" className={button("ghost", "icon")} aria-label={t("visual.settingsOf", { name: b.label })} aria-expanded={open === i} title={t("visual.settings")} onClick={(e) => (e.stopPropagation(), setOpen(open === i ? null : i))}>
                           <SlidersHorizontal />
                         </button>
                       )}
-                      <button type="button" className={button("ghost", "icon")} disabled={busy || i === 0} aria-label={`Move ${b.label} up`} title="Move up" onClick={(e) => (e.stopPropagation(), move(i, i - 1))}>
+                      <button type="button" className={button("ghost", "icon")} disabled={busy || i === 0} aria-label={t("visual.moveUpOf", { name: b.label })} title={t("visual.moveUp")} onClick={(e) => (e.stopPropagation(), move(i, i - 1))}>
                         <ChevronUp />
                       </button>
-                      <button type="button" className={button("ghost", "icon")} disabled={busy || i === blocks.length - 1} aria-label={`Move ${b.label} down`} title="Move down" onClick={(e) => (e.stopPropagation(), move(i, i + 2))}>
+                      <button type="button" className={button("ghost", "icon")} disabled={busy || i === blocks.length - 1} aria-label={t("visual.moveDownOf", { name: b.label })} title={t("visual.moveDown")} onClick={(e) => (e.stopPropagation(), move(i, i + 2))}>
                         <ChevronDown />
+                      </button>
+                      <button type="button" className={`${button("ghost", "icon")} text-destructive hover:text-destructive`} disabled={busy} aria-label={t("visual.removeOf", { name: b.label })} title={t("visual.remove")} onClick={(e) => (e.stopPropagation(), remove(i))}>
+                        <Trash2 />
                       </button>
                     </span>
                   </div>
                   {open === i && (
-                    <div className="bg-muted/40 mt-1 flex flex-col gap-1.5 rounded-lg border p-2 text-xs" aria-label={`${b.label} settings`}>
+                    <div className="bg-muted/40 mt-1 flex flex-col gap-1.5 rounded-lg border p-2 text-xs" aria-label={t("visual.blockSettings", { name: b.label })}>
                       {isComments(b.label) && (
                         <label className="flex items-center justify-between gap-2">
-                          Width
+                          {t("visual.width")}
                           <Select
                             size="sm"
                             className="w-32"
-                            aria-label="Comments width"
+                            aria-label={t("visual.commentsWidth")}
                             disabled={busy}
                             value={widthOf(b)}
-                            options={widths}
+                            options={widths.map((w) => ({ ...w, label: t(w.label) }))}
                             onChange={(v) => setProp(i, "class", withWidth(b, v))}
                           />
                         </label>
@@ -200,34 +217,34 @@ export default function LayersPanel({ api, page, doc, refresh, onMoved, onClose 
                         (look ? (
                           <>
                             <label className="flex items-center justify-between gap-2">
-                              Theme
-                              <Select size="sm" className="w-32" aria-label="Comments theme" value={look.theme} onChange={(v) => changeLook({ theme: v as Look["theme"] })} options={[{ value: "AUTO", label: "Auto" }, { value: "LIGHT", label: "Light" }, { value: "DARK", label: "Dark" }]} />
+                              {t("visual.theme")}
+                              <Select size="sm" className="w-32" aria-label={t("visual.commentsTheme")} value={look.theme} onChange={(v) => changeLook({ theme: v as Look["theme"] })} options={[{ value: "AUTO", label: t("visual.theme.auto") }, { value: "LIGHT", label: t("visual.theme.light") }, { value: "DARK", label: t("visual.theme.dark") }]} />
                             </label>
                             {/* The swatch sits at the panel's left edge: the browser's color picker opens to its right and stays on screen. */}
                             <div className="flex items-center gap-2">
-                              <input type="color" aria-label="Pick the comments color" className="h-7 w-8 shrink-0 cursor-pointer rounded-md border bg-transparent p-0.5" value={/^#[0-9a-f]{6}$/i.test(look.primaryColor) ? look.primaryColor : "#000000"} onChange={(e) => changeLook({ primaryColor: e.target.value })} />
-                              <span className="flex-1">Color</span>
-                              <input className={`${inputClass} h-7 w-32 font-mono text-xs`} aria-label="Comments color" value={look.primaryColor} maxLength={7} onChange={(e) => changeLook({ primaryColor: e.target.value })} />
+                              <input type="color" aria-label={t("visual.pickColor")} className="h-7 w-8 shrink-0 cursor-pointer rounded-md border bg-transparent p-0.5" value={/^#[0-9a-f]{6}$/i.test(look.primaryColor) ? look.primaryColor : "#000000"} onChange={(e) => changeLook({ primaryColor: e.target.value })} />
+                              <span className="flex-1">{t("visual.color")}</span>
+                              <input className={`${inputClass} h-7 w-32 font-mono text-xs`} aria-label={t("visual.commentsColor")} value={look.primaryColor} maxLength={7} onChange={(e) => changeLook({ primaryColor: e.target.value })} />
                             </div>
                             <label className="flex items-center justify-between gap-2">
-                              Radius {look.radius}px
-                              <input type="range" min={0} max={24} aria-label="Comments corner radius" className="w-32 accent-current" value={look.radius} onChange={(e) => changeLook({ radius: Number(e.target.value) })} />
+                              {t("visual.radius", { n: look.radius })}
+                              <input type="range" min={0} max={24} aria-label={t("visual.commentsRadius")} className="w-32 accent-current" value={look.radius} onChange={(e) => changeLook({ radius: Number(e.target.value) })} />
                             </label>
                           </>
                         ) : (
-                          lookError ? <p className="text-muted-foreground">Theme, color and radius: {lookError.startsWith("Only admins") ? "only admins of this site can change them." : lookError}</p> : <Loader2 className="text-muted-foreground size-3.5 animate-spin" />
+                          lookError ? <p className="text-muted-foreground">{t("visual.lookError", { error: lookError === t("site.err.admin") ? t("visual.lookAdmins") : lookError })}</p> : <Loader2 className="text-muted-foreground size-3.5 animate-spin" />
                         ))}
                       {isComments(b.label) && look && lookError && <p role="alert" className="text-destructive">{lookError}</p>}
                       {b.props.map((p) => (
                         <label key={`${p.name}=${p.value}`} className="flex items-center gap-1.5">
                           <span className="w-16 shrink-0 truncate font-mono" title={p.name}>{p.name}</span>
-                          <input className={inputClass} defaultValue={p.value} disabled={busy} aria-label={`${p.name} of ${b.label}`} onBlur={(e) => setProp(i, p.name, e.target.value.trim() || null)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
+                          <input className={inputClass} defaultValue={p.value} disabled={busy} aria-label={t("visual.propOf", { prop: p.name, name: b.label })} onBlur={(e) => e.target.value.trim() !== p.value.trim() && setProp(i, p.name, e.target.value.trim() || null)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
                         </label>
                       ))}
                       <form className="flex gap-1.5" onSubmit={(e) => (e.preventDefault(), setProp(i, draft.name.trim(), draft.value))}>
-                        <input className={inputClass} placeholder="name" value={draft.name} aria-label="New property name" onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
-                        <input className={inputClass} placeholder="value" value={draft.value} aria-label="New property value" onChange={(e) => setDraft({ ...draft, value: e.target.value })} />
-                        <button type="submit" className={button("outline", "sm")} disabled={busy || !draft.name.trim()}>Add</button>
+                        <input className={inputClass} placeholder={t("visual.propName")} value={draft.name} aria-label={t("visual.newPropName")} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+                        <input className={inputClass} placeholder={t("visual.propValue")} value={draft.value} aria-label={t("visual.newPropValue")} onChange={(e) => setDraft({ ...draft, value: e.target.value })} />
+                        <button type="submit" className={button("outline", "sm")} disabled={busy || !draft.name.trim()}>{t("visual.add")}</button>
                       </form>
                     </div>
                   )}
@@ -235,7 +252,7 @@ export default function LayersPanel({ api, page, doc, refresh, onMoved, onClose 
               ))}
               <li {...slot(blocks.length)} className={`mt-0.5 h-6 rounded ${over === blocks.length ? "border-t-2 border-blue-500" : ""}`} />
             </ol>
-            {!blocks.length && <p className="text-muted-foreground text-xs">The page body is empty: add components from Components.</p>}
+            {!blocks.length && <p className="text-muted-foreground text-xs">{t("visual.emptyLayers")}</p>}
           </>
         )}
       </div>

@@ -3,29 +3,34 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { listInvites, listMembers, workspaceOwner, type managedWorkspaces, type Scope } from "@/lib/workspaces";
 import { timeAgo } from "@/lib/time";
-import { planOf } from "@/lib/plans";
+import { PLANS, planOf } from "@/lib/plans";
+import type { Key } from "@/lib/i18n";
 import { Copy, Crown, Link2, Trash2, UserPlus } from "@lucide/astro";
 
 interface Props {
   workspace: ReturnType<typeof managedWorkspaces>[number];
 }
 const { workspace } = Astro.props;
+const { t, lang } = Astro.locals;
 const owner = workspaceOwner(workspace.id);
 const members = listMembers(workspace.id);
 const invites = listInvites(workspace.id);
 const api = `/api/workspaces/${workspace.id}`;
 const plan = planOf(workspace.id);
-const label = (role: string) => role[0].toUpperCase() + role.slice(1);
-const scope = (s: Scope) => (s ? s.join(", ") : "All sites");
+const label = (role: string) => t(`role.${role}` as Key);
+const scope = (s: Scope) => (s ? s.join(", ") : t("members.allSites"));
+const planKey = Object.keys(PLANS).find((id) => PLANS[id as keyof typeof PLANS].name === plan.name) ?? "trial";
+const planLabel = t(`plan.${planKey}.name` as Key);
+const texts = { removeConfirm: t("members.removeConfirm", { name: "{name}" }), revokeConfirm: t("members.revokeConfirm"), unexpected: t("members.unexpected") };
 const initial = (name: string) => name.trim()[0]?.toUpperCase() ?? "?";
 ---
 
 <div class="flex flex-col gap-6">
     <div class="flex items-center justify-between gap-4">
-      <p class="text-muted-foreground text-sm">Manage team members and invitations for {workspace.name}</p>
-      <Button size="sm" data-open-dialog="invite-dialog" disabled={plan.people <= 1}><UserPlus /> Invite</Button>
+      <p class="text-muted-foreground text-sm">{t("members.intro", { name: workspace.name })}</p>
+      <Button size="sm" data-open-dialog="invite-dialog" disabled={plan.people <= 1}><UserPlus /> {t("members.invite")}</Button>
     </div>
-    {plan.people <= 1 && <p class="bg-muted rounded-lg p-3 text-sm">The {plan.name} plan is for one person. <a href="?settings=plan" class="font-medium underline">Team or Agency</a> adds members and roles.</p>}
+    {plan.people <= 1 && <p class="bg-muted rounded-lg p-3 text-sm" set:html={t("members.onePerson", { plan: planLabel, link: `<a href="?settings=plan" class="font-medium underline">${t("members.upgradeLink")}</a>` })} />}
 
     <ul class="divide-y rounded-lg border">
       <li class="flex items-center gap-3 p-3">
@@ -34,7 +39,7 @@ const initial = (name: string) => name.trim()[0]?.toUpperCase() ?? "?";
           <p class="truncate text-sm font-medium">{owner?.login ?? owner?.name}</p>
           <p class="text-muted-foreground truncate text-xs">{owner?.email}</p>
         </div>
-        <Badge shape="pill" class="ml-auto bg-amber-200 text-amber-900"><Crown /> Owner</Badge>
+        <Badge shape="pill" class="ml-auto bg-amber-200 text-amber-900"><Crown /> {t("members.owner")}</Badge>
       </li>
       {
         members.map((m) => (
@@ -49,7 +54,7 @@ const initial = (name: string) => name.trim()[0]?.toUpperCase() ?? "?";
               <p class="text-muted-foreground truncate text-xs">{m.email} · {scope(m.sites)}</p>
             </div>
             <Badge variant="secondary" shape="pill" class="ml-auto">{label(m.role)}</Badge>
-            <Button variant="ghost" size="icon-sm" aria-label={`Remove ${m.email}`} data-remove-member={m.userId} data-name={m.email}><Trash2 /></Button>
+            <Button variant="ghost" size="icon-sm" aria-label={t("members.remove", { email: m.email })} data-remove-member={m.userId} data-name={m.email}><Trash2 /></Button>
           </li>
         ))
       }
@@ -58,17 +63,17 @@ const initial = (name: string) => name.trim()[0]?.toUpperCase() ?? "?";
     {
       invites.length > 0 && (
         <section class="flex flex-col gap-3">
-          <h2 class="text-sm font-medium">Pending invite links</h2>
+          <h2 class="text-sm font-medium">{t("members.pendingInvites")}</h2>
           <ul class="divide-y rounded-lg border">
             {invites.map((i) => (
               <li class="flex items-center gap-3 p-3">
                 <Link2 class="text-muted-foreground size-4 shrink-0" />
                 <div class="min-w-0">
                   <p class="truncate text-sm font-medium">{label(i.role)} · {scope(i.sites)}</p>
-                  <p class="text-muted-foreground text-xs">Created {timeAgo(i.createdAt)} · expires {new Date(i.expiresAt * 1000).toLocaleDateString("en", { month: "short", day: "numeric" })}</p>
+                  <p class="text-muted-foreground text-xs">{t("members.created", { when: timeAgo(i.createdAt, lang), date: new Date(i.expiresAt * 1000).toLocaleDateString(lang, { month: "short", day: "numeric" }) })}</p>
                 </div>
-                <Button variant="ghost" size="icon-sm" class="ml-auto" aria-label="Copy invite link" data-copy={`/invite/${i.token}`}><Copy /></Button>
-                <Button variant="ghost" size="icon-sm" aria-label="Revoke invite link" data-revoke={i.token}><Trash2 /></Button>
+                <Button variant="ghost" size="icon-sm" class="ml-auto" aria-label={t("members.copyLink")} data-copy={`/invite/${i.token}`}><Copy /></Button>
+                <Button variant="ghost" size="icon-sm" aria-label={t("members.revokeLink")} data-revoke={i.token}><Trash2 /></Button>
               </li>
             ))}
           </ul>
@@ -77,10 +82,10 @@ const initial = (name: string) => name.trim()[0]?.toUpperCase() ?? "?";
     }
   </div>
 
-<script define:vars={{ api }}>
+<script define:vars={{ api, texts }}>
   const send = async (path, method, body) => {
     const res = await fetch(api + path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const json = await res.json().catch(() => ({ error: "Unexpected response." }));
+    const json = await res.json().catch(() => ({ error: texts.unexpected }));
     if (!res.ok) throw new Error(json.error);
     return json.data;
   };
@@ -100,6 +105,6 @@ const initial = (name: string) => name.trim()[0]?.toUpperCase() ?? "?";
         }
       }),
     );
-  act("[data-remove-member]", (b) => `Remove ${b.dataset.name}? They lose access right away.`, (b) => send("/members", "DELETE", { userId: b.dataset.removeMember }));
-  act("[data-revoke]", () => "Revoke this invite link? It stops working right away.", (b) => send("/invites", "DELETE", { token: b.dataset.revoke }));
+  act("[data-remove-member]", (b) => texts.removeConfirm.replace("{name}", b.dataset.name), (b) => send("/members", "DELETE", { userId: b.dataset.removeMember }));
+  act("[data-revoke]", () => texts.revokeConfirm, (b) => send("/invites", "DELETE", { token: b.dataset.revoke }));
 </script>

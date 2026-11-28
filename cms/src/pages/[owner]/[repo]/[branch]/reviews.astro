@@ -8,6 +8,7 @@ import { timeAgo } from "@/lib/time";
 
 const site = await loadSitePage(Astro);
 if (site instanceof Response) return site;
+const { t, lang } = Astro.locals;
 const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
 let reviews: Awaited<ReturnType<typeof listReviews>> = [];
 let error: string | null = null;
@@ -27,27 +28,27 @@ const entryOf = (branch: string) => {
 };
 ---
 
-<Repo site={site} title="Reviews" crumbs={[{ label: "Reviews" }]}>
+<Repo site={site} title={t("nav.reviews")} crumbs={[{ label: t("nav.reviews") }]}>
   <div class="mx-auto flex max-w-4xl flex-col gap-4">
     <div>
-      <h1 class="text-lg font-medium tracking-tight">Reviews</h1>
-      <p class="text-muted-foreground text-sm">Changes waiting to go live: entry edits and AI Editor changes. Each is a pull request into {site.branch}.</p>
+      <h1 class="text-lg font-medium tracking-tight">{t("nav.reviews")}</h1>
+      <p class="text-muted-foreground text-sm">{t("review.intro", { branch: site.branch })}</p>
     </div>
     {error && (
       <Alert variant="destructive">
-        <AlertTitle>Could not load reviews</AlertTitle>
+        <AlertTitle>{t("review.loadError")}</AlertTitle>
         <AlertDescription>{error}</AlertDescription>
       </Alert>
     )}
-    {!error && !reviews.length && <p class="text-muted-foreground rounded-lg border border-dashed p-8 text-center text-sm">Nothing is waiting for review.</p>}
+    {!error && !reviews.length && <p class="text-muted-foreground rounded-lg border border-dashed p-8 text-center text-sm">{t("review.none")}</p>}
     {reviews.map((r) => {
       const href = entryOf(r.branch);
       return (
         <div class="flex flex-col gap-1">
           <div class="text-muted-foreground flex items-center gap-2 text-xs">
             <code>{r.branch}</code>
-            <span>· {r.author ?? "unknown"} · {timeAgo(r.updated)}</span>
-            {href && <a href={href} class="hover:text-foreground ml-auto underline">Open entry</a>}
+            <span>· {r.author ?? t("review.unknown")} · {timeAgo(r.updated, lang)}</span>
+            {href && <a href={href} class="hover:text-foreground ml-auto underline">{t("review.openEntry")}</a>}
           </div>
           <ReviewBar client:only="react" api={`/api${base}`} listUrl={`${base}/reviews`} review={r} showTitle />
         </div>

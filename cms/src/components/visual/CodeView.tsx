@@ -16,6 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { inputClass } from "@/components/ui/island";
+import { t } from "@/lib/i18n-react";
 
 type Node = { name: string; path: string; children?: Node[] };
 
@@ -109,12 +110,13 @@ export default function CodeView({ api, files, path, onOpen }: Props) {
 
   return (
     <div className="flex min-h-0 flex-1">
-      <nav aria-label="Files" className="flex w-64 shrink-0 flex-col border-r">
+      <nav aria-label={t("visual.files")} className="flex w-64 shrink-0 flex-col border-r">
         <label className="relative border-b p-2">
           <Search className="text-muted-foreground absolute top-1/2 left-4 size-3.5 -translate-y-1/2" />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search files" aria-label="Search files" className={`${inputClass} h-8 pl-7 text-xs`} />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("visual.searchFiles")} aria-label={t("visual.searchFiles")} className={`${inputClass} h-8 pl-7 text-xs`} />
         </label>
         <ul className="min-h-0 flex-1 overflow-auto py-1">
+          {matches && !matches.length && <li className="text-muted-foreground px-3 py-1 text-xs">{t("visual.noFileMatch")}</li>}
           {matches
             ? matches.map((f) => {
                 const [Icon, color] = fileIcon(f.split("/").pop()!);
@@ -138,12 +140,12 @@ export default function CodeView({ api, files, path, onOpen }: Props) {
               return <Icon className={`size-4 ${color}`} />;
             })()}
             <span className="truncate font-mono text-xs">{path}</span>
-            {file?.lines && <span className="text-muted-foreground ml-auto text-xs">{file.lines} lines</span>}
+            {file?.lines && <span className="text-muted-foreground ml-auto text-xs">{t("visual.lines", { n: file.lines })}</span>}
           </div>
         )}
         <div className="min-h-0 flex-1 overflow-auto">
           {!path ? (
-            <p className="text-muted-foreground p-6 text-sm">Pick a file to read its code.</p>
+            <p className="text-muted-foreground p-6 text-sm">{t("visual.pickFile")}</p>
           ) : !file ? (
             <Loader2 className="text-muted-foreground m-6 size-5 animate-spin" />
           ) : file.error ? (
@@ -151,9 +153,9 @@ export default function CodeView({ api, files, path, onOpen }: Props) {
           ) : file.html ? (
             <div className="code-view text-[13px] leading-5" dangerouslySetInnerHTML={{ __html: file.html }} />
           ) : /\.(png|jpe?g|gif|webp|avif|svg|ico)$/i.test(path) ? (
-            <p className="text-muted-foreground p-6 text-sm">Image file ({Math.round(file.size / 1024)} KB). See it in Media.</p>
+            <p className="text-muted-foreground p-6 text-sm">{t("visual.imageFile", { kb: Math.round(file.size / 1024) })}</p>
           ) : (
-            <p className="text-muted-foreground p-6 text-sm">This file is too large to show here ({Math.round(file.size / 1024)} KB).</p>
+            <p className="text-muted-foreground p-6 text-sm">{t("visual.tooLarge", { kb: Math.round(file.size / 1024) })}</p>
           )}
         </div>
       </section>

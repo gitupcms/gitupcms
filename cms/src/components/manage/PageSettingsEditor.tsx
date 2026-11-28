@@ -7,6 +7,7 @@ import { SetupBanner } from "@/components/manage/PagesBrowser";
 import { MediaPicker, localDateTime, type PickerLibrary } from "@/components/editor/EntryForm";
 import { button, inputClass, sectionLabel } from "@/components/ui/island";
 import type { PageSettings } from "@/lib/pagesettings";
+import { t } from "@/lib/i18n-react";
 
 type Props = {
   api: string;
@@ -35,7 +36,7 @@ const read = (o: unknown, path: string): any => path.split(".").reduce((x: any, 
 const write = (o: any, [k, ...rest]: string[], value: unknown): any => ({ ...o, [k]: rest.length ? write(o?.[k] ?? {}, rest, value) : value });
 const languageName = (code: string) => {
   try {
-    return new Intl.DisplayNames(["en"], { type: "language" }).of(code) ?? code;
+    return new Intl.DisplayNames([document.documentElement.lang || "en"], { type: "language" }).of(code) ?? code;
   } catch {
     return code;
   }
@@ -121,7 +122,7 @@ export default function PageSettingsEditor({ api, route, file, defaults, siteUrl
       const { review, sha, value } = body.data;
       setSaved({ sha, value });
       setV(value);
-      setStatus({ message: review ? `Sent for review: pull request #${review.number}.` : "Saved." });
+      setStatus({ message: review ? t("pages.sentReview", { n: review.number }) : t("seo.saved") });
     } catch (e: any) {
       setStatus({ error: e.message });
     }
@@ -132,24 +133,24 @@ export default function PageSettingsEditor({ api, route, file, defaults, siteUrl
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h1 className="truncate text-lg font-medium">{name}</h1>
-          <p className="text-muted-foreground text-xs"><code>{pageUrl}</code> · settings saved under <code>{route}</code></p>
+          <p className="text-muted-foreground text-xs"><code>{pageUrl}</code> · {t("pages.savedUnder")} <code>{route}</code></p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {languages.length > 1 && (
             <Select
-              aria-label="Language"
+              aria-label={t("header.language")}
               className="w-48"
               value={lang ?? languages.find((l) => l.default)!.code}
               onChange={(code) => setLang(languages.find((l) => l.code === code)?.default ? null : code)}
-              options={languages.map((l) => ({ value: l.code, label: `${languageName(l.code)}${l.default ? " (default)" : ""}` }))}
+              options={languages.map((l) => ({ value: l.code, label: l.default ? t("pages.defaultLang", { name: languageName(l.code) }) : languageName(l.code) }))}
             />
           )}
           {status.error && <span role="alert" className="text-destructive text-sm">{status.error}</span>}
           {status.message && !dirty && <span className="text-muted-foreground text-sm">{status.message}</span>}
-          <a className={button("outline")} href={visualHref}><WandSparkles /> Edit with Visual</a>
-          {contentHref && <a className={button("outline")} href={contentHref}><FilePen /> Edit content</a>}
-          {live && <a className={button("outline")} href={live} target="_blank" rel="noopener"><ExternalLink /> View</a>}
-          {!readOnly && <button type="button" className={button("primary")} disabled={!dirty || status.busy} onClick={save}><Save /> {status.busy ? "Saving…" : "Save"}</button>}
+          <a className={button("outline")} href={visualHref}><WandSparkles /> {t("pages.editVisual")}</a>
+          {contentHref && <a className={button("outline")} href={contentHref}><FilePen /> {t("pages.editContent")}</a>}
+          {live && <a className={button("outline")} href={live} target="_blank" rel="noopener"><ExternalLink /> {t("collection.view")}</a>}
+          {!readOnly && <button type="button" className={button("primary")} disabled={!dirty || status.busy} onClick={save}><Save /> {status.busy ? t("media.saving") : t("seo.save")}</button>}
         </div>
       </div>
 
@@ -158,64 +159,64 @@ export default function PageSettingsEditor({ api, route, file, defaults, siteUrl
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-h-[32rem] flex-col rounded-xl border lg:sticky lg:top-4 lg:h-[calc(100svh-10rem)]">
           <div className="text-muted-foreground border-b px-3 py-2 text-xs">{live ?? pageUrl}</div>
-          {preview ? <SitePreview api={api} path={pageUrl} title={`Preview of ${name}`} className="w-full flex-1 rounded-b-xl bg-white" /> : <p className="text-muted-foreground m-auto p-8 text-center text-sm">Set the site URL to preview this page.</p>}
+          {preview ? <SitePreview api={api} path={pageUrl} title={t("pages.previewOf", { name })} className="w-full flex-1 rounded-b-xl bg-white" /> : <p className="text-muted-foreground m-auto p-8 text-center text-sm">{t("pages.noPreview")}</p>}
         </div>
 
         <div className="grid gap-4">
           <div className="rounded-xl border p-4">
-            <h2 className="mb-4 font-medium">Publish</h2>
+            <h2 className="mb-4 font-medium">{t("collection.publish")}</h2>
             <div className="grid gap-4">
-              <div><label htmlFor="ps-publishAt" className={label}>Publish at</label>{/* Saved as UTC (ISO), so the site's build server publishes at the time the editor picked, whatever its time zone. */}
+              <div><label htmlFor="ps-publishAt" className={label}>{t("pages.publishAt")}</label>{/* Saved as UTC (ISO), so the site's build server publishes at the time the editor picked, whatever its time zone. */}
                 <input id="ps-publishAt" type="datetime-local" className={`${inputClass} h-9`} value={localDateTime(get("publishAt")) ?? ""} disabled={readOnly} onChange={(e) => set("publishAt", e.target.value ? new Date(e.target.value).toISOString() : "")} /></div>
-              <div><label htmlFor="ps-author" className={label}>Author</label>{input("author")}</div>
+              <div><label htmlFor="ps-author" className={label}>{t("pages.author")}</label>{input("author")}</div>
             </div>
           </div>
 
           <div className="rounded-xl border">
             <div className="border-b p-4">
-              <h2 className="font-medium">Page settings</h2>
-              <p className="text-muted-foreground text-sm">Search, sharing, schema and page code.</p>
-              {lang && <p className="text-muted-foreground mt-2 text-xs">Editing the {languageName(lang)} texts. Empty fields keep the theme's own {languageName(lang)} text; images, switches, schema and code are shared by all languages.</p>}
+              <h2 className="font-medium">{t("pages.settings")}</h2>
+              <p className="text-muted-foreground text-sm">{t("pages.settingsSub")}</p>
+              {lang && <p className="text-muted-foreground mt-2 text-xs">{t("pages.editingLang", { lang: languageName(lang) })}</p>}
             </div>
 
-            <Section icon={<Settings2 />} title="General">
+            <Section icon={<Settings2 />} title={t("pages.sec.general")}>
               <div>
-                <label htmlFor="ps-title" className={label}>Page name</label>
+                <label htmlFor="ps-title" className={label}>{t("pages.pageName")}</label>
                 {input("title", defaults.title)}
-                <p className="text-muted-foreground mt-1.5 text-xs">The title is also the fallback for search and social settings.</p>
+                <p className="text-muted-foreground mt-1.5 text-xs">{t("pages.titleHint")}</p>
               </div>
             </Section>
 
-            <Section icon={<Lock />} title="Access control">
+            <Section icon={<Lock />} title={t("pages.sec.access")}>
               <div className="rounded-lg border p-3">
-                <p className="text-sm font-medium">{v.draft ? "Draft" : "Public"}</p>
-                <p className="text-muted-foreground text-xs">{v.draft ? "Kept out of search engines and the sitemap." : "Anyone on the internet can access this page when it is published."}</p>
+                <p className="text-sm font-medium">{v.draft ? t("collection.draft") : t("pages.public")}</p>
+                <p className="text-muted-foreground text-xs">{v.draft ? t("pages.draftHint") : t("pages.publicHint")}</p>
               </div>
-              <Check checked={Boolean(v.draft)} onChange={(x) => set("draft", x)} disabled={readOnly}>Draft (kept out of search engines and the sitemap)</Check>
-              <p className="text-muted-foreground text-xs">A static site still builds the page; password-protected pages are not available.</p>
+              <Check checked={Boolean(v.draft)} onChange={(x) => set("draft", x)} disabled={readOnly}>{t("pages.draftCheck")}</Check>
+              <p className="text-muted-foreground text-xs">{t("pages.staticNote")}</p>
             </Section>
 
-            <Section icon={<Search />} title="SEO settings">
+            <Section icon={<Search />} title={t("pages.sec.seo")}>
               <div className="rounded-lg border p-3">
                 <p className="text-muted-foreground truncate text-xs">{host}{pageUrl}</p>
                 <p className="truncate text-blue-600 dark:text-blue-400">{seoTitle}</p>
                 {seoDescription && <p className="text-muted-foreground line-clamp-2 text-xs">{seoDescription}</p>}
               </div>
-              {!seoDescription && <p className="text-muted-foreground text-xs">• No description: search engines will pick text from the page.</p>}
-              <div><label htmlFor="ps-seo-title" className={label}>Title tag</label>{input("seo.title", name)}</div>
-              <div><label htmlFor="ps-seo-description" className={label}>Meta description</label>{area("seo.description")}</div>
+              {!seoDescription && <p className="text-muted-foreground text-xs">• {t("pages.noDescription")}</p>}
+              <div><label htmlFor="ps-seo-title" className={label}>{t("pages.titleTag")}</label>{input("seo.title", name)}</div>
+              <div><label htmlFor="ps-seo-description" className={label}>{t("pages.metaDescription")}</label>{area("seo.description")}</div>
               <div>
-                <label htmlFor="ps-seo-canonical" className={label}>Canonical URL</label>
+                <label htmlFor="ps-seo-canonical" className={label}>{t("pages.canonical")}</label>
                 {input("seo.canonical", live ?? "")}
-                <p className="text-muted-foreground mt-1.5 text-xs">Overrides the canonical URL for this page.</p>
+                <p className="text-muted-foreground mt-1.5 text-xs">{t("pages.canonicalHint")}</p>
               </div>
               <div>
-                <Check checked={!v.seo?.noindex} onChange={(x) => set("seo.noindex", !x)} disabled={readOnly}>Sitemap indexing</Check>
-                <p className="text-muted-foreground mt-1.5 text-xs">When off, the page is left out of search results and the sitemap.</p>
+                <Check checked={!v.seo?.noindex} onChange={(x) => set("seo.noindex", !x)} disabled={readOnly}>{t("pages.sitemapIndexing")}</Check>
+                <p className="text-muted-foreground mt-1.5 text-xs">{t("pages.noindexHint")}</p>
               </div>
             </Section>
 
-            <Section icon={<Share2 />} title="Open Graph settings">
+            <Section icon={<Share2 />} title={t("pages.sec.og")}>
               <div className="overflow-hidden rounded-lg border">
                 <div className="bg-muted grid aspect-[1.91/1] place-items-center">{ogImage ? <img src={imageSrc(ogImage)} alt="" className="size-full object-cover" /> : <ImageIcon className="text-muted-foreground size-6" />}</div>
                 <div className="p-3">
@@ -224,61 +225,61 @@ export default function PageSettingsEditor({ api, route, file, defaults, siteUrl
                 </div>
               </div>
               <ul className="text-muted-foreground list-disc pl-4 text-xs">
-                {!ogDescription && <li>No description: search engines will pick text from the page.</li>}
-                {!ogImage && <li>No share image of its own: the theme's default is used.</li>}
+                {!ogDescription && <li>{t("pages.noDescription")}</li>}
+                {!ogImage && <li>{t("pages.noShareImage")}</li>}
               </ul>
               <div>
-                <label htmlFor="ps-og-title" className={label}>Open Graph title</label>
+                <label htmlFor="ps-og-title" className={label}>{t("pages.ogTitle")}</label>
                 {input("og.title", seoTitle, !isOwn("og.title"))}
-                <div className="mt-2"><Check {...sameAs("og.title", seoTitle)} disabled={readOnly}>Same as SEO title tag</Check></div>
+                <div className="mt-2"><Check {...sameAs("og.title", seoTitle)} disabled={readOnly}>{t("pages.sameSeoTitle")}</Check></div>
               </div>
               <div>
-                <label htmlFor="ps-og-description" className={label}>Open Graph description</label>
+                <label htmlFor="ps-og-description" className={label}>{t("pages.ogDescription")}</label>
                 {area("og.description", seoDescription, !isOwn("og.description"))}
-                <div className="mt-2"><Check {...sameAs("og.description", seoDescription)} disabled={readOnly}>Same as SEO meta description</Check></div>
+                <div className="mt-2"><Check {...sameAs("og.description", seoDescription)} disabled={readOnly}>{t("pages.sameSeoDescription")}</Check></div>
               </div>
               <div>
-                <label htmlFor="ps-og-image" className={label}>Open Graph image</label>
+                <label htmlFor="ps-og-image" className={label}>{t("pages.ogImage")}</label>
                 {input("og.image", "https://…", !isOwn("og.image"))}
-                <div className="mt-2"><Check {...sameAs("og.image", "")} disabled={readOnly}>Same as the theme's share image</Check></div>
-                {!readOnly && <button type="button" className={`${button("ghost", "sm")} mt-2 w-full`} onClick={() => setPicking("og")}><ImageIcon /> Choose image</button>}
+                <div className="mt-2"><Check {...sameAs("og.image", "")} disabled={readOnly}>{t("pages.sameThemeImage")}</Check></div>
+                {!readOnly && <button type="button" className={`${button("ghost", "sm")} mt-2 w-full`} onClick={() => setPicking("og")}><ImageIcon /> {t("pages.chooseImage")}</button>}
               </div>
             </Section>
 
-            <Section icon={<Earth />} title="Site search settings">
-              <Check checked={Boolean(v.search?.exclude)} onChange={(x) => set("search.exclude", x)} disabled={readOnly}>Exclude this page from site search</Check>
+            <Section icon={<Earth />} title={t("pages.sec.search")}>
+              <Check checked={Boolean(v.search?.exclude)} onChange={(x) => set("search.exclude", x)} disabled={readOnly}>{t("pages.excludeSearch")}</Check>
               <div>
-                <label htmlFor="ps-search-title" className={label}>Search title</label>
+                <label htmlFor="ps-search-title" className={label}>{t("pages.searchTitle")}</label>
                 {input("search.title", seoTitle, !isOwn("search.title"))}
-                <div className="mt-2"><Check {...sameAs("search.title", seoTitle)} disabled={readOnly}>Same as the SEO title tag</Check></div>
+                <div className="mt-2"><Check {...sameAs("search.title", seoTitle)} disabled={readOnly}>{t("pages.sameSeoTitle")}</Check></div>
               </div>
               <div>
-                <label htmlFor="ps-search-description" className={label}>Search description</label>
+                <label htmlFor="ps-search-description" className={label}>{t("pages.searchDescription")}</label>
                 {area("search.description", seoDescription, !isOwn("search.description"))}
-                <div className="mt-2"><Check {...sameAs("search.description", seoDescription)} disabled={readOnly}>Same as the SEO meta description</Check></div>
+                <div className="mt-2"><Check {...sameAs("search.description", seoDescription)} disabled={readOnly}>{t("pages.sameSeoDescription")}</Check></div>
               </div>
               <div>
-                <label htmlFor="ps-search-image" className={label}>Search image</label>
+                <label htmlFor="ps-search-image" className={label}>{t("pages.searchImage")}</label>
                 {input("search.image", ogImage, !isOwn("search.image"))}
-                <div className="mt-2"><Check {...sameAs("search.image", ogImage)} disabled={readOnly}>Same as the Open Graph image</Check></div>
-                {!readOnly && <button type="button" className={`${button("ghost", "sm")} mt-2 w-full`} onClick={() => setPicking("search")}><ImageIcon /> Choose image</button>}
+                <div className="mt-2"><Check {...sameAs("search.image", ogImage)} disabled={readOnly}>{t("pages.sameOgImage")}</Check></div>
+                {!readOnly && <button type="button" className={`${button("ghost", "sm")} mt-2 w-full`} onClick={() => setPicking("search")}><ImageIcon /> {t("pages.chooseImage")}</button>}
               </div>
             </Section>
 
-            <Section icon={<Braces />} title="Schema markup">
-              <p className="text-muted-foreground text-xs">Add JSON-LD so search engines can better understand and display this page.</p>
+            <Section icon={<Braces />} title={t("pages.sec.schema")}>
+              <p className="text-muted-foreground text-xs">{t("pages.schemaHelp")}</p>
               <div>
-                <label htmlFor="ps-schema" className={label}>JSON-LD schema</label>
-                {!readOnly && <button type="button" className={`${button("outline", "sm")} mb-2`} onClick={generateSchema}><Sparkles /> Generate schema markup</button>}
+                <label htmlFor="ps-schema" className={label}>{t("pages.jsonLd")}</label>
+                {!readOnly && <button type="button" className={`${button("outline", "sm")} mb-2`} onClick={generateSchema}><Sparkles /> {t("pages.generateSchema")}</button>}
                 <textarea id="ps-schema" className={`${textarea} min-h-40`} value={get("schema")} disabled={readOnly} onChange={(e) => set("schema", e.target.value)} />
               </div>
-              <p className="text-muted-foreground text-xs">Generated markup is a starting point; review it before publishing.</p>
+              <p className="text-muted-foreground text-xs">{t("pages.schemaNote")}</p>
             </Section>
 
-            <Section icon={<Code />} title="Custom code">
-              <p className="text-muted-foreground text-xs">Runs on this page only. Custom code can break the page; paste code you trust.</p>
-              <div><label htmlFor="ps-head" className={label}>Head code</label><textarea id="ps-head" className={textarea} value={get("head")} placeholder={'<meta name="example" content="value">'} disabled={readOnly} onChange={(e) => set("head", e.target.value)} /></div>
-              <div><label htmlFor="ps-body" className={label}>Body code</label><textarea id="ps-body" className={textarea} value={get("body")} placeholder="<script>…</script>" disabled={readOnly} onChange={(e) => set("body", e.target.value)} /></div>
+            <Section icon={<Code />} title={t("pages.sec.code")}>
+              <p className="text-muted-foreground text-xs">{t("pages.codeHelp")}</p>
+              <div><label htmlFor="ps-head" className={label}>{t("pages.headCode")}</label><textarea id="ps-head" className={textarea} value={get("head")} placeholder={'<meta name="example" content="value">'} disabled={readOnly} onChange={(e) => set("head", e.target.value)} /></div>
+              <div><label htmlFor="ps-body" className={label}>{t("pages.bodyCode")}</label><textarea id="ps-body" className={textarea} value={get("body")} placeholder="<script>…</script>" disabled={readOnly} onChange={(e) => set("body", e.target.value)} /></div>
             </Section>
           </div>
         </div>

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 
 const site = await loadSitePage(Astro);
 if (site instanceof Response) return site;
-if (!site.canEdit) return new Response("You have read-only access to this site.", { status: 403 });
+if (!site.canEdit) return new Response(site.t("site.err.readOnly"), { status: 403 });
 const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
 const cs = pluginEnabled(site.owner, site.repo, "comments") ? siteByRepo(site.owner, site.repo) : null;
 if (!cs) return Astro.redirect(`${base}/plugins`);

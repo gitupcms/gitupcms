@@ -141,6 +141,7 @@ export const loadSite = async (ctx: Ctx) => {
     repo,
     branch,
     user,
+    t: ctx.locals.t,
     octokit,
     /** Shown in the site switcher: the repo's website domain, else its name. */
     name: homepage ?? info.name,
@@ -174,11 +175,11 @@ export type Site = Awaited<ReturnType<typeof loadSite>>;
 const formatOf = (_collection: Collection, path: string) => formatFor(extensionOf(path));
 
 export const requireAdmin = (site: Site) => {
-  if (!site.canAdmin) throw new HttpError("Only admins of this site can do this.", 403);
+  if (!site.canAdmin) throw new HttpError(site.t("site.err.admin"), 403);
 };
 
 export const requireEditor = (site: Site) => {
-  if (!site.canEdit) throw new HttpError("You have read-only access to this site.", 403);
+  if (!site.canEdit) throw new HttpError(site.t("site.err.readOnly"), 403);
 };
 
 /** For pages: returns the site, or a plain error response for known errors. */

@@ -4,6 +4,7 @@ import type { Collection } from "@/lib/detect";
 import { analyze, type Check, type CheckStatus } from "./seo";
 import { $values } from "./store";
 import { inputClass } from "@/components/ui/island";
+import { t, type Key } from "@/lib/i18n-react";
 
 const pick = (collection: Collection, re: RegExp, types?: string[]) =>
   collection.fields.find((f) => re.test(f.name) && (!types || types.includes(f.type)))?.name;
@@ -61,11 +62,11 @@ export type Seo = ReturnType<typeof useSeo>;
 export const scoreTone = (score: number) =>
   score >= 80 ? "bg-green-500/15 text-green-600 dark:text-green-400" : score >= 50 ? "bg-amber-500/15 text-amber-600 dark:text-amber-400" : "bg-red-500/15 text-red-600 dark:text-red-400";
 
-const GROUPS: { status: CheckStatus; label: string; icon: typeof CircleCheck; tone: string; empty: string }[] = [
-  { status: "good", label: "Good Results", icon: CircleCheck, tone: "border-green-500/30 bg-green-500/5 [&>summary]:bg-green-500/10 [&>summary_svg:first-child]:text-green-500", empty: "Nothing here yet" },
-  { status: "improve", label: "Improvements", icon: TriangleAlert, tone: "border-amber-500/30 bg-amber-500/5 [&>summary]:bg-amber-500/10 [&>summary_svg:first-child]:text-amber-500", empty: "Nothing to improve" },
-  { status: "issue", label: "Issues", icon: CircleX, tone: "border-red-500/30 bg-red-500/5 [&>summary]:bg-red-500/10 [&>summary_svg:first-child]:text-red-500", empty: "No issues found" },
-  { status: "na", label: "Not Applicable", icon: CircleMinus, tone: "[&>summary_svg:first-child]:text-muted-foreground", empty: "Every check applies" },
+const GROUPS: { status: CheckStatus; label: Key; icon: typeof CircleCheck; tone: string; empty: Key }[] = [
+  { status: "good", label: "editor.seo.good", icon: CircleCheck, tone: "border-green-500/30 bg-green-500/5 [&>summary]:bg-green-500/10 [&>summary_svg:first-child]:text-green-500", empty: "editor.seo.goodEmpty" },
+  { status: "improve", label: "editor.seo.improve", icon: TriangleAlert, tone: "border-amber-500/30 bg-amber-500/5 [&>summary]:bg-amber-500/10 [&>summary_svg:first-child]:text-amber-500", empty: "editor.seo.improveEmpty" },
+  { status: "issue", label: "editor.seo.issue", icon: CircleX, tone: "border-red-500/30 bg-red-500/5 [&>summary]:bg-red-500/10 [&>summary_svg:first-child]:text-red-500", empty: "editor.seo.issueEmpty" },
+  { status: "na", label: "editor.seo.na", icon: CircleMinus, tone: "[&>summary_svg:first-child]:text-muted-foreground", empty: "editor.seo.naEmpty" },
 ];
 const BAR: Record<CheckStatus, string> = { good: "bg-green-500", improve: "bg-amber-500", issue: "bg-red-500", na: "bg-muted-foreground" };
 
@@ -78,29 +79,30 @@ function Counter({ value, max, good }: { value: number; max: number; good: boole
 function CheckItem({ check, onFix }: { check: Check; onFix?: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const hint = t(check.keys.hint);
   return (
     <div className="grid grid-cols-1 gap-1.5 border-b px-4 py-3 text-sm last:border-b-0">
       <div className="flex items-center justify-between gap-2 font-medium">
-        {check.label}
-        <span title={check.hint} aria-label={check.hint} className="text-muted-foreground"><Info className="size-3.5" /></span>
+        {t(check.keys.label)}
+        <span title={hint} aria-label={hint} className="text-muted-foreground"><Info className="size-3.5" /></span>
       </div>
       {check.current && (
         <div className="grid grid-cols-1 gap-0.5">
-          <span className="text-muted-foreground text-xs">Current:</span>
-          <span className="break-words">{check.current}</span>
+          <span className="text-muted-foreground text-xs">{t("editor.seo.current")}</span>
+          <span className="break-words">{check.keys.current ? t(check.keys.current, check.vars) : check.current}</span>
         </div>
       )}
       {check.length && (
         <div className="grid grid-cols-1 gap-1">
-          <span className="text-muted-foreground text-xs">Length: {check.length.value} characters</span>
+          <span className="text-muted-foreground text-xs">{t(check.length.value === 1 ? "editor.seo.lengthOne" : "editor.seo.length", { n: check.length.value })}</span>
           <div className="bg-muted h-1.5 overflow-hidden rounded-full">
             <div className={`h-full rounded-full ${BAR[check.status]}`} style={{ width: `${Math.min(100, (100 * check.length.value) / check.length.max)}%` }} />
           </div>
         </div>
       )}
       <div className="border-l-2 py-0.5 pl-3">
-        <span className="text-muted-foreground text-xs">Recommendation:</span>
-        <p className="text-muted-foreground text-xs italic">{check.hint}</p>
+        <span className="text-muted-foreground text-xs">{t("editor.seo.recommendation")}</span>
+        <p className="text-muted-foreground text-xs italic">{hint}</p>
       </div>
       {onFix && check.status !== "good" && (
         <div className="flex flex-wrap items-center gap-2">
@@ -115,7 +117,7 @@ function CheckItem({ check, onFix }: { check: Check; onFix?: () => Promise<void>
               setBusy(false);
             }}
           >
-            <Sparkles className={`size-3.5 ${busy ? "animate-pulse" : ""}`} /> {busy ? "Writing…" : "Fix with AI"}
+            <Sparkles className={`size-3.5 ${busy ? "animate-pulse" : ""}`} /> {busy ? t("editor.seo.writing") : t("seo.fixWithAi")}
           </button>
           {error && <span role="alert" className="text-destructive text-xs">{error}</span>}
         </div>
@@ -160,7 +162,7 @@ export function SeoPanel({ seo, readOnly, aiApi }: { seo: Seo; readOnly?: boolea
           body: fields.body ? String(v[fields.body] ?? "") : textOf(v, new Set([primary])),
         }),
       });
-      const json = await res.json().catch(() => ({ error: "Unexpected response." }));
+      const json = await res.json().catch(() => ({ error: t("members.unexpected") }));
       if (!res.ok) throw new Error(json.error);
       $values.setKey(key, json.data.text);
     };
@@ -168,11 +170,12 @@ export function SeoPanel({ seo, readOnly, aiApi }: { seo: Seo; readOnly?: boolea
   const title = String(values[primary] ?? "");
   const description = fields.description ? String(values[fields.description] ?? "") : "";
   const byLabel = Object.fromEntries(result.checks.map((c) => [c.label, c]));
-  const textField = (id: string, label: string, value: string, max: number, onChange?: (v: string) => void, note?: string) => (
+  // `check` is the English check label the field belongs to.
+  const textField = (id: string, check: string, label: Key, value: string, max: number, onChange?: (v: string) => void, note?: string) => (
     <div className="grid grid-cols-1 gap-1.5">
       <div className="flex items-center justify-between">
-        <label htmlFor={id} className="text-sm font-medium">{label}</label>
-        <Counter value={value.length} max={max} good={byLabel[label]?.status === "good"} />
+        <label htmlFor={id} className="text-sm font-medium">{t(label)}</label>
+        <Counter value={value.length} max={max} good={byLabel[check]?.status === "good"} />
       </div>
       <textarea id={id} rows={3} className={`${inputClass} resize-none py-2`} value={value} readOnly={readOnly || !onChange} onChange={(e) => onChange?.(e.target.value.replace(/\n/g, " "))} />
       {note && <span className="text-muted-foreground text-xs">{note}</span>}
@@ -184,12 +187,12 @@ export function SeoPanel({ seo, readOnly, aiApi }: { seo: Seo; readOnly?: boolea
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold">SEO</h2>
         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${scoreTone(result.score)}`}>
-          {result.score} · {result.score >= 80 ? "Good" : result.score >= 50 ? "Fair" : "Poor"}
+          {result.score} · {t(result.score >= 80 ? "editor.seo.scoreGood" : result.score >= 50 ? "editor.seo.scoreFair" : "editor.seo.scorePoor")}
         </span>
       </div>
 
       <div className="grid grid-cols-1 gap-2 rounded-lg border p-4">
-        <span className="text-muted-foreground flex items-center gap-2 text-sm"><Search className="size-4" /> Search Preview</span>
+        <span className="text-muted-foreground flex items-center gap-2 text-sm"><Search className="size-4" /> {t("editor.seo.searchPreview")}</span>
         <div className="flex items-center gap-2">
           <span className="bg-muted grid size-7 place-items-center rounded-full text-xs font-medium uppercase">{(host ?? "s")[0]}</span>
           <div className="min-w-0 text-xs leading-tight">
@@ -197,38 +200,38 @@ export function SeoPanel({ seo, readOnly, aiApi }: { seo: Seo; readOnly?: boolea
             <div className="text-muted-foreground truncate">› {slug || "…"}</div>
           </div>
         </div>
-        <span className="text-base leading-snug font-medium break-words text-blue-600 dark:text-blue-400">{truncate(title || "Untitled", 60)}</span>
-        <p className="text-muted-foreground line-clamp-2 text-sm">{truncate(description || "Add a description to control the search snippet.", 160)}</p>
+        <span className="text-base leading-snug font-medium break-words text-blue-600 dark:text-blue-400">{truncate(title || t("editor.seo.untitled"), 60)}</span>
+        <p className="text-muted-foreground line-clamp-2 text-sm">{truncate(description || t("editor.seo.addDescription"), 160)}</p>
       </div>
 
-      {textField("seo-title", "Title", title, 60, (v) => $values.setKey(primary, v))}
-      {textField("seo-slug", "Slug", slug, 100, fields.slug ? (v) => $values.setKey(fields.slug!, v) : undefined, fields.slug ? undefined : "From the filename")}
-      {fields.description && textField("seo-description", "Description", description, 160, (v) => $values.setKey(fields.description!, v))}
+      {textField("seo-title", "Title", "seo.kind.title", title, 60, (v) => $values.setKey(primary, v))}
+      {textField("seo-slug", "Slug", "editor.check.slug", slug, 100, fields.slug ? (v) => $values.setKey(fields.slug!, v) : undefined, fields.slug ? undefined : t("editor.seo.fromFilename"))}
+      {fields.description && textField("seo-description", "Description", "seo.kind.description", description, 160, (v) => $values.setKey(fields.description!, v))}
 
       <div className="grid grid-cols-1 gap-2">
-        <h3 className="text-sm font-medium">Optimization Status</h3>
+        <h3 className="text-sm font-medium">{t("editor.seo.status")}</h3>
         {GROUPS.map((g) => {
           const checks = result.checks.filter((c) => c.status === g.status);
           return (
-            <Collapsible key={g.status} title={g.label} icon={g.icon} count={checks.length} className={g.tone}>
-              {checks.length ? checks.map((c) => <CheckItem key={c.label} check={c} onFix={fixer(c)} />) : <p className="text-muted-foreground py-6 text-center text-sm">{g.empty}</p>}
+            <Collapsible key={g.status} title={t(g.label)} icon={g.icon} count={checks.length} className={g.tone}>
+              {checks.length ? checks.map((c) => <CheckItem key={c.label} check={c} onFix={fixer(c)} />) : <p className="text-muted-foreground py-6 text-center text-sm">{t(g.empty)}</p>}
             </Collapsible>
           );
         })}
       </div>
 
       <div className="grid grid-cols-1 gap-2">
-        <h3 className="text-sm font-medium">Content Insights</h3>
-        <Collapsible title="Content Analysis" icon={FileText}>
+        <h3 className="text-sm font-medium">{t("editor.seo.insights")}</h3>
+        <Collapsible title={t("editor.seo.contentAnalysis")} icon={FileText}>
           <dl className="grid grid-cols-1 gap-2 p-4 text-sm">
-            <div className="flex justify-between"><dt className="text-muted-foreground">Word Count</dt><dd className="tabular-nums">{result.words}</dd></div>
-            <div className="flex justify-between"><dt className="text-muted-foreground">Reading Time</dt><dd>~{result.readingMinutes} min read</dd></div>
+            <div className="flex justify-between"><dt className="text-muted-foreground">{t("editor.seo.wordCount")}</dt><dd className="tabular-nums">{result.words}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted-foreground">{t("editor.seo.readingTime")}</dt><dd>{t("editor.seo.minRead", { n: result.readingMinutes })}</dd></div>
           </dl>
         </Collapsible>
-        <Collapsible title="Link Analysis" icon={Link2}>
+        <Collapsible title={t("editor.seo.linkAnalysis")} icon={Link2}>
           <dl className="grid grid-cols-1 gap-2 p-4 text-sm">
-            {([["Total Links", result.links.total, "bg-muted"], ["Internal Links", result.links.internal, "bg-green-500/15 text-green-600 dark:text-green-400"], ["External Links", result.links.external, "bg-blue-500/15 text-blue-600 dark:text-blue-400"]] as const).map(([label, n, tone]) => (
-              <div key={label} className="flex items-center justify-between"><dt className="text-muted-foreground">{label}</dt><dd className={`rounded-md px-2 tabular-nums ${tone}`}>{n}</dd></div>
+            {([["editor.seo.totalLinks", result.links.total, "bg-muted"], ["editor.seo.internalLinks", result.links.internal, "bg-green-500/15 text-green-600 dark:text-green-400"], ["editor.seo.externalLinks", result.links.external, "bg-blue-500/15 text-blue-600 dark:text-blue-400"]] as const).map(([label, n, tone]) => (
+              <div key={label} className="flex items-center justify-between"><dt className="text-muted-foreground">{t(label)}</dt><dd className={`rounded-md px-2 tabular-nums ${tone}`}>{n}</dd></div>
             ))}
           </dl>
         </Collapsible>

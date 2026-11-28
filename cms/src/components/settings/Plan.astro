@@ -1,32 +1,39 @@
 ---
 import { Button } from "@/components/ui/button";
-import { PLANS, planId, plansEnabled, type PlanId } from "@/lib/plans";
+import { PLANS, TRIAL_DAYS, planId, plansEnabled, trialEndsAt, type PlanId } from "@/lib/plans";
 import type { managedWorkspaces } from "@/lib/workspaces";
 import { Check, Minus } from "@lucide/astro";
+import type { Key } from "@/lib/i18n";
 
 interface Props {
   workspace: ReturnType<typeof managedWorkspaces>[number];
 }
 const { workspace } = Astro.props;
+const { t } = Astro.locals;
+const planName = (id: string) => t(`plan.${id}.name` as Key);
+const perText = (per: string) => (per === "/site/mo" ? t("plan.perSiteMonth") : per === "/mo" ? t("plan.perMonth") : per);
 const current = planId(workspace.id);
+const trial = trialEndsAt(workspace.id);
+const daysLeft = trial ? Math.max(0, Math.ceil((trial * 1000 - Date.now()) / 86_400_000)) : 0;
 const ids = Object.keys(PLANS) as PlanId[];
 const yes = (v: boolean) => (v ? Check : Minus);
 const rows: [string, (id: PlanId) => string | boolean][] = [
-  ["Sites", (id) => (id === "preview" ? "1 site" : id === "agency" ? "5 included" : "Pay per site")],
-  ["People", (id) => (PLANS[id].people === 1 ? "1" : "Unlimited")],
-  ["Visual editor and media", () => true],
-  ["Save and publish", (id) => PLANS[id].publish],
-  ["Deploy to Cloudflare", (id) => PLANS[id].publish],
-  ["Plugins (Gitupcms SEO, Comments)", (id) => PLANS[id].plugins],
-  ["Roles and permissions", (id) => PLANS[id].people > 1 && PLANS[id].publish],
-  ["Client sites dashboard", (id) => PLANS[id].clients],
-  ["Extra sites", (id) => PLANS[id].extra ?? "—"],
+  [t("plan.row.sites"), (id) => (id === "preview" ? t("plan.val.oneSite") : id === "agency" ? t("plan.val.fiveIncluded") : t("plan.val.perSite"))],
+  [t("plan.row.people"), (id) => (PLANS[id].people === 1 ? "1" : t("plan.val.unlimited"))],
+  [t("plan.row.visual"), () => true],
+  [t("plan.row.publish"), (id) => PLANS[id].publish],
+  [t("plan.row.deploy"), (id) => PLANS[id].publish],
+  [t("plan.row.plugins"), (id) => PLANS[id].plugins],
+  [t("plan.row.roles"), (id) => PLANS[id].people > 1 && PLANS[id].publish],
+  [t("plan.row.clients"), (id) => PLANS[id].clients],
+  [t("plan.row.extra"), (id) => PLANS[id].extra ?? "—"],
 ];
 ---
 
 <div class="flex flex-col gap-4">
-  {!plansEnabled() && <p class="bg-muted rounded-lg p-3 text-sm">Plans are off on this server (PLANS is not 1), so every workspace has every feature.</p>}
-  <p class="text-muted-foreground text-sm">No payment is taken yet: pick the plan this workspace should be on.</p>
+  {!plansEnabled() && <p class="bg-muted rounded-lg p-3 text-sm">{t("plan.off")}</p>}
+  {trial && (daysLeft > 0 ? <p class="bg-muted rounded-lg p-3 text-sm">{t("plan.trial", { days: daysLeft, total: TRIAL_DAYS })}</p> : <p class="bg-muted rounded-lg p-3 text-sm">{t("plan.trialOver", { total: TRIAL_DAYS })}</p>)}
+  <p class="text-muted-foreground text-sm">{t("plan.noPayment")}</p>
   <div class="overflow-x-auto">
     <table class="w-full min-w-[640px] text-sm">
       <thead>
@@ -34,12 +41,12 @@ const rows: [string, (id: PlanId) => string | boolean][] = [
           <th class="w-48" />
           {ids.map((id) => (
             <th class:list={["p-3 text-left align-top font-normal", id === current && "bg-muted/60 rounded-t-lg"]}>
-              <p class="font-medium">{PLANS[id].name}</p>
-              <p class="mt-1"><span class="text-2xl font-semibold">${PLANS[id].price}</span> <span class="text-muted-foreground text-xs">{PLANS[id].per}</span></p>
-              <p class="text-muted-foreground mt-1 text-xs">{PLANS[id].blurb}</p>
+              <p class="font-medium">{planName(id)}</p>
+              <p class="mt-1"><span class="text-2xl font-semibold">${PLANS[id].price}</span> <span class="text-muted-foreground text-xs">{perText(PLANS[id].per)}</span></p>
+              <p class="text-muted-foreground mt-1 text-xs">{t(`plan.${id}.blurb` as Key)}</p>
               {workspace.owner ? (
-                <Button size="sm" variant={id === current ? "secondary" : "outline"} class="mt-3 w-full" disabled={id === current} data-plan={id}>{id === current ? "Current plan" : "Choose"}</Button>
-              ) : id === current && <p class="mt-3 text-xs font-medium">Current plan</p>}
+                <Button size="sm" variant={id === current ? "secondary" : "outline"} class="mt-3 w-full" disabled={id === current} data-plan={id}>{id === current ? t("plan.current") : t("plan.choose")}</Button>
+              ) : id === current && <p class="mt-3 text-xs font-medium">{t("plan.current")}</p>}
             </th>
           ))}
         </tr>
@@ -51,7 +58,7 @@ const rows: [string, (id: PlanId) => string | boolean][] = [
             {ids.map((id) => {
               const v = value(id);
               const Icon = typeof v === "boolean" && yes(v);
-              return <td class:list={["p-3", id === current && "bg-muted/60"]}>{Icon ? <Icon class:list={["size-4", v ? "text-emerald-600" : "text-muted-foreground"]} aria-label={v ? "Yes" : "No"} /> : v}</td>;
+              return <td class:list={["p-3", id === current && "bg-muted/60"]}>{Icon ? <Icon class:list={["size-4", v ? "text-emerald-600" : "text-muted-foreground"]} aria-label={v ? t("plan.yes") : t("plan.no")} /> : v}</td>;
             })}
           </tr>
         ))}
@@ -61,13 +68,13 @@ const rows: [string, (id: PlanId) => string | boolean][] = [
   <p role="alert" class="text-destructive text-sm empty:hidden" data-plan-error />
 </div>
 
-<script define:vars={{ api: `/api/workspaces/${workspace.id}/plan` }}>
+<script define:vars={{ api: `/api/workspaces/${workspace.id}/plan`, failed: t("plan.changeFailed") }}>
   document.querySelectorAll("[data-plan]").forEach((b) =>
     b.addEventListener("click", async () => {
       b.disabled = true;
       const res = await fetch(api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan: b.dataset.plan }) });
       if (res.ok) return location.reload();
-      document.querySelector("[data-plan-error]").textContent = (await res.json().catch(() => ({}))).error ?? "Could not change the plan.";
+      document.querySelector("[data-plan-error]").textContent = (await res.json().catch(() => ({}))).error ?? failed;
       b.disabled = false;
     }),
   );

@@ -99,6 +99,20 @@ ${RULES(lang)}`,
   writeFileSync(file, `${JSON.stringify(putReviews(reply, b, reply.testimonials?.items), null, 2)}\n`);
 };
 
+const slug = (t: string) =>
+  t.toLowerCase().replace(/ı/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "service";
+
+/** A template has a few service pages; a business that lists more gets one page each (copies of the template's, rewritten after). */
+const addServicePages = (dir: string, services: string[] = []) => {
+  if (!existsSync(dir)) return;
+  const files = readdirSync(dir).filter((f) => f.endsWith(".md")).sort();
+  const want = Math.min(services.length, 12);
+  for (let i = files.length; i < want; i++) {
+    const copy = readFileSync(join(dir, files[i % files.length]), "utf8").replace(/^order:.*$/m, `order: ${i + 1}`);
+    writeFileSync(join(dir, `${slug(services[i])}-${i + 1}.md`), copy);
+  }
+};
+
 /** One locale's Markdown entries (services, posts): same files back, rewritten. */
 const rewriteEntries = async (files: string[], lang: string, b: Business) => {
   if (!files.length) return;
@@ -106,7 +120,7 @@ const rewriteEntries = async (files: string[], lang: string, b: Business) => {
   const names = Object.fromEntries(files.map((f, i) => [`${i + 1}.md`, original[f]]));
   const reply = parse(
     await complete(
-      `You adapt a website template's Markdown pages (services and blog posts) to one real local business. You get them as a JSON object of file name to file content. Return the same object: the same file names, each a whole Markdown file with the same frontmatter keys and value types (keep "order", "image", dates and slugs as they are), the title, description, lists and body rewritten. A service becomes one of this business's real services; a blog post becomes a short, useful article for its customers.
+      `You adapt a website template's Markdown pages (services and blog posts) to one real local business. You get them as a JSON object of file name to file content. Return the same object: the same file names, each a whole Markdown file with the same frontmatter keys and value types (keep "order", "image", dates and slugs as they are), the title, description, lists and body rewritten. Each service page becomes a different one of this business's real services, so that together the pages cover the services listed for it; a blog post becomes a short, useful article for its customers.
 ${RULES(lang)}`,
       `${facts(b)}\n\nFiles:\n${JSON.stringify(names)}`,
       { timeoutMs: 240_000 },
@@ -141,6 +155,7 @@ export const adaptToBusiness = async (dir: string, locales: string[], b: Busines
         problems.push("AI is not configured, so the template's texts were kept");
         return [];
       }
+      addServicePages(join(content, "services", lang), b.services);
       return [
         existsSync(site) ? rewriteSite(site, lang, b).catch((e) => {
           writeFileSync(site, `${JSON.stringify(putReviews(JSON.parse(readFileSync(site, "utf8")), b), null, 2)}\n`);

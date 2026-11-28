@@ -12,6 +12,7 @@ import { loadSitePage } from "@/lib/site";
 import { devPreviewEnabled } from "@/lib/devserver";
 import { previewUrl } from "@/lib/visual";
 
+const { t } = Astro.locals;
 const site = await loadSitePage(Astro);
 if (site instanceof Response) return site;
 const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
@@ -38,7 +39,7 @@ const all = files
     const fm = front.get(e.path) ?? {};
     // Astro's i18n folders (src/pages/fr/about.astro) or a language parameter serving them all.
     const first = e.path.split("/")[2];
-    const language = /^\[(\.\.\.)?(locale|lang|language)\]$/.test(first) ? "All languages" : e.path.split("/").length > 3 && knownLanguage(first) ? first.toUpperCase() : null;
+    const language = /^\[(\.\.\.)?(locale|lang|language)\]$/.test(first) ? t("pages.allLanguages") : e.path.split("/").length > 3 && knownLanguage(first) ? first.toUpperCase() : null;
     return {
       path: e.path,
       url,
@@ -46,7 +47,7 @@ const all = files
       dynamic,
       language,
       collection: collection ? { name: collection.name, label: collection.label } : null,
-      title: s.title || String(fm[markdown?.primary ?? "title"] ?? "") || (collection && dynamic ? `${collection.label} entry` : pageName(e.path)),
+      title: s.title || String(fm[markdown?.primary ?? "title"] ?? "") || (collection && dynamic ? t("pages.entryOf", { name: collection.label }) : pageName(e.path)),
       draft: Boolean(s.draft || fm.draft),
       author: s.author ?? "",
       modified: modified.get(e.path) ?? "",
@@ -56,7 +57,7 @@ const all = files
 
 ---
 
-<Repo site={site} title="Pages" crumbs={[{ label: "Pages" }]}>
+<Repo site={site} title={t("nav.pages")} crumbs={[{ label: t("nav.pages") }]}>
   <PagesBrowser
     client:only="react"
     pages={all}

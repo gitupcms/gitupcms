@@ -60,6 +60,12 @@
   --destructive: oklch(0.704 0.191 22.216);
   color-scheme: dark;
 }
+/* Forced theme (LIGHT/DARK) can differ from the page, so it paints its own background. */
+.wc-root[data-solid] {
+  background: var(--background);
+  padding: 1rem;
+  border-radius: var(--radius-xl);
+}
 .wc-root a.z-footer-link {
   color: var(--foreground);
   font-weight: 500;

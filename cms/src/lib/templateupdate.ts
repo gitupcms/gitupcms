@@ -23,6 +23,9 @@ export const blobHash = (bytes: Buffer | string) => {
   return createHash("sha1").update(`blob ${b.length}\0`).update(b).digest("hex");
 };
 
+/** Holds this site's comments key (written when the site is created): a template update may add it, never replace or remove it. */
+const COMMENTS = "src/components/GitupcmsComments.astro";
+
 /** The site's own content and media: never compared, updated or removed. */
 export const isSiteOwned = (path: string) => path === MANIFEST || /^(src\/content|public)\//.test(path);
 
@@ -49,6 +52,10 @@ export const planUpdate = ({ manifest, repoFiles, newFiles }: { manifest: Manife
   const plan: UpdatePlan = { update: [], add: [], skipped: [], remove: [] };
   for (const [path, { hash }] of newFiles) {
     if (isSiteOwned(path)) continue;
+    if (path === COMMENTS) {
+      if (!repoFiles.has(path)) plan.add.push(path);
+      continue;
+    }
     const was = manifest.files[path];
     const repo = repoFiles.get(path);
     if (was === hash || repo === hash) continue; // The template didn't change it, or the site already has it.
@@ -59,7 +66,7 @@ export const planUpdate = ({ manifest, repoFiles, newFiles }: { manifest: Manife
     else plan.skipped.push({ path, reason: repo === undefined ? "deleted in the site" : "edited in the site" });
   }
   for (const [path, was] of Object.entries(manifest.files)) {
-    if (isSiteOwned(path) || newFiles.has(path)) continue;
+    if (isSiteOwned(path) || path === COMMENTS || newFiles.has(path)) continue;
     const repo = repoFiles.get(path);
     if (repo === was) plan.remove.push(path);
     else if (repo !== undefined) plan.skipped.push({ path, reason: "removed from the template, edited in the site" });

@@ -3,6 +3,8 @@ import { Calendar, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Clock, E
 import type { Field } from "@/lib/detect";
 import { toRepoPath } from "@/components/editor/paths";
 import { button, sectionLabel } from "@/components/ui/island";
+import { t, type Key } from "@/lib/i18n-react";
+import { timeAgo } from "@/lib/time";
 
 export type Row = {
   slug: string;
@@ -39,14 +41,7 @@ type Status = "" | "published" | "draft";
 type Sort = "date" | "modified" | "title";
 
 const singularOf = (label: string) => (/ies$/i.test(label) ? label.slice(0, -3) + "y" : /s$/i.test(label) ? label.slice(0, -1) : label);
-const relative = (iso: string | null) => {
-  if (!iso) return "—";
-  const s = (Date.now() - Date.parse(iso)) / 1000;
-  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-  for (const [unit, size] of [["year", 31536000], ["month", 2592000], ["day", 86400], ["hour", 3600], ["minute", 60]] as const)
-    if (s >= size) return rtf.format(-Math.floor(s / size), unit);
-  return "just now";
-};
+const relative = (iso: string | null) => (iso ? timeAgo(iso, document.documentElement.lang || "en") : "—");
 const dateLabel = (value: string | null) => (value ? String(value).slice(0, 10) : "—");
 const IMAGE_RE = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
 
@@ -60,7 +55,7 @@ export default function CollectionBrowser({ api, base, collection, label, fields
   const [sortOpen, setSortOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState(() => new URL(location.href).searchParams.get("entry"));
-  const [busy, setBusy] = useState<string | null>(null);
+  const [busy, setBusy] = useState<Key | null>(null);
   const [error, setError] = useState("");
   const current = rows.find((r) => r.slug === selected);
 
@@ -100,24 +95,24 @@ export default function CollectionBrowser({ api, base, collection, label, fields
     setPage(1);
   };
 
-  const send = async (method: string, body: object, label: string) => {
+  const send = async (method: string, body: object, label: Key) => {
     setBusy(label);
     setError("");
     try {
       const res = await fetch(`${api}/entries`, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ collection, ...body }) });
-      const json = await res.json().catch(() => ({ error: "Unexpected response." }));
-      if (!res.ok) throw new Error(json.error ?? "Request failed.");
+      const json = await res.json().catch(() => ({ error: t("members.unexpected") }));
+      if (!res.ok) throw new Error(json.error ?? t("media.requestFailed"));
       location.reload();
     } catch (e: any) {
       setError(e.message);
       setBusy(null);
     }
   };
-  const togglePublish = (row: Row) => send("PATCH", { slug: row.slug, sha: row.sha, draft: !row.draft }, row.draft ? "Publishing…" : "Unpublishing…");
+  const togglePublish = (row: Row) => send("PATCH", { slug: row.slug, sha: row.sha, draft: !row.draft }, row.draft ? "collection.publishing" : "collection.unpublishing");
   const remove = (row: Row) => {
-    if (!confirm(`Delete "${row.title}"? This commits the deletion to GitHub.`)) return;
+    if (!confirm(t("media.deleteConfirm", { name: row.title }))) return;
     select(null);
-    void send("DELETE", { slug: row.slug, sha: row.sha }, "Deleting…");
+    void send("DELETE", { slug: row.slug, sha: row.sha }, "media.deleting");
   };
 
   const newLink = (className: string, text: string) =>
@@ -129,15 +124,15 @@ export default function CollectionBrowser({ api, base, collection, label, fields
 
   const statusIcon = (row: Row) =>
     row.draft === true ? (
-      <CircleAlert className="size-3.5 shrink-0 text-amber-500" aria-label="Draft" />
+      <CircleAlert className="size-3.5 shrink-0 text-amber-500" aria-label={t("collection.draft")} />
     ) : row.draft === false ? (
-      <CircleCheck className="size-3.5 shrink-0 text-emerald-500" aria-label="Published" />
+      <CircleCheck className="size-3.5 shrink-0 text-emerald-500" aria-label={t("collection.published")} />
     ) : null;
 
   const statusBadge = (row: Row) =>
     row.draft !== null && (
       <span className={`inline-flex h-5 items-center rounded-full px-2 text-[11px] font-medium ${row.draft ? "bg-amber-500/15 text-amber-500" : "bg-emerald-500/15 text-emerald-500"}`}>
-        {row.draft ? "Draft" : "Published"}
+        {row.draft ? t("collection.draft") : t("collection.published")}
       </span>
     );
 
@@ -146,8 +141,8 @@ export default function CollectionBrowser({ api, base, collection, label, fields
       <button
         type="button"
         className={button("ghost", "icon")}
-        aria-label={view === "split" ? "Switch to table view" : "Switch to list view"}
-        title={view === "split" ? "Switch to table view" : "Switch to list view"}
+        aria-label={view === "split" ? t("collection.tableView") : t("media.listView")}
+        title={view === "split" ? t("collection.tableView") : t("media.listView")}
         onClick={() => setView(view === "split" ? "table" : "split")}
       >
         {view === "split" ? <TableIcon /> : <List />}
@@ -155,15 +150,15 @@ export default function CollectionBrowser({ api, base, collection, label, fields
       <button
         type="button"
         className={button(sortOpen ? "outline" : "ghost", "icon")}
-        aria-label="Sort"
-        title="Sort"
+        aria-label={t("collection.sort")}
+        title={t("collection.sort")}
         aria-pressed={sortOpen}
         onClick={() => setSortOpen(!sortOpen)}
       >
         <SlidersHorizontal />
       </button>
       {canEdit && (
-        <a href={`${base}/new`} className={`${button("outline", "icon")} rounded-full shadow-xs`} aria-label={`Create ${singular.toLowerCase()}`} title={`Create ${singular.toLowerCase()}`}>
+        <a href={`${base}/new`} className={`${button("outline", "icon")} rounded-full shadow-xs`} aria-label={t("collection.create", { name: singular.toLowerCase() })} title={t("collection.create", { name: singular.toLowerCase() })}>
           <Plus />
         </a>
       )}
@@ -172,9 +167,9 @@ export default function CollectionBrowser({ api, base, collection, label, fields
 
   const sortPanel = sortOpen && (
     <div className="grid gap-1 border-b px-3 py-2">
-      <p className={sectionLabel}>Sort by</p>
+      <p className={sectionLabel}>{t("media.sortBy")}</p>
       <div className="flex flex-wrap gap-1">
-        {([...(dateField ? [["date", dateField]] : []), ["modified", "Modified"], ["title", "Title"]] as [Sort, string][]).map(([id, text]) => (
+        {([...(dateField ? [["date", dateField]] : []), ["modified", t("media.modified")], ["title", t("media.field.title")]] as [Sort, string][]).map(([id, text]) => (
           <button
             key={id}
             type="button"
@@ -193,8 +188,8 @@ export default function CollectionBrowser({ api, base, collection, label, fields
     <div className="relative">
       <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2" />
       <input
-        aria-label={`Search ${label.toLowerCase()}`}
-        placeholder={`Search ${label.toLowerCase()}...`}
+        aria-label={t("collection.search", { name: label.toLowerCase() })}
+        placeholder={t("collection.searchPh", { name: label.toLowerCase() })}
         className="h-12 w-full bg-transparent pr-4 pl-11 text-sm outline-none"
         value={query}
         onChange={(e) => reset(setQuery)(e.target.value)}
@@ -204,7 +199,7 @@ export default function CollectionBrowser({ api, base, collection, label, fields
 
   const tabs = (
     <div className="flex items-center gap-1 overflow-x-auto border-b px-3 py-2">
-      {([["", "All", counts.all], ...(hasDraft ? [["published", "Published", counts.published], ["draft", "Drafts", counts.draft]] : [])] as [Status, string, number][]).map(([id, text, count]) => (
+      {([["", t("media.all"), counts.all], ...(hasDraft ? [["published", t("collection.published"), counts.published], ["draft", t("collection.drafts"), counts.draft]] : [])] as [Status, string, number][]).map(([id, text, count]) => (
         <button
           key={id}
           type="button"
@@ -220,13 +215,13 @@ export default function CollectionBrowser({ api, base, collection, label, fields
 
   const pager = (
     <div className="flex items-center gap-1">
-      <button type="button" className={`${button("ghost", "icon")} size-7`} aria-label="Previous page" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>
+      <button type="button" className={`${button("ghost", "icon")} size-7`} aria-label={t("list.prev")} disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>
         <ChevronLeft />
       </button>
       <span className="text-muted-foreground text-[10px] whitespace-nowrap tabular-nums">
-        Page {currentPage} / {pageCount}
+        {t("collection.pageOf", { n: currentPage, total: pageCount })}
       </span>
-      <button type="button" className={`${button("ghost", "icon")} size-7`} aria-label="Next page" disabled={currentPage >= pageCount} onClick={() => setPage(currentPage + 1)}>
+      <button type="button" className={`${button("ghost", "icon")} size-7`} aria-label={t("list.next")} disabled={currentPage >= pageCount} onClick={() => setPage(currentPage + 1)}>
         <ChevronRight />
       </button>
     </div>
@@ -234,9 +229,9 @@ export default function CollectionBrowser({ api, base, collection, label, fields
 
   const empty = (
     <div className="grid justify-items-center gap-2 rounded-lg border border-dashed px-4 py-10 text-center">
-      <p className="font-medium">{query || status ? "No matches" : `No ${label.toLowerCase()} yet`}</p>
-      <p className="text-muted-foreground text-sm">{query || status ? "Try another search or tab." : canEdit ? `Create the first ${singular.toLowerCase()}.` : ""}</p>
-      {!query && !status && newLink(button("primary", "sm"), `New ${singular.toLowerCase()}`)}
+      <p className="font-medium">{query || status ? t("collection.noMatches") : t("collection.empty", { name: label.toLowerCase() })}</p>
+      <p className="text-muted-foreground text-sm">{query || status ? t("collection.tryAnother") : canEdit ? t("collection.createFirst", { name: singular.toLowerCase() }) : ""}</p>
+      {!query && !status && newLink(button("primary", "sm"), t("collection.new", { name: singular.toLowerCase() }))}
     </div>
   );
 
@@ -255,8 +250,8 @@ export default function CollectionBrowser({ api, base, collection, label, fields
           <span className="flex min-w-0 items-center gap-1">
             <span className="truncate text-sm font-medium">{row.title}</span>
             {statusIcon(row)}
-            {row.review && <span className="shrink-0 rounded-full bg-amber-500/15 px-1.5 text-[10px] font-medium text-amber-500">In review</span>}
-            {row.error && <CircleAlert className="text-destructive size-3.5 shrink-0" aria-label="Parse error" />}
+            {row.review && <span className="shrink-0 rounded-full bg-amber-500/15 px-1.5 text-[10px] font-medium text-amber-500">{t("collection.inReview")}</span>}
+            {row.error && <CircleAlert className="text-destructive size-3.5 shrink-0" aria-label={t("collection.parseError")} />}
           </span>
           <span className="text-muted-foreground mt-0.5 flex min-w-0 items-center gap-1 text-[11px]">
             <span className="truncate">{row.slug}</span>
@@ -287,21 +282,21 @@ export default function CollectionBrowser({ api, base, collection, label, fields
         <div className="flex flex-wrap items-center gap-1">
           {canEdit && current.draft !== null && (
             <button type="button" className={button("outline", "sm")} disabled={!!busy} onClick={() => void togglePublish(current)}>
-              {current.draft ? <CircleCheck /> : <CircleAlert />} {busy && busy !== "Deleting…" ? busy : current.draft ? "Publish" : "Unpublish"}
+              {current.draft ? <CircleCheck /> : <CircleAlert />} {busy && busy !== "media.deleting" ? t(busy) : current.draft ? t("collection.publish") : t("collection.unpublish")}
             </button>
           )}
           <a href={`${base}/edit/${current.slug}`} className={button("outline", "sm")}>
-            <Pencil /> {canEdit ? "Edit" : "View"}
+            <Pencil /> {canEdit ? t("collection.edit") : t("collection.view")}
           </a>
           <a href={`${githubBlob}${current.path}`} target="_blank" rel="noreferrer" className={button("outline", "sm")}>
             <ExternalLink /> GitHub
           </a>
           {canEdit && (
-            <button type="button" className={button("destructive", "sm")} disabled={!!busy} aria-label={`Delete ${current.title}`} title="Delete" onClick={() => remove(current)}>
+            <button type="button" className={button("destructive", "sm")} disabled={!!busy} aria-label={t("collection.deleteName", { name: current.title })} title={t("media.delete")} onClick={() => remove(current)}>
               <Trash2 />
             </button>
           )}
-          <button type="button" className={`${button("ghost", "icon")} size-7`} aria-label="Close preview" title="Close preview" onClick={() => select(null)}>
+          <button type="button" className={`${button("ghost", "icon")} size-7`} aria-label={t("media.closePreview")} title={t("media.closePreview")} onClick={() => select(null)}>
             <X />
           </button>
         </div>
@@ -309,10 +304,10 @@ export default function CollectionBrowser({ api, base, collection, label, fields
       <div className="min-h-0 overflow-y-auto">
         <div className="grid gap-6 p-5">
           {error && <p className="text-destructive text-sm" role="alert">{error}</p>}
-          {current.error && <p className="text-destructive text-sm" role="alert">This file could not be parsed: {current.error}</p>}
+          {current.error && <p className="text-destructive text-sm" role="alert">{t("collection.parseFailed", { error: current.error })}</p>}
           <dl className="grid gap-4 text-sm sm:grid-cols-2">
-            <Item label="File"><code className="text-xs break-all">{current.path}</code></Item>
-            {current.draft !== null && <Item label="Status">{statusBadge(current)}</Item>}
+            <Item label={t("collection.file")}><code className="text-xs break-all">{current.path}</code></Item>
+            {current.draft !== null && <Item label={t("collection.status")}>{statusBadge(current)}</Item>}
             {fields
               .filter((f) => f.name !== "body" && f.name !== primary && f.name !== "draft")
               .map((f) => (
@@ -323,7 +318,7 @@ export default function CollectionBrowser({ api, base, collection, label, fields
           </dl>
           {current.excerpt && (
             <div className="grid gap-2">
-              <p className={sectionLabel}>Content</p>
+              <p className={sectionLabel}>{t("collection.content")}</p>
               <p className="text-muted-foreground rounded-lg border p-4 text-sm leading-relaxed whitespace-pre-line">{current.excerpt}</p>
             </div>
           )}
@@ -336,9 +331,9 @@ export default function CollectionBrowser({ api, base, collection, label, fields
         <span className="bg-muted text-muted-foreground grid size-16 place-items-center rounded-full">
           <FileText className="size-6" />
         </span>
-        <p className="font-medium">{singular} Preview</p>
-        <p className="text-muted-foreground text-sm">Select {/^[aeiou]/i.test(singular) ? "an" : "a"} {singular.toLowerCase()} from the list to preview and manage its details.</p>
-        {newLink(button("outline", "sm"), `New ${singular.toLowerCase()}`)}
+        <p className="font-medium">{t("collection.preview", { name: singular })}</p>
+        <p className="text-muted-foreground text-sm">{t("collection.selectHint")}</p>
+        {newLink(button("outline", "sm"), t("collection.new", { name: singular.toLowerCase() }))}
       </div>
     </div>
   );
@@ -363,11 +358,11 @@ export default function CollectionBrowser({ api, base, collection, label, fields
             <table className="w-full text-sm">
               <thead className="text-muted-foreground border-b text-left text-xs">
                 <tr>
-                  <th className="px-4 py-2 font-medium">Title</th>
-                  {hasDraft && <th className="w-28 px-4 py-2 font-medium">Status</th>}
-                  <th className="hidden px-4 py-2 font-medium sm:table-cell">File</th>
+                  <th className="px-4 py-2 font-medium">{t("media.field.title")}</th>
+                  {hasDraft && <th className="w-28 px-4 py-2 font-medium">{t("collection.status")}</th>}
+                  <th className="hidden px-4 py-2 font-medium sm:table-cell">{t("collection.file")}</th>
                   {dateField && <th className="w-32 px-4 py-2 font-medium capitalize">{dateField}</th>}
-                  <th className="w-36 px-4 py-2 font-medium">Modified</th>
+                  <th className="w-36 px-4 py-2 font-medium">{t("media.modified")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -387,7 +382,7 @@ export default function CollectionBrowser({ api, base, collection, label, fields
           </div>
         )}
         <div className="text-muted-foreground flex items-center justify-between gap-2 border-t px-4 py-2">
-          <span className="text-[10px] font-medium tracking-wider uppercase">{filtered.length} {filtered.length === 1 ? "item" : "items"}</span>
+          <span className="text-[10px] font-medium tracking-wider uppercase">{t(filtered.length === 1 ? "list.item" : "list.items", { n: filtered.length })}</span>
           {pager}
         </div>
       </div>
@@ -404,7 +399,7 @@ export default function CollectionBrowser({ api, base, collection, label, fields
         {tabs}
         {sortPanel}
         <div className="text-muted-foreground flex items-center justify-between gap-2 border-b px-3 py-2">
-          <span className="text-[10px] font-medium tracking-wider uppercase">{filtered.length} {filtered.length === 1 ? "item" : "items"}</span>
+          <span className="text-[10px] font-medium tracking-wider uppercase">{t(filtered.length === 1 ? "list.item" : "list.items", { n: filtered.length })}</span>
           {pager}
         </div>
         <div className="min-h-48 flex-1 overflow-y-auto p-2">{filtered.length === 0 ? empty : <ul className="grid gap-0.5">{visible.map(listRow)}</ul>}</div>
@@ -430,7 +425,7 @@ function Value({ field, value, api, entryPath }: { field: Field; value: unknown;
     const src = repoPath ? `${api}/raw?path=${encodeURIComponent(repoPath)}` : value;
     return IMAGE_RE.test(value) || !repoPath ? <img src={src} alt="" className="bg-muted h-24 max-w-full rounded-lg border object-cover" /> : <code className="text-xs">{value}</code>;
   }
-  if (typeof value === "boolean") return <span>{value ? "Yes" : "No"}</span>;
+  if (typeof value === "boolean") return <span>{value ? t("plan.yes") : t("plan.no")}</span>;
   if (Array.isArray(value) && value.every((v) => typeof v !== "object"))
     return (
       <span className="flex flex-wrap gap-1">

@@ -1,0 +1,38 @@
+---
+import { Languages } from "@lucide/astro";
+import { Button } from "@/components/ui/button";
+import { LANGS } from "@/lib/i18n";
+
+const { lang, t } = Astro.locals;
+---
+
+<div class="relative" data-lang-menu>
+  <Button type="button" variant="ghost" size="icon-sm" aria-label={t("header.language")} aria-haspopup="menu" data-lang-trigger>
+    <Languages />
+  </Button>
+  <ul class="bg-popover text-popover-foreground absolute right-0 z-50 mt-1 hidden min-w-36 rounded-lg border p-1 text-sm shadow-md" role="menu" data-lang-list>
+    {
+      Object.entries(LANGS).map(([code, name]) => (
+        <li role="none">
+          <button type="button" role="menuitem" data-lang={code} aria-current={code === lang ? "true" : undefined} class="hover:bg-muted aria-[current=true]:font-semibold w-full rounded-md px-2 py-1.5 text-left">
+            {name}
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-lang-menu]").forEach((menu) => {
+    const list = menu.querySelector("[data-lang-list]")!;
+    menu.querySelector("[data-lang-trigger]")!.addEventListener("click", () => list.classList.toggle("hidden"));
+    document.addEventListener("click", (e) => menu.contains(e.target as Node) || list.classList.add("hidden"));
+    menu.querySelectorAll<HTMLElement>("[data-lang]").forEach((item) =>
+      item.addEventListener("click", () => {
+        document.cookie = `lang=${item.dataset.lang}; Path=/; Max-Age=31536000; SameSite=Lax`;
+        location.reload();
+      }),
+    );
+  });
+</script>

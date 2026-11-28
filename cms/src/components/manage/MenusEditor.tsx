@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, ChevronDown, Copy, Globe, GripVertical, IndentDecre
 import { button, inputClass, sectionLabel, tabList, tabTrigger } from "@/components/ui/island";
 import { Select } from "@/components/ui/select/react";
 import { isMirror, type Locations } from "@/lib/menulocations";
+import { t } from "@/lib/i18n-react";
 
 type Item = { label: string; href: string; children?: Item[]; [key: string]: unknown };
 type MenuFile = { path: string; name: string; sha: string | null; menus: Record<string, Item[]> };
@@ -32,7 +33,7 @@ const KEY = /^[A-Za-z][\w-]{0,40}$/;
 const keyOf = (name: string) => name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/^(?=[^a-z])/, "menu-").slice(0, 41);
 const stemOf = (path: string) => path.split("/").pop()!.replace(/\.json$/, "");
 /** The badge on a menu item: the theme's type, else where the link goes. */
-const kindOf = (item: Item) => (typeof item.type === "string" ? titled(item.type) : /^(https?:|mailto:|tel:)/.test(item.href) ? "Custom" : item.href.startsWith("#") ? "Anchor" : "Page");
+const kindOf = (item: Item) => (typeof item.type === "string" ? titled(item.type) : /^(https?:|mailto:|tel:)/.test(item.href) ? t("menus.kind.custom") : item.href.startsWith("#") ? t("menus.kind.anchor") : t("menus.kind.page"));
 const titled = (k: string) => k[0].toUpperCase() + k.slice(1).replace(/[-_]+/g, " ");
 // Icon tones: moves are neutral, nesting is blue, adding is green, deleting is red.
 const MOVE = `${button("ghost", "icon")} text-muted-foreground hover:text-foreground`;
@@ -41,7 +42,7 @@ const ADD = "[&_svg]:text-emerald-500";
 
 const post = async (url: string, body: unknown) => {
   const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const json = await res.json().catch(() => ({ error: "Unexpected response." }));
+  const json = await res.json().catch(() => ({ error: t("members.unexpected") }));
   if (!res.ok) throw new Error(json.error);
   return json.data;
 };
@@ -52,8 +53,8 @@ const NameForm = ({ label, placeholder, onAdd, onCancel }: { label: string; plac
   return (
     <form className="flex items-center gap-1" onSubmit={(e) => (e.preventDefault(), onAdd(name))}>
       <input autoFocus aria-label={label} placeholder={placeholder} className={`${inputClass} h-8 w-40`} value={name} onChange={(e) => setName(e.target.value)} />
-      <button type="submit" className={button("outline", "sm")}>Create</button>
-      <button type="button" aria-label="Cancel" className={button("ghost", "icon")} onClick={onCancel}><X /></button>
+      <button type="submit" className={button("outline", "sm")}>{t("menus.create")}</button>
+      <button type="button" aria-label={t("common.cancel")} className={button("ghost", "icon")} onClick={onCancel}><X /></button>
     </form>
   );
 };
@@ -110,7 +111,7 @@ export default function MenusEditor({ api, files: initial, links, locations: ini
     setRows(flatten(menus[key] ?? []));
   };
   const pickFile = (next: number) => {
-    if (dirty && !confirm("Discard the unsaved changes to this language's menus?")) return;
+    if (dirty && !confirm(t("menus.discard"))) return;
     setFileIndex(next);
     open(files[next].menus, menu);
     setMessage(null);
@@ -119,15 +120,15 @@ export default function MenusEditor({ api, files: initial, links, locations: ini
   const openCreate = () => window.dispatchEvent(new CustomEvent("gitupcms:menu-create-open", { detail: { locations: Object.keys(locs).map((l) => ({ value: l, label: titled(l) })), keys: [...menuKeys, ...Object.keys(locs)] } }));
   /** From the "Create a menu" dialog (menus.astro). shortcut: the name only makes the key; upgrade when menus get titles. */
   const createMenu = ({ key, location, language }: { key: string; location: string; language: string }) => {
-    if (!KEY.test(key)) return setMessage({ error: true, text: `"${key}" is not a valid key.` });
+    if (!KEY.test(key)) return setMessage({ error: true, text: t("menus.invalidKey", { key }) });
     // "All languages": the open language's file; the others show the menu in their list and fill it when edited.
     const index = language ? files.findIndex((f) => f.path === language) : fileIndex;
-    if (index !== fileIndex && dirty && !confirm("Discard the unsaved changes to this language's menus?")) return;
+    if (index !== fileIndex && dirty && !confirm(t("menus.discard"))) return;
     setFileIndex(index);
     open({ ...(index === fileIndex ? current : files[index].menus), [key]: [] }, key);
     if (location) setLocs(assign(locs, key, location));
     setPicked(null);
-    setMessage({ text: `Menu "${key}" created. Add links, then save it.` });
+    setMessage({ text: t("menus.created", { key }) });
   };
   const createRef = useRef(createMenu);
   createRef.current = createMenu;
@@ -137,7 +138,7 @@ export default function MenusEditor({ api, files: initial, links, locations: ini
     return () => window.removeEventListener("gitupcms:menu-create", create);
   }, []);
   const deleteMenu = () => {
-    if (!confirm(`Delete the "${menu}" menu from ${file.path}? Locations that show it fall back to the default language's menu, or show nothing.`)) return;
+    if (!confirm(t("menus.deleteConfirm", { menu, file: file.path }))) return;
     const { [menu]: _, ...rest } = current;
     open(rest, Object.keys(rest)[0] ?? "");
   };
@@ -192,7 +193,7 @@ export default function MenusEditor({ api, files: initial, links, locations: ini
       const moved = Object.keys(menus).find((k) => k.startsWith(`${menu}-menu`) && !(k in files[fileIndex].menus));
       open(menus, moved ?? (shown(menu) ? menu : (Object.keys(menus).find(shown) ?? "")));
       setPicked(null);
-      setMessage({ text: res.review ? `Sent for review: pull request #${res.review.number}.` : `Saved in one commit: ${res.saved.join(", ")}.` });
+      setMessage({ text: res.review ? t("pages.sentReview", { n: res.review.number }) : t("menus.savedCommit", { files: res.saved.join(", ") }) });
     } catch (e: any) {
       setMessage({ error: true, text: e.message });
     }
@@ -201,11 +202,11 @@ export default function MenusEditor({ api, files: initial, links, locations: ini
 
   const createLocation = (name: string) => {
     const key = keyOf(name);
-    if (!KEY.test(key)) return setMessage({ error: true, text: "Give the location a name, e.g. Sidebar." });
-    if (key in locs) return setMessage({ error: true, text: `A location "${key}" already exists.` });
+    if (!KEY.test(key)) return setMessage({ error: true, text: t("menus.locationName") });
+    if (key in locs) return setMessage({ error: true, text: t("menus.locationExists", { key }) });
     setLocs({ ...locs, [key]: { menu: "" } });
     setCreating(false);
-    setMessage({ text: virtual ? `Location "${key}" added. Save locations; the theme shows it once it reads the "${key}" menu.` : `Location "${key}" added. Save locations, then show it in the theme with menu(locale, '${key}').` });
+    setMessage({ text: t(virtual ? "menus.locationAddedVirtual" : "menus.locationAdded", { key }) });
   };
   /** Shows `key` at `loc` only (a menu has one location here); "" takes it off every location. */
   const assign = (all: Locations, key: string, loc: string): Locations =>
@@ -238,35 +239,35 @@ export default function MenusEditor({ api, files: initial, links, locations: ini
           <MapPin className="text-muted-foreground size-4" />
           <span className="min-w-24 font-medium">{titled(key)}</span>
           <code className="text-muted-foreground text-xs">{key}</code>
-          <Select aria-label={`Menu shown at ${key}`} className="ml-auto w-48" options={[{ value: "", label: "No menu" }, ...menuKeys.map((k) => ({ value: k, label: titled(k) }))]} value={m} onChange={(v) => setLocs({ ...locs, [key]: { menu: v } })} />
-          <button type="button" aria-label={`Delete location ${key}`} className={`${button("ghost", "icon")} ${DELETE}`} onClick={() => confirm(virtual ? `Delete the "${key}" location? Its links stay as the "${key}" menu.` : `Delete the "${key}" location? A theme that shows it falls back to the menu named "${key}".`) && setLocs(Object.fromEntries(Object.entries(locs).filter(([k]) => k !== key)))}><Trash2 /></button>
+          <Select aria-label={t("menus.shownAt", { name: key })} className="ml-auto w-48" options={[{ value: "", label: t("menus.noMenu") }, ...menuKeys.map((k) => ({ value: k, label: titled(k) }))]} value={m} onChange={(v) => setLocs({ ...locs, [key]: { menu: v } })} />
+          <button type="button" aria-label={t("menus.deleteLocation", { name: key })} className={`${button("ghost", "icon")} ${DELETE}`} onClick={() => confirm(t(virtual ? "menus.deleteLocationVirtual" : "menus.deleteLocationTheme", { key })) && setLocs(Object.fromEntries(Object.entries(locs).filter(([k]) => k !== key)))}><Trash2 /></button>
         </li>
       ))}
-      {!Object.keys(locs).length && <li className="text-muted-foreground px-3 py-4 text-center text-sm">No locations yet.</li>}
+      {!Object.keys(locs).length && <li className="text-muted-foreground px-3 py-4 text-center text-sm">{t("menus.noLocations")}</li>}
     </ul>
   );
 
   return (
     <>
       <div className="col-span-full flex flex-col gap-4">
-        <div role="tablist" aria-label="Menus" className={tabList}>
-          {(["edit", "locations"] as const).map((t) => (
-            <button key={t} type="button" role="tab" aria-selected={tab === t} data-state={tab === t ? "active" : "inactive"} className={tabTrigger} onClick={() => pickTab(t)}>
-              {t === "edit" ? "Edit menus" : "Manage locations"}
+        <div role="tablist" aria-label={t("nav.menus")} className={tabList}>
+          {(["edit", "locations"] as const).map((id) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} data-state={tab === id ? "active" : "inactive"} className={tabTrigger} onClick={() => pickTab(id)}>
+              {id === "edit" ? t("menus.tab.edit") : t("menus.tab.locations")}
             </button>
           ))}
         </div>
         {tab === "edit" && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border p-3">
-          <span className="text-muted-foreground flex items-center gap-2 text-sm"><Globe className="size-4" /> Language</span>
-          <Select aria-label="Language" className="w-48" options={files.map((f, i) => ({ value: String(i), label: f.name }))} value={String(fileIndex)} onChange={(v) => pickFile(Number(v))} />
+          <span className="text-muted-foreground flex items-center gap-2 text-sm"><Globe className="size-4" /> {t("header.language")}</span>
+          <Select aria-label={t("header.language")} className="w-48" options={files.map((f, i) => ({ value: String(i), label: f.name }))} value={String(fileIndex)} onChange={(v) => pickFile(Number(v))} />
           {(
             <>
-              <span className="text-muted-foreground flex items-center gap-2 text-sm"><MenuIcon className="size-4" /> Select a menu to edit</span>
-              {menuKeys.length > 0 && <Select aria-label="Menu to edit" className="w-48" options={menuKeys.map((k) => ({ value: k, label: `${titled(k)} (${k})` }))} value={menu} onChange={(v) => open(current, v)} />}
+              <span className="text-muted-foreground flex items-center gap-2 text-sm"><MenuIcon className="size-4" /> {t("menus.selectMenu")}</span>
+              {menuKeys.length > 0 && <Select aria-label={t("menus.menuToEdit")} className="w-48" options={menuKeys.map((k) => ({ value: k, label: `${titled(k)} (${k})` }))} value={menu} onChange={(v) => open(current, v)} />}
               <span className="text-muted-foreground text-sm">
-                or{" "}
-                <button type="button" className="text-primary inline-flex items-center gap-1 font-medium hover:underline" onClick={openCreate}><Plus className="size-4" /> create a new menu</button>
+                {t("menus.or")}{" "}
+                <button type="button" className="text-primary inline-flex items-center gap-1 font-medium hover:underline" onClick={openCreate}><Plus className="size-4" /> {t("menus.createNew")}</button>
               </span>
             </>
           )}
@@ -278,34 +279,34 @@ export default function MenusEditor({ api, files: initial, links, locations: ini
 
       {tab === "edit" ? (
         <section className="flex min-w-0 flex-col gap-2 lg:col-start-2 lg:row-start-3">
-          <p className={sectionLabel}>Menu structure</p>
+          <p className={sectionLabel}>{t("menus.structure")}</p>
           <div className="flex flex-col rounded-xl border">
             {menu && (
               <div className="flex flex-wrap items-center gap-3 border-b px-4 py-3">
-                <span className="text-muted-foreground text-xs uppercase">Name</span>
+                <span className="text-muted-foreground text-xs uppercase">{t("general.name")}</span>
                 <span className="font-medium">{titled(menu)}</span>
-                <span className="text-muted-foreground text-xs">Key: <code>{menu}</code></span>
+                <span className="text-muted-foreground text-xs">{t("configure.key")}: <code>{menu}</code></span>
                 <span className="text-muted-foreground ml-auto flex items-center gap-1 text-xs">
-                  <MapPin className="size-3.5" /> {shownAt.length ? `Shown at ${shownAt.map(titled).join(", ")}` : "Not shown anywhere yet"}
+                  <MapPin className="size-3.5" /> {shownAt.length ? t("menus.shownAtList", { list: shownAt.map(titled).join(", ") }) : t("menus.notShown")}
                 </span>
               </div>
             )}
             <div className="flex flex-col gap-2 p-4">
               {menu && rows.length > 0 && (
                 <div className="mb-1 flex flex-wrap items-center gap-3 text-sm">
-                  <p className="text-muted-foreground">Drag items into your preferred order. Open the arrow for link and nesting options.</p>
+                  <p className="text-muted-foreground">{t("menus.dragHint")}</p>
                   <label className="ml-auto flex items-center gap-2">
-                    <input type="checkbox" className="size-4 accent-current" checked={!!picked} onChange={(e) => setPicked(e.target.checked ? new Set() : null)} /> Bulk select
+                    <input type="checkbox" className="size-4 accent-current" checked={!!picked} onChange={(e) => setPicked(e.target.checked ? new Set() : null)} /> {t("menus.bulk")}
                   </label>
                 </div>
               )}
               {picked && rows.length > 0 && (
                 <div className="bg-muted/40 flex flex-wrap items-center gap-3 rounded-lg px-3 py-2 text-sm">
                   <label className="flex items-center gap-2">
-                    <input type="checkbox" className="size-4 accent-current" checked={picked.size === rows.length} onChange={(e) => setPicked(new Set(e.target.checked ? rows.map((r) => r.id) : []))} /> Select all
+                    <input type="checkbox" className="size-4 accent-current" checked={picked.size === rows.length} onChange={(e) => setPicked(new Set(e.target.checked ? rows.map((r) => r.id) : []))} /> {t("menus.selectAll")}
                   </label>
-                  <span className="text-muted-foreground">{picked.size} selected</span>
-                  <button type="button" disabled={!picked.size} className={`${button("ghost", "sm")} ${DELETE} ml-auto`} onClick={() => removeRows(picked)}><Trash2 /> Remove selected items</button>
+                  <span className="text-muted-foreground">{t("menus.selected", { n: picked.size })}</span>
+                  <button type="button" disabled={!picked.size} className={`${button("ghost", "sm")} ${DELETE} ml-auto`} onClick={() => removeRows(picked)}><Trash2 /> {t("menus.removeSelected")}</button>
                 </div>
               )}
               <datalist id="menu-links">{links.map((l) => <option key={l} value={l} />)}</datalist>
@@ -324,7 +325,7 @@ export default function MenusEditor({ api, files: initial, links, locations: ini
                       {picked && (
                         <input
                           type="checkbox"
-                          aria-label={`Select ${r.item.label || "link"}`}
+                          aria-label={t("menus.selectName", { name: r.item.label || t("menus.linkName") })}
                           className="size-4 accent-current"
                           checked={picked.has(r.id)}
                           onChange={() => setPicked((p) => { const n = new Set(p); if (!n.delete(r.id)) n.add(r.id); return n; })}
@@ -332,7 +333,7 @@ export default function MenusEditor({ api, files: initial, links, locations: ini
                       )}
                       <span
                         aria-hidden="true"
-                        title="Drag to reorder"
+                        title={t("menus.drag")}
                         className="text-muted-foreground hover:text-foreground cursor-grab touch-none p-1 active:cursor-grabbing"
                         onPointerDown={() => setGrabbed(r.id)}
                         onPointerUp={() => setGrabbed(null)}
@@ -340,56 +341,56 @@ export default function MenusEditor({ api, files: initial, links, locations: ini
                         <GripVertical className="size-4" />
                       </span>
                       <button type="button" className="min-w-0 flex-1 truncate text-left text-sm font-medium outline-none focus-visible:underline" onClick={() => toggleOpen(r.id)}>
-                        {r.item.label || <span className="text-muted-foreground">Untitled link</span>}
+                        {r.item.label || <span className="text-muted-foreground">{t("menus.untitled")}</span>}
                       </button>
-                      <button type="button" aria-label={`Duplicate ${r.item.label || "link"}`} title="Duplicate" className={MOVE} onClick={() => duplicate(i)}>
+                      <button type="button" aria-label={t("menus.duplicateName", { name: r.item.label || t("menus.linkName") })} title={t("menus.duplicate")} className={MOVE} onClick={() => duplicate(i)}>
                         <Copy />
                       </button>
                       <span className="text-muted-foreground rounded-full border px-2 py-0.5 text-xs">{kindOf(r.item)}</span>
-                      <button type="button" aria-label={`${openIds.has(r.id) ? "Close" : "Open"} ${r.item.label || "link"}`} aria-expanded={openIds.has(r.id)} className={`${button("ghost", "icon")} text-muted-foreground`} onClick={() => toggleOpen(r.id)}>
+                      <button type="button" aria-label={t(openIds.has(r.id) ? "menus.closeName" : "menus.openName", { name: r.item.label || t("menus.linkName") })} aria-expanded={openIds.has(r.id)} className={`${button("ghost", "icon")} text-muted-foreground`} onClick={() => toggleOpen(r.id)}>
                         <ChevronDown className={`transition-transform ${openIds.has(r.id) ? "rotate-180" : ""}`} />
                       </button>
                     </div>
                     {openIds.has(r.id) && (
                       <div className="flex flex-col gap-2 px-3 pb-3">
                         <div className="grid gap-2 sm:grid-cols-2">
-                          <input aria-label="Label" placeholder="Label" className={`${inputClass} h-9`} value={r.item.label} onChange={(e) => update(i, { item: { ...r.item, label: e.target.value } })} />
-                          <input aria-label="Link" placeholder="/page/ or https://…" list="menu-links" className={`${inputClass} h-9`} value={r.item.href} onChange={(e) => update(i, { item: { ...r.item, href: e.target.value } })} />
+                          <input aria-label={t("menus.label")} placeholder={t("menus.label")} className={`${inputClass} h-9`} value={r.item.label} onChange={(e) => update(i, { item: { ...r.item, label: e.target.value } })} />
+                          <input aria-label={t("menus.link")} placeholder={t("menus.linkPh")} list="menu-links" className={`${inputClass} h-9`} value={r.item.href} onChange={(e) => update(i, { item: { ...r.item, href: e.target.value } })} />
                         </div>
                         <div className="flex flex-wrap items-center gap-1">
-                          <button type="button" aria-label="Move up" disabled={i === 0} className={MOVE} onClick={() => move(i, -1)}><ArrowUp /></button>
-                          <button type="button" aria-label="Move down" disabled={i === rows.length - 1} className={MOVE} onClick={() => move(i, 1)}><ArrowDown /></button>
+                          <button type="button" aria-label={t("menus.moveUp")} disabled={i === 0} className={MOVE} onClick={() => move(i, -1)}><ArrowUp /></button>
+                          <button type="button" aria-label={t("menus.moveDown")} disabled={i === rows.length - 1} className={MOVE} onClick={() => move(i, 1)}><ArrowDown /></button>
                           {r.depth ? (
-                            <button type="button" className={`${button("ghost", "sm")} text-muted-foreground hover:text-foreground`} onClick={() => update(i, { depth: 0 })}><IndentDecrease /> Out of submenu</button>
+                            <button type="button" className={`${button("ghost", "sm")} text-muted-foreground hover:text-foreground`} onClick={() => update(i, { depth: 0 })}><IndentDecrease /> {t("menus.outOfSubmenu")}</button>
                           ) : (
-                            <button type="button" disabled={i === 0} className={`${button("ghost", "sm")} text-muted-foreground hover:text-foreground`} onClick={() => update(i, { depth: 1 })}><IndentIncrease /> Submenu</button>
+                            <button type="button" disabled={i === 0} className={`${button("ghost", "sm")} text-muted-foreground hover:text-foreground`} onClick={() => update(i, { depth: 1 })}><IndentIncrease /> {t("menus.submenu")}</button>
                           )}
-                          <button type="button" className={`${button("ghost", "sm")} ${DELETE} ml-auto`} onClick={() => removeRows(new Set([r.id]))}><Trash2 /> Remove</button>
+                          <button type="button" className={`${button("ghost", "sm")} ${DELETE} ml-auto`} onClick={() => removeRows(new Set([r.id]))}><Trash2 /> {t("configure.remove")}</button>
                         </div>
                       </div>
                     )}
                   </li>
                 ))}
               </ul>
-              {!rows.length && <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">{menu ? "This menu is empty. Add pages and posts from the panel on the left, or a link below." : "No menus yet. Create one above."}</p>}
+              {!rows.length && <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">{menu ? t("menus.empty") : t("menus.noMenus")}</p>}
               <button type="button" disabled={!menu} className={`${button("outline")} ${ADD} w-full`} onClick={() => { const id = ids++; setRows([...rows, { item: { label: "", href: "/" }, depth: 0, id }]); toggleOpen(id); }}>
-                <Plus /> Add link
+                <Plus /> {t("menus.addLink")}
               </button>
             </div>
             {menu && (
               <div className="flex flex-col gap-3 border-t px-4 py-3 text-sm">
-                <p className="font-medium">Menu settings</p>
+                <p className="font-medium">{t("menus.settings")}</p>
                 <div className="grid items-center gap-x-6 gap-y-3 sm:grid-cols-[9rem_1fr]">
-                  <span className="text-muted-foreground">Auto add pages</span>
+                  <span className="text-muted-foreground">{t("menus.autoAdd")}</span>
                   <label className="flex items-center gap-2">
                     <input type="checkbox" className="size-4 accent-current" checked={autoAdd.includes(menu)} onChange={(e) => setAutoAdd(e.target.checked ? [...autoAdd, menu] : autoAdd.filter((k) => k !== menu))} />
-                    Automatically add new top-level pages to this menu
+                    {t("menus.autoAddHint")}
                   </label>
-                  <span className="text-muted-foreground">Display location</span>
+                  <span className="text-muted-foreground">{t("menus.displayLocation")}</span>
                   <Select
-                    aria-label="Display location"
+                    aria-label={t("menus.displayLocation")}
                     className="w-56"
-                    options={[{ value: "", label: "Not assigned" }, ...Object.keys(locs).map((l) => ({ value: l, label: titled(l) }))]}
+                    options={[{ value: "", label: t("menus.notAssigned") }, ...Object.keys(locs).map((l) => ({ value: l, label: titled(l) }))]}
                     value={shownAt[0] ?? ""}
                     onChange={(v) => setLocs(assign(locs, menu, v))}
                   />
@@ -398,30 +399,30 @@ export default function MenusEditor({ api, files: initial, links, locations: ini
             )}
             <div className="flex flex-wrap items-center gap-2 border-t px-4 py-3">
               <button type="button" disabled={(!dirty && !locsDirty && !autoAddDirty) || busy || rows.some((r) => !r.item.label.trim() || !r.item.href.trim())} onClick={saveAll} className={button("primary")}>
-                {busy ? <Loader2 className="animate-spin" /> : <Save />} Save menu
+                {busy ? <Loader2 className="animate-spin" /> : <Save />} {t("menus.save")}
               </button>
-              {menu && <button type="button" className={`${button("ghost")} ${DELETE} ml-auto`} onClick={deleteMenu}><Trash2 /> Delete menu</button>}
+              {menu && <button type="button" className={`${button("ghost")} ${DELETE} ml-auto`} onClick={deleteMenu}><Trash2 /> {t("menus.delete")}</button>}
             </div>
           </div>
         </section>
       ) : (
         <section className="flex min-w-0 flex-col gap-2 lg:col-span-2 lg:row-start-3">
-          <p className={sectionLabel}>Display locations<code className="ml-2 normal-case tracking-normal">{locSaved.path}</code></p>
+          <p className={sectionLabel}>{t("menus.displayLocations")}<code className="ml-2 normal-case tracking-normal">{locSaved.path}</code></p>
           <div className="flex flex-col gap-3 rounded-xl border p-4">
             <p className="text-muted-foreground text-sm">
               {virtual
-                ? "The places on the page that show a menu, the same for every language. This theme reads the menu named like the place (header, footer…), so saving also copies the picked menu there in every language's file."
-                : "The places on the page that show a menu, the same for every language (each language shows its own copy of the menu). A new location shows up once the theme calls menu(locale, 'name')."}
+                ? t("menus.locationsHelpVirtual")
+                : t("menus.locationsHelp")}
             </p>
             {locationsList}
             <div className="flex flex-wrap items-center gap-2">
               {creating ? (
-                <NameForm label="New location name" placeholder="Sidebar" onAdd={createLocation} onCancel={() => setCreating(false)} />
+                <NameForm label={t("menus.newLocationName")} placeholder={t("menus.sidebar")} onAdd={createLocation} onCancel={() => setCreating(false)} />
               ) : (
-                <button type="button" className={`${button("outline")} ${ADD}`} onClick={() => setCreating(true)}><Plus /> New location</button>
+                <button type="button" className={`${button("outline")} ${ADD}`} onClick={() => setCreating(true)}><Plus /> {t("menus.newLocation")}</button>
               )}
               <button type="button" disabled={!locsDirty || busy} onClick={saveAll} className={`${button("primary")} ml-auto`}>
-                {busy ? <Loader2 className="animate-spin" /> : <Save />} Save locations
+                {busy ? <Loader2 className="animate-spin" /> : <Save />} {t("menus.saveLocations")}
               </button>
             </div>
           </div>

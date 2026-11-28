@@ -31,7 +31,7 @@ import { listMembers, listSites, managedWorkspaces, memberSites } from "@/lib/wo
 import { planOf } from "@/lib/plans";
 import { openPins } from "@/lib/feedback";
 import { lastRun, proposedCount } from "@/lib/seo/store";
-import { Building2, ChevronDown, ChevronsUpDown, Languages, LayoutTemplate, MapPin, Search, UserPlus } from "@lucide/astro";
+import { ChevronsUpDown, Languages, LayoutTemplate, Search } from "@lucide/astro";
 
 const token = getGithubToken(Astro.locals.user!.id);
 let repos: Awaited<ReturnType<typeof listRepos>> = [];
@@ -68,40 +68,41 @@ const workspaces = managedWorkspaces(Astro.locals.user!.id)
   .filter((w) => (w.sites.length || w.owner) && planOf(w.id).clients);
 const avatar = (login: string) => `https://github.com/${login}.png?size=48`;
 const PER_ACCOUNT = 5;
+const { t, lang } = Astro.locals;
+// Placeholders like {code} stay in these and are filled in the client script.
+const texts = {
+  removeLocale: t("home.removeLocale"),
+  notCode: t("home.notCode"),
+  useCode: t("home.useCode"),
+  noContentIn: t("home.noContentIn"),
+  defaultLocale: t("home.defaultLocale"),
+  language: t("header.language"),
+  stepCreating: t("home.stepCreating"),
+  stepDownloading: t("home.stepDownloading"),
+  stepReady: t("home.stepReady"),
+  unexpected: t("members.unexpected"),
+  previewFailed: t("home.previewFailed"),
+  openSite: t("home.openSite"),
+  creating: t("home.creating"),
+  createCopy: t("home.createCopy"),
+};
 ---
 
-<Base title="Projects">
+<Base title={t("home.title")}>
   <header class="flex h-14 items-center justify-between border-b px-4 md:px-6">
     <span class="font-semibold">Gitupcms</span>
     <UserMenu />
   </header>
   <main class="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-screen-sm flex-col justify-center gap-8 p-4 md:p-6">
-    {error && <Alert variant="destructive"><AlertTitle>Could not load repositories</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
+    {error && <Alert variant="destructive"><AlertTitle>{t("home.loadError")}</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
 
     {
       workspaces.map((w) => (
         <section class="flex flex-col gap-3">
           <div class="flex items-center gap-2">
             <h2 class="text-lg font-medium tracking-tight">{w.name}</h2>
-            <span class="text-muted-foreground truncate text-sm">· {w.sites.length} site{w.sites.length === 1 ? "" : "s"} · {w.people} {w.people === 1 ? "person" : "people"}{w.waiting > 0 && ` · ${w.waiting} waiting`}</span>
-            <DropdownMenu>
-              <DropdownMenuTrigger variant="outline" size="sm" class="ml-auto">Add clients <ChevronDown class="size-4" /></DropdownMenuTrigger>
-              <DropdownMenuContent align="end" class="w-72">
-                <DropdownMenuItem>
-                  <a href={`?settings=members&workspace=${w.id}`} class="flex w-full items-start gap-2"><UserPlus class="mt-0.5 size-4 shrink-0" /><span><span class="block font-medium">Invite a client</span><span class="text-muted-foreground text-xs">Share a site with your client</span></span></a>
-                </DropdownMenuItem>
-                {w.owner && (
-                  <DropdownMenuItem>
-                    <a href="/clients/new?from=link" class="flex w-full items-start gap-2"><Building2 class="mt-0.5 size-4 shrink-0" /><span><span class="block font-medium">Turn Google business info into client sites</span><span class="text-muted-foreground text-xs">Paste a Google Maps link, get a site</span></span></a>
-                  </DropdownMenuItem>
-                )}
-                {w.owner && (
-                  <DropdownMenuItem>
-                    <a href="/clients/new" class="flex w-full items-start gap-2"><MapPin class="mt-0.5 size-4 shrink-0" /><span><span class="block font-medium">Create sites from Google Maps</span><span class="text-muted-foreground text-xs">Find businesses and make a site for each</span></span></a>
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <span class="text-muted-foreground truncate text-sm">· {t(w.sites.length === 1 ? "home.siteOne" : "home.siteMany", { n: w.sites.length })} · {t(w.people === 1 ? "home.personOne" : "home.personMany", { n: w.people })}{w.waiting > 0 && ` · ${t("home.waiting", { n: w.waiting })}`}</span>
+            <Button as="a" href={`/clients/new?workspace=${w.id}`} variant="outline" size="sm" class="ml-auto">{t("home.addClients")}</Button>
           </div>
           <ul class="divide-y rounded-lg border">
             {w.sites.map((x) => (
@@ -109,10 +110,10 @@ const PER_ACCOUNT = 5;
                 <a href={`/${x.owner}/${x.repo}`} class="hover:bg-muted/50 flex items-center gap-3 px-3 py-2.5 text-sm">
                   <span class="bg-muted flex size-7 shrink-0 items-center justify-center rounded-md border text-xs font-semibold uppercase">{x.repo[0]}</span>
                   <span class="min-w-0 truncate font-medium">{x.repo}</span>
-                  {x.feedback > 0 && <span class="shrink-0 rounded-full border border-violet-500/40 bg-violet-500/10 px-2 text-xs text-violet-700 dark:text-violet-300">{x.feedback} feedback</span>}
-                  {x.seo > 0 && <span class="shrink-0 rounded-full border border-sky-500/40 bg-sky-500/10 px-2 text-xs text-sky-700 dark:text-sky-300">{x.seo} SEO to approve</span>}
-                  {x.score !== null && <span class="text-muted-foreground shrink-0 text-xs tabular-nums">SEO {x.score}</span>}
-                  <span class="text-muted-foreground ml-auto shrink-0 text-xs">{x.members > 0 ? `${x.members} with access · ` : "No client invited · "}{x.pushedAt ? `updated ${timeAgo(x.pushedAt)}` : x.owner}</span>
+                  {x.feedback > 0 && <span class="shrink-0 rounded-full border border-violet-500/40 bg-violet-500/10 px-2 text-xs text-violet-700 dark:text-violet-300">{t("home.feedback", { n: x.feedback })}</span>}
+                  {x.seo > 0 && <span class="shrink-0 rounded-full border border-sky-500/40 bg-sky-500/10 px-2 text-xs text-sky-700 dark:text-sky-300">{t("home.seoApprove", { n: x.seo })}</span>}
+                  {x.score !== null && <span class="text-muted-foreground shrink-0 text-xs tabular-nums">{t("home.seoScore", { n: x.score })}</span>}
+                  <span class="text-muted-foreground ml-auto shrink-0 text-xs">{x.members > 0 ? t("home.withAccess", { n: x.members }) : t("home.noClient")} · {x.pushedAt ? t("home.updated", { time: timeAgo(x.pushedAt, lang) }) : x.owner}</span>
                 </a>
               </li>
             ))}
@@ -121,14 +122,14 @@ const PER_ACCOUNT = 5;
       ))
     }
     <section class="flex flex-col gap-4" data-recent hidden>
-      <h2 class="text-lg font-medium tracking-tight">Recently visited</h2>
+      <h2 class="text-lg font-medium tracking-tight">{t("home.recent")}</h2>
       <ul class="divide-y rounded-lg border" data-recent-list></ul>
       <template data-recent-item>
         <li class="flex items-center gap-2 px-3 py-2 text-sm">
           <img class="size-6 rounded" alt="" data-avatar />
           <span class="truncate font-medium" data-name></span>
           <span class="text-muted-foreground truncate" data-time></span>
-          <Button as="a" variant="outline" size="sm" class="ml-auto" data-open>Open</Button>
+          <Button as="a" variant="outline" size="sm" class="ml-auto" data-open>{t("websites.open")}</Button>
         </li>
       </template>
     </section>
@@ -137,7 +138,7 @@ const PER_ACCOUNT = 5;
       token ? (
         <>
     <section class="flex flex-col gap-4">
-      <h2 class="text-lg font-medium tracking-tight">Open a project</h2>
+      <h2 class="text-lg font-medium tracking-tight">{t("home.openProject")}</h2>
       <div class="flex gap-2">
         <DropdownMenu>
           <DropdownMenuTrigger class="border-input dark:bg-input/30 hover:bg-muted flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-foreground text-sm font-medium">
@@ -158,7 +159,7 @@ const PER_ACCOUNT = 5;
         </DropdownMenu>
         <div class="relative flex-1">
           <Search class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-          <Input type="search" placeholder="Search repositories by name" class="w-full pl-9!" data-filter aria-label="Search repositories by name" />
+          <Input type="search" placeholder={t("home.search")} class="w-full pl-9!" data-filter aria-label={t("home.search")} />
         </div>
       </div>
       <ul class="divide-y rounded-lg border" data-list>
@@ -166,108 +167,106 @@ const PER_ACCOUNT = 5;
           repos.map((r) => (
             <li class="flex items-center gap-2 px-3 py-2 text-sm" data-owner={r.owner.login} data-name={r.name.toLowerCase()} hidden>
               <span class="truncate font-medium">{r.name}</span>
-              <span class="text-muted-foreground truncate">{timeAgo(r.pushed_at)}</span>
-              <Button as="a" href={`/${r.owner.login}/${r.name}`} variant="outline" size="sm" class="ml-auto">Open</Button>
+              <span class="text-muted-foreground truncate">{timeAgo(r.pushed_at, lang)}</span>
+              <Button as="a" href={`/${r.owner.login}/${r.name}`} variant="outline" size="sm" class="ml-auto">{t("websites.open")}</Button>
             </li>
           ))
         }
-        <li class="text-muted-foreground px-3 py-6 text-center text-sm" data-empty hidden>No repositories found.</li>
+        <li class="text-muted-foreground px-3 py-6 text-center text-sm" data-empty hidden>{t("home.noRepos")}</li>
       </ul>
     </section>
 
     {
       templates.length > 0 && (
         <section class="flex flex-col gap-4">
-          <h2 class="text-lg font-medium tracking-tight">Create from a template</h2>
+          <h2 class="text-lg font-medium tracking-tight">{t("home.fromTemplate")}</h2>
           <div class="grid grid-cols-2 gap-6 sm:grid-cols-3">
-            {templates.map((t) => (
+            {templates.map((tpl) => (
               <Dialog>
                 <DialogTrigger asChild class="flex w-full">
                   <button type="button" class="hover:bg-muted focus-visible:ring-ring w-full overflow-hidden rounded-md border text-left transition-colors focus-visible:ring-2 focus-visible:outline-none">
-                    {t.thumbnail ? (
-                      <img src={t.thumbnail} alt={`Preview for ${t.name}`} class="aspect-video w-full object-cover object-top" />
+                    {tpl.thumbnail ? (
+                      <img src={tpl.thumbnail} alt={t("home.previewAlt", { name: tpl.name })} class="aspect-video w-full object-cover object-top" />
                     ) : (
                       <div class="bg-muted flex aspect-video items-center justify-center"><LayoutTemplate class="text-muted-foreground size-8" /></div>
                     )}
                     <div class="flex items-center gap-2 border-t px-3 py-2 text-sm">
                       <svg class="size-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.358 20.162c-1.186-1.07-1.532-3.316-1.038-4.944.856 1.026 2.043 1.352 3.272 1.535 1.897.283 3.76.177 5.522-.678.202-.098.388-.229.608-.36.166.473.209.95.151 1.437-.14 1.185-.738 2.1-1.688 2.794-.38.277-.782.525-1.175.787-1.205.804-1.531 1.747-1.078 3.119l.044.148a3.158 3.158 0 0 1-1.407-1.188 3.31 3.31 0 0 1-.544-1.815c-.004-.32-.004-.642-.048-.958-.106-.769-.472-1.113-1.161-1.133-.707-.02-1.267.411-1.415 1.09-.012.053-.028.104-.045.165h.002zm-5.961-4.445s3.24-1.575 6.49-1.575l2.451-7.565c.092-.366.36-.614.662-.614.302 0 .57.248.662.614l2.45 7.565c3.85 0 6.491 1.575 6.491 1.575L16.088.727C15.93.285 15.663 0 15.303 0H8.697c-.36 0-.615.285-.784.727l-5.516 14.99z" /></svg>
-                      <span class="truncate font-medium">{t.name}</span>
+                      <span class="truncate font-medium">{tpl.name}</span>
                     </div>
                   </button>
                 </DialogTrigger>
                 <DialogContent class="sm:max-w-[520px]">
-                  <form class="grid gap-4" data-template-form data-template={t.id}>
+                  <form class="grid gap-4" data-template-form data-template={tpl.id}>
                     <DialogHeader>
-                      <DialogTitle>Copy template</DialogTitle>
-                      <DialogDescription>This creates a new public repository with the files of "{t.name}" under the selected account.</DialogDescription>
+                      <DialogTitle>{t("home.copyTemplate")}</DialogTitle>
+                      <DialogDescription>{t("home.copyTemplateDesc", { name: tpl.name })}</DialogDescription>
                     </DialogHeader>
                     <div class="grid grid-cols-4 items-center gap-4">
-                      <Label for={`owner-${t.id}`} class="justify-end">Account</Label>
+                      <Label for={`owner-${tpl.id}`} class="justify-end">{t("user.account")}</Label>
                       <Select name="owner" defaultValue={accounts[0]?.login} class="col-span-3 w-full">
-                        <SelectTrigger id={`owner-${t.id}`} class="w-full"><SelectValue /></SelectTrigger>
+                        <SelectTrigger id={`owner-${tpl.id}`} class="w-full"><SelectValue /></SelectTrigger>
                         <SelectContent>{accounts.map((a) => <SelectItem value={a.login}>{a.login}</SelectItem>)}</SelectContent>
                       </Select>
                     </div>
                     <div class="grid grid-cols-4 items-start gap-4">
-                      <Label for={`name-${t.id}`} class="h-9 justify-end">Name</Label>
+                      <Label for={`name-${tpl.id}`} class="h-9 justify-end">{t("general.name")}</Label>
                       <div class="col-span-3">
-                        <Input id={`name-${t.id}`} name="name" required value={t.suggested} pattern="[A-Za-z0-9._\-]{1,100}" />
+                        <Input id={`name-${tpl.id}`} name="name" required value={tpl.suggested} pattern="[A-Za-z0-9._\-]{1,100}" />
                       </div>
                     </div>
                     {/* Same layout as Configure site → Languages. */}
-                    <fieldset class="flex flex-col gap-3 border-t pt-4" data-i18n data-lang={t.lang ?? "en"} data-languages={t.languages?.join(" ")}>
-                      <legend class="sr-only">Languages</legend>
+                    <fieldset class="flex flex-col gap-3 border-t pt-4" data-i18n data-lang={tpl.lang ?? "en"} data-languages={tpl.languages?.join(" ")}>
+                      <legend class="sr-only">{t("home.languages")}</legend>
                       <div class="bg-muted/40 flex items-center gap-3 rounded-xl border px-4 py-3 text-sm" data-i18n-fields hidden>
                         <span class="bg-background rounded-md border px-2 py-0.5 font-mono text-xs uppercase" data-summary-code></span>
                         <span class="font-medium" data-summary-name></span>
-                        <span class="text-muted-foreground">default</span>
+                        <span class="text-muted-foreground">{t("home.default")}</span>
                         <span class="text-muted-foreground ml-auto font-mono text-xs" data-summary-path></span>
                       </div>
                       <label class="flex items-start gap-3 rounded-xl border p-4 text-sm">
                         <input type="checkbox" class="mt-0.5 size-4 accent-current" data-i18n-on />
                         <span class="flex flex-col gap-0.5">
-                          <span class="font-medium">Manage content by locale</span>
+                          <span class="font-medium">{t("home.byLocale")}</span>
                           <span class="text-muted-foreground text-xs">
-                            {t.languages
-                              ? `Keeps several of the template's ${t.languages.length} languages, with a language switcher and hreflang tags.`
-                              : "Turns on Astro's i18n routing, with a language switcher and hreflang tags. Pages not translated yet fall back to the default locale."}
+                            {tpl.languages ? t("home.byLocaleMulti", { n: tpl.languages.length }) : t("home.byLocaleSingle")}
                           </span>
                         </span>
                       </label>
                       <div class="flex flex-col gap-4 rounded-xl border p-4" data-i18n-fields hidden>
                         <div class="flex flex-col gap-1.5 text-sm font-medium">
-                          <span id={`locales-label-${t.id}`}>Locales</span>
+                          <span id={`locales-label-${tpl.id}`}>{t("home.locales")}</span>
                           <div class="flex flex-wrap items-center gap-1.5">
                             <span class="contents" data-chips></span>
-                            <Input size="sm" class="w-32 text-xs" placeholder="Add, e.g. de" list={t.languages ? `language-codes-${t.id}` : "language-codes"} aria-labelledby={`locales-label-${t.id}`} data-chip-input />
+                            <Input size="sm" class="w-32 text-xs" placeholder={t("home.addLocale")} list={tpl.languages ? `language-codes-${tpl.id}` : "language-codes"} aria-labelledby={`locales-label-${tpl.id}`} data-chip-input />
                           </div>
                         </div>
                         <div class="flex flex-col gap-1.5 text-sm font-medium" data-default-box>
-                          <Label for={`default-${t.id}`} data-default-label>Default locale</Label>
-                          <Select defaultValue={t.lang ?? "en"} class="w-full" data-default data-mount-strategy="eager">
-                            <SelectTrigger id={`default-${t.id}`} class="w-full"><SelectValue /></SelectTrigger>
-                            <SelectContent><SelectItem value={t.lang ?? "en"}>{t.lang ?? "en"}</SelectItem></SelectContent>
+                          <Label for={`default-${tpl.id}`} data-default-label>{t("home.defaultLocale")}</Label>
+                          <Select defaultValue={tpl.lang ?? "en"} class="w-full" data-default data-mount-strategy="eager">
+                            <SelectTrigger id={`default-${tpl.id}`} class="w-full"><SelectValue /></SelectTrigger>
+                            <SelectContent><SelectItem value={tpl.lang ?? "en"}>{tpl.lang ?? "en"}</SelectItem></SelectContent>
                           </Select>
                         </div>
                         <label class="flex items-center gap-2 text-sm">
-                          <input type="checkbox" class="size-4 accent-current" data-prefix /> Include the default locale in the path
+                          <input type="checkbox" class="size-4 accent-current" data-prefix /> {t("home.prefix")}
                         </label>
                       </div>
-                      {t.languages && <datalist id={`language-codes-${t.id}`}>{t.languages.map((c) => <option value={c} />)}</datalist>}
+                      {tpl.languages && <datalist id={`language-codes-${tpl.id}`}>{tpl.languages.map((c) => <option value={c} />)}</datalist>}
                     </fieldset>
                     <div class="hidden flex-col gap-2" data-progress>
                       <div class="flex items-center justify-between gap-3 text-sm">
-                        <span data-progress-step>Creating the repository</span>
+                        <span data-progress-step>{t("home.stepCreating")}</span>
                         <span class="text-muted-foreground tabular-nums" data-progress-value>0%</span>
                       </div>
-                      <div class="bg-muted h-2 overflow-hidden rounded-full" role="progressbar" aria-label="Setting up the site" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progress-bar>
+                      <div class="bg-muted h-2 overflow-hidden rounded-full" role="progressbar" aria-label={t("home.progressLabel")} aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progress-bar>
                         <div class="bg-primary h-full w-0 transition-[width] duration-500" data-progress-fill></div>
                       </div>
                     </div>
                     <p class="text-destructive hidden text-sm font-medium" data-error></p>
                     <DialogFooter>
-                      <DialogClose class="hover:bg-muted static h-9 justify-center rounded-lg border px-4 text-sm font-medium">Cancel</DialogClose>
-                      <Button type="submit">Create copy</Button>
+                      <DialogClose class="hover:bg-muted static h-9 justify-center rounded-lg border px-4 text-sm font-medium">{t("common.cancel")}</DialogClose>
+                      <Button type="submit">{t("home.createCopy")}</Button>
                     </DialogFooter>
                   </form>
                 </DialogContent>
@@ -283,20 +282,20 @@ const PER_ACCOUNT = 5;
     {
       (shared.length > 0 || !token) && (
         <section class="flex flex-col gap-4">
-          <h2 class="text-lg font-medium tracking-tight">Shared with you</h2>
+          <h2 class="text-lg font-medium tracking-tight">{t("home.shared")}</h2>
           {shared.length ? (
             <ul class="divide-y rounded-lg border">
               {shared.map((r) => (
                 <li class="flex items-center gap-2 px-3 py-2 text-sm">
                   <img src={avatar(r.owner)} alt="" class="size-6 rounded" />
                   <span class="truncate font-medium">{r.repo}</span>
-                  <span class="text-muted-foreground truncate capitalize">{r.role}</span>
-                  <Button as="a" href={`/${r.owner}/${r.repo}`} variant="outline" size="sm" class="ml-auto">Open</Button>
+                  <span class="text-muted-foreground truncate">{t(`role.${r.role}`)}</span>
+                  <Button as="a" href={`/${r.owner}/${r.repo}`} variant="outline" size="sm" class="ml-auto">{t("websites.open")}</Button>
                 </li>
               ))}
             </ul>
           ) : (
-            <p class="text-muted-foreground text-sm">No sites yet. Ask a workspace admin for an invite link.</p>
+            <p class="text-muted-foreground text-sm">{t("home.noShared")}</p>
           )}
         </section>
       )
@@ -308,7 +307,7 @@ const PER_ACCOUNT = 5;
   <SettingsDialog />
 </Base>
 
-<script define:vars={{ PER_ACCOUNT }}>
+<script define:vars={{ PER_ACCOUNT, lang, texts }}>
   /**
    * The languages picked in a template form. Null leaves a single-language template as it is; a
    * multilingual template always gets them, so it keeps only the picked language(s).
@@ -351,7 +350,7 @@ const PER_ACCOUNT = 5;
   if (visits.length) {
     const list = document.querySelector("[data-recent-list]");
     const tpl = document.querySelector("[data-recent-item]");
-    const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+    const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
     const ago = (ts) => {
       const s = ts - Date.now() / 1000;
       const [unit, size] = [["day", 86400], ["hour", 3600], ["minute", 60]].find(([, n]) => Math.abs(s) >= n) ?? ["second", 1];
@@ -374,7 +373,7 @@ const PER_ACCOUNT = 5;
   const MISTAKES = { jp: "ja", cn: "zh-cn", eng: "en", ger: "de", gr: "el", dk: "da", cz: "cs", ua: "uk", "en-uk": "en-gb" };
   const languageName = (code) => {
     try {
-      return new Intl.DisplayNames(["en"], { type: "language" }).of(code) ?? code;
+      return new Intl.DisplayNames([lang], { type: "language" }).of(code) ?? code;
     } catch {
       return code;
     }
@@ -414,7 +413,7 @@ const PER_ACCOUNT = 5;
             x.type = "button";
             x.className = "hover:bg-background rounded-full px-1";
             x.textContent = "×";
-            x.setAttribute("aria-label", `Remove ${l}`);
+            x.setAttribute("aria-label", texts.removeLocale.replace("{l}", l));
             x.onclick = () => ((locales = locales.filter((c) => c !== l)), render());
             chip.append(x);
           }
@@ -439,10 +438,10 @@ const PER_ACCOUNT = 5;
       const code = input.value.trim().toLowerCase().replace(/_/g, "-").replace(/,$/, "");
       if (!code) return;
       const problem = MISTAKES[code]
-        ? `"${code}" is not a language code. Use "${MISTAKES[code]}".`
+        ? texts.notCode.replace("{code}", code).replace("{fix}", MISTAKES[code])
         : !LOCALE.test(code)
-          ? "Use a language code like de, pt-br or zh-hant."
-          : available && !available.includes(code) && `This template has no content in "${code}". Pick one of: ${available.join(", ")}.`;
+          ? texts.useCode
+          : available && !available.includes(code) && texts.noContentIn.replace("{code}", code).replace("{list}", available.join(", "));
       if (problem) return input.setCustomValidity(problem), input.reportValidity();
       input.setCustomValidity("");
       if (!locales.includes(code)) locales.push(code);
@@ -469,7 +468,7 @@ const PER_ACCOUNT = 5;
         // The language picker stays visible: it's the site's language, or the default of several.
         if (on.checked) prefixRow.before(defaultBox);
         else on.closest("label").after(defaultBox);
-        box.querySelector("[data-default-label]").textContent = on.checked ? "Default locale" : "Language";
+        box.querySelector("[data-default-label]").textContent = on.checked ? texts.defaultLocale : texts.language;
         if (!on.checked) locales = [current()];
         render();
       }
@@ -495,22 +494,22 @@ const PER_ACCOUNT = 5;
         form.querySelector("[data-progress-bar]").setAttribute("aria-valuenow", String(pct));
       };
       button.disabled = true;
-      button.textContent = "Creating…";
+      button.textContent = texts.creating;
       error.classList.add("hidden");
-      show("Creating the repository", 3);
+      show(texts.stepCreating, 3);
       const data = Object.fromEntries(new FormData(form));
       const res = await fetch("/api/templates", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ template: form.dataset.template, owner: data.owner, name: data.name, i18n: languages(form) }),
       });
-      const json = await res.json().catch(() => ({ error: "Unexpected response." }));
+      const json = await res.json().catch(() => ({ error: texts.unexpected }));
       if (res.ok) {
         const { owner, repo, branch, preview } = json.data;
         const site = `/${owner}/${repo}/${encodeURIComponent(branch)}`;
         if (!preview) return (location.href = site);
         // The server downloads and installs the new site now, so the AI Editor opens on a running preview.
-        show("Downloading the site", 10);
+        show(texts.stepDownloading, 10);
         for (;;) {
           await new Promise((ok) => setTimeout(ok, 1000));
           const st = await fetch(`/api/templates?${new URLSearchParams({ owner, repo, branch })}`)
@@ -518,10 +517,10 @@ const PER_ACCOUNT = 5;
             .then((r) => r.data)
             .catch(() => undefined);
           if (st === undefined) continue; // a network blip: ask again
-          if (!st || st.ready) return show("Ready", 100), (location.href = `${site}/editor`);
+          if (!st || st.ready) return show(texts.stepReady, 100), (location.href = `${site}/editor`);
           if (st.error) {
             error.innerHTML = "";
-            error.append(`The site was created, but its preview did not start: ${st.error.slice(-300)} `, Object.assign(document.createElement("a"), { href: site, className: "underline", textContent: "Open the site" }));
+            error.append(`${texts.previewFailed.replace("{error}", st.error.slice(-300))} `, Object.assign(document.createElement("a"), { href: site, className: "underline", textContent: texts.openSite }));
             error.classList.remove("hidden");
             return;
           }
@@ -532,7 +531,7 @@ const PER_ACCOUNT = 5;
       error.textContent = json.error;
       error.classList.remove("hidden");
       button.disabled = false;
-      button.textContent = "Create copy";
+      button.textContent = texts.createCopy;
     }),
   );
 </script>

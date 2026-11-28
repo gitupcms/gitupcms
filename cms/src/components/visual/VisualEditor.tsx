@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowUp,
@@ -30,6 +30,9 @@ import { button, inputClass, sectionLabel } from "@/components/ui/island";
 import { encodeImage } from "@/components/media/encode";
 import { timeAgo } from "@/lib/time";
 import { instantRender } from "@/lib/instant";
+import { countImageRefs } from "@/lib/imageref";
+import { Select } from "@/components/ui/select/react";
+import { t, type Key } from "@/lib/i18n-react";
 import CodeView from "./CodeView";
 import RunView, { type Run } from "./RunView";
 import ComponentsPanel, { drawComments, post as postJson, setLook, type Inserted } from "./ComponentsPanel";
@@ -44,7 +47,7 @@ const MediaPicker = lazy(() => import("@/components/editor/EntryForm").then((m) 
 /** localPreview: with no preview URL the server runs `astro dev` for the repo itself. */
 type Props = { api: string; previewUrl: string | null; localPreview: boolean; /** Scripts run in the preview, on its own subdomain (src/lib/previewproxy.ts). */ livePreview?: boolean; routes: string[]; canEdit: boolean; canAdmin: boolean; /** Cloudflare deploy is set up on this server. */ deploy: boolean; ai: boolean; files: string[]; translatable: boolean; libraries: PickerLibrary[] };
 
-type Pick = { el: Element; label: string; html: string; text: string; source?: string; /** Line of the tag in `source`. */ line?: number; /** Where an addition goes: picked by the user, or "" to let the request say (after by default). */ position: "" | "before" | "after" };
+type Pick = { id: number; el: Element; label: string; html: string; text: string; source?: string; /** Line of the tag in `source`. */ line?: number; /** Where an addition goes: picked by the user, or "" to let the request say (after by default). */ position: "" | "before" | "after" };
 type TextEdit = { el: HTMLElement; page: string; from: string; to: string; source?: string; error?: string };
 type Proposal = {
   summary: string;
@@ -58,7 +61,7 @@ type Attachment = { name: string; data: string };
 type UndoFile = { path: string; before: string | null; after: string | null };
 type Message =
   | { role: "user"; text: string; picks: string[]; images?: number }
-  | { role: "assistant"; text: string; error?: boolean; proposal?: Proposal; state?: "pending" | "applying" | "applied" | "discarded" | "expired" | "undoing" | "undone"; revert?: () => void; run?: Run; undo?: UndoFile[]; review?: { number: number; url: string } };
+  | { role: "assistant"; text: string; error?: boolean; /** An apply/undo/image failure, hidden by the next action. */ transient?: boolean; hidden?: boolean; proposal?: Proposal; state?: "pending" | "applying" | "applied" | "discarded" | "expired" | "undoing" | "undone"; revert?: () => void; run?: Run; undo?: UndoFile[]; review?: { number: number; url: string } };
 type Chat = { id: string; title: string; at: number; messages: Message[] };
 
 const MAX_CHATS = 30;
@@ -72,6 +75,11 @@ const loadChats = (key: string): Chat[] => {
     return [];
   }
 };
+const dataUrl = (path: string, base64: string) => {
+  const ext = path.split(".").pop()!;
+  return `data:${({ svg: "image/svg+xml", jpg: "image/jpeg" } as Record<string, string>)[ext] ?? `image/${ext}`};base64,${base64}`;
+};
+
 const storable = (messages: Message[]): Message[] =>
   messages.map((m) =>
     m.role === "user"
@@ -102,10 +110,10 @@ const readImage = async (file: File): Promise<Attachment> => {
 };
 type Mode = "browse" | "select" | "edit";
 
-const DEVICES = [
-  { name: "Mobile", width: 390, icon: Smartphone },
-  { name: "Tablet", width: 820, icon: Tablet },
-  { name: "Desktop", width: 0, icon: Monitor },
+const DEVICES: { name: Key; width: number; icon: typeof Monitor }[] = [
+  { name: "visual.device.mobile", width: 390, icon: Smartphone },
+  { name: "visual.device.tablet", width: 820, icon: Tablet },
+  { name: "visual.device.desktop", width: 0, icon: Monitor },
 ];
 const MAX_PICKS = 10;
 
@@ -120,6 +128,16 @@ const STYLE = `[data-gitupcms-hover]{outline:2px dashed #8b5cf6!important;outlin
 
 
 const norm = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
+/** Each line normalized: a <br> is a line break, the source's own wraps are not. */
+const lines = (s: string) => s.split("\n").map(norm).filter(Boolean).join("\n");
+/** Text as shown: <br> is a line break and blocks (a heading next to a paragraph) don't run together. */
+const textOf = (el: Element): string =>
+  [...el.childNodes]
+    .map((n) => (n.nodeType === 3 ? (n.textContent ?? "").replace(/\s+/g, " ") : n.nodeName === "BR" ? "\n" : isElement(n) ? ((el.ownerDocument.defaultView?.getComputedStyle(n).display ?? "inline").startsWith("inline") ? textOf(n) : ` ${textOf(n)} `) : ""))
+    .join("");
+/** Writes `text` back with a <br> for each line break. */
+const setText = (el: HTMLElement, text: string) => el.replaceChildren(...text.split("\n").flatMap((s, i) => (i ? [el.ownerDocument.createElement("br"), s] : [s])));
+let pickId = 0;
 const isElement = (n: unknown): n is Element => !!n && (n as Node).nodeType === 1;
 
 /** Closest element holding only text (and <br>), so its text maps 1:1 to a string in the source. */
@@ -160,15 +178,15 @@ const sourceOf = (el: Element) => el.closest("[data-astro-source-file]")?.getAtt
 const describe = (el: Element): Pick => {
   const clone = el.cloneNode(true) as Element;
   [clone, ...clone.querySelectorAll("*")].forEach((n) => [...n.attributes].filter((a) => a.name.startsWith("data-gitupcms") || a.name === "contenteditable").forEach((a) => n.removeAttribute(a.name)));
-  const text = norm(el.textContent);
+  const text = norm(textOf(el));
   const alt = el.getAttribute("alt") || el.getAttribute("aria-label") || "";
   const line = Number(el.closest("[data-astro-source-loc]")?.getAttribute("data-astro-source-loc")?.split(":")[0]) || undefined;
-  return { el, html: clone.outerHTML.slice(0, 3000), text: text.slice(0, 300), source: sourceOf(el), line, label: `${el.tagName.toLowerCase()} · ${(text || alt || "(no text)").slice(0, 60)}`, position: "" };
+  return { id: ++pickId, el, html: clone.outerHTML.slice(0, 3000), text: text.slice(0, 300), source: sourceOf(el), line, label: `${el.tagName.toLowerCase()} · ${(text || alt || t("visual.noText")).slice(0, 60)}`, position: "" };
 };
 
 const post = async (url: string, body: unknown, method = "POST") => {
   const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const json = await res.json().catch(() => ({ error: "Unexpected response." }));
+  const json = await res.json().catch(() => ({ error: t("visual.unexpected") }));
   if (!res.ok) throw new Error(json.error);
   return json.data;
 };
@@ -218,6 +236,8 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
   const [showHistory, setShowHistory] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState(false);
+  // While the AI or an apply/undo runs, the chat can't be switched (its answer would land in another chat).
+  const locked = busy || messages.some((m) => m.role === "assistant" && (m.state === "applying" || m.state === "undoing"));
   const [run, setRun] = useState<Run | null>(null);
   const [view, setView] = useState<"preview" | "code">("preview");
   const [codePath, setCodePath] = useState<string | null>(null);
@@ -235,9 +255,9 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
   const [translate, setTranslateState] = useState(() => translatable && localStorage.getItem("gitupcms-translate") === "1");
   const setTranslate = (on: boolean) => (setTranslateState(on), localStorage.setItem("gitupcms-translate", on ? "1" : "0"));
   const translateToggle = translatable && (
-    <label className="text-muted-foreground flex items-center gap-1.5 text-xs" title="Also apply the change, translated, to the same file in the other languages (one AI call per language)">
+    <label className="text-muted-foreground flex items-center gap-1.5 text-xs" title={t("visual.translateHint")}>
       <input type="checkbox" className="size-4 accent-current" checked={translate} onChange={(e) => setTranslate(e.target.checked)} />
-      Translate to other languages
+      {t("visual.translate")}
     </label>
   );
   const [settings, setSettings] = useState(!initialPreview && !localPreview && canAdmin && localStorage.getItem("gitupcms-instant") === "0");
@@ -247,7 +267,12 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
   const [instant, setInstantState] = useState(() => (localStorage.getItem("gitupcms-instant") ?? (livePreview && (initialPreview || localPreview) ? "0" : "1")) !== "0");
   const [instantDoc, setInstantDoc] = useState<string | null>(null);
   const [instantError, setInstantError] = useState("");
-  const [overrides, setOverrides] = useState<Record<string, string>>({});
+  // The pending proposal is layered over the repo here, also when it was made before the instant preview was on.
+  const layered = messages.map((m, i) => (m.role === "assistant" && (m.state === "pending" || m.state === "applying") ? i : "")).join();
+  const overrides = useMemo(
+    () => Object.fromEntries(messages.flatMap((m) => (m.role === "assistant" && (m.state === "pending" || m.state === "applying") ? (m.proposal?.files ?? []).map((f) => [f.path, f.binary ? dataUrl(f.path, f.content) : f.content]) : []))),
+    [chatId, layered],
+  );
   const keepScroll = useRef<number | null>(null);
 
   // Live preview: the page runs in `liveFrame` with its scripts (menus, carousels), on another origin. Selecting,
@@ -303,10 +328,13 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
     log.current?.scrollTo({ top: log.current.scrollHeight, behavior: "smooth" });
   }, [messages, busy, run]);
 
+  // Opening a chat from History sets its stored messages: not a change, so its time stays.
+  const opened = useRef(false);
   useEffect(() => {
+    if (opened.current) return void (opened.current = false);
     if (!messages.length) return;
     setChats((all) => {
-      const title = (messages.find((m) => m.role === "user")?.text ?? "Chat").slice(0, 80);
+      const title = (messages.find((m) => m.role === "user")?.text ?? t("visual.chat")).slice(0, 80);
       const next = [{ id: chatId, title, at: Date.now(), messages: storable(messages) }, ...all.filter((c) => c.id !== chatId)].slice(0, MAX_CHATS);
       try {
         localStorage.setItem(historyKey, JSON.stringify(next));
@@ -322,7 +350,17 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
     setLoading(true);
     setSrc((s) => ({ path: p, key: s.key + 1 }));
   };
-  const say = (m: Message) => setMessages((all) => [...all, m]);
+  // A new action hides the last apply/undo failure.
+  const settle = (all: Message[]) => all.map((m) => (m.role === "assistant" && m.transient && !m.hidden ? { ...m, hidden: true } : m));
+  const say = (m: Message) => setMessages((all) => [...settle(all), m]);
+  const dismiss = () => setMessages(settle);
+  // Unsaved text edits live only in this page.
+  useEffect(() => {
+    if (!edits.length) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    addEventListener("beforeunload", warn);
+    return () => removeEventListener("beforeunload", warn);
+  }, [edits.length]);
 
   // A new page or a reload re-reads the repo; new AI changes only re-render, keeping the scroll position.
   const rendered = useRef<unknown>(null);
@@ -335,7 +373,8 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
     setInstantError("");
     instantRender(api, src.path, overrides, fresh)
       .then((r) => !stale && setInstantDoc(r.html))
-      .catch((e: Error) => !stale && (setInstantError(e.message), setLoading(false)));
+      // An address with no page: the old page goes, the message says why.
+      .catch((e: Error & { notFound?: boolean }) => !stale && (setInstantError(e.message), e.notFound && setInstantDoc(""), setLoading(false)));
     return () => void (stale = true);
   }, [instant, src, overrides]);
 
@@ -367,9 +406,9 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
 
   const startEdit = (el: HTMLElement | null, x: number, y: number) => {
     if (!el || el.isContentEditable) return;
-    const before = el.textContent ?? "";
+    const before = [...el.childNodes].map((n) => n.cloneNode(true));
     const known = state.current.edits.find((e) => e.el === el);
-    const from = known?.from ?? norm(before);
+    const from = known?.from ?? lines(textOf(el));
     let cancelled = false;
     const onKey = (ev: KeyboardEvent) => {
       if (ev.key === "Escape") (cancelled = true), el.blur();
@@ -381,8 +420,8 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
       () => {
         el.removeEventListener("keydown", onKey);
         el.removeAttribute("contenteditable");
-        if (cancelled) el.textContent = before;
-        const to = norm(el.textContent);
+        if (cancelled) el.replaceChildren(...before);
+        const to = lines(textOf(el));
         if (to === from) el.removeAttribute("data-gitupcms-edited");
         else el.setAttribute("data-gitupcms-edited", "");
         upsertEdit({ el, page: state.current.path, from, to, source: sourceOf(el) });
@@ -427,13 +466,13 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
     setEdits((all) =>
       all.map((e) => {
         if (e.page !== page) return e;
-        let el: HTMLElement | undefined = leaves.find((l) => norm(l.textContent) === e.from);
+        let el: HTMLElement | undefined = leaves.find((l) => lines(textOf(l)) === e.from);
         if (!el) {
           const walk = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT);
           for (let n = walk.nextNode(); n && !el; n = walk.nextNode()) if (norm(n.textContent) === e.from) el = wrapText(n as Text);
         }
         if (!el) return e;
-        el.textContent = e.to;
+        setText(el, e.to);
         el.setAttribute("data-gitupcms-edited", "");
         return { ...e, el };
       }),
@@ -441,7 +480,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
 
     const tool = d.createElement("button");
     tool.type = "button";
-    tool.textContent = "Replace image";
+    tool.textContent = t("visual.replaceImage");
     tool.setAttribute("style", TOOL);
     d.body.append(tool);
     let under: HTMLImageElement | null = null;
@@ -484,6 +523,9 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
         if (m === "browse") {
           if (!link) return;
           ev.preventDefault();
+          // In-page anchors scroll; resolved against the copy's base they would point at the CMS.
+          const hash = link.getAttribute("href")!;
+          if (hash.startsWith("#")) return void (hash.length > 1 ? d.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView() : d.defaultView?.scrollTo({ top: 0 }));
           const url = new URL(link.href);
           if (url.origin === new URL(d.baseURI).origin) go(url.pathname + url.search);
           else window.open(url.href, "_blank", "noopener");
@@ -505,16 +547,18 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
     );
   };
 
+  // The page shown now: in the live preview its own links move on without a new src.
   const reload = () => {
     setLoading(true);
-    setSrc((s) => ({ ...s, key: s.key + 1 }));
+    setSrc((s) => ({ path: state.current.path, key: s.key + 1 }));
   };
   // A swapped image shows the new file's /raw URL, which maps to no file in the code: it waits for the reload.
   const chooseImage = (img: HTMLImageElement) =>
-    img.hasAttribute("data-gitupcms-replacing") ? say({ role: "assistant", text: "This image is still being replaced: try again once the preview reloads.", error: true }) : setReplace({ img, url: img.currentSrc || img.src });
+    img.hasAttribute("data-gitupcms-replacing") ? say({ role: "assistant", text: t("visual.stillReplacing"), error: true, transient: true }) : setReplace({ img, url: img.currentSrc || img.src });
   /** Shows the new image at once and commits it (or asks which files to change first); a reload shows the result. */
   const sendImage = async (payload: Record<string, unknown>, img?: HTMLImageElement, shown?: string) => {
     setImageBusy(true);
+    dismiss();
     if (img && shown) {
       img.removeAttribute("srcset");
       img.closest("picture")?.querySelectorAll("source").forEach((s) => s.remove());
@@ -525,11 +569,11 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
       const res = await post(`${api}/visual/edit`, { action: "image", page: state.current.path, ...payload });
       if (res.choices) return setChoice({ payload, name: res.name, choices: res.choices, picked: [res.choices[0].file] });
       setChoice(null);
-      say({ role: "assistant", text: `Replaced the image with ${res.image} in ${res.files.join(", ")}.`, state: "applied", undo: res.undo?.length ? res.undo : undefined, review: res.review });
+      say({ role: "assistant", text: t("visual.replacedImage", { image: res.image, files: res.files.join(", ") }), state: "applied", undo: res.undo?.length ? res.undo : undefined, review: res.review });
       reload();
     } catch (err: any) {
       setChoice(null);
-      say({ role: "assistant", text: err.message, error: true });
+      say({ role: "assistant", text: err.message, error: true, transient: true });
       reload();
     } finally {
       setImageBusy(false);
@@ -545,15 +589,19 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
         await sendImage({ url: target.url, image }, target.img, image.data);
       }
     } catch (err: any) {
-      say({ role: "assistant", text: err.message, error: true });
+      say({ role: "assistant", text: err.message, error: true, transient: true });
     }
   };
   const inserted = (r: Inserted) => {
-    say({ role: "assistant", text: `Added ${r.name} to ${r.file}.`, state: "applied", undo: r.undo, review: r.review });
+    say({ role: "assistant", text: t("visual.added", { name: r.name, file: r.file }), state: "applied", undo: r.undo, review: r.review });
+    // The panels re-read the page file now, not only when the frame loads.
+    setLoads((n) => n + 1);
     reload();
   };
   const moved = (r: Inserted) => {
-    say({ role: "assistant", text: `${r.name} in ${r.file}.`, state: "applied", undo: r.undo, review: r.review });
+    say({ role: "assistant", text: t("visual.movedIn", { name: r.name, file: r.file }), state: "applied", undo: r.undo, review: r.review });
+    // The panels re-read the page file now, not only when the frame loads.
+    setLoads((n) => n + 1);
     reload();
   };
   const discardEdits = () => {
@@ -565,6 +613,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
     const pending = state.current.edits;
     if (!pending.length) return;
     setPublishing(true);
+    dismiss();
     const failed: TextEdit[] = [];
     const saved: string[] = [];
     const undo: UndoFile[] = [];
@@ -578,15 +627,29 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
         saved.push(...res.saved);
         undo.push(...(res.undo ?? []));
         if (res.review) reviews.push(res.review);
+        // Two edits can share a text: each failure takes one.
+        const left = [...batch];
         for (const f of res.failed) {
-          const e = batch.find((b) => b.from === f.from);
-          if (e) failed.push({ ...e, error: f.reason });
+          const k = left.findIndex((b) => b.from === f.from);
+          if (k >= 0) failed.push({ ...left.splice(k, 1)[0], error: f.reason });
         }
       } catch (err: any) {
         failed.push(...batch.map((e) => ({ ...e, error: err.message })));
       }
     }
-    setEdits(failed);
+    // Edits made while publishing stay; one on an element just saved now starts from the saved text.
+    const done = pending.filter((e) => !failed.some((f) => f.el === e.el));
+    setEdits((all) => {
+      const newer = all.filter((e) => !pending.includes(e));
+      return [
+        ...failed.filter((f) => !newer.some((e) => e.el === f.el)),
+        ...newer.map((e) => ({ ...e, from: done.find((p) => p.el === e.el)?.to ?? e.from })).filter((e) => e.from !== e.to),
+      ];
+    });
+    // One undo entry per file: two pages' edits can land in the same (shared) file.
+    const merged = new Map<string, UndoFile>();
+    for (const u of undo) merged.set(u.path, { path: u.path, before: merged.has(u.path) ? merged.get(u.path)!.before : u.before, after: u.after });
+    undo.splice(0, undo.length, ...merged.values());
     say({
       role: "assistant",
       error: failed.length > 0 || translateErrors.length > 0,
@@ -594,9 +657,9 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
       undo: undo.length ? undo : undefined,
       review: reviews[0],
       text: [
-        saved.length ? `${reviews.length ? "Sent for review" : "Committed"} ${pending.length - failed.length} text edit(s) to ${[...new Set(saved)].join(", ")}.` : "",
-        failed.length ? `${failed.length} edit(s) could not be saved; they are still listed with the reason.` : "",
-        translateErrors.length ? `Not translated: ${translateErrors.join("; ")}.` : "",
+        saved.length ? t(reviews.length ? "visual.sentEdits" : "visual.committedEdits", { n: pending.length - failed.length, files: [...new Set(saved)].join(", ") }) : "",
+        failed.length ? t("visual.editsFailed", { n: failed.length }) : "",
+        translateErrors.length ? t("visual.notTranslated", { errors: translateErrors.join("; ") }) : "",
       ].filter(Boolean).join(" "),
     });
     setPublishing(false);
@@ -624,7 +687,8 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
       // Attached images are not on the site yet: show them from memory.
       for (const img of nodes.flatMap((n) => [n, ...n.querySelectorAll("img, source")]))
         for (const attr of ["src", "srcset"]) {
-          const hit = images.find((i) => img.getAttribute(attr)?.includes(i.url));
+          const value = img.getAttribute(attr);
+          const hit = value && images.find((i) => countImageRefs(`"${value}"`, i.url.split("/").pop()!) > 0);
           if (hit) img.setAttribute(attr, hit.data);
         }
       p.el.replaceWith(...nodes);
@@ -633,14 +697,16 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
     return () => undo.reverse().forEach((u) => u());
   };
 
-  const send = async (instruction = prompt) => {
-    const text = instruction.trim();
-    if (!text || busy) return;
+  /** `instruction`: a fixed request (Delete) that leaves the typed prompt and attachments alone. */
+  const send = async (instruction?: string) => {
+    const typed = instruction === undefined;
+    const text = (instruction ?? prompt).trim();
+    if (!text || locked) return;
     const picked = state.current.picks;
-    const images = attachments;
+    const images = typed ? attachments : [];
     say({ role: "user", text, picks: picked.map((p) => p.label), images: images.length || undefined });
-    setPrompt("");
-    setAttachments([]);
+    if (typed) setPrompt(""), setAttachments([]);
+    setShowHistory(false);
     setBusy(true);
     let live: Run = { steps: [], current: 0, actions: [], thoughts: "", started: Date.now() };
     const update = (patch: Partial<Run>) => setRun((live = { ...live, ...patch }));
@@ -658,7 +724,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
           translate,
         }),
       });
-      if (!response.ok || !response.body) throw new Error((await response.json().catch(() => ({}))).error ?? "Unexpected response.");
+      if (!response.ok || !response.body) throw new Error((await response.json().catch(() => ({}))).error ?? t("visual.unexpected"));
       // NDJSON: progress events, then the result (or an error).
       let res: Proposal | null = null;
       let rest = "";
@@ -676,21 +742,14 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
           else if (e.type === "result") res = e.data;
         }
       }
-      if (!res) throw new Error("The answer was cut off. Try again.");
-      const mime = (path: string) => ({ svg: "image/svg+xml", jpg: "image/jpeg" })[path.split(".").pop()!] ?? `image/${path.split(".").pop()}`;
-      const shown = res.files.filter((f) => f.binary).map((f) => ({ url: f.url!, data: `data:${mime(f.path)};base64,${f.content}` }));
-      // Instant: the page re-renders with the proposed files; otherwise the server's HTML replaces the picked elements.
-      const changed = Object.fromEntries(res.files.filter((f) => !f.binary).map((f) => [f.path, f.content]));
-      const revert = !res.files.length
-        ? undefined
-        : instant && Object.keys(changed).length
-          ? (setOverrides((o) => ({ ...o, ...changed })),
-            () => setOverrides((o) => Object.fromEntries(Object.entries(o).filter(([p, c]) => changed[p] !== c))))
-          : previewHtml(picked, res.html, shown);
+      if (!res) throw new Error(t("visual.cutOff"));
+      const shown = res.files.filter((f) => f.binary).map((f) => ({ url: f.url!, data: dataUrl(f.path, f.content) }));
+      // Instant renders from `overrides`; otherwise the server's HTML replaces the picked elements.
+      const revert = instant || !res.files.length ? undefined : previewHtml(picked, res.html, shown);
       clearPicks();
       say({
         role: "assistant",
-        text: res.summary || (res.files.length ? "Here is the change." : "I could not make that change."),
+        text: res.summary || (res.files.length ? t("visual.hereIsChange") : t("visual.couldNotChange")),
         error: !res.files.length,
         proposal: res,
         state: res.files.length ? "pending" : undefined,
@@ -699,6 +758,8 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
       });
     } catch (err: any) {
       say({ role: "assistant", text: err.message, error: true, run: live.steps.length ? { ...live, ended: Date.now(), failed: true } : undefined });
+      // The request is kept to send again.
+      if (typed) setPrompt((p) => p || text), setAttachments((a) => (a.length ? a : images));
     }
     setRun(null);
     setBusy(false);
@@ -710,6 +771,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
   const apply = async (i: number) => {
     const m = messages[i];
     if (m.role !== "assistant" || !m.proposal) return;
+    dismiss();
     setProposal(i, { state: "applying" });
     const question = [...messages.slice(0, i)].reverse().find((x) => x.role === "user")?.text ?? "";
     try {
@@ -718,26 +780,36 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
         files: m.proposal.files.map(({ path, sha, content, binary }) => ({ path, sha, content, binary })),
         message: m.proposal.summary || question,
       });
-      setProposal(i, { state: "applied", undo: res.undo?.length ? res.undo : undefined, review: res.review });
+      setProposal(i, { state: "applied", undo: res.undo?.length ? res.undo : undefined, review: res.review, revert: undefined });
+      // Instant: the change is in the repo now, so the page renders from it, not from the proposal on top.
+      if (instant) reload();
     } catch (err: any) {
       setProposal(i, { state: "pending" });
-      say({ role: "assistant", text: err.message, error: true });
+      say({ role: "assistant", text: err.message, error: true, transient: true });
     }
   };
 
   const undo = async (i: number) => {
     const m = messages[i];
     if (m.role !== "assistant" || !m.undo) return;
+    dismiss();
     setProposal(i, { state: "undoing" });
     try {
       await post(`${api}/visual/edit`, { action: "undo", files: m.undo, message: m.proposal?.summary || m.text });
-      if (instant) m.revert?.();
       setProposal(i, { state: "undone", revert: undefined });
       reload();
     } catch (err: any) {
       setProposal(i, { state: "applied" });
-      say({ role: "assistant", text: err.message, error: true });
+      say({ role: "assistant", text: err.message, error: true, transient: true });
     }
+  };
+
+  /** A later applied change touched one of this change's files: undoing this one would clobber it, so the newer goes first. */
+  const newerChange = (i: number) => {
+    const m = messages[i];
+    if (m.role !== "assistant" || !m.undo) return false;
+    const paths = new Set(m.undo.map((u) => u.path));
+    return messages.slice(i + 1).some((n) => n.role === "assistant" && n.state === "applied" && n.undo?.some((u) => paths.has(u.path)));
   };
 
   const discard = (i: number) => {
@@ -751,7 +823,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
     const room = MAX_ATTACHMENTS - attachments.length;
     try {
       const added = await Promise.all([...(files ?? [])].filter((f) => f.type.startsWith("image/")).slice(0, room).map(readImage));
-      if (added.some((a) => a.data.length > 5 * 1024 * 1024 * 1.37)) throw new Error("Images must be under 5 MB.");
+      if (added.some((a) => a.data.length > 5 * 1024 * 1024 * 1.37)) throw new Error(t("visual.imageSize"));
       setAttachments((all) => [...all, ...added]);
     } catch (e: any) {
       setAttachError(e.message);
@@ -767,6 +839,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
   const openChat = (c: Chat) => {
     if (c.id !== chatId) {
       messages.forEach((m) => m.role === "assistant" && m.state === "pending" && m.revert?.());
+      opened.current = true;
       setMessages(c.messages);
       setChatId(c.id);
     }
@@ -786,24 +859,24 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
       {/* Chat */}
       <section className="flex min-h-0 min-w-0 flex-col border-b lg:w-[360px] lg:shrink-0 lg:border-r lg:border-b-0">
         <div className="flex items-center gap-1 border-b px-2 py-2">
-          <a href={api.replace(/^\/api/, "")} aria-label="Back to the site" title="Back" className={button("ghost", "icon")}>
+          <a href={api.replace(/^\/api/, "")} aria-label={t("visual.backToSite")} title={t("common.back")} className={button("ghost", "icon")}>
             <ArrowLeft />
           </a>
           <WandSparkles className="ml-1 size-4 shrink-0" />
-          <h1 className="ml-1 truncate text-sm font-semibold">AI Editor</h1>
+          <h1 className="ml-1 truncate text-sm font-semibold">{t("nav.aiEditor")}</h1>
           <span className="ml-auto flex shrink-0 items-center">
             {preview && (
-              <a href={preview + path} target="_blank" rel="noreferrer" aria-label="Open preview" title="Open preview" className={button("ghost", "icon")}>
+              <a href={preview + path} target="_blank" rel="noreferrer" aria-label={t("visual.openPreview")} title={t("visual.openPreview")} className={button("ghost", "icon")}>
                 <ExternalLink />
               </a>
             )}
             {canEdit && ai && (
               <>
-                <button type="button" aria-label="New chat" title="New chat" disabled={busy} onClick={newChat} className={button("ghost", "icon")}>
+                <button type="button" aria-label={t("visual.newChat")} title={t("visual.newChat")} disabled={locked} onClick={newChat} className={button("ghost", "icon")}>
                   <SquarePen />
                 </button>
                 <button type="button" aria-pressed={showHistory} onClick={() => setShowHistory(!showHistory)} className={button(showHistory ? "outline" : "ghost", "sm")}>
-                  <History /> History
+                  <History /> {t("visual.history")}
                 </button>
               </>
             )}
@@ -812,16 +885,16 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
 
         {showHistory && (
           <div className="flex min-h-40 flex-1 flex-col overflow-y-auto p-2">
-            {!chats.length && <p className="text-muted-foreground p-2 text-sm">No chats yet.</p>}
+            {!chats.length && <p className="text-muted-foreground p-2 text-sm">{t("visual.noChats")}</p>}
             {chats.map((c) => (
               <div key={c.id} className={`group flex items-center gap-1 rounded-lg ${c.id === chatId ? "bg-muted" : "hover:bg-muted/60"}`}>
-                <button type="button" onClick={() => openChat(c)} className="grid min-w-0 flex-1 gap-0.5 px-2 py-2 text-left">
+                <button type="button" disabled={locked && c.id !== chatId} onClick={() => openChat(c)} className="grid min-w-0 flex-1 gap-0.5 px-2 py-2 text-left">
                   <span className="truncate text-sm">{c.title}</span>
                   <span className="text-muted-foreground text-xs">
-                    {timeAgo(new Date(c.at))} · {c.messages.filter((m) => m.role === "assistant" && m.state === "applied").length} applied
+                    {timeAgo(new Date(c.at), document.documentElement.lang || "en")} · {t("visual.chatApplied", { n: c.messages.filter((m) => m.role === "assistant" && m.state === "applied").length })}
                   </span>
                 </button>
-                <button type="button" aria-label={`Delete chat ${c.title}`} onClick={() => deleteChat(c.id)} className="text-muted-foreground hover:text-destructive p-2 opacity-0 group-hover:opacity-100 focus:opacity-100">
+                <button type="button" aria-label={t("visual.deleteChat", { title: c.title })} disabled={locked && c.id === chatId} onClick={() => deleteChat(c.id)} className="text-muted-foreground hover:text-destructive p-2 opacity-0 group-hover:opacity-100 focus:opacity-100">
                   <Trash2 className="size-3.5" />
                 </button>
               </div>
@@ -832,22 +905,22 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
         <div ref={log} className={`${showHistory ? "hidden" : "flex"} min-h-40 flex-1 flex-col gap-3 overflow-y-auto p-4`}>
           {!messages.length && (
             <div className="text-muted-foreground grid min-w-0 grid-cols-1 gap-2 text-sm">
-              <p>{canEdit ? "Pick elements on the page and describe a change, or switch to Edit content to change text in place (click an image there to replace it)." : "You can browse the site preview and ask for changes: open Feedback, select an element and say what should change."}</p>
-              {canEdit && !ai && <p className="text-xs">AI is off. Set AI_API_KEY on the server (9router DeepSeek Flash by default) to ask for changes.</p>}
+              <p>{canEdit ? t("visual.introEdit") : t("visual.introView")}</p>
+              {canEdit && !ai && <p className="text-xs">{t("visual.aiOff")}</p>}
             </div>
           )}
           {messages.map((m, i) =>
-            m.role === "user" ? (
+            m.role === "assistant" && m.hidden ? null : m.role === "user" ? (
               <div key={i} className="bg-muted ml-8 grid min-w-0 grid-cols-1 gap-1.5 rounded-xl px-3 py-2 text-sm">
                 <p className="whitespace-pre-wrap wrap-anywhere">{m.text}</p>
                 {!!m.images && (
                   <span className="text-muted-foreground text-xs">
                     <ImagePlus className="mr-1 inline size-3" />
-                    {m.images} image(s)
+                    {t("visual.images", { n: m.images })}
                   </span>
                 )}
-                {m.picks.map((p) => (
-                  <span key={p} className="text-muted-foreground truncate text-xs">
+                {m.picks.map((p, j) => (
+                  <span key={j} className="text-muted-foreground truncate text-xs">
                     <MousePointerClick className="mr-1 inline size-3" />
                     {p}
                   </span>
@@ -860,26 +933,26 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
                 {m.proposal?.files.map((f) => (
                   <details key={f.path} open={Boolean(f.sha) && !f.binary} className="rounded-lg border text-xs">
                     <summary className="cursor-pointer px-2 py-1.5 font-mono break-all">
-                      {f.path} <span className="text-muted-foreground">· {f.binary ? "new image" : f.sha ? `${f.edits.length} edit(s)` : "new file"}</span>
+                      {f.path} <span className="text-muted-foreground">· {f.binary ? t("visual.newImage") : f.sha ? t("visual.editCount", { n: f.edits.length }) : t("visual.newFile")}</span>
                     </summary>
                     <div className="grid min-w-0 grid-cols-1 gap-1 border-t p-2">
                       {f.edits.map((e, j) => (
                         <div key={j} className="grid min-w-0 grid-cols-1 gap-0.5 font-mono text-[11px] leading-snug">
                           {e.search && <pre className="overflow-x-auto rounded bg-red-500/10 p-1.5 whitespace-pre-wrap text-red-600 line-through dark:text-red-400">{e.search}</pre>}
-                          <pre className="overflow-x-auto rounded bg-green-500/10 p-1.5 whitespace-pre-wrap text-green-700 dark:text-green-400">{e.replace || "(removed)"}</pre>
+                          <pre className="overflow-x-auto rounded bg-green-500/10 p-1.5 whitespace-pre-wrap text-green-700 dark:text-green-400">{e.replace || t("visual.removed")}</pre>
                         </div>
                       ))}
                     </div>
                   </details>
                 ))}
-                {!!m.proposal?.errors.length && <p className="wrap-anywhere text-xs text-amber-600 dark:text-amber-400">Skipped: {m.proposal.errors.join("; ")}</p>}
+                {!!m.proposal?.errors.length && <p className="wrap-anywhere text-xs text-amber-600 dark:text-amber-400">{t("visual.skipped", { errors: m.proposal.errors.join("; ") })}</p>}
                 {m.state === "pending" || m.state === "applying" ? (
                   <div className="flex gap-2">
                     <button type="button" className={button("primary", "sm")} disabled={m.state === "applying"} onClick={() => apply(i)}>
-                      {m.state === "applying" ? <Loader2 className="animate-spin" /> : null} Apply & commit
+                      {m.state === "applying" ? <Loader2 className="animate-spin" /> : null} {t("visual.apply")}
                     </button>
                     <button type="button" className={button("outline", "sm")} disabled={m.state === "applying"} onClick={() => discard(i)}>
-                      Discard
+                      {t("visual.discard")}
                     </button>
                   </div>
                 ) : m.state ? (
@@ -887,14 +960,15 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
                     <span className="text-muted-foreground flex-1 text-xs">
                       {m.review && m.state === "applied" ? (
                         <>
-                          Sent for review:{" "}
-                          <a href={m.review.url} target="_blank" rel="noreferrer" className="underline">#{m.review.number}</a>. Publish it from Reviews.
+                          {t("visual.sentForReview").split("{link}")[0]}
+                          <a href={m.review.url} target="_blank" rel="noreferrer" className="underline">#{m.review.number}</a>
+                          {t("visual.sentForReview").split("{link}")[1]}
                         </>
-                      ) : ({ applied: "Committed. The live site updates after its next deploy.", undoing: "Undoing…", undone: "Undone: the files are back as they were.", expired: "Not applied.", discarded: "Discarded." })[m.state]}
+                      ) : t(`visual.state.${m.state}` as Key)}
                     </span>
                     {m.undo && (m.state === "applied" || m.state === "undoing") && canEdit && (
-                      <button type="button" className={button("outline", "sm")} disabled={m.state === "undoing"} onClick={() => undo(i)}>
-                        {m.state === "undoing" ? <Loader2 className="animate-spin" /> : <Undo2 />} Undo
+                      <button type="button" className={button("outline", "sm")} disabled={m.state === "undoing" || newerChange(i)} title={newerChange(i) ? t("visual.undoNewerFirst") : undefined} onClick={() => undo(i)}>
+                        {m.state === "undoing" ? <Loader2 className="animate-spin" /> : <Undo2 />} {t("visual.undo")}
                       </button>
                     )}
                   </div>
@@ -912,14 +986,14 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
         {edits.length > 0 && (
           <div className="grid min-w-0 grid-cols-1 gap-1.5 border-t px-4 py-3">
             <div className="flex items-center justify-between">
-              <span className={sectionLabel}>Text edits ({edits.length})</span>
-              <button type="button" className="text-muted-foreground hover:text-foreground text-xs" onClick={discardEdits}>Discard all</button>
+              <span className={sectionLabel}>{t("visual.textEdits", { n: edits.length })}</span>
+              <button type="button" className="text-muted-foreground hover:text-foreground text-xs" onClick={discardEdits}>{t("visual.discardAll")}</button>
             </div>
             <ul className="grid min-w-0 grid-cols-1 max-h-36 gap-1 overflow-y-auto text-xs">
               {edits.map((e, i) => (
                 <li key={i} className="grid min-w-0 grid-cols-1 gap-0.5 rounded-md border px-2 py-1">
                   <span className="text-muted-foreground truncate line-through">{e.from}</span>
-                  <span className="truncate">{e.to || <em className="text-muted-foreground">(deleted)</em>}</span>
+                  <span className="truncate">{e.to || <em className="text-muted-foreground">{t("visual.deleted")}</em>}</span>
                   {e.error && <span className="text-destructive">{e.error}</span>}
                 </li>
               ))}
@@ -932,35 +1006,38 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
             {picks.length > 0 && (
               <div className="grid min-w-0 grid-cols-1 gap-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium">Selected elements ({picks.length}/{MAX_PICKS})</span>
+                  <span className="font-medium">{t("visual.selected", { n: picks.length, max: MAX_PICKS })}</span>
                   <span className="flex gap-3">
                     {picks.length === 1 && imageIn(picks[0].el) && (
                       <button type="button" className="inline-flex items-center gap-1 hover:underline" onClick={() => chooseImage(imageIn(picks[0].el)!)}>
-                        <ImageUp className="size-3.5" /> Replace image
+                        <ImageUp className="size-3.5" /> {t("visual.replaceImage")}
                       </button>
                     )}
-                    <button type="button" className="text-destructive hover:underline" onClick={() => send("Remove the selected element(s) from the page.")}>
-                      Delete
+                    <button type="button" className="text-destructive hover:underline disabled:opacity-50" disabled={locked} onClick={() => send(t("visual.removeSelected"))}>
+                      {t("visual.delete")}
                     </button>
-                    <button type="button" className="text-muted-foreground hover:text-foreground" onClick={clearPicks}>Clear all</button>
+                    <button type="button" className="text-muted-foreground hover:text-foreground" onClick={clearPicks}>{t("visual.clearAll")}</button>
                   </span>
                 </div>
                 {picks.map((p) => (
-                  <div key={p.label + p.html.length} className="flex items-center gap-2 rounded-lg border border-violet-500/40 bg-violet-500/10 px-2 py-1.5 text-xs">
+                  <div key={p.id} className="flex items-center gap-2 rounded-lg border border-violet-500/40 bg-violet-500/10 px-2 py-1.5 text-xs">
                     <MousePointerClick className="size-3.5 shrink-0 text-violet-500" />
                     <span className="min-w-0 flex-1 truncate">{p.label}</span>
-                    <select
-                      aria-label="Where something new goes"
-                      title="Change: edit this element (an addition goes after it). Add before / Add after: put new content on that side."
-                      value={p.position}
-                      onChange={(e) => setPicks((all) => all.map((q) => (q === p ? { ...q, position: e.target.value === "before" || e.target.value === "after" ? e.target.value : "" } : q)))}
-                      className="h-6 shrink-0 rounded-md border bg-background px-1 text-xs"
-                    >
-                      <option value="">Change</option>
-                      <option value="before">Add before</option>
-                      <option value="after">Add after</option>
-                    </select>
-                    <button type="button" aria-label="Unselect" onClick={() => togglePick(p.el)} className="text-muted-foreground hover:text-foreground">
+                    <span title={t("visual.positionHint")} className="shrink-0">
+                      <Select
+                        aria-label={t("visual.position")}
+                        size="sm"
+                        className="w-32"
+                        value={p.position}
+                        options={[
+                          { value: "", label: t("visual.change") },
+                          { value: "before", label: t("visual.addBefore") },
+                          { value: "after", label: t("visual.addAfter") },
+                        ]}
+                        onChange={(v) => setPicks((all) => all.map((q) => (q.id === p.id ? { ...q, position: v === "before" || v === "after" ? v : "" } : q)))}
+                      />
+                    </span>
+                    <button type="button" aria-label={t("visual.unselect")} onClick={() => togglePick(p.el)} className="text-muted-foreground hover:text-foreground">
                       <X className="size-3.5" />
                     </button>
                   </div>
@@ -974,7 +1051,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
                     <img src={a.data} alt={a.name} title={a.name} className="size-14 rounded-md border object-cover" />
                     <button
                       type="button"
-                      aria-label={`Remove ${a.name}`}
+                      aria-label={t("visual.removeAttachment", { name: a.name })}
                       onClick={() => setAttachments(attachments.filter((_, j) => j !== i))}
                       className="bg-background absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full border"
                     >
@@ -989,8 +1066,8 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
             {translateToggle}
             <form className="relative" onSubmit={(e) => (e.preventDefault(), send())}>
               <textarea
-                aria-label="What would you like to change?"
-                placeholder={picks.length ? "What would you like to change?" : "Describe a change, or pick elements first…"}
+                aria-label={t("visual.prompt")}
+                placeholder={picks.length ? t("visual.prompt") : t("visual.promptEmpty")}
                 rows={3}
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
@@ -999,15 +1076,15 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
               />
               <button
                 type="button"
-                aria-label="Add media"
-                title="Add media"
+                aria-label={t("visual.addMedia")}
+                title={t("visual.addMedia")}
                 disabled={busy || attachments.length >= MAX_ATTACHMENTS}
                 onClick={() => fileInput.current?.click()}
                 className={`${button("ghost", "icon")} absolute right-12 bottom-2`}
               >
                 <ImagePlus />
               </button>
-              <button type="submit" aria-label="Send" disabled={busy || !prompt.trim()} className={`${button("primary", "icon")} absolute right-2 bottom-2`}>
+              <button type="submit" aria-label={t("visual.send")} disabled={locked || !prompt.trim()} className={`${button("primary", "icon")} absolute right-2 bottom-2`}>
                 <ArrowUp />
               </button>
             </form>
@@ -1018,42 +1095,42 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
       {/* Preview */}
       <section className="bg-muted/30 flex min-h-0 min-w-0 flex-1 flex-col">
         <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
-          <div className="flex rounded-lg border p-0.5" role="group" aria-label="View">
+          <div className="flex rounded-lg border p-0.5" role="group" aria-label={t("visual.view")}>
             {(
               [
-                ["preview", Eye, "Preview"],
-                ["code", Code2, "Code"],
+                ["preview", Eye, "visual.preview"],
+                ["code", Code2, "visual.code"],
               ] as const
             ).map(([v, Icon, label]) => (
-              <button key={v} type="button" aria-label={label} title={label} aria-pressed={view === v} onClick={() => setView(v)} className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-sm ${view === v ? "bg-blue-500/10 text-blue-500" : "text-muted-foreground hover:text-foreground"}`}>
+              <button key={v} type="button" aria-label={t(label)} title={t(label)} aria-pressed={view === v} onClick={() => setView(v)} className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-sm ${view === v ? "bg-blue-500/10 text-blue-500" : "text-muted-foreground hover:text-foreground"}`}>
                 <Icon className="size-4" />
-                {v === "preview" && <span>Preview</span>}
+                {v === "preview" && <span>{t(label)}</span>}
               </button>
             ))}
           </div>
           {view === "preview" && (
             <>
-          <div className="flex rounded-lg border p-0.5" role="group" aria-label="Device">
+          <div className="flex rounded-lg border p-0.5" role="group" aria-label={t("visual.device")}>
             {DEVICES.map((d, i) => (
-              <button key={d.name} type="button" aria-label={d.name} title={d.name} aria-pressed={device === i} onClick={() => setDevice(i)} className={`rounded-md p-1.5 ${device === i ? "bg-muted" : "text-muted-foreground hover:text-foreground"}`}>
+              <button key={d.name} type="button" aria-label={t(d.name)} title={t(d.name)} aria-pressed={device === i} onClick={() => setDevice(i)} className={`rounded-md p-1.5 ${device === i ? "bg-muted" : "text-muted-foreground hover:text-foreground"}`}>
                 <d.icon className="size-4" />
               </button>
             ))}
           </div>
-          <button type="button" aria-label="Reload" title="Reload" className={button("ghost", "icon")} onClick={reload}>
+          <button type="button" aria-label={t("visual.reload")} title={t("visual.reload")} className={button("ghost", "icon")} onClick={reload}>
             <RotateCw />
           </button>
           <button
             type="button"
             aria-pressed={instant}
-            title="Render the page in this browser: AI changes show at once, no preview server"
+            title={t("visual.instantHint")}
             onClick={() => setInstant(!instant)}
             className={button(instant ? "primary" : "outline", "sm")}
           >
-            <Zap /> Instant
+            <Zap /> {t("visual.instant")}
           </button>
           <form className="min-w-40 flex-1" onSubmit={(e) => (e.preventDefault(), go(address))}>
-            <input aria-label="Page" list="gitupcms-routes" className={`${inputClass} h-8`} value={address} onChange={(e) => setAddress(e.target.value)} onBlur={() => address !== path && go(address)} />
+            <input aria-label={t("visual.page")} list="gitupcms-routes" className={`${inputClass} h-8`} value={address} onChange={(e) => setAddress(e.target.value)} onBlur={() => address !== path && go(address)} />
             <datalist id="gitupcms-routes">{routes.map((r) => <option key={r} value={r} />)}</datalist>
           </form>
             </>
@@ -1061,33 +1138,33 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
           {canEdit && (
             <>
               <button type="button" aria-pressed={mode === "edit"} onClick={() => setMode(mode === "edit" ? "browse" : "edit")} className={button(mode === "edit" ? "primary" : "outline", "sm")}>
-                <Pencil /> Edit content
+                <Pencil /> {t("visual.editContent")}
               </button>
               {ai && (
                 <button type="button" aria-pressed={mode === "select"} onClick={() => setMode(mode === "select" ? "browse" : "select")} className={button(mode === "select" ? "primary" : "outline", "sm")}>
-                  <MousePointerClick /> Selecting {picks.length > 0 && <span className="rounded-full bg-black/20 px-1.5 tabular-nums">{picks.length}</span>}
+                  <MousePointerClick /> {t("visual.selecting")} {picks.length > 0 && <span className="rounded-full bg-black/20 px-1.5 tabular-nums">{picks.length}</span>}
                 </button>
               )}
               <button type="button" aria-pressed={components} onClick={() => panel(components ? null : "components")} className={button(components ? "primary" : "outline", "sm")}>
-                <Blocks /> Components
+                <Blocks /> {t("visual.components")}
               </button>
               <button type="button" aria-pressed={layers} onClick={() => panel(layers ? null : "layers")} className={button(layers ? "primary" : "outline", "sm")}>
-                <Layers /> Layers
+                <Layers /> {t("visual.layers")}
               </button>
               {(mode === "edit" || edits.length > 0) && translateToggle}
               <button type="button" disabled={!edits.length || publishing} onClick={publish} className={button("primary", "sm")}>
-                {publishing ? <Loader2 className="animate-spin" /> : null} Publish{edits.length ? ` (${edits.length})` : ""}
+                {publishing ? <Loader2 className="animate-spin" /> : null} {t("visual.publish")}{edits.length ? ` (${edits.length})` : ""}
               </button>
               {deploy && <DeployButton api={api} onDone={(text, error) => say({ role: "assistant", text, error })} />}
             </>
           )}
           {view === "preview" && (
             <button type="button" aria-pressed={feedback} onClick={() => panel(feedback ? null : "feedback")} className={button(feedback ? "primary" : "outline", "sm")}>
-              <MessageSquareDot /> Feedback
+              <MessageSquareDot /> {t("nav.feedback")}
             </button>
           )}
           {canAdmin && (
-            <button type="button" aria-label="Preview settings" title="Preview settings" aria-expanded={settings} className={button("ghost", "icon")} onClick={() => setSettings(!settings)}>
+            <button type="button" aria-label={t("visual.previewSettings")} title={t("visual.previewSettings")} aria-expanded={settings} className={button("ghost", "icon")} onClick={() => setSettings(!settings)}>
               <Settings2 />
             </button>
           )}
@@ -1107,16 +1184,16 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
               )}
               {imageBusy && !choice && (
                 <div className="bg-background absolute top-6 right-6 z-10 flex items-center gap-2 rounded-lg border px-3 py-2 text-sm shadow-lg">
-                  <Loader2 className="size-4 animate-spin" /> Replacing the image…
+                  <Loader2 className="size-4 animate-spin" /> {t("visual.replacing")}
                 </div>
               )}
               {choice && (
                 <form
                   className="bg-background absolute top-6 right-6 z-10 grid w-80 gap-2 rounded-xl border p-3 text-sm shadow-lg"
-                  aria-label="Where to replace the image"
+                  aria-label={t("visual.whereReplace")}
                   onSubmit={(e) => (e.preventDefault(), sendImage({ ...choice.payload, in: choice.picked }))}
                 >
-                  <p className="font-medium">{choice.name} is named in more than one place. Change it in:</p>
+                  <p className="font-medium">{t("visual.namedInMany", { name: choice.name })}</p>
                   {choice.choices.map((c) => (
                     <label key={c.file} className="flex items-start gap-2 text-xs">
                       <input
@@ -1127,27 +1204,27 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
                       />
                       <span className="min-w-0 wrap-anywhere">
                         {c.file}
-                        <span className="text-muted-foreground"> · {c.count === 1 ? "1 place" : `${c.count} places`}{c.file.startsWith("src/pages/") ? "" : " (shared: other pages may use it)"}</span>
+                        <span className="text-muted-foreground"> · {c.count === 1 ? t("visual.onePlace") : t("visual.places", { n: c.count })}{c.file.startsWith("src/pages/") ? "" : ` ${t("visual.shared")}`}</span>
                       </span>
                     </label>
                   ))}
                   <div className="flex justify-end gap-2">
                     <button type="button" className={button("outline", "sm")} onClick={() => (setChoice(null), reload())}>
-                      Cancel
+                      {t("common.cancel")}
                     </button>
                     <button type="submit" className={button("primary", "sm")} disabled={!choice.picked.length || imageBusy}>
-                      {imageBusy ? <Loader2 className="animate-spin" /> : null} Replace
+                      {imageBusy ? <Loader2 className="animate-spin" /> : null} {t("visual.replace")}
                     </button>
                   </div>
                 </form>
               )}
               {instant && instantError && (
                 <div role="alert" className="bg-background absolute top-6 left-6 z-10 grid max-w-md gap-2 rounded-xl border p-3 text-sm shadow-lg">
-                  <p className="font-medium">The instant preview can't render this page.</p>
+                  <p className="font-medium">{t("visual.instantFailed")}</p>
                   <p className="text-muted-foreground max-h-40 overflow-auto text-xs wrap-anywhere whitespace-pre-wrap">{instantError}</p>
                   {(preview || localPreview) && (
                     <button type="button" className={`${button("outline", "sm")} justify-self-start`} onClick={() => setInstant(false)}>
-                      Use the preview server
+                      {t("visual.usePreviewServer")}
                     </button>
                   )}
                 </div>
@@ -1159,19 +1236,20 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
                 <iframe
                   key={`live-${src.key}`}
                   ref={liveFrame}
-                  title="Site preview"
+                  title={t("visual.sitePreview")}
                   sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
                   src={`${api}/visual/frame?path=${encodeURIComponent(src.path)}`}
                   onLoad={onLiveLoad}
-                  className={`bg-background h-full rounded-lg border shadow-sm transition-[width] ${snapshot ? "invisible absolute" : ""}`}
+                  className={`bg-background h-full rounded-lg border shadow-sm transition-[width] ${snapshot ? "invisible absolute inset-0" : ""}`}
                   style={{ width: width ? `${width}px` : "100%", maxWidth: "100%" }}
                 />
               )}
               {(!live || snapshot) && (
                 <iframe
-                  key={instant ? "instant" : live ? "snapshot" : src.key}
+                  // A reload (and Discard all) gets a fresh frame: the same HTML in srcDoc would keep the edited DOM.
+                  key={`${instant ? "instant" : live ? "snapshot" : "preview"}-${src.key}`}
                   ref={frame}
-                  title={live ? "Site preview (editing copy)" : "Site preview"}
+                  title={live ? t("visual.sitePreviewCopy") : t("visual.sitePreview")}
                   sandbox="allow-same-origin"
                   {...(instant || live ? { srcDoc: (instant ? instantDoc : snapshot) ?? "" } : { src: `${api}/visual/preview?path=${encodeURIComponent(src.path)}` })}
                   onLoad={onLoad}
@@ -1186,7 +1264,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
               )}
             </>
           ) : (
-            <p className="text-muted-foreground self-center text-sm">{canAdmin ? "Set a preview URL above to see the site." : "An admin has to set the preview URL first."}</p>
+            <p className="text-muted-foreground self-center text-sm">{canAdmin ? t("visual.setPreview") : t("visual.adminPreview")}</p>
           )}
         </div>
       </section>
@@ -1207,16 +1285,16 @@ function PreviewSettings({ api, value, onSaved }: { api: string; value: string |
   };
   return (
     <form className="grid gap-2 border-b px-4 py-3" onSubmit={(e) => (e.preventDefault(), save(url))}>
-      <label htmlFor="preview-url" className="text-sm font-medium">Preview URL</label>
+      <label htmlFor="preview-url" className="text-sm font-medium">{t("visual.previewUrl")}</label>
       <p className="text-muted-foreground text-xs">
-        Your deployed site, or <code>astro dev</code> (e.g. http://localhost:4321) for exact source locations. Text edits are matched to the source; scripts on the page do not run here.
+        {t("visual.previewUrlHelp").split("{code}")[0]}<code>astro dev</code>{t("visual.previewUrlHelp").split("{code}")[1]}
       </p>
       <div className="flex gap-2">
         <input id="preview-url" className={`${inputClass} h-9`} placeholder="https://www.example.com" value={url} onChange={(e) => setUrl(e.target.value)} />
-        <button type="submit" className={button("primary")}>Save</button>
+        <button type="submit" className={button("primary")}>{t("visual.save")}</button>
         {value && (
-          <button type="button" className={button("outline")} onClick={() => save(null)} title="Use the repo website or astro.config site">
-            <Trash2 /> Reset
+          <button type="button" className={button("outline")} onClick={() => save(null)} title={t("visual.resetHint")}>
+            <Trash2 /> {t("visual.reset")}
           </button>
         )}
       </div>

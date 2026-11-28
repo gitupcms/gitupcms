@@ -8,13 +8,14 @@ interface Props {
   workspace: ReturnType<typeof managedWorkspaces>[number];
 }
 const { workspace } = Astro.props;
+const { t, lang } = Astro.locals;
 const sites = listSites(workspace.id);
 ---
 
 <div class="flex flex-col gap-6">
     <div class="flex items-center justify-between gap-4">
-      <p class="text-muted-foreground text-sm">Repositories you can push to join this workspace when you open them. Members reach them through their invite scope.</p>
-      {workspace.owner && <Button as="a" href="/" size="sm" class="shrink-0"><Plus /> Add website</Button>}
+      <p class="text-muted-foreground text-sm">{t("websites.intro")}</p>
+      {workspace.owner && <Button as="a" href="/" size="sm" class="shrink-0"><Plus /> {t("websites.add")}</Button>}
     </div>
     <ul class="divide-y rounded-lg border">
       {
@@ -22,11 +23,11 @@ const sites = listSites(workspace.id);
           <li class="flex items-center gap-3 p-3 text-sm">
             <img src={`https://github.com/${s.owner}.png?size=48`} alt="" class="size-6 rounded" />
             <span class="truncate font-medium">{s.owner}/{s.repo}</span>
-            <span class="text-muted-foreground hidden truncate sm:inline">added {timeAgo(s.createdAt)}</span>
-            <Button as="a" href={`/${s.owner}/${s.repo}`} variant="outline" size="sm" class="ml-auto">Open</Button>
+            <span class="text-muted-foreground hidden truncate sm:inline">{t("websites.added", { when: timeAgo(s.createdAt, lang) })}</span>
+            <Button as="a" href={`/${s.owner}/${s.repo}`} variant="outline" size="sm" class="ml-auto">{t("websites.open")}</Button>
           </li>
         ))
       }
-      {sites.length === 0 && <li class="text-muted-foreground p-6 text-center text-sm">No websites yet. Open a repository you can push to.</li>}
+      {sites.length === 0 && <li class="text-muted-foreground p-6 text-center text-sm">{t("websites.empty")}</li>}
     </ul>
   </div>

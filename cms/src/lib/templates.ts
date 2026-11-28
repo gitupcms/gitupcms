@@ -14,6 +14,8 @@ import { editAstroConfig, readAstroConfig } from "./configedit";
 import { HttpError } from "./github";
 import { applyI18nKit } from "./i18nkit";
 import { adaptToBusiness, type Business } from "./sitecopy";
+import { COMPONENT_PATH, componentSource, ensureSite } from "@/plugins/comments/lib/comments";
+import { setPlugin } from "./plugins";
 import { isSiteOwned, MANIFEST, SKIP, templateVersion, trackedFiles, type Manifest } from "./templateupdate";
 
 const ROOT = join(process.cwd(), "apps");
@@ -131,7 +133,7 @@ export const validRepoName = (name: unknown): name is string => typeof name === 
 /** Creates `owner/name` and pushes the template files as its first commit. */
 export const createFromTemplate = async (
   octokit: Octokit,
-  params: { template: string; owner: string; name: string; login: string; token: string; i18n?: TemplateI18n | null; settings?: Record<string, string>; business?: Business },
+  params: { template: string; owner: string; name: string; login: string; token: string; i18n?: TemplateI18n | null; settings?: Record<string, string>; business?: Business; email?: string },
 ) => {
   const template = listTemplates().find((t) => t.id === params.template);
   if (!template) throw new HttpError("Template not found.", 404);
@@ -163,6 +165,12 @@ export const createFromTemplate = async (
     }
     // ...and the texts written for its field, with its own Google reviews.
     if (params.business) notes = await adaptToBusiness(dir, params.i18n?.locales ?? [template.lang ?? "en"], params.business);
+    // Comments are on from the start: the blog posts already carry the widget, here it gets this site's key.
+    if (existsSync(join(dir, COMPONENT_PATH))) {
+      const site = ensureSite(repo.owner.login, repo.name, { domain: "", notifyEmail: params.email ?? "" });
+      writeFileSync(join(dir, COMPONENT_PATH), componentSource(site.key));
+      setPlugin(repo.owner.login, repo.name, "comments", true);
+    }
     const auth = Buffer.from(`x-access-token:${params.token}`).toString("base64");
     const env = {
       ...process.env,

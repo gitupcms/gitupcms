@@ -13,6 +13,7 @@ import { cleanSettings, PAGE_SETTINGS, PUBLISH_WORKFLOW, routePattern, setupChan
 import { commitForReview, reviewMode } from "@/lib/review";
 import { loadSite, requireEditor } from "@/lib/site";
 import { newPageSource } from "@/lib/blocks";
+import { errorText } from "@/lib/i18n";
 import { syncDevPreview } from "@/lib/devserver";
 
 const base64 = (text: string) => Buffer.from(text).toString("base64");
@@ -40,7 +41,7 @@ export const POST: APIRoute = (ctx) =>
       try {
         text = newPageSource((await readBlobs(site.octokit, site.owner, site.repo, site.tree.entries.filter((e) => e.path === from))).get(from) ?? "");
       } catch (e: any) {
-        throw new HttpError(e.message, 400);
+        throw new HttpError(errorText(site.t, e), 400);
       }
       const changes = [{ path, content: base64(text) }];
       // The page name, where the site has page settings.

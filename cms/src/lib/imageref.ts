@@ -31,5 +31,16 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** A file name as a path in code: after a quote or "/", before a quote, ")", "?", "#" or a space. */
 const refOf = (name: string) => new RegExp(`(?<=[/"'\`])${escape(name)}(?=[?#"'\`)\\s]|$)`, "gm");
 
-export const countImageRefs = (text: string, name: string) => text.match(refOf(name))?.length ?? 0;
-export const swapImageRef = (text: string, name: string, next: string) => text.replace(refOf(name), () => next);
+/**
+ * Whether the folders written before a name at `at` can be `path`'s own: `/images/` for public/images, `../assets/` or
+ * `@/assets/` for src/assets, none at all. Another folder (`/b/hero.webp` for public/a/hero.webp) is another image.
+ */
+const pointsAt = (text: string, at: number, path: string) => {
+  const written = /[^"'`()\s=,]*$/.exec(text.slice(0, at))![0].split("/").map((s) => s.replace(/^[@~#]/, "")).filter((s) => s && s !== "." && s !== ".." && !s.includes(":"));
+  const dirs = path.split("/").slice(0, -1);
+  return written.length <= dirs.length && written.every((s, i) => s === dirs[dirs.length - written.length + i]);
+};
+
+/** References to the file `name`; with `path`, only those that can mean that file. */
+export const countImageRefs = (text: string, name: string, path?: string) => [...text.matchAll(refOf(name))].filter((m) => !path || pointsAt(text, m.index, path)).length;
+export const swapImageRef = (text: string, name: string, next: string, path?: string) => text.replace(refOf(name), (m, at: number) => (!path || pointsAt(text, at, path) ? next : m));

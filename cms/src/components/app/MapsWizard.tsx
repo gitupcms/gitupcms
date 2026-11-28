@@ -2,18 +2,19 @@ import { useEffect, useMemo, useState } from "react";
 import { Check, ExternalLink, Globe, LayoutTemplate, Loader2, MapPin, Search, Star, X } from "lucide-react";
 import { button, inputClass, tabList, tabTrigger } from "@/components/ui/island";
 import { Select } from "@/components/ui/select/react";
+import { t } from "@/lib/i18n-react";
 import { placeRepoName as repoName, placeSettings, type Place } from "@/lib/place";
 
 type City = { label: string; lat: string; lon: string; country: string };
 type Template = { id: string; name: string; thumbnail: string | null; lang: string | null; languages: string[] | null };
 type Made = { state: "waiting" | "creating" | "done" | "failed"; name: string; url?: string; error?: string; notes?: string[] };
 
-const STEPS = ["Search", "Choose businesses", "Template", "Create sites"];
+const STEPS = ["maps.stepSearch", "maps.choose", "maps.template", "maps.stepCreate"] as const;
 const SIZES = [
-  { depth: 1, label: "About 20" },
-  { depth: 2, label: "About 40" },
-  { depth: 3, label: "About 60" },
-  { depth: 5, label: "About 100" },
+  { depth: 1, n: 20 },
+  { depth: 2, n: 40 },
+  { depth: 3, n: 60 },
+  { depth: 5, n: 100 },
 ];
 
 // Same checks as the template dialog on the home page (and checkLocale() in src/lib/i18nkit.ts).
@@ -21,7 +22,7 @@ const LOCALE = /^[a-z]{2}(-([a-z]{4}|[a-z]{2}|\d{3}))?$/;
 const MISTAKES: Record<string, string> = { jp: "ja", cn: "zh-cn", eng: "en", ger: "de", gr: "el", dk: "da", cz: "cs", ua: "uk", "en-uk": "en-gb" };
 const languageName = (code: string) => {
   try {
-    return new Intl.DisplayNames(["en"], { type: "language" }).of(code) ?? code;
+    return new Intl.DisplayNames([document.documentElement.lang || "en"], { type: "language" }).of(code) ?? code;
   } catch {
     return code;
   }
@@ -36,7 +37,7 @@ const host = (url: string) => {
 };
 const api = async (url: string, init?: RequestInit) => {
   const res = await fetch(url, init);
-  const body = await res.json().catch(() => ({ error: "Unexpected response." }));
+  const body = await res.json().catch(() => ({ error: t("members.unexpected") }));
   if (!res.ok) throw new Error(body.error);
   return body.data;
 };
@@ -83,7 +84,7 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
     const timer = setTimeout(async () => {
       try {
         const r = await api(`/api/maps/jobs/${job.id}`);
-        if (r.status === "failed") throw new Error(r.error || "The search failed.");
+        if (r.status === "failed") throw new Error(r.error || t("maps.searchFailed"));
         if (r.status !== "ok") return setJob({ ...job, percent: r.progress?.percent ?? 0, places: r.progress?.places ?? 0 });
         setJob(null);
         setPlaces(r.places);
@@ -127,11 +128,11 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
     const code = localeInput.trim().toLowerCase().replace(/_/g, "-").replace(/,$/, "");
     if (!code) return;
     const problem = MISTAKES[code]
-      ? `"${code}" is not a language code. Use "${MISTAKES[code]}".`
+      ? t("home.notCode", { code, fix: MISTAKES[code] })
       : !LOCALE.test(code)
-        ? "Use a language code like de, pt-br or zh-hant."
+        ? t("home.useCode")
         : available && !available.includes(code)
-          ? `This template has no content in "${code}". Pick one of: ${available.join(", ")}.`
+          ? t("home.noContentIn", { code, list: available.join(", ") })
           : "";
     setLocaleError(problem);
     if (problem) return;
@@ -212,13 +213,13 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
 
   return (
     <div className="flex flex-col gap-6">
-      <ol className="flex flex-wrap items-center gap-2 text-sm" aria-label="Steps">
-        {STEPS.map((label, i) => (
-          <li key={label} className="flex items-center gap-2" aria-current={i === step ? "step" : undefined}>
+      <ol className="flex flex-wrap items-center gap-2 text-sm" aria-label={t("maps.steps")}>
+        {STEPS.map((key, i) => (
+          <li key={key} className="flex items-center gap-2" aria-current={i === step ? "step" : undefined}>
             <span className={`flex size-6 items-center justify-center rounded-full border text-xs font-medium ${i < step ? "bg-primary border-primary text-primary-foreground" : i === step ? "border-primary text-primary" : "text-muted-foreground"}`}>
               {i < step ? <Check className="size-3.5" /> : i + 1}
             </span>
-            <span className={i === step ? "font-medium" : "text-muted-foreground"}>{label}</span>
+            <span className={i === step ? "font-medium" : "text-muted-foreground"}>{t(key)}</span>
             {i < STEPS.length - 1 && <span className="bg-border mx-1 h-px w-6" />}
           </li>
         ))}
@@ -228,26 +229,26 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
 
       {step === 0 && (
         <div className={tabList + " w-fit"}>
-          <button type="button" data-state={mode === "search" ? "active" : undefined} className={tabTrigger} onClick={() => setMode("search")} disabled={Boolean(job)}>Find businesses</button>
-          <button type="button" data-state={mode === "link" ? "active" : undefined} className={tabTrigger} onClick={() => setMode("link")} disabled={Boolean(job)}>From a Maps link</button>
+          <button type="button" data-state={mode === "search" ? "active" : undefined} className={tabTrigger} onClick={() => setMode("search")} disabled={Boolean(job)}>{t("maps.tabFind")}</button>
+          <button type="button" data-state={mode === "link" ? "active" : undefined} className={tabTrigger} onClick={() => setMode("link")} disabled={Boolean(job)}>{t("maps.tabLink")}</button>
         </div>
       )}
 
       {step === 0 && mode === "link" && (
         <form onSubmit={searchLink} className="grid max-w-xl gap-4">
           <label className="grid gap-1.5 text-sm font-medium">
-            Google Maps link
+            {t("maps.linkLabel")}
             <input className={inputClass + " h-9"} value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://share.google/… or https://maps.app.goo.gl/…" required disabled={Boolean(job)} />
-            <span className="text-muted-foreground text-xs font-normal">Open the business in Google Maps, press Share and paste the link. Its details, categories and reviews are read from Google Maps.</span>
+            <span className="text-muted-foreground text-xs font-normal">{t("maps.linkHelp")}</span>
           </label>
           {job ? (
             <div className="grid gap-2 rounded-lg border p-3 text-sm">
-              <div className="flex items-center gap-2"><Loader2 className="size-4 animate-spin" /> Reading the business from Google Maps…<span className="text-muted-foreground ml-auto tabular-nums">{job.percent}%</span></div>
+              <div className="flex items-center gap-2"><Loader2 className="size-4 animate-spin" /> {t("maps.reading")}<span className="text-muted-foreground ml-auto tabular-nums">{job.percent}%</span></div>
               <div className="bg-muted h-1.5 overflow-hidden rounded-full"><div className="bg-primary h-full transition-all" style={{ width: `${Math.max(job.percent, 3)}%` }} /></div>
             </div>
           ) : (
             <button type="submit" className={button("primary") + " w-fit"} disabled={!link.trim()}>
-              <Search /> Find the business
+              <Search /> {t("maps.findBusiness")}
             </button>
           )}
         </form>
@@ -256,11 +257,11 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
       {step === 0 && mode === "search" && (
         <form onSubmit={search} className="grid max-w-xl gap-4">
           <label className="grid gap-1.5 text-sm font-medium">
-            What
-            <input className={inputClass + " h-9"} value={what} onChange={(e) => setWhat(e.target.value)} placeholder="Dentists, roofers, cafés…" required disabled={Boolean(job)} />
+            {t("maps.what")}
+            <input className={inputClass + " h-9"} value={what} onChange={(e) => setWhat(e.target.value)} placeholder={t("maps.whatPlaceholder")} required disabled={Boolean(job)} />
           </label>
           <div className="relative grid gap-1.5 text-sm font-medium">
-            <label htmlFor="maps-where">Where</label>
+            <label htmlFor="maps-where">{t("maps.where")}</label>
             <input id="maps-where" className={inputClass + " h-9"} value={where} onChange={(e) => (setWhere(e.target.value), setCity(null))} placeholder="Kadıköy, Istanbul" autoComplete="off" required disabled={Boolean(job)} />
             {cities.length > 0 && (
               <ul className="bg-popover absolute top-full z-10 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border p-1 shadow-md" role="listbox">
@@ -275,11 +276,11 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
             )}
           </div>
           <div className="grid gap-1.5 text-sm font-medium">
-            How many businesses
+            {t("maps.howMany")}
             <div className={tabList}>
               {SIZES.map((s) => (
                 <button key={s.depth} type="button" data-state={depth === s.depth ? "active" : undefined} className={tabTrigger} onClick={() => setDepth(s.depth)} disabled={Boolean(job)}>
-                  {s.label}
+                  {t("maps.about", { n: s.n })}
                 </button>
               ))}
             </div>
@@ -287,17 +288,17 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
           {job ? (
             <div className="grid gap-2 rounded-lg border p-3 text-sm">
               <div className="flex items-center gap-2">
-                <Loader2 className="size-4 animate-spin" /> Searching Google Maps… {job.places > 0 && `${job.places} found`}
+                <Loader2 className="size-4 animate-spin" /> {t("maps.searching")} {job.places > 0 && t("maps.found", { n: job.places })}
                 <span className="text-muted-foreground ml-auto tabular-nums">{job.percent}%</span>
               </div>
               <div className="bg-muted h-1.5 overflow-hidden rounded-full"><div className="bg-primary h-full transition-all" style={{ width: `${Math.max(job.percent, 3)}%` }} /></div>
             </div>
           ) : (
             <button type="submit" className={button("primary") + " w-fit"} disabled={!city || !what.trim()}>
-              <Search /> Search Google Maps
+              <Search /> {t("maps.searchMaps")}
             </button>
           )}
-          {!city && where.trim().length > 1 && cities.length === 0 && <p className="text-muted-foreground text-xs">Pick a city from the list.</p>}
+          {!city && where.trim().length > 1 && cities.length === 0 && <p className="text-muted-foreground text-xs">{t("maps.pickCity")}</p>}
         </form>
       )}
 
@@ -305,30 +306,30 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <div className={tabList}>
-              {([["none", "No website"], ["has", "Has a website"], ["all", "All"]] as const).map(([id, label]) => (
+              {([["none", t("maps.noWebsite")], ["has", t("maps.hasWebsite")], ["all", t("maps.all")]] as const).map(([id, label]) => (
                 <button key={id} type="button" data-state={filter === id ? "active" : undefined} className={tabTrigger} onClick={() => setFilter(id)}>
                   {label} <span className="text-muted-foreground tabular-nums">{counts[id]}</span>
                 </button>
               ))}
             </div>
-            <span className="text-muted-foreground ml-auto text-sm">{selected.length} selected</span>
+            <span className="text-muted-foreground ml-auto text-sm">{t("maps.selected", { n: selected.length })}</span>
           </div>
           <div className="overflow-x-auto rounded-lg border">
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-muted-foreground text-left text-xs">
                 <tr>
-                  <th className="w-10 p-3"><input type="checkbox" aria-label="Select all shown" checked={allShown} onChange={(e) => toggle(shown.map((p) => p.id), e.target.checked)} className="accent-primary size-4" /></th>
-                  <th className="p-3 font-medium">Business</th>
-                  <th className="p-3 font-medium">Rating</th>
-                  <th className="p-3 font-medium">Phone</th>
-                  <th className="p-3 font-medium">Website</th>
-                  <th className="p-3 font-medium">Address</th>
+                  <th className="w-10 p-3"><input type="checkbox" aria-label={t("maps.selectAll")} checked={allShown} onChange={(e) => toggle(shown.map((p) => p.id), e.target.checked)} className="accent-primary size-4" /></th>
+                  <th className="p-3 font-medium">{t("maps.business")}</th>
+                  <th className="p-3 font-medium">{t("maps.rating")}</th>
+                  <th className="p-3 font-medium">{t("maps.phone")}</th>
+                  <th className="p-3 font-medium">{t("maps.website")}</th>
+                  <th className="p-3 font-medium">{t("maps.address")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {shown.map((p) => (
                   <tr key={p.id} className="hover:bg-muted/30 cursor-pointer" onClick={() => toggle([p.id], !picked.has(p.id))}>
-                    <td className="p-3"><input type="checkbox" aria-label={`Select ${p.title}`} checked={picked.has(p.id)} onChange={() => {}} className="accent-primary size-4" /></td>
+                    <td className="p-3"><input type="checkbox" aria-label={t("maps.select", { name: p.title })} checked={picked.has(p.id)} onChange={() => {}} className="accent-primary size-4" /></td>
                     <td className="p-3">
                       <a href={p.link} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="font-medium hover:underline">{p.title}</a>
                       <p className="text-muted-foreground text-xs">{p.category}</p>
@@ -339,19 +340,19 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
                       {p.website ? (
                         <a href={p.website} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="text-muted-foreground inline-flex items-center gap-1 hover:underline"><Globe className="size-3.5" /> {host(p.website)}</a>
                       ) : (
-                        <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 text-xs text-amber-700 dark:text-amber-300">No website</span>
+                        <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 text-xs text-amber-700 dark:text-amber-300">{t("maps.noWebsite")}</span>
                       )}
                     </td>
                     <td className="text-muted-foreground max-w-64 truncate p-3" title={p.address}>{p.address}</td>
                   </tr>
                 ))}
-                {shown.length === 0 && <tr><td colSpan={6} className="text-muted-foreground p-6 text-center">Nothing in this list.</td></tr>}
+                {shown.length === 0 && <tr><td colSpan={6} className="text-muted-foreground p-6 text-center">{t("maps.empty")}</td></tr>}
               </tbody>
             </table>
           </div>
           <div className="flex gap-2">
-            <button type="button" className={button("outline")} onClick={() => (setStep(0), setPlaces([]))}>New search</button>
-            <button type="button" className={button("primary") + " ml-auto"} disabled={!selected.length} onClick={() => setStep(2)}>Next: pick a template ({selected.length})</button>
+            <button type="button" className={button("outline")} onClick={() => (setStep(0), setPlaces([]))}>{t("maps.newSearch")}</button>
+            <button type="button" className={button("primary") + " ml-auto"} disabled={!selected.length} onClick={() => setStep(2)}>{t("maps.nextTemplate", { n: selected.length })}</button>
           </div>
         </div>
       )}
@@ -360,16 +361,16 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
         <div className="grid max-w-2xl gap-6">
           {selected.length === 1 && (
             <label className="grid gap-1.5 text-sm font-medium">
-              Services
+              {t("maps.services")}
               <textarea
                 className={inputClass + " min-h-20 py-2"}
                 value={servicesText ?? (only?.services?.length ? googleServices(only).join(", ") : "")}
                 onChange={(e) => setServicesText(e.target.value)}
-                placeholder="Boiler installation, thermostat fitting, gas pipework…"
+                placeholder={t("maps.servicesPlaceholder")}
               />
               <span className="text-muted-foreground text-xs font-normal">
-                The site's service pages are written from these.{" "}
-                {selected[0].services?.length ? "From Google's Services list." : "Google has no Services list for this business: pick from the suggestions below or type your own, separated by commas."}
+                {t("maps.servicesWritten")}{" "}
+                {selected[0].services?.length ? t("maps.fromGoogle") : t("maps.noGoogleList")}
               </span>
               {!selected[0].services?.length && (suggested?.busy || !!suggested?.list.length) && (
                 <span className="flex flex-wrap items-center gap-1.5 pt-1">
@@ -394,7 +395,7 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
             </label>
           )}
           <fieldset className="grid gap-2">
-            <legend className="mb-2 text-sm font-medium">Template</legend>
+            <legend className="mb-2 text-sm font-medium">{t("maps.template")}</legend>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               {templates.map((t) => (
                 <label key={t.id} className="has-[:checked]:border-primary has-[:checked]:ring-primary has-[:focus-visible]:ring-ring/50 hover:bg-muted cursor-pointer overflow-hidden rounded-md border transition-colors has-[:checked]:ring-1 has-[:focus-visible]:ring-3">
@@ -417,42 +418,42 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
 
           {/* Same layout as the template dialog on the home page and Configure site → Languages. */}
           <fieldset className="flex flex-col gap-3">
-            <legend className="mb-2 text-sm font-medium">Languages</legend>
+            <legend className="mb-2 text-sm font-medium">{t("home.languages")}</legend>
             {i18nOn && (
               <div className="bg-muted/40 flex items-center gap-3 rounded-xl border px-4 py-3 text-sm">
                 <span className="bg-background rounded-md border px-2 py-0.5 font-mono text-xs uppercase">{def}</span>
                 <span className="font-medium">{languageName(def)}</span>
-                <span className="text-muted-foreground">default</span>
+                <span className="text-muted-foreground">{t("home.default")}</span>
                 <span className="text-muted-foreground ml-auto font-mono text-xs">{prefix ? `/${def}/hello` : "/hello"}</span>
               </div>
             )}
             <label className="flex items-start gap-3 rounded-xl border p-4 text-sm">
               <input type="checkbox" className="mt-0.5 size-4 accent-current" checked={i18nOn} onChange={(e) => toggleI18n(e.target.checked)} />
               <span className="flex flex-col gap-0.5">
-                <span className="font-medium">Manage content by locale</span>
+                <span className="font-medium">{t("home.byLocale")}</span>
                 <span className="text-muted-foreground text-xs">
                   {available
-                    ? `Keeps several of the template's ${available.length} languages, with a language switcher and hreflang tags.`
-                    : "Turns on Astro's i18n routing, with a language switcher and hreflang tags. Pages not translated yet fall back to the default locale."}
+                    ? t("home.byLocaleMulti", { n: available.length })
+                    : t("home.byLocaleSingle")}
                 </span>
               </span>
             </label>
             {available && !i18nOn && def && (
               <div className="flex flex-col gap-1.5 text-sm font-medium">
-                <label htmlFor="maps-language">Language</label>
+                <label htmlFor="maps-language">{t("header.language")}</label>
                 <Select id="maps-language" value={def} onChange={pickDefault} options={available.map((l) => ({ value: l, label: `${l} — ${languageName(l)}` }))} className="w-full" />
               </div>
             )}
             {i18nOn && (
               <div className="flex flex-col gap-4 rounded-xl border p-4">
                 <div className="flex flex-col gap-1.5 text-sm font-medium">
-                  <span id="maps-locales">Locales</span>
+                  <span id="maps-locales">{t("home.locales")}</span>
                   <div className="flex flex-wrap items-center gap-1.5">
                     {locales.map((l) => (
                       <span key={l} className="bg-muted inline-flex items-center gap-1 rounded-full py-0.5 pr-1 pl-2.5 text-xs">
                         {l} <span className="text-muted-foreground">{languageName(l)}</span>
                         {l !== def && (
-                          <button type="button" className="hover:bg-background rounded-full p-0.5" aria-label={`Remove ${l}`} onClick={() => setLocales(locales.filter((c) => c !== l))}>
+                          <button type="button" className="hover:bg-background rounded-full p-0.5" aria-label={t("home.removeLocale", { l })} onClick={() => setLocales(locales.filter((c) => c !== l))}>
                             <X className="size-3" />
                           </button>
                         )}
@@ -460,7 +461,7 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
                     ))}
                     <input
                       className={`${inputClass} h-7 w-32 text-xs`}
-                      placeholder="Add, e.g. de"
+                      placeholder={t("home.addLocale")}
                       aria-labelledby="maps-locales"
                       list={available ? "maps-language-codes" : undefined}
                       value={localeInput}
@@ -473,27 +474,30 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
                   {localeError && <p className="text-destructive text-xs font-normal">{localeError}</p>}
                 </div>
                 <div className="flex flex-col gap-1.5 text-sm font-medium">
-                  <label htmlFor="maps-default-locale">Default locale</label>
+                  <label htmlFor="maps-default-locale">{t("home.defaultLocale")}</label>
                   <Select id="maps-default-locale" value={def} onChange={pickDefault} options={locales.map((l) => ({ value: l, label: `${l} — ${languageName(l)}` }))} className="w-full" />
                 </div>
                 <label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" className="size-4 accent-current" checked={prefix} onChange={(e) => setPrefix(e.target.checked)} /> Include the default locale in the path
+                  <input type="checkbox" className="size-4 accent-current" checked={prefix} onChange={(e) => setPrefix(e.target.checked)} /> {t("home.prefix")}
                 </label>
               </div>
             )}
           </fieldset>
 
           <div className="flex flex-col gap-1.5 text-sm font-medium">
-            <label htmlFor="maps-owner">GitHub account</label>
+            <label htmlFor="maps-owner">{t("maps.account")}</label>
             <Select id="maps-owner" value={owner} onChange={setOwner} options={accounts.map((a) => ({ value: a, label: a }))} className="w-full" />
           </div>
           <p className="text-muted-foreground text-sm">
-            Creates {selected.length} public {selected.length === 1 ? "repository" : "repositories"} from the template, each with the business's name, phone, WhatsApp, address and Google rating. AI rewrites the template's texts, services and blog posts for the business's field, and its Google reviews become the testimonials. Each site takes a minute or two. They join this workspace as client sites.
+            {t(selected.length === 1 ? "maps.createsOne" : "maps.createsMany", { n: selected.length })}
           </p>
           <div className="flex gap-2">
-            <button type="button" className={button("outline")} onClick={() => setStep(1)}>Back</button>
+            <button type="button" className={button("outline")} onClick={() => setStep(1)}>{t("common.back")}</button>
             <button type="button" className={button("primary") + " ml-auto"} disabled={!template || !owner || !def} onClick={create}>
-              Create {selected.length} {selected.length === 1 ? "site" : "sites"}{available || i18n ? ` in ${(i18n?.locales ?? [def]).map(languageName).join(", ")}` : ""}
+              {(() => {
+                const sites = t(selected.length === 1 ? "maps.site" : "maps.sites", { n: selected.length });
+                return available || i18n ? t("maps.createIn", { sites, langs: (i18n?.locales ?? [def]).map(languageName).join(", ") }) : t("maps.create", { sites });
+              })()}
             </button>
           </div>
         </div>
@@ -509,15 +513,15 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
                   {m?.state === "done" ? <Check className="size-4 text-emerald-600" /> : m?.state === "failed" ? <X className="text-destructive size-4" /> : m?.state === "creating" ? <Loader2 className="size-4 animate-spin" /> : <span className="bg-muted size-4 rounded-full" />}
                   <span className="min-w-0 truncate font-medium">{p.title}</span>
                   <span className="text-muted-foreground truncate text-xs">{owner}/{m?.name}</span>
-                  {m?.state === "creating" && <span className="text-muted-foreground text-xs">Writing the texts…</span>}
+                  {m?.state === "creating" && <span className="text-muted-foreground text-xs">{t("maps.writing")}</span>}
                   {m?.error && <span className="text-destructive truncate text-xs" title={m.error}>{m.error}</span>}
-                  {m?.notes?.length ? <span className="truncate text-xs text-amber-700 dark:text-amber-300" title={m.notes.join("\n")}>Some texts kept from the template</span> : null}
-                  {m?.url && <a href={m.url} className={button("ghost", "sm") + " ml-auto"}><ExternalLink /> Open</a>}
+                  {m?.notes?.length ? <span className="truncate text-xs text-amber-700 dark:text-amber-300" title={m.notes.join("\n")}>{t("maps.kept")}</span> : null}
+                  {m?.url && <a href={m.url} className={button("ghost", "sm") + " ml-auto"}><ExternalLink /> {t("websites.open")}</a>}
                 </li>
               );
             })}
           </ul>
-          {finished && <a href="/" className={button("primary") + " w-fit"}>Back to the workspace</a>}
+          {finished && <a href="/" className={button("primary") + " w-fit"}>{t("maps.backToWorkspace")}</a>}
         </div>
       )}
     </div>

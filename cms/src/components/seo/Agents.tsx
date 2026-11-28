@@ -7,17 +7,19 @@ import { Archive, ArchiveRestore, ChevronLeft, GripVertical, Image as ImageIcon,
 import { button, tabList, tabTrigger } from "@/components/ui/island";
 import type { Finding, Severity } from "@/lib/seo/checks";
 import type { Change, Run } from "@/lib/seo/store";
+import { t, type Key } from "@/lib/i18n-react";
 import { card, groupsOf, KIND, path, SEVERITY, when, where } from "./shared";
 
-export type Agent = { id: string; name: string; icon: typeof Type; about: string; match: (f: Finding) => boolean; kinds: Change["kind"][]; improve: string };
+/** `nameKey`/`aboutKey` are resolved with `t()` at render; `improve` is the prompt sent to the AI, kept in English. */
+export type Agent = { id: string; nameKey: Key; icon: typeof Type; aboutKey: Key; match: (f: Finding) => boolean; kinds: Change["kind"][]; improve: string };
 
 export const AGENTS: Agent[] = [
-  { id: "seo", name: "SEO fixes", icon: Type, about: "Titles, descriptions, headings and thin pages: what search results show and rank.", match: (f) => f.category === "meta" || (f.category === "content" && f.code !== "img-alt"), kinds: ["title", "description"], improve: "Fix every title, description and content issue." },
-  { id: "geo", name: "GEO", icon: Sparkles, about: "Whether AI assistants (ChatGPT, Claude, Perplexity) understand and cite the site: llms.txt and structured data.", match: (f) => f.code === "llms-missing" || f.category === "schema", kinds: ["llms", "schema"], improve: "Make the site easy for AI assistants to cite: write llms.txt and add structured data to every page." },
-  { id: "images", name: "Images", icon: ImageIcon, about: "Alt text for every image, and share images for links on social media.", match: (f) => f.code === "img-alt" || f.category === "social", kinds: ["alt", "ogImage"], improve: "Write alt text for images that have none, and add share images where the page has a picture." },
-  { id: "keywords", name: "Keywords", icon: Target, about: "One focus phrase per page, used in its title, description, H1 and opening.", match: (f) => f.category === "keywords", kinds: ["keyword"], improve: "Suggest a focus keyword for each page, then use it in its title and description." },
-  { id: "links", name: "Links", icon: Link2, about: "Broken links, sent to a working page with a redirect.", match: (f) => f.category === "links", kinds: ["redirect"], improve: "Fix broken links with redirects." },
-  { id: "indexing", name: "Indexing", icon: Search, about: "Sitemap, robots.txt, canonical and noindex: whether search engines can find and keep the pages.", match: (f) => f.category === "indexing" && f.code !== "llms-missing", kinds: ["sitemap", "robots"], improve: "Fix the indexing issues: sitemap, robots.txt, canonical and noindex." },
+  { id: "seo", nameKey: "seo.agent.seo", icon: Type, aboutKey: "seo.agent.seo.about", match: (f) => f.category === "meta" || (f.category === "content" && f.code !== "img-alt"), kinds: ["title", "description"], improve: "Fix every title, description and content issue." },
+  { id: "geo", nameKey: "seo.agent.geo", icon: Sparkles, aboutKey: "seo.agent.geo.about", match: (f) => f.code === "llms-missing" || f.category === "schema", kinds: ["llms", "schema"], improve: "Make the site easy for AI assistants to cite: write llms.txt and add structured data to every page." },
+  { id: "images", nameKey: "seo.agent.images", icon: ImageIcon, aboutKey: "seo.agent.images.about", match: (f) => f.code === "img-alt" || f.category === "social", kinds: ["alt", "ogImage"], improve: "Write alt text for images that have none, and add share images where the page has a picture." },
+  { id: "keywords", nameKey: "seo.agent.keywords", icon: Target, aboutKey: "seo.agent.keywords.about", match: (f) => f.category === "keywords", kinds: ["keyword"], improve: "Suggest a focus keyword for each page, then use it in its title and description." },
+  { id: "links", nameKey: "seo.agent.links", icon: Link2, aboutKey: "seo.agent.links.about", match: (f) => f.category === "links", kinds: ["redirect"], improve: "Fix broken links with redirects." },
+  { id: "indexing", nameKey: "seo.agent.indexing", icon: Search, aboutKey: "seo.agent.indexing.about", match: (f) => f.category === "indexing" && f.code !== "llms-missing", kinds: ["sitemap", "robots"], improve: "Fix the indexing issues: sitemap, robots.txt, canonical and noindex." },
 ];
 
 /** Order and archived agents, per site. shortcut: kept in this browser (localStorage), move to the site's SEO settings if teams need one layout. */
@@ -117,23 +119,23 @@ export function AgentGrid({ run, agents, onOpen }: { run: Run; agents: Agents; o
         <GripVertical className="size-3" />
       </span>
       <Folder icon={<a.icon />} muted={muted}>{!muted && open(a) > 0 && <Badge n={open(a)} />}</Folder>
-      <span className="w-full truncate text-sm font-medium">{a.name}</span>
-      <span className={`w-full truncate text-xs ${open(a) ? "text-muted-foreground" : "text-emerald-600 dark:text-emerald-400"}`}>{muted ? "Paused" : open(a) ? `${open(a)} issue${open(a) > 1 ? "s" : ""}` : "All good"}</span>
+      <span className="w-full truncate text-sm font-medium">{t(a.nameKey)}</span>
+      <span className={`w-full truncate text-xs ${open(a) ? "text-muted-foreground" : "text-emerald-600 dark:text-emerald-400"}`}>{muted ? t("seo.paused") : open(a) ? t(open(a) > 1 ? "seo.issues" : "seo.issue", { n: open(a) }) : t("seo.allGood")}</span>
     </button>
   );
   return (
-    <section className={`${card} p-4`} aria-label="Agents">
+    <section className={`${card} p-4`} aria-label={t("seo.agents")}>
       <div className="mb-2 flex items-baseline justify-between">
-        <h3 className="text-base font-semibold">Agents</h3>
-        <span className="text-muted-foreground text-xs">{drag ? "Drop on Archived to pause it" : `${agents.active.length} agents · drag to reorder`}</span>
+        <h3 className="text-base font-semibold">{t("seo.agents")}</h3>
+        <span className="text-muted-foreground text-xs">{drag ? t("seo.dropToPause") : t("seo.agentsCount", { n: agents.active.length })}</span>
       </div>
       <div className="flex flex-wrap gap-2 pt-1.5 pl-1.5" {...target("end")}>
         {agents.active.map((a) => tile(a))}
         {(drag || agents.archived.length > 0) && (
           <button type="button" data-open={over === "archived" || showArchived} {...target("archived")} onClick={() => setShowArchived(!showArchived)} aria-expanded={showArchived} className={`group/tile flex w-24 shrink-0 flex-col items-center gap-0.5 rounded-lg border border-dashed px-1 py-2 text-center transition ${EASE} ${drag ? "border-foreground/40" : "border-transparent"} ${over === "archived" ? "bg-muted" : "hover:bg-muted/60"}`}>
             <Folder icon={<Archive />} muted />
-            <span className="text-sm font-medium">Archived</span>
-            <span className="text-muted-foreground text-xs">{drag ? "Drop here" : `${agents.archived.length} paused`}</span>
+            <span className="text-sm font-medium">{t("seo.archived")}</span>
+            <span className="text-muted-foreground text-xs">{drag ? t("seo.dropHere") : t("seo.pausedCount", { n: agents.archived.length })}</span>
           </button>
         )}
       </div>
@@ -149,7 +151,7 @@ function Ring({ counts }: { counts: Record<Severity, number> }) {
   const tone = { critical: "stroke-destructive", warning: "stroke-amber-500", suggestion: "stroke-sky-500" };
   let at = 0;
   return (
-    <svg viewBox="0 0 100 100" className="size-28 shrink-0 -rotate-90" role="img" aria-label={`${total} open`}>
+    <svg viewBox="0 0 100 100" className="size-28 shrink-0 -rotate-90" role="img" aria-label={t("seo.openCount", { n: total })}>
       <circle cx="50" cy="50" r="42" fill="none" strokeWidth="9" className="stroke-muted" />
       {(["critical", "warning", "suggestion"] as const).map((k) => {
         const len = total ? (counts[k] / total) * C : 0;
@@ -159,7 +161,7 @@ function Ring({ counts }: { counts: Record<Severity, number> }) {
         return el;
       })}
       <text x="50" y="50" className="fill-foreground rotate-90 [transform-origin:50%_50%]" textAnchor="middle" dominantBaseline="central" fontSize="24" fontWeight="600">{total}</text>
-      <text x="50" y="68" className="fill-muted-foreground rotate-90 [transform-origin:50%_50%]" textAnchor="middle" fontSize="9">open</text>
+      <text x="50" y="68" className="fill-muted-foreground rotate-90 [transform-origin:50%_50%]" textAnchor="middle" fontSize="9">{t("seo.open")}</text>
     </svg>
   );
 }
@@ -175,31 +177,31 @@ export function AgentView({ agent, run, log, ai, busy, archived, onBack, onFix, 
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={button("ghost", "sm")} onClick={onBack}><ChevronLeft /> Agents</button>
+        <button type="button" className={button("ghost", "sm")} onClick={onBack}><ChevronLeft /> {t("seo.agents")}</button>
         <span className="text-muted-foreground">/</span>
-        <span className="flex items-center gap-1.5 text-sm font-semibold"><agent.icon className="size-4" /> {agent.name}</span>
+        <span className="flex items-center gap-1.5 text-sm font-semibold"><agent.icon className="size-4" /> {t(agent.nameKey)}</span>
         <span className={`${tabList} ml-2`} role="tablist">
-          {(["todo", "done"] as const).map((t) => (
-            <button key={t} type="button" role="tab" aria-selected={tab === t} data-state={tab === t ? "active" : undefined} className={tabTrigger} onClick={() => setTab(t)}>
-              {t === "todo" ? "To do" : "Done"} <span className="text-muted-foreground tabular-nums">{t === "todo" ? findings.length : done.length}</span>
+          {(["todo", "done"] as const).map((x) => (
+            <button key={x} type="button" role="tab" aria-selected={tab === x} data-state={tab === x ? "active" : undefined} className={tabTrigger} onClick={() => setTab(x)}>
+              {t(x === "todo" ? "seo.todo" : "seo.done")} <span className="text-muted-foreground tabular-nums">{x === "todo" ? findings.length : done.length}</span>
             </button>
           ))}
         </span>
         <span className="ml-auto flex items-center gap-1">
-          <button type="button" className={button("ghost", "icon")} title={archived ? "Restore" : "Archive (pause)"} aria-label={archived ? "Restore" : "Archive"} onClick={() => onArchive(!archived)}>{archived ? <ArchiveRestore /> : <Archive />}</button>
-          {ai && <button type="button" className={button("outline", "sm")} disabled={!!busy} onClick={() => onFix(agent.improve)}>{busy === "ask" ? <Loader2 className="animate-spin" /> : <Sparkles />} Improve {agent.name}</button>}
+          <button type="button" className={button("ghost", "icon")} title={t(archived ? "seo.restore" : "seo.archivePause")} aria-label={t(archived ? "seo.restore" : "seo.archive")} onClick={() => onArchive(!archived)}>{archived ? <ArchiveRestore /> : <Archive />}</button>
+          {ai && <button type="button" className={button("outline", "sm")} disabled={!!busy} onClick={() => onFix(agent.improve)}>{busy === "ask" ? <Loader2 className="animate-spin" /> : <Sparkles />} {t("seo.improve", { name: t(agent.nameKey) })}</button>}
         </span>
       </div>
       {tab === "todo" ? (
         <>
           <section className={`${card} flex items-center gap-6 p-5`}>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <h3 className="text-xl font-semibold">{findings.length ? `${findings.length} open ${agent.name} issue${findings.length > 1 ? "s" : ""}` : `${agent.name}: all good`}</h3>
-              <p className="text-muted-foreground text-sm">{findings.length && counts.critical + counts.warning ? `${counts.critical + counts.warning} are critical or warnings, so start there. ` : ""}{agent.about}</p>
+              <h3 className="text-xl font-semibold">{findings.length ? t(findings.length > 1 ? "seo.agentIssues" : "seo.agentIssue", { n: findings.length, name: t(agent.nameKey) }) : t("seo.agentAllGood", { name: t(agent.nameKey) })}</h3>
+              <p className="text-muted-foreground text-sm">{findings.length && counts.critical + counts.warning ? `${t("seo.startThere", { n: counts.critical + counts.warning })} ` : ""}{t(agent.aboutKey)}</p>
               <div className="flex flex-wrap gap-1.5">
                 {(["critical", "warning", "suggestion"] as const).map((k) => {
                   const x = SEVERITY[k];
-                  return <span key={k} className={`bg-muted flex items-center gap-1 rounded-md px-2 py-1 text-xs ${counts[k] ? x.tone : "text-muted-foreground"}`}><x.icon className="size-3.5" /> {counts[k]} {x.label.toLowerCase()}{k !== "critical" && counts[k] !== 1 ? "s" : ""}</span>;
+                  return <span key={k} className={`bg-muted flex items-center gap-1 rounded-md px-2 py-1 text-xs ${counts[k] ? x.tone : "text-muted-foreground"}`}><x.icon className="size-3.5" /> {t(`seo.sevN.${k}${counts[k] === 1 ? "" : "s"}` as Key, { n: counts[k] })}</span>;
                 })}
               </div>
             </div>
@@ -212,19 +214,19 @@ export function AgentView({ agent, run, log, ai, busy, archived, onBack, onFix, 
                   <span className="font-medium">{g[0].title}</span>
                   <span className="text-muted-foreground text-xs">{g[0].hint}</span>
                 </span>
-                {ai && g.length > 1 && <button type="button" className={button("outline", "sm")} disabled={!!busy} onClick={() => onFix(`Fix this on every page it applies to: ${g[0].title} (${g[0].code}).`)}><Sparkles /> Fix all {g.length}</button>}
+                {ai && g.length > 1 && <button type="button" className={button("outline", "sm")} disabled={!!busy} onClick={() => onFix(`Fix this on every page it applies to: ${g[0].title} (${g[0].code}).`)}><Sparkles /> {t("seo.fixAll", { n: g.length })}</button>}
               </div>
               <ul className="divide-y">
                 {g.map((f, i) => {
                   const x = SEVERITY[f.severity];
                   return (
                     <li key={i} className="flex items-center gap-3 px-4 py-2 text-sm">
-                      <x.icon className={`size-4 shrink-0 ${x.tone}`} aria-label={x.label} />
+                      <x.icon className={`size-4 shrink-0 ${x.tone}`} aria-label={t(x.labelKey)} />
                       <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="truncate">{f.url ? path(f.url) : "Whole site"}</span>
+                        <span className="truncate">{f.url ? path(f.url) : t("seo.wholeSite")}</span>
                         {f.current && <span className="text-muted-foreground truncate text-xs" title={f.current}>{f.current}</span>}
                       </span>
-                      {ai && <button type="button" className={button("outline", "sm")} disabled={!!busy} onClick={() => onFix(`${f.fix ? "Fix" : "Explain how to fix"}: ${f.title} (${f.code}).`, f.url)}>{f.fix ? "Fix" : "How?"}</button>}
+                      {ai && <button type="button" className={button("outline", "sm")} disabled={!!busy} onClick={() => onFix(`${f.fix ? "Fix" : "Explain how to fix"}: ${f.title} (${f.code}).`, f.url)}>{t(f.fix ? "seo.fix" : "seo.how")}</button>}
                     </li>
                   );
                 })}
@@ -236,13 +238,13 @@ export function AgentView({ agent, run, log, ai, busy, archived, onBack, onFix, 
         <ul className={`${card} divide-y`}>
           {done.map((c) => (
             <li key={c.id} className="flex items-center gap-2 px-4 py-2 text-sm">
-              <span className="min-w-0 flex-1 truncate">{KIND[c.kind]} · {where(c)}</span>
+              <span className="min-w-0 flex-1 truncate">{KIND(c.kind)} · {where(c)}</span>
               <span className="text-muted-foreground text-xs">{c.source === "ai" ? "AI" : c.by} · {when(c.decided ?? c.created)}</span>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-muted-foreground p-6 text-center text-sm">Nothing done yet. Its fixes show up here once applied; Change log can undo them.</p>
+        <p className="text-muted-foreground p-6 text-center text-sm">{t("seo.nothingDone")}</p>
       )}
     </>
   );

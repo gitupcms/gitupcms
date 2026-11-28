@@ -21,7 +21,7 @@ export type PluginId = (typeof PLUGINS)[number]["id"];
 
 const enabled = db.prepare("SELECT plugin FROM site_plugin WHERE owner = ? AND repo = ?");
 const workspacesOf = db.prepare("SELECT workspace_id AS id FROM workspace_site WHERE owner = ? AND repo = ?");
-/** Plugins are a paid feature: the site needs a workspace whose plan has them. */
+/** Every plan has plugins (Preview too); only the Plan.plugins flag can switch them off. */
 export const pluginsAllowed = (owner: string, repo: string) =>
   !plansEnabled() || (workspacesOf.all(owner, repo) as { id: string }[]).some((w) => planOf(w.id).plugins);
 const on = db.prepare("INSERT OR IGNORE INTO site_plugin (owner, repo, plugin) VALUES (?, ?, ?)");

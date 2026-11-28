@@ -4,6 +4,7 @@ import { ListBody, ListCount, ListDetail, ListHeader, ListPager, ListRow, ListSe
 import { SitePreview } from "@/components/app/SitePreview";
 import { button, inputClass, sectionLabel } from "@/components/ui/island";
 import { timeAgo } from "@/lib/time";
+import { t } from "@/lib/i18n-react";
 
 type Page = {
   path: string;
@@ -34,6 +35,7 @@ type Props = {
   githubBlob: string;
 };
 
+const lang = () => document.documentElement.lang || "en";
 const badge = "inline-flex h-5 items-center rounded-md border px-1.5 text-[11px] font-medium";
 
 /** Pages screen: every src/pages file in the shared list + detail layout (as Media). */
@@ -72,35 +74,35 @@ export default function PagesBrowser({ pages, base, siteUrl, api, preview, canEd
       list={
         <>
           <ListHeader
-            title="Pages"
-            subtitle={`${pages.length} pages in src/pages`}
+            title={t("nav.pages")}
+            subtitle={t(pages.length === 1 ? "pages.countOne" : "pages.countMany", { n: pages.length })}
             actions={
               <div className="flex items-center gap-1.5">
                 {canEdit && (
-                  <button type="button" className={`${button("outline", "icon")} rounded-full shadow-xs`} aria-label="New page" title="New page" onClick={() => setCreating(true)}>
+                  <button type="button" className={`${button("outline", "icon")} rounded-full shadow-xs`} aria-label={t("pages.new")} title={t("pages.new")} onClick={() => setCreating(true)}>
                     <FilePlus />
                   </button>
                 )}
                 {newHref && (
-                  <a className={`${button("outline", "icon")} rounded-full shadow-xs`} href={newHref} aria-label="New Markdown page" title="New Markdown page">
+                  <a className={`${button("outline", "icon")} rounded-full shadow-xs`} href={newHref} aria-label={t("pages.newMarkdown")} title={t("pages.newMarkdown")}>
                     <Plus />
                   </a>
                 )}
               </div>
             }
           />
-          <ListSearch label="Search pages" value={query} onChange={filter(setQuery)} />
+          <ListSearch label={t("seo.searchPages")} value={query} onChange={filter(setQuery)} />
           <ListTabs
             tabs={[
-              { id: "all", label: `All (${found.length})` },
-              { id: "published", label: `Published (${found.filter((p) => !p.draft).length})` },
-              { id: "draft", label: `Drafts (${found.filter((p) => p.draft).length})` },
+              { id: "all", label: `${t("media.all")} (${found.length})` },
+              { id: "published", label: `${t("collection.published")} (${found.filter((p) => !p.draft).length})` },
+              { id: "draft", label: `${t("collection.drafts")} (${found.filter((p) => p.draft).length})` },
             ]}
             value={status}
             onChange={filter(setStatus)}
           />
           <ListCount count={shown.length} />
-          <ListBody empty={!shown.length && (pages.length ? "No pages match." : "This site has no pages: Astro makes one of every .astro, .md or .mdx file in src/pages.")}>
+          <ListBody empty={!shown.length && (pages.length ? t("pages.noMatch") : t("pages.none"))}>
             <ul className="grid gap-0.5">
               {visible.map((p) => (
                 <ListRow
@@ -116,10 +118,10 @@ export default function PagesBrowser({ pages, base, siteUrl, api, preview, canEd
                     <>
                       <span className="truncate">{p.title}</span>
                       {p.language && p.language.length <= 5 && <span className={badge}>{p.language}</span>}
-                      {p.draft ? <CircleDashed className="text-muted-foreground size-3.5 shrink-0" aria-label="Draft" /> : <CircleCheck className="size-3.5 shrink-0 text-emerald-500" aria-label="Published" />}
+                      {p.draft ? <CircleDashed className="text-muted-foreground size-3.5 shrink-0" aria-label={t("collection.draft")} /> : <CircleCheck className="size-3.5 shrink-0 text-emerald-500" aria-label={t("collection.published")} />}
                     </>
                   }
-                  subtitle={`${p.author || "—"} · ${p.modified ? timeAgo(p.modified) : p.url}`}
+                  subtitle={`${p.author || "—"} · ${p.modified ? timeAgo(p.modified, lang()) : p.url}`}
                 />
               ))}
             </ul>
@@ -139,33 +141,33 @@ export default function PagesBrowser({ pages, base, siteUrl, api, preview, canEd
                 <p className="text-muted-foreground flex flex-wrap items-center gap-2 text-[11px]">
                   {current.modified && (
                     <span className="inline-flex items-center gap-1">
-                      <Clock className="size-3" /> {timeAgo(current.modified)}
+                      <Clock className="size-3" /> {timeAgo(current.modified, lang())}
                     </span>
                   )}
                   <span className="inline-flex items-center gap-1">
                     <User className="size-3" /> {current.author || "—"}
                   </span>
-                  <span className={`${badge} ${current.draft ? "" : "border-emerald-500/30 text-emerald-600 dark:text-emerald-400"}`}>{current.draft ? "Draft" : "Published"}</span>
+                  <span className={`${badge} ${current.draft ? "" : "border-emerald-500/30 text-emerald-600 dark:text-emerald-400"}`}>{current.draft ? t("collection.draft") : t("collection.published")}</span>
                   <span className={badge}>{current.kind === "astro" ? "Astro" : current.kind.toUpperCase()}</span>
-                  {current.dynamic && <span className={badge}>Dynamic</span>}
+                  {current.dynamic && <span className={badge}>{t("pages.dynamic")}</span>}
                   {current.language && <span className={badge}>{current.language}</span>}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-1">
                 {!current.dynamic && (
                   <a className={button("outline", "sm")} href={`${base}/editor?path=${encodeURIComponent(current.url)}`}>
-                    <WandSparkles /> Edit with Visual
+                    <WandSparkles /> {t("pages.editVisual")}
                   </a>
                 )}
                 <a className={button("outline", "sm")} href={editHref(current)}>
-                  <PencilLine /> {current.dynamic && current.collection ? `Edit ${current.collection.label}` : "Edit"}
+                  <PencilLine /> {current.dynamic && current.collection ? t("pages.editName", { name: current.collection.label }) : t("collection.edit")}
                 </a>
                 {live && (
                   <a className={button("outline", "sm")} href={live} target="_blank" rel="noopener">
-                    <Eye /> View
+                    <Eye /> {t("collection.view")}
                   </a>
                 )}
-                <button type="button" className={button("ghost", "icon")} aria-label="Close page" title="Close page" onClick={() => select(null)}>
+                <button type="button" className={button("ghost", "icon")} aria-label={t("pages.closePage")} title={t("pages.closePage")} onClick={() => select(null)}>
                   <X />
                 </button>
               </div>
@@ -176,11 +178,11 @@ export default function PagesBrowser({ pages, base, siteUrl, api, preview, canEd
 
               <dl className="grid gap-3 text-sm sm:grid-cols-2">
                 <div>
-                  <dt className={sectionLabel}>Status</dt>
-                  <dd className="mt-1">{current.draft ? "Draft" : "Published"}</dd>
+                  <dt className={sectionLabel}>{t("collection.status")}</dt>
+                  <dd className="mt-1">{current.draft ? t("collection.draft") : t("collection.published")}</dd>
                 </div>
                 <div>
-                  <dt className={sectionLabel}>Author</dt>
+                  <dt className={sectionLabel}>{t("pages.author")}</dt>
                   <dd className="mt-1">{current.author || "—"}</dd>
                 </div>
                 <div>
@@ -196,7 +198,7 @@ export default function PagesBrowser({ pages, base, siteUrl, api, preview, canEd
                   </dd>
                 </div>
                 <div>
-                  <dt className={sectionLabel}>File</dt>
+                  <dt className={sectionLabel}>{t("collection.file")}</dt>
                   <dd className="mt-1 truncate">
                     <a href={`${githubBlob}${current.path}`} target="_blank" rel="noopener" className="inline-flex items-center gap-1 hover:underline">
                       <code>{current.path}</code> <ExternalLink className="size-3" />
@@ -207,25 +209,25 @@ export default function PagesBrowser({ pages, base, siteUrl, api, preview, canEd
 
               <div className="flex min-h-[28rem] flex-1 flex-col">
                 <div className={`${sectionLabel} mb-2 flex items-center justify-between`}>
-                  Preview
+                  {t("pages.preview")}
                   {live && (
                     <a href={live} target="_blank" rel="noopener" className="normal-case hover:underline">
-                      Open
+                      {t("websites.open")}
                     </a>
                   )}
                 </div>
                 {preview && !current.dynamic ? (
-                  <SitePreview api={api} path={current.url} title={`Preview of ${current.title}`} className="w-full flex-1 rounded-lg border bg-white" />
+                  <SitePreview api={api} path={current.url} title={t("pages.previewOf", { name: current.title })} className="w-full flex-1 rounded-lg border bg-white" />
                 ) : (
                   <p className="text-muted-foreground rounded-lg border border-dashed p-8 text-center text-sm">
-                    {current.dynamic ? "This page shows the entries of a collection: preview them from the collection." : "Set the site URL (Configure site, or `site` in astro.config) to preview pages here."}
+                    {current.dynamic ? t("pages.dynamicPreview") : t("pages.noSiteUrl")}
                   </p>
                 )}
               </div>
             </div>
           </>
         ) : (
-          <p className="text-muted-foreground p-5 text-sm">Select a page to see its details.</p>
+          <p className="text-muted-foreground p-5 text-sm">{t("pages.selectHint")}</p>
         )}
       </section>
     </ListDetail>
@@ -260,8 +262,8 @@ function NewPage({ api, base, pages, onClose }: { api: string; base: string; pag
       if (!res.ok) throw new Error(body.error ?? res.statusText);
       if (body.data.review) return setState({ review: body.data.review });
       // The new page's address: the template's, with its last segment swapped (an index page's folder gets one more).
-      const t = templates.find((p) => p.path === from)!;
-      const address = /(^|\/)index\.astro$/.test(from) ? `${t.url.replace(/\/?$/, "/")}${url}` : t.url.replace(/[^/]+(\/?)$/, `${url}$1`);
+      const tpl = templates.find((p) => p.path === from)!;
+      const address = /(^|\/)index\.astro$/.test(from) ? `${tpl.url.replace(/\/?$/, "/")}${url}` : tpl.url.replace(/[^/]+(\/?)$/, `${url}$1`);
       location.href = `${base}/editor?path=${queryValue(address)}&components=1`;
     } catch (err: any) {
       setState({ error: err.message });
@@ -271,14 +273,14 @@ function NewPage({ api, base, pages, onClose }: { api: string; base: string; pag
   return (
     <form className="flex flex-col gap-4 p-5" onSubmit={create}>
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium">New page</h2>
-        <button type="button" className={button("ghost", "icon")} aria-label="Close" title="Close" onClick={onClose}>
+        <h2 className="text-sm font-medium">{t("pages.new")}</h2>
+        <button type="button" className={button("ghost", "icon")} aria-label={t("common.close")} title={t("common.close")} onClick={onClose}>
           <X />
         </button>
       </div>
-      <p className="text-muted-foreground max-w-xl text-sm">The new page keeps the layout of the page it starts from (header, footer, …) with an empty body. Add components to it in the AI Editor next.</p>
+      <p className="text-muted-foreground max-w-xl text-sm">{t("pages.newHelp")}</p>
       <label className="grid max-w-md gap-1.5 text-sm">
-        <span className={sectionLabel}>Name</span>
+        <span className={sectionLabel}>{t("general.name")}</span>
         <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} required autoFocus />
       </label>
       <label className="grid max-w-md gap-1.5 text-sm">
@@ -286,7 +288,7 @@ function NewPage({ api, base, pages, onClose }: { api: string; base: string; pag
         <input className={inputClass} value={url} onChange={(e) => setSlug(e.target.value)} pattern="[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)*" title="a-z, 0-9, - and /" required />
       </label>
       <label className="grid max-w-md gap-1.5 text-sm">
-        <span className={sectionLabel}>Start from</span>
+        <span className={sectionLabel}>{t("pages.startFrom")}</span>
         <select className={inputClass} value={from} onChange={(e) => setFrom(e.target.value)} required>
           {templates.map((p) => (
             <option key={p.path} value={p.path}>
@@ -302,7 +304,7 @@ function NewPage({ api, base, pages, onClose }: { api: string; base: string; pag
       )}
       {state.review ? (
         <p className="text-sm">
-          Pull request opened for review:{" "}
+          {t("pages.prOpened")}{" "}
           <a className="underline" href={state.review.url} target="_blank" rel="noopener">
             #{state.review.number}
           </a>
@@ -310,7 +312,7 @@ function NewPage({ api, base, pages, onClose }: { api: string; base: string; pag
       ) : (
         <div>
           <button type="submit" className={button("primary", "sm")} disabled={state.busy || !from}>
-            <FilePlus /> {state.busy ? "Creating…" : "Create page"}
+            <FilePlus /> {state.busy ? t("home.creating") : t("pages.createPage")}
           </button>
         </div>
       )}
@@ -337,21 +339,21 @@ export function SetupBanner({ api }: { api: string }) {
     <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm">
       {setup.pr ? (
         <p>
-          Setup pull request opened:{" "}
+          {t("pages.setupOpened")}{" "}
           <a className="underline" href={setup.pr.url} target="_blank" rel="noopener">
             #{setup.pr.number}
           </a>
-          . Run your package manager's install on its branch (to update the lockfile), remove the layout's own title and meta tags if PageSeo should own them, then merge.
+          . {t("pages.setupNext")}
         </p>
       ) : (
         <>
           <p className="max-w-2xl">
-            Page settings (SEO, sharing, schema, page code) need two small components in this site's layout. Gitupcms opens a pull request that adds them; no new packages.
+            {t("pages.setupHelp")}
           </p>
           <div className="flex items-center gap-2">
             {setup.error && <span role="alert" className="text-destructive text-xs">{setup.error}</span>}
             <button type="button" className={button("primary", "sm")} disabled={setup.busy} onClick={openSetup}>
-              {setup.busy ? "Opening…" : "Open setup pull request"}
+              {setup.busy ? t("configure.opening") : t("pages.openSetup")}
             </button>
           </div>
         </>

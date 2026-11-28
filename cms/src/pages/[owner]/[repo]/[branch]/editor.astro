@@ -10,10 +10,11 @@ import { previewUrl, routes } from "@/lib/visual";
 
 const site = await loadSitePage(Astro);
 if (site instanceof Response) return site;
+const { t } = Astro.locals;
 const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
 ---
 
-<Repo site={site} title="AI Editor" crumbs={[{ label: "AI Editor" }]}>
+<Repo site={site} title={t("nav.aiEditor")} crumbs={[{ label: t("nav.aiEditor") }]}>
   <VisualEditor
     client:only="react"
     api={`/api${base}`}

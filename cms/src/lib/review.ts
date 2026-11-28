@@ -77,7 +77,7 @@ const stateOf = (site: Site, pr: Pull) => {
   return {
     branch: pr.head.ref,
     number: pr.number,
-    title: pr.title.replace(/ \(via (?:Gitupcms|Gitupcms)\)$/, ""),
+    title: pr.title.replace(/ \(via Gitupcms\)$/, ""),
     url: pr.html_url,
     head: pr.head.sha,
     updated: pr.updated_at,
@@ -159,6 +159,6 @@ export const commitForReview = async (site: Site, kind: string, message: string,
   const branch = `gitupcms/${kind}/${Date.now().toString(36)}`;
   await ensureBranch(site, branch);
   await commit(branch);
-  const pr = await ensurePull(site, branch, message.replace(/ \(via (?:Gitupcms|Gitupcms)\)$/, ""));
+  const pr = await ensurePull(site, branch, message.replace(/ \(via Gitupcms\)$/, ""));
   return { number: pr.number, url: pr.html_url, branch };
 };

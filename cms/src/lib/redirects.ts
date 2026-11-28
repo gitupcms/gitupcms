@@ -3,8 +3,22 @@
  * `"/old": "/new"` (301) or `"/old": { status: 302, destination: "/new" }`, with [param] / [...rest] patterns.
  */
 import { astroConfigObject, objectRanges, quote, setProperty } from "./configedit.ts";
+import en from "./i18n/en.ts";
 
 export type Redirect = { from: string; to: string; status: number };
+
+type ErrKey = "redirects.err.source" | "redirects.err.destination" | "redirects.err.status" | "redirects.err.twice" | "redirects.err.params" | "redirects.err.route" | "redirects.err.self" | "redirects.err.loop";
+
+/** A validation message: its English text for logs and tests, plus the key and values so the API can answer in the user's language. */
+export class RedirectError extends Error {
+  key: ErrKey;
+  vars: Record<string, string | number>;
+  constructor(key: ErrKey, vars: Record<string, string | number>) {
+    super(en[key].replace(/\{(\w+)\}/g, (_, n) => String(vars[n])));
+    this.key = key;
+    this.vars = vars;
+  }
+}
 
 /** The statuses Astro accepts for a redirect. 301/308 pass link equity; 302/303/307 are temporary. */
 export const STATUSES = [301, 302, 303, 307, 308];
@@ -35,32 +49,40 @@ export const readRedirects = (src: string): { redirects: Redirect[]; editable: b
   return { redirects, editable: true };
 };
 
+/** Routes of the pages in a repo's file list (`src/pages/blog/[slug].astro` → `/blog/[slug]`); Astro matches dynamic redirect destinations against these. */
+export const pageRoutes = (files: string[]): string[] =>
+  files
+    .filter((f) => /^src\/pages\/.+\.(astro|md|mdx|html|ts|js)$/.test(f) && !f.split("/").some((part) => part.startsWith("_")))
+    .map((f) => `/${f.slice("src/pages/".length).replace(/\.(astro|md|mdx|html|ts|js)$/, "").replace(/(^|\/)index$/, "")}`);
+
 const params = (path: string) => (path.match(/\[(?:\.\.\.)?[^\]]+\]/g) ?? []).map((p) => p.replace(/^\[(\.\.\.)?|\]$/g, ""));
 
 /**
  * Checks and tidies redirects for search engines: no duplicates or loops, and chains (A → B → C)
  * pointed straight at their final page, so crawlers follow one hop. Throws a readable message.
  */
-export const checkRedirects = (list: Redirect[]): Redirect[] => {
+export const checkRedirects = (list: Redirect[], routes?: string[]): Redirect[] => {
   const out = list.map((r) => ({ from: r.from.trim(), to: r.to.trim(), status: Number(r.status) || 301 }));
   const seen = new Set<string>();
   for (const r of out) {
-    if (!/^\/[^\s"'`\\]*$/.test(r.from)) throw new Error(`"${r.from}": the source must be a path starting with /.`);
-    if (!/^(\/|https?:\/\/)[^\s"'`\\]*$/.test(r.to)) throw new Error(`"${r.to}": the destination must be a path starting with / or an https:// URL.`);
-    if (!STATUSES.includes(r.status)) throw new Error(`${r.status} is not a redirect status Astro supports (${STATUSES.join(", ")}).`);
+    if (!/^\/[^\s"'`\\]*$/.test(r.from)) throw new RedirectError("redirects.err.source", { from: r.from });
+    if (!/^(\/|https?:\/\/)[^\s"'`\\]*$/.test(r.to)) throw new RedirectError("redirects.err.destination", { to: r.to });
+    if (!STATUSES.includes(r.status)) throw new RedirectError("redirects.err.status", { status: r.status, list: STATUSES.join(", ") });
     const key = r.from.replace(/(.)\/$/, "$1");
-    if (seen.has(key)) throw new Error(`"${r.from}" is redirected twice.`);
+    if (seen.has(key)) throw new RedirectError("redirects.err.twice", { from: r.from });
     seen.add(key);
     const missing = params(r.to).filter((p) => !params(r.from).includes(p));
-    if (missing.length) throw new Error(`"${r.to}" uses [${missing.join("], [")}], which "${r.from}" does not have.`);
+    // Astro's static build fails on `/old/[slug]` → a destination that is not a page of the site, so refuse it before it is committed.
+    if (routes && params(r.from).length && r.to.startsWith("/") && !routes.includes(r.to.replace(/(.)\/$/, "$1"))) throw new RedirectError("redirects.err.route", { to: r.to });
+    if (missing.length) throw new RedirectError("redirects.err.params", { to: r.to, missing: missing.join("], ["), from: r.from });
   }
   const norm = (p: string) => p.replace(/(.)\/$/, "$1");
   for (const r of out) {
-    if (norm(r.from) === norm(r.to)) throw new Error(`"${r.from}" redirects to itself.`);
+    if (norm(r.from) === norm(r.to)) throw new RedirectError("redirects.err.self", { from: r.from });
     const visited = new Set([norm(r.from)]);
     let next = out.find((x) => norm(x.from) === norm(r.to));
     while (next) {
-      if (visited.has(norm(next.from))) throw new Error(`"${r.from}" redirects in a loop.`);
+      if (visited.has(norm(next.from))) throw new RedirectError("redirects.err.loop", { from: r.from });
       visited.add(norm(next.from));
       r.to = next.to;
       next = out.find((x) => norm(x.from) === norm(r.to));

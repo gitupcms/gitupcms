@@ -25,7 +25,7 @@ const target = async (site: Site, collection: Collection, slug: string) => {
 
 const write = async (site: Site, t: Awaited<ReturnType<typeof target>>, content: string, message: string, sha?: string) => {
   const result = await saveFile(site.octokit, { owner: site.owner, repo: site.repo, branch: t.branch, path: t.path, content, sha, message, author: site.author });
-  const review = t.review ? await ensurePull(site, t.branch, message.replace(/ \(via (?:Gitupcms|Gitupcms)\)$/, "")) : null;
+  const review = t.review ? await ensurePull(site, t.branch, message.replace(/ \(via Gitupcms\)$/, "")) : null;
   return { sha: result.sha, review: review && { number: review.number, url: review.html_url } };
 };
 
@@ -69,7 +69,7 @@ export const DELETE: APIRoute = (ctx) =>
     const t = await target(site, collection, safeRelativePath(body.slug));
     const message = commitMessage("Delete", t.path);
     await deleteFile(site.octokit, { owner: site.owner, repo: site.repo, branch: t.branch, path: t.path, sha: body.sha, message, author: site.author });
-    const review = t.review ? await ensurePull(site, t.branch, message.replace(/ \(via (?:Gitupcms|Gitupcms)\)$/, "")) : null;
+    const review = t.review ? await ensurePull(site, t.branch, message.replace(/ \(via Gitupcms\)$/, "")) : null;
     return { path: t.path, review: review && { number: review.number, url: review.html_url } };
   });
 

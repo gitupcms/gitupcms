@@ -8,25 +8,26 @@ import { readRedirects } from "@/lib/redirects";
 import { loadSitePage } from "@/lib/site";
 import { ArrowRightLeft, FileX2 } from "@lucide/astro";
 
+const { t } = Astro.locals;
 const site = await loadSitePage(Astro);
 if (site instanceof Response) return site;
-if (!site.canAdmin) return new Response("Only admins of this site can manage redirects.", { status: 403 });
+if (!site.canAdmin) return new Response(t("redirects.err.admin"), { status: 403 });
 const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
 const config = await astroConfig(site);
 const { redirects, editable } = config.source != null ? readRedirects(config.source) : { redirects: [], editable: false };
 const page404 = notFoundPage(site);
 ---
 
-<Repo site={site} title="Redirects" crumbs={[{ label: "Redirects" }]}>
+<Repo site={site} title={t("nav.redirects")} crumbs={[{ label: t("nav.redirects") }]}>
   <div class="mx-auto flex max-w-5xl flex-col gap-4">
     <div>
-      <h1 class="text-lg font-medium tracking-tight">Redirects</h1>
-      <p class="text-muted-foreground text-sm">Astro redirects in {config.path ?? "astro.config"}. Use [param] or [...rest] in paths for patterns.</p>
+      <h1 class="text-lg font-medium tracking-tight">{t("nav.redirects")}</h1>
+      <p class="text-muted-foreground text-sm">{t("redirects.intro", { file: config.path ?? "astro.config" })}</p>
     </div>
     <Tabs defaultValue="redirects">
       <TabsList variant="default" class="self-start">
-        <TabsTrigger value="redirects"><ArrowRightLeft /> Redirects ({redirects.length})</TabsTrigger>
-        <TabsTrigger value="404"><FileX2 /> 404 page</TabsTrigger>
+        <TabsTrigger value="redirects"><ArrowRightLeft /> <span data-redirects-tab>{t("redirects.tab", { n: redirects.length })}</span></TabsTrigger>
+        <TabsTrigger value="404"><FileX2 /> {t("redirects.tab404")}</TabsTrigger>
       </TabsList>
       <TabsContent value="redirects">
         {
@@ -34,7 +35,7 @@ const page404 = notFoundPage(site);
             <RedirectsManager client:only="react" api={`/api${base}`} configPath={config.path} sha={config.path ? (site.sha(config.path) ?? null) : null} initial={redirects} />
           ) : (
             <p class="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
-              {config.path ? `The redirects in ${config.path} are built in code (not a plain object), so edit them there.` : "This site has no astro.config file."}
+              {config.path ? t("redirects.inCode", { file: config.path }) : t("redirects.noConfig")}
             </p>
           )
         }
@@ -44,15 +45,15 @@ const page404 = notFoundPage(site);
           {
             page404 ? (
               <>
-                <p>Astro serves <code>{page404}</code> with status 404 for every URL without a page.</p>
-                <p class="text-muted-foreground">Edit it like any other page. Moved pages should get a redirect instead, so their links and ranking carry over.</p>
-                <Button as="a" href={`${base}/editor`} variant="outline" size="sm" class="self-start">Open the AI Editor</Button>
+                <p set:html={t("redirects.serves", { file: `<code>${page404}</code>` })} />
+                <p class="text-muted-foreground">{t("redirects.editIt")}</p>
+                <Button as="a" href={`${base}/editor`} variant="outline" size="sm" class="self-start">{t("redirects.openEditor")}</Button>
               </>
             ) : (
               <>
-                <p>This site has no custom 404 page, so visitors get the host's default one.</p>
-                <p class="text-muted-foreground">Astro uses src/pages/404.astro for every URL without a page.</p>
-                <Button size="sm" class="self-start" data-create-404={`/api${base}/redirects`}>Create a 404 page</Button>
+                <p>{t("redirects.noCustom")}</p>
+                <p class="text-muted-foreground">{t("redirects.uses")}</p>
+                <Button size="sm" class="self-start" data-create-404={`/api${base}/redirects`}>{t("redirects.create404")}</Button>
                 <p role="alert" class="text-destructive empty:hidden" data-create-404-error></p>
               </>
             )
@@ -64,12 +65,13 @@ const page404 = notFoundPage(site);
 </Repo>
 
 <script>
+  import { t } from "@/lib/i18n-react";
   const button = document.querySelector<HTMLButtonElement>("[data-create-404]");
   button?.addEventListener("click", async () => {
     button.disabled = true;
-    const res = await fetch(button.dataset.create404!, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "create404" }) });
+    const res = await fetch(button.getAttribute("data-create-404")!, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "create404" }) });
     if (res.ok) return location.reload();
-    document.querySelector("[data-create-404-error]")!.textContent = (await res.json().catch(() => ({}))).error ?? "Something went wrong.";
+    document.querySelector("[data-create-404-error]")!.textContent = (await res.json().catch(() => ({}))).error ?? t("redirects.wrong");
     button.disabled = false;
   });
 </script>

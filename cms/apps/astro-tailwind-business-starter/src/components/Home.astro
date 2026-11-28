@@ -33,7 +33,7 @@ const jsonLd = {
       name: s.brand,
       url: siteUrl,
       telephone: s.phone,
-      email: s.email,
+      ...(s.email && { email: s.email }),
       address: { '@type': 'PostalAddress', streetAddress: s.address },
     },
     {

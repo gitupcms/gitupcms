@@ -1,5 +1,6 @@
 ---
 import DetailPage from "@/components/site/DetailPage.astro";
+import GitupcmsComments from "@/components/GitupcmsComments.astro";
 import { render } from "astro:content";
 import { entryPaths } from "@/lib/collections";
 import { siteText } from "@/lib/i18n";
@@ -26,4 +27,5 @@ const ctas: any[] = [];
   ctas={ctas}
 >
   <Content />
+  <GitupcmsComments />
 </DetailPage>

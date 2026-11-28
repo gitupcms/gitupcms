@@ -3,6 +3,7 @@ import Repo from "@/layouts/Repo.astro";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { loadSitePage } from "@/lib/site";
 
+const { t } = Astro.locals;
 const site = await loadSitePage(Astro);
 if (site instanceof Response) return site;
 const first = site.schema.collections[0];
@@ -11,13 +12,9 @@ if (first) return Astro.redirect(`/${site.owner}/${site.repo}/${encodeURICompone
 
 <Repo site={site} title={site.repo}>
   <Alert class="max-w-xl">
-    <AlertTitle>{site.isAstro ? "No content found" : "This doesn't look like an Astro site"}</AlertTitle>
+    <AlertTitle>{t(site.isAstro ? "editor.noContent" : "editor.notAstro")}</AlertTitle>
     <AlertDescription>
-      {
-        site.isAstro
-          ? "Add Markdown, MDX, JSON or YAML files under src/content/<collection>/ (or define collections in src/content.config.ts) and they will show up here."
-          : "Gitupcms works with Astro projects. We look for astro.config.* or an astro dependency in package.json."
-      }
+      {t(site.isAstro ? "editor.noContentHelp" : "editor.notAstroHelp")}
     </AlertDescription>
   </Alert>
 </Repo>

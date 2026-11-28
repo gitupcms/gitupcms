@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Copy, File, Loader2, Upload } from "lucide-react";
 import { button } from "@/components/ui/island";
+import { t } from "@/lib/i18n-react";
 
 type Item = { key: string; size: number; modified: string | null; url: string };
 
@@ -36,12 +37,12 @@ export default function BucketLibrary({ api, library, canEdit }: { api: string; 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2">
-        <p className="text-muted-foreground text-sm">{items ? `${items.length} files` : "Loading…"}</p>
+        <p className="text-muted-foreground text-sm">{items ? t(items.length === 1 ? "media.file" : "media.files", { n: items.length }) : t("media.loading")}</p>
         {canEdit && (
           <>
             <input ref={input} type="file" multiple hidden onChange={(e) => upload(e.target.files)} />
             <button type="button" className={`${button("primary")} ml-auto`} disabled={busy} onClick={() => input.current?.click()}>
-              {busy ? <Loader2 className="animate-spin" /> : <Upload />} Upload
+              {busy ? <Loader2 className="animate-spin" /> : <Upload />} {t("media.uploadButton")}
             </button>
           </>
         )}
@@ -58,7 +59,7 @@ export default function BucketLibrary({ api, library, canEdit }: { api: string; 
             )}
             <span className="truncate text-xs" title={item.key}>{item.key.split("/").pop()}</span>
             <button type="button" className={button("outline", "sm")} onClick={() => navigator.clipboard.writeText(item.url)}>
-              <Copy /> Copy link
+              <Copy /> {t("invite.copyLabel")}
             </button>
           </li>
         ))}

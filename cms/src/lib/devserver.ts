@@ -11,6 +11,7 @@ import { homedir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import type { Site } from "./site";
+import type { Key } from "./i18n";
 
 // Outside the CMS folder, so its own dev watcher and type check never see the copies.
 const ROOT = resolve(process.env.PREVIEW_DIR || join(process.env.XDG_CACHE_HOME || join(homedir(), ".cache"), "gitupcms", "previews"));
@@ -22,7 +23,8 @@ const SITE_PORT = 4321;
 type Runner = {
   dir: string;
   state: "starting" | "ready" | "failed";
-  step: string;
+  /** What it is doing, as an i18n key (shown in the viewer's language). */
+  step: Key;
   /** 0–100 for the whole start: download, install, astro dev. */
   progress: number;
   url?: string;
@@ -193,17 +195,17 @@ const boot = async (site: Site, r: Runner) => {
     r.state = "ready";
     return;
   }
-  r.step = "Downloading the site";
+  r.step = "visual.step.download";
   r.progress = 5;
   await pull(site, r.dir);
   r.synced = Date.now();
 
-  r.step = "Installing dependencies (first time takes a minute)";
+  r.step = "visual.step.installFirst";
   r.progress = 15;
   await removeContainer(r.dir, "install");
   await install(r);
 
-  r.step = "Starting astro dev";
+  r.step = "visual.step.astroDev";
   r.progress = 90;
   const port = await freePort();
   // localhost, not 127.0.0.1: same site as a CMS on localhost, so Vite serves it images (it blocks cross-site no-cors requests).
@@ -217,6 +219,9 @@ const boot = async (site: Site, r: Runner) => {
   await removeContainer(r.dir, "dev");
   // Astro 7's dev lock names a pid; every fresh container reuses the same pids, so a stale one looks alive.
   rmSync(join(r.dir, ".astro", "dev.json"), { force: true });
+  // The project's Astro preferences: no dev toolbar over the preview.
+  mkdirSync(join(r.dir, ".astro"), { recursive: true });
+  writeFileSync(join(r.dir, ".astro", "settings.json"), JSON.stringify({ devToolbar: { enabled: false } }));
   const [cmd, args] = IMAGE
     ? sandboxed(r.dir, "dev", ["node_modules/.bin/astro", "dev", "--host", "0.0.0.0", "--port", String(SITE_PORT)], port)
     : [join(r.dir, "node_modules", ".bin", "astro"), ["dev", "--host", "127.0.0.1", "--port", String(port)]];
@@ -271,7 +276,7 @@ export const syncDevPreview = (site: Site, force = false) => {
 };
 
 /** The local dev server's URL once it answers; until then what it is doing, or why it failed. */
-export const devPreview = (site: Site): { url: string } | { step: string; progress: number } | { error: string } => {
+export const devPreview = (site: Site): { url: string } | { step: Key; progress: number } | { error: string } => {
   const key = keyOf(site);
   let r = runners.get(key);
   // A failure is shown once; the next request (the editor's reload button) tries again.
@@ -279,7 +284,7 @@ export const devPreview = (site: Site): { url: string } | { step: string; progre
   if (!r) {
     // shortcut: the least recently used server is stopped past MAX_RUNNING; no idle timeout yet.
     if (runners.size >= MAX_RUNNING) stop([...runners].sort((a, b) => a[1].used - b[1].used)[0][0]);
-    r = { dir: join(ROOT, key), state: "starting", step: "Starting", progress: 0, used: Date.now(), synced: 0 };
+    r = { dir: join(ROOT, key), state: "starting", step: "visual.step.starting", progress: 0, used: Date.now(), synced: 0 };
     runners.set(key, r);
     const runner = r;
     boot(site, r).catch((e) => {
@@ -301,20 +306,20 @@ export const devPreview = (site: Site): { url: string } | { step: string; progre
  * `astro build` of the branch in its own copy (the preview's keeps running `astro dev`), sandboxed like the preview.
  * Returns the output folder. `r` reports the step and progress.
  */
-export const buildSite = async (site: Site, r: { step: string; progress: number }) => {
+export const buildSite = async (site: Site, r: { step: Key; progress: number }) => {
   const dir = join(ROOT, `${keyOf(site)}--build`);
   mkdirSync(ROOT, { recursive: true });
   await leftovers;
-  r.step = "Downloading the site";
+  r.step = "visual.step.download";
   r.progress = 5;
   await pull(site, dir);
-  r.step = "Installing dependencies";
+  r.step = "visual.step.install";
   r.progress = 15;
   await removeContainer(dir, "install");
   const progress = { dir, progress: 15 };
   const tick = setInterval(() => (r.progress = progress.progress), 1000);
   await install(progress).finally(() => clearInterval(tick));
-  r.step = "Building the site";
+  r.step = "visual.step.build";
   r.progress = 85;
   // shortcut: assumes Astro's default outDir (dist); read outDir from astro.config if a site changes it.
   rmSync(join(dir, "dist"), { recursive: true, force: true });
@@ -331,7 +336,7 @@ export const devPreviewStatus = (site: Pick<Site, "owner" | "repo" | "branch">) 
   const r = runners.get(keyOf(site));
   if (!r) return null;
   if (r.state === "failed") return { error: r.error ?? "The preview failed to start." };
-  return { step: r.state === "ready" ? "Ready" : r.step, progress: r.progress, ready: r.state === "ready" };
+  return { step: r.state === "ready" ? ("visual.step.ready" as Key) : r.step, progress: r.progress, ready: r.state === "ready" };
 };
 
 process.once("exit", () => runners.forEach((r) => r.proc?.kill()));

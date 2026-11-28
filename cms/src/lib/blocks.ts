@@ -4,9 +4,10 @@
  * file stays byte for byte as it was. The layout (header, footer) is not touched.
  */
 import { parse } from "@astrojs/compiler-rs";
+import { TextError } from "./i18n.ts";
 
 type Node = any;
-export type Block = { label: string; start: number; end: number; props: { name: string; value: string }[] };
+export type Block = { label: string; /** A component (`<Hero />`), not markup or text. */ component: boolean; start: number; end: number; props: { name: string; value: string }[] };
 
 const nameOf = (el: Node): string => el.openingElement?.name?.name ?? "";
 const significant = (n: Node) => n.type !== "AstroComment" && !(n.type === "JSXText" && !n.value.trim());
@@ -25,6 +26,18 @@ const bodyOf = (src: string) => {
   return { ast, el, blocks: el.children.filter(significant) as Node[] };
 };
 
+/** Where block `n` starts with the comments right above it (`<!-- FAQ -->`, no blank line between), which go with it. */
+const leadStart = (src: string, el: Node, n: Node) => {
+  let start = n.start;
+  for (let i = el.children.indexOf(n) - 1; i >= 0; i--) {
+    const c = el.children[i];
+    if (c.type === "JSXText" && !c.value.trim()) continue;
+    if (c.type !== "AstroComment" || !/^[ \t]*(\r?\n)?[ \t]*$/.test(src.slice(c.end, start))) break;
+    start = c.start;
+  }
+  return start;
+};
+
 /** The .astro file a page that is one component (`<Home … />`) renders, so its body is edited there; else null. */
 export const pageComponent = (file: string, src: string) => {
   const { ast } = parse(src);
@@ -38,6 +51,7 @@ export const pageComponent = (file: string, src: string) => {
 export const pageBlocks = (src: string): Block[] | null =>
   bodyOf(src)?.blocks.map((n) => ({
     label: n.type === "JSXElement" ? nameOf(n) : n.type === "JSXText" ? n.value.trim().slice(0, 40) : src.slice(n.start, n.end).replace(/\s+/g, " ").slice(0, 40),
+    component: n.type === "JSXElement" && /^[A-Z]/.test(nameOf(n)),
     start: n.start,
     end: n.end,
     // Only plain string attributes (class="x") can be edited as text; {expressions} are left alone.
@@ -146,12 +160,12 @@ const lineIndent = (src: string, at: number) => {
  */
 export const insertComponent = (pageSrc: string, pagePath: string, compPath: string, compSrc: string, index: number) => {
   const body = bodyOf(pageSrc);
-  if (!body) throw new Error("This page has no layout body to add components to.");
+  if (!body) throw new TextError("visual.err.noBodyAdd");
   const { ast, el, blocks } = body;
   const names = declared(ast);
   const props = requiredProps(compSrc).map((p) => [p.name, propValue(p.name, p.type, names)] as const);
   const missing = props.filter(([, v]) => v == null).map(([n]) => n);
-  if (missing.length) throw new Error(`${compPath.split("/").pop()} needs ${missing.join(", ")}: add it with the AI instead.`);
+  if (missing.length) throw new TextError("visual.err.needsProps", { name: compPath.split("/").pop()!, list: missing.join(", ") });
 
   const specs = imports(ast);
   const existing = specs.find((i) => importedPath(pagePath, i.source.value) === compPath)?.specifiers.find((s: Node) => s.type === "ImportDefaultSpecifier")?.local.name;
@@ -166,8 +180,9 @@ export const insertComponent = (pageSrc: string, pagePath: string, compPath: str
     const open = el.openingElement;
     out = `${out.slice(0, open.start)}${out.slice(open.start, open.end).replace(/\s*\/>$/, ">")}${tag}</${nameOf(el)}>${out.slice(open.end)}`;
   } else if (at) {
-    const indent = lineIndent(out, at.start);
-    out = `${out.slice(0, at.start)}${tag}${indent != null ? `\n${indent}` : ""}${out.slice(at.start)}`;
+    const start = leadStart(out, el, at);
+    const indent = lineIndent(out, start);
+    out = `${out.slice(0, start)}${tag}${indent != null ? `\n${indent}` : ""}${out.slice(start)}`;
   } else {
     const close = el.closingElement.start;
     const indent = lineIndent(out, close);
@@ -189,28 +204,53 @@ export const insertComponent = (pageSrc: string, pagePath: string, compPath: str
 
 /**
  * Moves block `from` of a page's body to before block `to` (`to` = count: the end). The blocks swap places in the
- * source and the text between them (indents, comments) stays where it was.
+ * source with the comments right above them; the text between them (indents, blank lines) stays where it was.
  */
 export const moveBlock = (pageSrc: string, from: number, to: number) => {
   const body = bodyOf(pageSrc);
-  if (!body) throw new Error("This page has no layout body.");
-  const { blocks } = body;
-  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || from >= blocks.length || to < 0 || to > blocks.length) throw new Error("No such block.");
+  if (!body) throw new TextError("visual.err.noBody");
+  const { el } = body;
+  const blocks = body.blocks.map((b) => ({ start: leadStart(pageSrc, el, b), end: b.end }));
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || from >= blocks.length || to < 0 || to > blocks.length) throw new TextError("visual.err.noBlock");
   const order = blocks.map((_, i) => i);
   order.splice(to > from ? to - 1 : to, 0, ...order.splice(from, 1));
   let out = pageSrc.slice(0, blocks[0].start);
   blocks.forEach((b, i) => (out += pageSrc.slice(blocks[order[i]].start, blocks[order[i]].end) + pageSrc.slice(b.end, blocks[i + 1]?.start ?? b.end)));
-  return out + pageSrc.slice(blocks.at(-1).end);
+  return out + pageSrc.slice(blocks.at(-1)!.end);
+};
+
+/**
+ * Removes block `index` of a page's body with the comments right above it and its own line. A component's import goes
+ * too when nothing else on the page uses it.
+ */
+export const removeBlock = (pageSrc: string, index: number) => {
+  const body = bodyOf(pageSrc);
+  if (!body) throw new TextError("visual.err.noBody");
+  const block = body.blocks[index];
+  if (!block) throw new TextError("visual.err.noBlock");
+  const start = leadStart(pageSrc, body.el, block);
+  const indent = lineIndent(pageSrc, start);
+  const line = indent != null && /^[ \t]*\r?\n/.test(pageSrc.slice(block.end));
+  const cutFrom = line ? start - indent!.length : start;
+  const cutTo = line ? block.end + pageSrc.slice(block.end).indexOf("\n") + 1 : block.end;
+  let out = pageSrc.slice(0, cutFrom) + pageSrc.slice(cutTo);
+  const name = block.type === "JSXElement" ? nameOf(block) : null;
+  const used = name && new RegExp(`<${name}[\\s/>.]|\\{${name}[\\s}.]`).test(out);
+  if (name && !used) {
+    const spec = imports(body.ast).find((i) => i.specifiers.length === 1 && i.specifiers[0].type === "ImportDefaultSpecifier" && i.specifiers[0].local.name === name);
+    if (spec) out = out.slice(0, spec.start) + out.slice(spec.end).replace(/^\r?\n/, "");
+  }
+  return out;
 };
 
 /** Sets (or, with value null, removes) the string attribute `name` on block `index`: `<Comments width="64rem" />`. */
 export const setBlockProp = (pageSrc: string, index: number, name: string, value: string | null) => {
   const block = bodyOf(pageSrc)?.blocks[index];
-  if (block?.type !== "JSXElement") throw new Error("No such component.");
-  if (!/^[A-Za-z_][\w:.-]*$/.test(name) || (value !== null && /["\n\r]/.test(value))) throw new Error("A property name starts with a letter (e.g. width) and its value has no quotes or line breaks.");
+  if (block?.type !== "JSXElement") throw new TextError("visual.err.noComponent");
+  if (!/^[A-Za-z_][\w:.-]*$/.test(name) || (value !== null && /["\n\r]/.test(value))) throw new TextError("visual.err.propName");
   const open = block.openingElement;
   const attr = open.attributes.find((a: Node) => a.type === "JSXAttribute" && a.name.name === name);
-  if (attr && typeof attr.value?.value !== "string" && attr.value) throw new Error(`${name} is an expression, edit it in the code.`);
+  if (attr && typeof attr.value?.value !== "string" && attr.value) throw new TextError("visual.err.propExpression", { name });
   const text = value === null ? "" : `${name}="${value}"`;
   if (attr) return pageSrc.slice(0, value === null ? pageSrc.slice(0, attr.start).trimEnd().length : attr.start) + text + pageSrc.slice(attr.end);
   if (value === null) return pageSrc;
@@ -231,7 +271,7 @@ export const containerClass = (css: string[]) => {
 /** A new page from another: same frontmatter and layout, an empty body, and no imports of the components it held. */
 export const newPageSource = (templateSrc: string) => {
   const body = bodyOf(templateSrc);
-  if (!body) throw new Error("This page has no layout body to start from.");
+  if (!body) throw new TextError("visual.err.noBodyStart");
   const { ast, el } = body;
   if (el.openingElement.selfClosing) return templateSrc;
   const close = el.closingElement.start;

@@ -26,7 +26,8 @@ export const createOctokit = (token: string) => {
   // Writes aren't retried, a repeat could commit twice.
   octokit.hook.wrap("request", async (request, options) => {
     const read = options.method === "GET" || (options.url === "/graphql" && !/^\s*mutation\b/.test(String(options.query ?? "")));
-    const key = options.method === "GET" ? `${who} ${octokit.request.endpoint.parse(options).url}` : null;
+    // A streamed (unparsed) body can be read once, so a cached copy would be empty on a 304.
+    const key = options.method === "GET" && options.request?.parseSuccessResponseBody !== false ? `${who} ${octokit.request.endpoint.parse(options).url}` : null;
     const cached = key ? etags.get(key) : undefined;
     if (cached) options.headers = { ...options.headers, "if-none-match": cached.etag };
     for (let attempt = 0; ; attempt++) {

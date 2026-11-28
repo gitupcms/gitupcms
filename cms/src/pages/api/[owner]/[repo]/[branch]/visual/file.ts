@@ -15,7 +15,7 @@ export const GET: APIRoute = (ctx) =>
     const site = await loadSite(ctx);
     const path = safeRelativePath(ctx.url.searchParams.get("path"));
     const entry = site.tree.entries.find((e) => e.path === path && e.type === "blob");
-    if (!entry) throw new HttpError("File not found.", 404);
+    if (!entry) throw new HttpError(site.t("visual.err.fileNotFound"), 404);
     if (IMAGE.test(path) || (entry.size ?? 0) > MAX_VIEW) return { path, size: entry.size ?? 0, html: null };
 
     const text = (await readBlobs(site.octokit, site.owner, site.repo, [entry])).get(path) ?? "";

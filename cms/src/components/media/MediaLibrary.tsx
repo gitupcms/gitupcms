@@ -9,6 +9,7 @@ import { encodeImage } from "./encode";
 import { Select } from "@/components/ui/select/react";
 import { button, inputClass, sectionLabel } from "@/components/ui/island";
 import { ListBody, ListCount, ListDetail, ListHeader, ListPager, ListRow, ListSearch, ListTabs, paginate } from "@/components/app/ListDetail";
+import { t } from "@/lib/i18n-react";
 
 type Library = { input: string; output: string; folders: string[]; items: MediaItem[] };
 type Props = {
@@ -24,10 +25,10 @@ type Props = {
 
 const TYPES = { png: "PNG", jpg: "JPEG", gif: "GIF", webp: "WebP" } as const;
 const SORTS = [
-  { id: "date", label: "Date", icon: Calendar },
-  { id: "name", label: "Name", icon: FileText },
-  { id: "size", label: "Size", icon: HardDrive },
-  { id: "type", label: "Type", icon: FileImage },
+  { id: "date", label: "media.sort.date", icon: Calendar },
+  { id: "name", label: "media.sort.name", icon: FileText },
+  { id: "size", label: "media.sort.size", icon: HardDrive },
+  { id: "type", label: "media.sort.type", icon: FileImage },
 ] as const;
 const RANGES = { all: 0, today: 1, week: 7, month: 30, year: 365 } as const;
 const IMAGE_RE = /\.(png|jpe?g|gif|webp|avif|svg|ico)$/i;
@@ -36,9 +37,12 @@ const CONVERTIBLE = /\.(png|jpe?g)$/i;
 const extOf = (name: string) => name.split(".").pop()!.toLowerCase();
 const typeOf = (name: string) => (extOf(name) === "jpeg" ? "jpg" : extOf(name));
 const formatOf = (name: string) => (typeOf(name) === "jpg" ? "JPEG" : extOf(name).toUpperCase());
+const lang = () => document.documentElement.lang || "en";
+const num = (n: number) => n.toLocaleString(lang(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const sizeLabel = (bytes: number) =>
-  bytes < 1024 ? `${bytes} B` : bytes < 1024 ** 2 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 ** 2).toFixed(1)} MB`;
-const dateLabel = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" }) : "—");
+  bytes < 1024 ? `${bytes} B` : bytes < 1024 ** 2 ? `${num(bytes / 1024)} KB` : `${num(bytes / 1024 ** 2)} MB`;
+const dateLabel = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(lang(), { month: "short", day: "numeric", year: "numeric" }) : "—");
+const filesLabel = (n: number) => t(n === 1 ? "media.file" : "media.files", { n });
 const labelOf = (item: MediaItem) => item.title || item.name;
 const draftOf = (item: MediaItem | undefined) => ({ title: item?.title ?? "", alt: item?.alt ?? "", caption: item?.caption ?? "", credit: item?.credit ?? "", folder: item?.folder ?? "" });
 const sinceDays = (days: number) => {
@@ -95,8 +99,8 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
       method,
       ...(body instanceof FormData ? { body } : { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ media, ...body }) }),
     });
-    const json = await res.json().catch(() => ({ error: "Unexpected response." }));
-    if (!res.ok) throw new Error(json.error ?? "Request failed.");
+    const json = await res.json().catch(() => ({ error: t("members.unexpected") }));
+    if (!res.ok) throw new Error(json.error ?? t("media.requestFailed"));
     return json.data;
   };
 
@@ -120,10 +124,10 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
   const upload = (files: File[]) => {
     if (!canEdit || !files.length || busy) return;
     const target = folder === "all" ? "" : folder;
-    void run("Uploading…", async () => {
+    void run(t("media.uploading"), async () => {
       let last = "";
       for (const [i, file] of files.entries()) {
-        setBusy(`Uploading ${i + 1} of ${files.length}…`);
+        setBusy(t("media.uploadingOf", { i: i + 1, n: files.length }));
         const form = new FormData();
         form.set("media", media);
         form.set("file", file);
@@ -131,7 +135,7 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
         last = (await request("POST", form)).path;
       }
       return last;
-    }, files.length === 1 ? "Uploaded" : `Uploaded ${files.length} files`);
+    }, files.length === 1 ? t("media.uploaded") : t("media.uploadedMany", { n: files.length }));
   };
   // Handlers read the latest state through this ref, so listeners attach once.
   const uploadRef = useRef(upload);
@@ -205,7 +209,7 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
     setPage(1);
   };
   const unused = library.items.filter((i) => !i.usedIn.length);
-  const folderOptions = [{ value: "", label: "Main library" }, ...library.folders.map((f) => ({ value: f, label: f }))];
+  const folderOptions = [{ value: "", label: t("media.mainLibrary") }, ...library.folders.map((f) => ({ value: f, label: f }))];
 
   const raw = (item: MediaItem) => `${api}/raw?path=${encodeURIComponent(item.path)}&v=${item.sha.slice(0, 8)}`;
   const fileUrl = (item: MediaItem) => (item.path.startsWith("public/") ? `${siteUrl ?? ""}${item.path.slice("public".length)}` : `${githubBlob}${item.path}`);
@@ -214,7 +218,7 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
 
   const saveDetails = () =>
     current &&
-    run("Saving…", async () => (await request("PATCH", { path: current.path, ...draft, folder: draft.folder === current.folder ? undefined : draft.folder })).path, "Saved");
+    run(t("media.saving"), async () => (await request("PATCH", { path: current.path, ...draft, folder: draft.folder === current.folder ? undefined : draft.folder })).path, t("media.saved"));
 
   const replace = (file: File, label: string, done: string) =>
     current &&
@@ -229,26 +233,26 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
   const convert = async () => {
     if (!current) return;
     const blob = await encodeImage(raw(current), "image/webp").catch((e) => notify(e.message, true));
-    if (blob) void replace(new File([blob], current.name.replace(/\.[^.]+$/, ".webp"), { type: "image/webp" }), "Converting…", "Converted to WebP. References were updated.");
+    if (blob) void replace(new File([blob], current.name.replace(/\.[^.]+$/, ".webp"), { type: "image/webp" }), t("media.converting"), t("media.converted"));
   };
 
   const remove = (paths: string[], question: string) => {
     if (!confirm(question)) return;
-    void run("Deleting…", async () => {
+    void run(t("media.deleting"), async () => {
       await request("DELETE", { paths });
       return paths.includes(selected ?? "") ? null : selected;
-    }, paths.length === 1 ? "Deleted" : `Deleted ${paths.length} files`);
+    }, paths.length === 1 ? t("media.deleted") : t("media.deletedMany", { n: paths.length }));
   };
 
   const createFolder = () => {
     const name = newFolder?.trim();
     if (!name) return setNewFolder(null);
-    void run("Creating folder…", async () => {
+    void run(t("media.creatingFolder"), async () => {
       const { folder: created } = await request("PUT", { folder: name });
       setNewFolder(null);
       setFolder(created);
       return selected;
-    }, "Folder created");
+    }, t("media.folderCreated"));
   };
 
   const row = (item: MediaItem) => (
@@ -268,21 +272,21 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
       list={
         <>
         <ListHeader
-          title="Media Library"
-          subtitle={<>{filtered.length === library.items.length ? library.items.length : `${filtered.length} of ${library.items.length}`} files{canEdit && " · drop or paste images anywhere on this page"}</>}
+          title={t("media.title")}
+          subtitle={<>{filtered.length === library.items.length ? filesLabel(library.items.length) : t("media.filesOf", { shown: filtered.length, total: library.items.length })}{canEdit && ` · ${t("media.dropHint")}`}</>}
           actions={
             <>
             <button
               type="button"
               className={button("ghost", "icon")}
-              aria-label={view === "list" ? "Switch to grid view" : "Switch to list view"}
-              title={view === "list" ? "Switch to grid view" : "Switch to list view"}
+              aria-label={t(view === "list" ? "media.gridView" : "media.listView")}
+              title={t(view === "list" ? "media.gridView" : "media.listView")}
               onClick={() => setView(view === "list" ? "grid" : "list")}
             >
               {view === "list" ? <List /> : <LayoutGrid />}
             </button>
             {canEdit && (
-              <button type="button" className={`${button("outline", "icon")} rounded-full shadow-xs`} aria-label="Upload media" title="Upload media" onClick={() => fileInput.current?.click()}>
+              <button type="button" className={`${button("outline", "icon")} rounded-full shadow-xs`} aria-label={t("media.upload")} title={t("media.upload")} onClick={() => fileInput.current?.click()}>
                 <Upload />
               </button>
             )}
@@ -290,19 +294,19 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
           }
         />
 
-        <ListSearch label="Search media" value={query} onChange={filter(setQuery)} />
+        <ListSearch label={t("media.search")} value={query} onChange={filter(setQuery)} />
 
         <ListTabs
-          tabs={[{ id: "", label: "All" }, { id: "image", label: "Images" }, ...Object.entries(TYPES).map(([id, label]) => ({ id, label }))]}
+          tabs={[{ id: "", label: t("media.all") }, { id: "image", label: t("media.images") }, ...Object.entries(TYPES).map(([id, label]) => ({ id, label }))]}
           value={type}
           onChange={filter(setType)}
           extra={
             <button
               type="button"
               className={`${button(filtersOpen ? "outline" : "ghost", "icon")} ms-auto size-7`}
-              aria-label={filtersOpen ? "Hide filters" : "Show filters"}
+              aria-label={t(filtersOpen ? "media.hideFilters" : "media.showFilters")}
               aria-pressed={filtersOpen}
-              title={filtersOpen ? "Hide filters" : "Show filters"}
+              title={t(filtersOpen ? "media.hideFilters" : "media.showFilters")}
               onClick={() => setFiltersOpen(!filtersOpen)}
             >
               <SlidersHorizontal />
@@ -313,47 +317,47 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
             <div className="grid gap-3">
               {newFolder === null ? (
                 <div className="flex items-center gap-1">
-                  <Select aria-label="Folder" size="sm" className="min-w-0 flex-1" value={folder} onChange={filter(setFolder)} options={[{ value: "all", label: "All folders" }, ...folderOptions]} />
+                  <Select aria-label={t("media.folder")} size="sm" className="min-w-0 flex-1" value={folder} onChange={filter(setFolder)} options={[{ value: "all", label: t("media.allFolders") }, ...folderOptions]} />
                   {canEdit && (
-                    <button type="button" className={`${button("outline", "icon")} size-8`} aria-label="New folder" title="New folder" onClick={() => setNewFolder("")}>
+                    <button type="button" className={`${button("outline", "icon")} size-8`} aria-label={t("media.newFolder")} title={t("media.newFolder")} onClick={() => setNewFolder("")}>
                       <Plus />
                     </button>
                   )}
                 </div>
               ) : (
                 <form className="flex items-center gap-1" onSubmit={(e) => (e.preventDefault(), createFolder())}>
-                  <input aria-label="Folder name" placeholder="Folder name" autoFocus className={`${inputClass} h-8 text-xs md:text-xs`} value={newFolder} onChange={(e) => setNewFolder(e.target.value)} />
-                  <button type="submit" className={`${button("primary", "icon")} size-8`} aria-label="Create folder" disabled={!newFolder.trim() || !!busy}><Check /></button>
-                  <button type="button" className={`${button("ghost", "icon")} size-8`} aria-label="Cancel" onClick={() => setNewFolder(null)}><X /></button>
+                  <input aria-label={t("media.folderName")} placeholder={t("media.folderName")} autoFocus className={`${inputClass} h-8 text-xs md:text-xs`} value={newFolder} onChange={(e) => setNewFolder(e.target.value)} />
+                  <button type="submit" className={`${button("primary", "icon")} size-8`} aria-label={t("media.createFolder")} disabled={!newFolder.trim() || !!busy}><Check /></button>
+                  <button type="button" className={`${button("ghost", "icon")} size-8`} aria-label={t("common.cancel")} onClick={() => setNewFolder(null)}><X /></button>
                 </form>
               )}
 
               <label className="grid gap-1">
-                <span className={sectionLabel}>Page</span>
-                <Select size="sm" className="w-full" value={usedBy} onChange={filter(setUsedBy)} options={[{ value: "all", label: "All pages" }, ...pages.map((p) => ({ value: p.path, label: p.title }))]} />
+                <span className={sectionLabel}>{t("media.page")}</span>
+                <Select size="sm" className="w-full" value={usedBy} onChange={filter(setUsedBy)} options={[{ value: "all", label: t("media.allPages") }, ...pages.map((p) => ({ value: p.path, label: p.title }))]} />
               </label>
 
               <div className="grid gap-1">
-                <p className={sectionLabel}>Sort by</p>
+                <p className={sectionLabel}>{t("media.sortBy")}</p>
                 <div className="grid grid-cols-2 gap-1">
                   {SORTS.map(({ id, label, icon: Icon }) => (
-                    <Chip key={id} active={sort === id} onClick={() => setSort(id)}><Icon /> {label}</Chip>
+                    <Chip key={id} active={sort === id} onClick={() => setSort(id)}><Icon /> {t(label)}</Chip>
                   ))}
                 </div>
               </div>
 
               <div className="grid gap-1">
-                <p className={sectionLabel}>Date range</p>
+                <p className={sectionLabel}>{t("media.dateRange")}</p>
                 <div className="grid grid-cols-3 gap-1">
                   {(Object.keys(RANGES) as (keyof typeof RANGES)[]).map((r) => (
-                    <Chip key={r} active={range === r} onClick={() => filter(setRange)(r)} className="justify-center capitalize">{r}</Chip>
+                    <Chip key={r} active={range === r} onClick={() => filter(setRange)(r)} className="justify-center">{t(`media.range.${r}`)}</Chip>
                   ))}
                 </div>
               </div>
 
               <div className="grid gap-1">
-                <p className={sectionLabel}>Options</p>
-                <Chip active={unusedOnly} onClick={() => filter(setUnusedOnly)(!unusedOnly)}><FileImage /> Unused Media Only</Chip>
+                <p className={sectionLabel}>{t("media.options")}</p>
+                <Chip active={unusedOnly} onClick={() => filter(setUnusedOnly)(!unusedOnly)}><FileImage /> {t("media.unusedOnly")}</Chip>
               </div>
             </div>
           )}
@@ -361,7 +365,7 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
 
         <ListCount count={filtered.length} />
 
-        <ListBody empty={filtered.length === 0 && (library.items.length ? "No files match these filters." : "No media yet.")}>
+        <ListBody empty={filtered.length === 0 && t(library.items.length ? "media.noMatch" : "media.empty")}>
           {view === "list" ? (
             <ul className="grid gap-0.5">{visible.map(row)}</ul>
           ) : (
@@ -397,15 +401,15 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
                 type="button"
                 className="hover:text-foreground hover:underline disabled:opacity-50"
                 disabled={!unused.length || !!busy}
-                title={unused.length ? `${unused.length} files are not referenced anywhere in the site` : "Every file is in use"}
+                title={unused.length ? t(unused.length === 1 ? "media.unusedOne" : "media.unusedMany", { n: unused.length }) : t("media.allUsed")}
                 onClick={() =>
                   remove(
                     unused.map((i) => i.path),
-                    `Delete ${unused.length} ${unused.length === 1 ? "file" : "files"} that no entry or source file mentions? This is one commit, and git history keeps them.`,
+                    t(unused.length === 1 ? "media.cleanupOne" : "media.cleanupMany", { n: unused.length }),
                   )
                 }
               >
-                Clean up unused
+                {t("media.cleanup")}
               </button>
             )}
             </>
@@ -421,7 +425,7 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
             <>
               <div className="flex items-center justify-between gap-2 border-b px-4 py-2.5">
                 <p className="truncate text-sm font-medium" title={current.path}>{current.path}</p>
-                <button type="button" className={button("ghost", "icon")} aria-label="Close preview" title="Close preview" onClick={() => select(null)}>
+                <button type="button" className={button("ghost", "icon")} aria-label={t("media.closePreview")} title={t("media.closePreview")} onClick={() => select(null)}>
                   <X />
                 </button>
               </div>
@@ -442,7 +446,7 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
                 <span>
                   {size ? `${size.width} × ${size.height}` : "—"} · {sizeLabel(current.size)} · {formatOf(current.name)}
                 </span>
-                <span>Uploaded {dateLabel(current.modified)}</span>
+                <span>{t("media.uploadedOn", { date: dateLabel(current.modified) })}</span>
               </div>
             </>
           ) : (
@@ -454,15 +458,15 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
                 {canEdit ? (
                   <>
                     <div className="grid gap-1">
-                      <p className="font-medium">Drop images here</p>
-                      <p className="text-muted-foreground text-sm">or choose files from your computer</p>
+                      <p className="font-medium">{t("media.dropHere")}</p>
+                      <p className="text-muted-foreground text-sm">{t("media.orChoose")}</p>
                     </div>
                     <button type="button" className={button("outline")} disabled={!!busy} onClick={() => fileInput.current?.click()}>
-                      <Upload /> Browse files
+                      <Upload /> {t("media.browse")}
                     </button>
                   </>
                 ) : (
-                  <p className="text-muted-foreground text-sm">Pick a file to see its details.</p>
+                  <p className="text-muted-foreground text-sm">{t("media.pickFile")}</p>
                 )}
               </div>
             </div>
@@ -473,39 +477,39 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
           {current ? (
             <div className="grid gap-6 p-5">
               <form className="grid gap-3" onSubmit={(e) => (e.preventDefault(), void saveDetails())}>
-                <Field label="Title">
+                <Field label={t("media.field.title")}>
                   <input className={`${inputClass} h-9`} disabled={!canEdit} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
                 </Field>
-                <Field label="Alt text">
-                  <textarea rows={2} className={`${inputClass} py-2`} disabled={!canEdit} placeholder="Describe the image for screen readers" value={draft.alt} onChange={(e) => setDraft({ ...draft, alt: e.target.value })} />
+                <Field label={t("media.field.alt")}>
+                  <textarea rows={2} className={`${inputClass} py-2`} disabled={!canEdit} placeholder={t("media.altPlaceholder")} value={draft.alt} onChange={(e) => setDraft({ ...draft, alt: e.target.value })} />
                 </Field>
-                <Field label="Caption">
-                  <textarea rows={2} className={`${inputClass} py-2`} disabled={!canEdit} placeholder="Add a caption" value={draft.caption} onChange={(e) => setDraft({ ...draft, caption: e.target.value })} />
+                <Field label={t("media.field.caption")}>
+                  <textarea rows={2} className={`${inputClass} py-2`} disabled={!canEdit} placeholder={t("media.captionPlaceholder")} value={draft.caption} onChange={(e) => setDraft({ ...draft, caption: e.target.value })} />
                 </Field>
-                <Field label="Credit">
-                  <input className={`${inputClass} h-9`} disabled={!canEdit} placeholder="Photographer or source" value={draft.credit} onChange={(e) => setDraft({ ...draft, credit: e.target.value })} />
+                <Field label={t("media.field.credit")}>
+                  <input className={`${inputClass} h-9`} disabled={!canEdit} placeholder={t("media.creditPlaceholder")} value={draft.credit} onChange={(e) => setDraft({ ...draft, credit: e.target.value })} />
                 </Field>
-                <Field label="Location">
+                <Field label={t("media.field.location")}>
                   <Select className="w-full" disabled={!canEdit} value={draft.folder} onChange={(folder) => setDraft({ ...draft, folder })} options={folderOptions} />
                 </Field>
                 {canEdit && (
                   <button type="submit" className={button("primary")} disabled={!dirty || !!busy}>
-                    {busy === "Saving…" ? busy : "Save"}
+                    {busy === t("media.saving") ? busy : t("seo.save")}
                   </button>
                 )}
-                <p className="text-muted-foreground text-[11px]">Title, alt text, caption and credit are saved in Gitupcms. Moving to another folder is a commit, and entries that use the file are updated with it.</p>
+                <p className="text-muted-foreground text-[11px]">{t("media.detailsHelp")}</p>
               </form>
 
               <div className="grid gap-1.5">
-                <p className={sectionLabel}>File URL</p>
+                <p className={sectionLabel}>{t("media.fileUrl")}</p>
                 <div className="flex items-center gap-1 rounded-lg border py-1 ps-2 pe-1">
-                  <input readOnly aria-label="File URL" value={fileUrl(current)} className="min-w-0 flex-1 truncate bg-transparent py-1 font-mono text-xs outline-none" />
+                  <input readOnly aria-label={t("media.fileUrl")} value={fileUrl(current)} className="min-w-0 flex-1 truncate bg-transparent py-1 font-mono text-xs outline-none" />
                   <button
                     type="button"
                     className={`${button("ghost", "icon")} size-7`}
-                    aria-label="Copy URL"
-                    title="Copy URL"
-                    onClick={() => void navigator.clipboard.writeText(fileUrl(current)).then(() => notify("URL copied"))}
+                    aria-label={t("media.copyUrl")}
+                    title={t("media.copyUrl")}
+                    onClick={() => void navigator.clipboard.writeText(fileUrl(current)).then(() => notify(t("media.urlCopied")))}
                   >
                     <Copy />
                   </button>
@@ -514,18 +518,18 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
 
               {canEdit && (
                 <div className="grid gap-2">
-                  <p className={sectionLabel}>Actions</p>
+                  <p className={sectionLabel}>{t("media.actions")}</p>
                   <button
                     type="button"
                     className={`${button("outline")} justify-start`}
                     disabled={!CONVERTIBLE.test(current.name) || !!busy}
-                    title={CONVERTIBLE.test(current.name) ? "Re-encode as WebP and update entries that use it" : "Only PNG and JPEG files can be converted"}
+                    title={t(CONVERTIBLE.test(current.name) ? "media.convertHelp" : "media.convertOnly")}
                     onClick={() => void convert()}
                   >
-                    <WandSparkles /> {busy === "Converting…" ? busy : "Convert Webp"}
+                    <WandSparkles /> {busy === t("media.converting") ? busy : t("media.convert")}
                   </button>
                   <button type="button" className={`${button("outline")} justify-start`} disabled={!!busy} onClick={() => replaceInput.current?.click()}>
-                    <Repeat2 /> {busy === "Replacing…" ? busy : "Replace image"}
+                    <Repeat2 /> {busy === t("media.replacing") ? busy : t("media.replace")}
                   </button>
                   <input
                     ref={replaceInput}
@@ -533,15 +537,15 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
                     accept="image/*"
                     className="sr-only"
                     tabIndex={-1}
-                    aria-label="Replacement image"
+                    aria-label={t("media.replacement")}
                     onChange={(e) => {
                       const file = e.currentTarget.files?.[0];
                       e.currentTarget.value = "";
-                      if (file) void replace(file, "Replacing…", "Image replaced");
+                      if (file) void replace(file, t("media.replacing"), t("media.replaced"));
                     }}
                   />
                   <button type="button" className={`${button("outline")} justify-start`} disabled={!IMAGE_RE.test(current.name) || /\.svg$/i.test(current.name) || !!busy} onClick={() => setEditing(true)}>
-                    <Pencil /> Edit image
+                    <Pencil /> {t("media.editImage")}
                   </button>
                   <button
                     type="button"
@@ -551,36 +555,36 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
                       remove(
                         [current.path],
                         current.usedIn.length
-                          ? `"${current.name}" is used in ${current.usedIn.length} ${current.usedIn.length === 1 ? "file" : "files"}. Delete it anyway? Those references will break.`
-                          : `Delete "${current.name}"? This commits the deletion to GitHub.`,
+                          ? t(current.usedIn.length === 1 ? "media.deleteUsedOne" : "media.deleteUsedMany", { name: current.name, n: current.usedIn.length })
+                          : t("media.deleteConfirm", { name: current.name }),
                       )
                     }
                   >
-                    <Trash2 /> Delete
+                    <Trash2 /> {t("media.delete")}
                   </button>
                 </div>
               )}
 
               <div className="grid gap-2">
-                <p className={sectionLabel}>Details</p>
+                <p className={sectionLabel}>{t("media.details")}</p>
                 <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-xs">
-                  <dt className="text-muted-foreground">Filename</dt>
+                  <dt className="text-muted-foreground">{t("media.filename")}</dt>
                   <dd className="truncate text-end" title={current.name}>{current.name}</dd>
-                  <dt className="text-muted-foreground">Modified</dt>
+                  <dt className="text-muted-foreground">{t("media.modified")}</dt>
                   <dd className="text-end">{dateLabel(current.modified)}</dd>
-                  <dt className="text-muted-foreground">File size</dt>
+                  <dt className="text-muted-foreground">{t("media.fileSize")}</dt>
                   <dd className="text-end">{sizeLabel(current.size)}</dd>
-                  <dt className="text-muted-foreground flex items-center gap-1"><Ruler className="size-3" /> Dimensions</dt>
+                  <dt className="text-muted-foreground flex items-center gap-1"><Ruler className="size-3" /> {t("media.dimensions")}</dt>
                   <dd className="text-end">{size ? `${size.width} × ${size.height}` : "—"}</dd>
-                  <dt className="text-muted-foreground flex items-center gap-1"><HardDrive className="size-3" /> Format</dt>
+                  <dt className="text-muted-foreground flex items-center gap-1"><HardDrive className="size-3" /> {t("media.format")}</dt>
                   <dd className="text-end">{formatOf(current.name)}</dd>
                 </dl>
               </div>
 
               <div className="grid gap-2">
-                <p className={sectionLabel}>Used in</p>
+                <p className={sectionLabel}>{t("media.usedIn")}</p>
                 {current.usedIn.length === 0 ? (
-                  <p className="text-muted-foreground rounded-lg border border-dashed p-3 text-xs">Not referenced by any entry.</p>
+                  <p className="text-muted-foreground rounded-lg border border-dashed p-3 text-xs">{t("media.notReferenced")}</p>
                 ) : (
                   <ul className="grid gap-2">
                     {current.usedIn.map((u) => (
@@ -596,7 +600,7 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block truncate font-medium">{u.title}</span>
-                            <span className="text-muted-foreground block truncate">{u.collection ?? "Source file"}</span>
+                            <span className="text-muted-foreground block truncate">{u.collection ?? t("media.sourceFile")}</span>
                           </span>
                           <ExternalLink className="size-3.5 shrink-0" />
                         </a>
@@ -607,7 +611,7 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
               </div>
             </div>
           ) : (
-            <p className="text-muted-foreground p-5 text-sm">Select a file to see its details.</p>
+            <p className="text-muted-foreground p-5 text-sm">{t("media.selectFile")}</p>
           )}
         </aside>
       </div>
@@ -619,7 +623,7 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
         multiple
         className="sr-only"
         tabIndex={-1}
-        aria-label="Upload images"
+        aria-label={t("media.uploadImages")}
         onChange={(e) => {
           const files = imagesOf(e.currentTarget.files);
           e.currentTarget.value = "";
@@ -634,7 +638,7 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
           onClose={() => setEditing(false)}
           onSave={(file) => {
             setEditing(false);
-            void replace(file, "Saving image…", "Image saved");
+            void replace(file, t("media.savingImage"), t("media.imageSaved"));
           }}
         />
       )}

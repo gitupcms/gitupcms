@@ -11,6 +11,7 @@ import { loadSitePage, pickerLibraries } from "@/lib/site";
 import { devPreviewEnabled } from "@/lib/devserver";
 import { previewUrl } from "@/lib/visual";
 
+const { t } = Astro.locals;
 const site = await loadSitePage(Astro);
 if (site instanceof Response) return site;
 const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
@@ -32,7 +33,7 @@ const languages = /\[/.test(path) ? pageLanguages(path, readAstroConfig((await a
 const defaultUrl = languages.find((l) => l.default)?.url ?? url;
 ---
 
-<Repo site={site} title={title} crumbs={[{ label: "Pages", href: `${base}/pages?page=${queryValue(path)}` }, { label: `Editing "${value.title || title}"` }]}>
+<Repo site={site} title={title} crumbs={[{ label: t("nav.pages"), href: `${base}/pages?page=${queryValue(path)}` }, { label: t("collection.editing", { name: value.title || title }) }]}>
   <PageSettingsEditor
     client:only="react"
     api={`/api${base}`}

@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { json } from "@/lib/api";
 import { commitFiles, HttpError } from "@/lib/github";
 import { astroConfig, blobSha, notFoundPage } from "@/lib/manage";
-import { checkRedirects, editRedirects, readRedirects } from "@/lib/redirects";
+import { checkRedirects, editRedirects, pageRoutes, readRedirects, RedirectError } from "@/lib/redirects";
 import { loadSite, requireAdmin } from "@/lib/site";
 
 const NOT_FOUND_PAGE = `---
@@ -31,23 +31,24 @@ export const POST: APIRoute = (ctx) =>
   json(async () => {
     const site = await loadSite(ctx);
     requireAdmin(site);
+    const { t } = ctx.locals;
     const body = await ctx.request.json();
     const repo = { owner: site.owner, repo: site.repo, branch: site.branch, author: site.author };
     if (body.action === "create404") {
-      if (notFoundPage(site)) throw new HttpError("The site already has a 404 page.", 409);
+      if (notFoundPage(site)) throw new HttpError(t("redirects.err.have404"), 409);
       await commitFiles(site.octokit, { ...repo, message: "Add a 404 page (via Gitupcms)", changes: [{ path: "src/pages/404.astro", content: Buffer.from(NOT_FOUND_PAGE).toString("base64") }] });
       return { path: "src/pages/404.astro" };
     }
     const { path, source } = await astroConfig(site);
-    if (!path || source == null) throw new HttpError("This site has no astro.config file.", 400);
-    if ((body.sha ?? null) !== (site.sha(path) ?? null)) throw new HttpError(`${path} changed on GitHub since you opened this. Reload and try again.`, 409);
-    if (!readRedirects(source).editable) throw new HttpError(`The redirects in ${path} are not a plain object, so edit them in the code.`, 400);
-    if (!Array.isArray(body.redirects) || body.redirects.length > 1000) throw new HttpError("Invalid redirects.", 400);
+    if (!path || source == null) throw new HttpError(t("redirects.err.noConfig"), 400);
+    if ((body.sha ?? null) !== (site.sha(path) ?? null)) throw new HttpError(t("redirects.err.changed", { file: path }), 409);
+    if (!readRedirects(source).editable) throw new HttpError(t("redirects.err.notEditable", { file: path }), 400);
+    if (!Array.isArray(body.redirects) || body.redirects.length > 1000) throw new HttpError(t("redirects.err.invalid"), 400);
     let list;
     try {
-      list = checkRedirects(body.redirects.map((r: any) => ({ from: String(r?.from ?? ""), to: String(r?.to ?? ""), status: Number(r?.status) })));
+      list = checkRedirects(body.redirects.map((r: any) => ({ from: String(r?.from ?? ""), to: String(r?.to ?? ""), status: Number(r?.status) })), /output:\s*["'`]server["'`]/.test(source) ? undefined : pageRoutes(site.tree.entries.filter((e) => e.type === "blob").map((e) => e.path)));
     } catch (e: any) {
-      throw new HttpError(e.message, 400);
+      throw new HttpError(e instanceof RedirectError ? t(e.key, e.vars) : e.message, 400);
     }
     const next = editRedirects(source, list);
     await commitFiles(site.octokit, { ...repo, message: "Update redirects (via Gitupcms)", changes: [{ path, content: Buffer.from(next).toString("base64") }] });

@@ -1,6 +1,7 @@
 ---
 import { render } from "astro:content";
 import DetailPage from "@/components/site/DetailPage.astro";
+import GitupcmsComments from "@/components/GitupcmsComments.astro";
 import { entryPaths } from "@/lib/collections";
 
 export const getStaticPaths = () => entryPaths("posts");
@@ -11,4 +12,5 @@ const meta = new Date(entry.data.publishedAt).toLocaleDateString(locale, { month
 
 <DetailPage locale={locale} title={entry.data.title} description={entry.data.description} label={entry.data.category} meta={meta}>
   <Content />
+  <GitupcmsComments />
 </DetailPage>

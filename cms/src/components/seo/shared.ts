@@ -2,17 +2,20 @@
 import { AlertOctagon, AlertTriangle, Info } from "lucide-react";
 import type { Finding, Severity } from "@/lib/seo/checks";
 import type { Change } from "@/lib/seo/store";
+import { t, type Key } from "@/lib/i18n-react";
 
-export const SEVERITY: Record<Severity, { label: string; icon: typeof Info; tone: string }> = {
-  critical: { label: "Critical", icon: AlertOctagon, tone: "text-destructive" },
-  warning: { label: "Warning", icon: AlertTriangle, tone: "text-amber-600 dark:text-amber-400" },
-  suggestion: { label: "Suggestion", icon: Info, tone: "text-sky-600 dark:text-sky-400" },
+/** Labels are keys, resolved with `t()` at render. */
+export const SEVERITY: Record<Severity, { labelKey: Key; icon: typeof Info; tone: string }> = {
+  critical: { labelKey: "seo.sev.critical", icon: AlertOctagon, tone: "text-destructive" },
+  warning: { labelKey: "seo.sev.warning", icon: AlertTriangle, tone: "text-amber-600 dark:text-amber-400" },
+  suggestion: { labelKey: "seo.sev.suggestion", icon: Info, tone: "text-sky-600 dark:text-sky-400" },
 };
-export const KIND: Record<Change["kind"], string> = { title: "Title", description: "Description", ogImage: "Share image", schema: "Structured data", keyword: "Focus keyword", alt: "Alt text", robots: "robots.txt", llms: "llms.txt", sitemap: "Sitemap", redirect: "Redirect" };
-export const path = (url: string | null) => (url ? decodeURI(new URL(url).pathname) : "Site");
+/** A change kind's label, in the page language. */
+export const KIND = (kind: Change["kind"]) => t(`seo.kind.${kind}` as Key);
+export const path = (url: string | null) => (url ? decodeURI(new URL(url).pathname) : t("seo.site"));
 /** What a change is about: its page, or the image / old address. */
 export const where = (c: Change) => (c.kind === "alt" || c.kind === "redirect" ? path(c.target) : path(c.url));
-export const when = (t: number) => new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(t);
+export const when = (t: number) => new Intl.DateTimeFormat(document.documentElement.lang || "en", { dateStyle: "medium", timeStyle: "short" }).format(t);
 export const card = "rounded-lg border";
 
 /** Findings grouped by what they are, worst first. */

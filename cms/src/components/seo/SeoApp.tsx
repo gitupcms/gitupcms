@@ -6,6 +6,7 @@ import { post } from "@/lib/post";
 import { paginate } from "@/components/app/ListDetail";
 import type { Finding, PageFacts, Severity } from "@/lib/seo/checks";
 import type { Change, Run, SeoSettings } from "@/lib/seo/store";
+import { t, type Key } from "@/lib/i18n-react";
 import { card, groupsOf, KIND, path, SEVERITY, when, where } from "./shared";
 import { AgentGrid, AgentView, useAgents, type Agents } from "./Agents";
 
@@ -23,27 +24,27 @@ type State = {
 };
 type Applied = { applied?: number[]; failed?: { id: number; error: string }[]; review?: { number: number; url: string } };
 
-// Same layout as Comment settings: sections on the left, one at a time on the right.
+// Same layout as Comment settings: sections on the left, one at a time on the right. Title and subtitle: `seo.sec.<id>` and `seo.sec.<id>.sub`.
 const SECTIONS = [
-  { id: "overview", title: "Overview", subtitle: "Score and next steps", icon: Gauge, color: "text-emerald-500" },
-  { id: "issues", title: "Issues", subtitle: "What the check found", icon: ListChecks, color: "text-orange-500" },
-  { id: "approvals", title: "Approvals", subtitle: "Changes waiting for you", icon: Check, color: "text-sky-500" },
-  { id: "meta", title: "Pages", subtitle: "Titles, descriptions, keywords", icon: Type, color: "text-violet-500" },
-  { id: "robots", title: "Crawlers & sitemap", subtitle: "Who may read the site", icon: Bot, color: "text-pink-500" },
-  { id: "llms", title: "llms.txt", subtitle: "The site, for AI assistants", icon: FileText, color: "text-amber-500" },
-  { id: "log", title: "Change log", subtitle: "Applied, rejected, undone", icon: History, color: "text-teal-500" },
-  { id: "settings", title: "Settings", subtitle: "Approval, brief, schedule", icon: Settings, color: "text-slate-500" },
+  { id: "overview", icon: Gauge, color: "text-emerald-500" },
+  { id: "issues", icon: ListChecks, color: "text-orange-500" },
+  { id: "approvals", icon: Check, color: "text-sky-500" },
+  { id: "meta", icon: Type, color: "text-violet-500" },
+  { id: "robots", icon: Bot, color: "text-pink-500" },
+  { id: "llms", icon: FileText, color: "text-amber-500" },
+  { id: "log", icon: History, color: "text-teal-500" },
+  { id: "settings", icon: Settings, color: "text-slate-500" },
 ] as const;
 type Tab = (typeof SECTIONS)[number]["id"];
 
-/** Ready-made requests, so nobody has to know how to ask. */
-const CHIPS: Record<Tab, string[]> = {
-  overview: ["Fix the most important issues", "Fix all missing or weak descriptions", "Suggest a focus keyword for each page", "Fix broken links with redirects"],
-  issues: ["Fix every title and description issue", "Write alt text for images that have none", "Add structured data to every page", "Add share images where the page has a picture", "Explain the critical issues and how to fix them"],
+/** Ready-made requests, so nobody has to know how to ask. Keys; the chip's text (page language) is the prompt. */
+const CHIPS: Record<Tab, Key[]> = {
+  overview: ["seo.chip.fixImportant", "seo.chip.fixDescriptions", "seo.chip.suggestKeywords", "seo.chip.fixBrokenLinks"],
+  issues: ["seo.chip.fixTitlesDescriptions", "seo.chip.writeAlt", "seo.chip.addSchema", "seo.chip.addShareImages", "seo.chip.explainCritical"],
   approvals: [],
-  meta: ["Write descriptions for pages that have none", "Shorten titles that are too long", "Rewrite duplicate titles so each page is unique", "Suggest a focus keyword for each page", "Use each page's focus keyword in its title and description"],
-  robots: ["Add a sitemap", "Block AI training bots, keep AI search", "Allow every crawler", "Check my robots.txt for mistakes"],
-  llms: ["Write llms.txt from my pages", "Update llms.txt with the new pages"],
+  meta: ["seo.chip.writeDescriptions", "seo.chip.shortenTitles", "seo.chip.uniqueTitles", "seo.chip.suggestKeywords", "seo.chip.useKeywords"],
+  robots: ["seo.chip.addSitemap", "seo.chip.blockTraining", "seo.chip.allowAll", "seo.chip.checkRobots"],
+  llms: ["seo.chip.writeLlms", "seo.chip.updateLlms"],
   log: [],
   settings: [],
 };
@@ -83,21 +84,25 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
     }
     setBusy(null);
   };
-  const outcome = (r: Applied & { ids?: number[] }) => {
-    const failed = r.failed?.length ? ` ${r.failed.length} failed: ${r.failed.map((f) => f.error).join(" ")}` : "";
-    if (r.review) return `Opened pull request #${r.review.number}.${failed}`;
-    if (r.applied?.length) return `Committed ${r.applied.length} change${r.applied.length > 1 ? "s" : ""}. The live site shows ${r.applied.length > 1 ? "them" : "it"} after its next deploy.${failed}`;
+  const outcome = (r: Applied & { ids?: number[] }, undo = false) => {
+    const failed = r.failed?.length ? ` ${t("seo.failed", { n: r.failed.length, errors: r.failed.map((f) => f.error).join(" ") })}` : "";
+    if (r.review) return t("seo.openedPr", { n: r.review.number }) + failed;
+    if (r.applied?.length) return (undo ? t("seo.undone") : r.applied.length > 1 ? t("seo.committedMany", { n: r.applied.length }) : t("seo.committedOne")) + failed;
     return failed.trim();
+  };
+  const check = async () => {
+    const n = (await post(api, { action: "run" })).facts.length;
+    return t(n === 1 ? "seo.checkedPage" : "seo.checkedPages", { n });
   };
   const ask = (prompt: string, url?: string) =>
     act("ask", async () => {
       setReply(null);
       const r = await post(api, { action: "ask", prompt, url });
       setReply(r.reply || null);
-      if (!r.ids.length) return "No changes proposed.";
+      if (!r.ids.length) return t("seo.noChangesProposed");
       if (r.applied || r.review) return outcome(r);
       setTab("approvals");
-      return `${r.ids.length} change${r.ids.length > 1 ? "s" : ""} to approve.`;
+      return r.ids.length > 1 ? t("seo.toApproveMany", { n: r.ids.length }) : t("seo.toApproveOne");
     });
   const save = (kind: string, value: string, url?: string) => act(`save:${kind}:${url ?? ""}`, async () => outcome(await post(api, { action: "save", kind, url, value })));
 
@@ -111,15 +116,15 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
     <div className="flex min-h-[640px] min-w-0 flex-col overflow-hidden rounded-xl border md:flex-row">
       <aside className="bg-sidebar flex shrink-0 flex-col border-b md:w-64 md:border-r md:border-b-0">
         <div className="flex h-14 shrink-0 items-center border-b px-4 font-semibold">Gitupcms SEO</div>
-        <nav className="flex gap-1 overflow-x-auto p-2 md:flex-col" aria-label="Gitupcms SEO sections">
+        <nav className="flex gap-1 overflow-x-auto p-2 md:flex-col" aria-label={t("seo.sections")}>
           {SECTIONS.filter((x) => x.id !== "settings" || canAdmin).map((x) => (
             <button key={x.id} type="button" onClick={() => (setTab(x.id), setAgentId(null))} aria-current={tab === x.id && !agent ? "step" : undefined} className="hover:bg-sidebar-accent aria-[current=step]:bg-sidebar-accent flex shrink-0 items-center gap-3 rounded-lg px-2 py-2 text-left">
               <span className={`bg-background flex size-8 shrink-0 items-center justify-center rounded-lg border ${x.color}`}>
                 <x.icon className="size-4" />
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="text-sm font-medium">{x.title}</span>
-                <span className="text-muted-foreground hidden truncate text-xs md:block">{x.subtitle}</span>
+                <span className="text-sm font-medium">{t(`seo.sec.${x.id}` as Key)}</span>
+                <span className="text-muted-foreground hidden truncate text-xs md:block">{t(`seo.sec.${x.id}.sub` as Key)}</span>
               </span>
               {count(x.id) > 0 && <span className="bg-muted rounded-full px-1.5 text-xs tabular-nums">{count(x.id)}</span>}
             </button>
@@ -128,34 +133,34 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center gap-2 border-b px-6">
-          <h2 className="text-lg font-semibold">{agent ? "Agents" : current.title}</h2>
+          <h2 className="text-lg font-semibold">{agent ? t("seo.agents") : t(`seo.sec.${current.id}` as Key)}</h2>
           {message && (
             <p role={message.error ? "alert" : "status"} className={`ml-2 truncate text-sm ${message.error ? "text-destructive" : "text-muted-foreground"}`} title={message.text}>
               {message.text}
             </p>
           )}
-          <button type="button" className={`${button("outline", "sm")} ml-auto`} disabled={!!busy} onClick={() => act("run", async () => `Checked ${(await post(api, { action: "run" })).facts.length} pages.`)}>
-            {busy === "run" ? <Loader2 className="animate-spin" /> : <Play />} {run ? "Check again" : "Check the site"}
+          <button type="button" className={`${button("outline", "sm")} ml-auto`} disabled={!!busy} onClick={() => act("run", check)}>
+            {busy === "run" ? <Loader2 className="animate-spin" /> : <Play />} {t(run ? "seo.checkAgain" : "seo.checkSite")}
           </button>
         </header>
         <div className="p-6">
           <div className="mx-auto flex max-w-3xl flex-col gap-6">
             {!s.setup && (
               <p role="alert" className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
-                Page settings aren't set up for this site, so page titles and descriptions can't be written yet. Set them up from Pages → Page settings.
+                {t("seo.noSetup")}
               </p>
             )}
             {agent && run ? (
               <AgentView agent={agent} run={run} log={s.log} ai={s.ai} busy={busy} archived={agents.archived.includes(agent)} onBack={() => setAgentId(null)} onFix={ask} onArchive={(on) => agents.archive(agent.id, on)} />
             ) : (
             <>
-            {CHIPS[tab].length > 0 && <AskBar chips={CHIPS[tab].filter((c) => !(s.files.sitemap && c === "Add a sitemap"))} ai={s.ai} busy={busy === "ask"} disabled={!run} reply={reply} onAsk={(p) => ask(p)} />}
+            {CHIPS[tab].length > 0 && <AskBar chips={CHIPS[tab].filter((c) => !(s.files.sitemap && c === "seo.chip.addSitemap")).map((c) => t(c))} ai={s.ai} busy={busy === "ask"} disabled={!run} reply={reply} onAsk={(p) => ask(p)} />}
             {!run && tab !== "settings" && tab !== "log" ? (
               <div className="flex flex-col items-center gap-3 rounded-lg border p-10 text-center">
                 <Gauge className="text-muted-foreground size-8" />
-                <p className="text-sm">Gitupcms SEO reads every page of the site and tells you what to fix. The AI then writes the fixes for you to approve.</p>
-                <button type="button" className={button("primary")} disabled={!!busy} onClick={() => act("run", async () => `Checked ${(await post(api, { action: "run" })).facts.length} pages.`)}>
-                  {busy === "run" ? <Loader2 className="animate-spin" /> : <Play />} Check the site
+                <p className="text-sm">{t("seo.empty")}</p>
+                <button type="button" className={button("primary")} disabled={!!busy} onClick={() => act("run", check)}>
+                  {busy === "run" ? <Loader2 className="animate-spin" /> : <Play />} {t("seo.checkSite")}
                 </button>
               </div>
             ) : (
@@ -165,11 +170,11 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
                 {tab === "approvals" && <Approvals list={s.proposed} busy={busy} act={act} api={api} outcome={outcome} />}
                 {tab === "meta" && run && <Meta pages={run.facts} keywords={s.keywords} ai={s.ai} busy={busy} onSave={save} onAsk={ask} />}
                 {tab === "robots" && <Robots s={s} busy={busy} onSave={save} onBots={(group, allow) => act(`bots:${group}`, async () => outcome(await post(api, { action: "bots", group, allow })))} />}
-                {tab === "llms" && <TextFile key={s.files.llms ?? ""} name="public/llms.txt" value={s.files.llms ?? ""} busy={busy === "save:llms:"} onSave={(v) => save("llms", v)} help="A short Markdown guide to the site for ChatGPT, Claude and Perplexity (llmstxt.org). Ask the AI above to write it from your pages." />}
+                {tab === "llms" && <TextFile key={s.files.llms ?? ""} name="public/llms.txt" value={s.files.llms ?? ""} busy={busy === "save:llms:"} onSave={(v) => save("llms", v)} help={t("seo.llmsHelp")} />}
               </>
             )}
-            {tab === "log" && <Log list={s.log} busy={busy} onUndo={(id) => act(`undo:${id}`, async () => outcome({ ...(await post(api, { action: "undo", id })), applied: [id] }).replace(/^Committed 1 change/, "Undone"))} />}
-            {tab === "settings" && canAdmin && <SettingsForm value={s.settings} busy={busy === "settings"} onSave={(settings) => act("settings", async () => (await post(api, { action: "settings", settings }), "Saved."))} />}
+            {tab === "log" && <Log list={s.log} busy={busy} onUndo={(id) => act(`undo:${id}`, async () => outcome({ ...(await post(api, { action: "undo", id })), applied: [id] }, true))} />}
+            {tab === "settings" && canAdmin && <SettingsForm value={s.settings} busy={busy === "settings"} onSave={(settings) => act("settings", async () => (await post(api, { action: "settings", settings }), t("seo.saved")))} />}
             </>
             )}
           </div>
@@ -181,7 +186,7 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
 
 function AskBar({ chips, ai, busy, disabled, reply, onAsk }: { chips: string[]; ai: boolean; busy: boolean; disabled: boolean; reply: string | null; onAsk: (p: string) => void }) {
   const [prompt, setPrompt] = useState("");
-  if (!ai) return <p className="text-muted-foreground rounded-lg border p-3 text-sm">AI isn't set up on this CMS (AI_API_KEY), so fixes are written by hand below.</p>;
+  if (!ai) return <p className="text-muted-foreground rounded-lg border p-3 text-sm">{t("seo.noAi")}</p>;
   const off = busy || disabled;
   return (
     <form
@@ -192,9 +197,9 @@ function AskBar({ chips, ai, busy, disabled, reply, onAsk }: { chips: string[]; 
       }}
     >
       <div className="flex gap-2">
-        <input className={`${inputClass} h-9`} placeholder={disabled ? "Check the site first" : "Tell the AI what to do, e.g. “make the blog descriptions friendlier”"} value={prompt} onChange={(e) => setPrompt(e.target.value)} disabled={off} aria-label="Ask the AI" />
+        <input className={`${inputClass} h-9`} placeholder={t(disabled ? "seo.checkFirst" : "seo.askPlaceholder")} value={prompt} onChange={(e) => setPrompt(e.target.value)} disabled={off} aria-label={t("seo.askAi")} />
         <button type="submit" className={button("primary")} disabled={off || !prompt.trim()}>
-          {busy ? <Loader2 className="animate-spin" /> : <Sparkles />} Ask
+          {busy ? <Loader2 className="animate-spin" /> : <Sparkles />} {t("seo.ask")}
         </button>
       </div>
       <div className="flex flex-wrap gap-1.5">
@@ -220,15 +225,15 @@ function Overview({ run, s, busy, agents, onAgent, onFix, go }: { run: Run; s: S
       <AgentGrid run={run} agents={agents} onOpen={onAgent} />
       <div className="grid gap-3 sm:grid-cols-4">
         <div className="flex flex-col gap-1 rounded-lg border p-4">
-          <span className="text-muted-foreground text-sm">SEO score</span>
+          <span className="text-muted-foreground text-sm">{t("seo.score")}</span>
           <span className="text-2xl font-semibold tabular-nums">{run.score}<span className="text-muted-foreground text-base"> · {grade(run.score)}</span></span>
-          <span className="text-muted-foreground text-xs">{run.facts.length} pages · {when(run.at)}</span>
+          <span className="text-muted-foreground text-xs">{t(run.facts.length === 1 ? "seo.page" : "seo.pages", { n: run.facts.length })} · {when(run.at)}</span>
         </div>
         {(["critical", "warning", "suggestion"] as const).map((sev) => {
           const x = SEVERITY[sev];
           return (
             <div key={sev} className="flex flex-col gap-1 rounded-lg border p-4">
-              <span className="text-muted-foreground flex items-center justify-between text-sm">{x.label}s <x.icon className={`size-4 ${x.tone}`} /></span>
+              <span className="text-muted-foreground flex items-center justify-between text-sm">{t(`seo.sevs.${sev}` as Key)} <x.icon className={`size-4 ${x.tone}`} /></span>
               <span className="text-2xl font-semibold tabular-nums">{by(sev)}</span>
             </div>
           );
@@ -236,57 +241,57 @@ function Overview({ run, s, busy, agents, onAgent, onFix, go }: { run: Run; s: S
       </div>
       {s.history.length > 1 && (
         <p className="text-muted-foreground text-xs">
-          Earlier checks: {s.history.slice(1, 6).map((h) => `${h.score} (${new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(h.at)})`).join(" · ")}
-          {s.settings.schedule !== "off" && ` · checked ${s.settings.schedule} on its own`}
+          {t("seo.earlier", { list: s.history.slice(1, 6).map((h) => `${h.score} (${new Intl.DateTimeFormat(document.documentElement.lang || "en", { dateStyle: "medium" }).format(h.at)})`).join(" · ") })}
+          {s.settings.schedule !== "off" && ` · ${t(s.settings.schedule === "daily" ? "seo.autoDaily" : "seo.autoWeekly")}`}
         </p>
       )}
       {pending > 0 && (
         <p className="text-muted-foreground rounded-lg border p-3 text-sm">
-          {pending} page{pending > 1 ? "s have" : " has"} fixes waiting for the site's next deploy. The score counts them already; “Check again” after the deploy confirms them.
+          {pending > 1 ? t("seo.pendingMany", { n: pending }) : t("seo.pendingOne")}
         </p>
       )}
       {s.proposed.length > 0 && (
         <div className="flex items-center justify-between gap-3 rounded-lg border border-sky-500/30 bg-sky-500/10 p-4 text-sm">
-          <span><strong>{s.proposed.length}</strong> change{s.proposed.length > 1 ? "s" : ""} waiting for your approval</span>
-          <button type="button" className={button("outline", "sm")} onClick={() => go("approvals")}>Review</button>
+          <span><strong>{s.proposed.length}</strong> {t(s.proposed.length > 1 ? "seo.waitingMany" : "seo.waitingOne")}</span>
+          <button type="button" className={button("outline", "sm")} onClick={() => go("approvals")}>{t("seo.review")}</button>
         </div>
       )}
       <section className={card}>
-        <p className="border-b px-4 py-3 text-sm font-medium">Next steps</p>
+        <p className="border-b px-4 py-3 text-sm font-medium">{t("seo.nextSteps")}</p>
         {groups.length ? (
           <ul className="divide-y">
             {groups.slice(0, 6).map((g) => {
               const x = SEVERITY[g[0].severity];
               return (
                 <li key={g[0].code} className="flex items-start gap-3 px-4 py-3 text-sm">
-                  <x.icon className={`mt-0.5 size-4 shrink-0 ${x.tone}`} aria-label={x.label} />
+                  <x.icon className={`mt-0.5 size-4 shrink-0 ${x.tone}`} aria-label={t(x.labelKey)} />
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="font-medium">{g[0].title}{g.length > 1 && <span className="text-muted-foreground font-normal"> · {g.length} pages</span>}</span>
+                    <span className="font-medium">{g[0].title}{g.length > 1 && <span className="text-muted-foreground font-normal"> · {t("seo.pages", { n: g.length })}</span>}</span>
                     <span className="text-muted-foreground text-xs">{g[0].hint}</span>
                   </span>
-                  {s.ai && <button type="button" className={button("outline", "sm")} disabled={!!busy} onClick={() => onFix(`Fix this on every page it applies to: ${g[0].title} (${g[0].code}).`)}><Sparkles /> {g[0].fix ? "Fix with AI" : "How to fix"}</button>}
+                  {s.ai && <button type="button" className={button("outline", "sm")} disabled={!!busy} onClick={() => onFix(`Fix this on every page it applies to: ${g[0].title} (${g[0].code}).`)}><Sparkles /> {t(g[0].fix ? "seo.fixWithAi" : "seo.howToFix")}</button>}
                 </li>
               );
             })}
           </ul>
         ) : (
-          <p className="text-muted-foreground p-6 text-center text-sm">Nothing to fix. Nice.</p>
+          <p className="text-muted-foreground p-6 text-center text-sm">{t("seo.nothingToFix")}</p>
         )}
       </section>
       <section className={card}>
-        <p className="border-b px-4 py-3 text-sm font-medium">Recent changes</p>
+        <p className="border-b px-4 py-3 text-sm font-medium">{t("seo.recentChanges")}</p>
         {s.log.length ? (
           <ul className="divide-y">
             {s.log.slice(0, 5).map((c) => (
               <li key={c.id} className="flex items-center gap-2 px-4 py-2 text-sm">
-                <span className="text-muted-foreground w-24 shrink-0 text-xs">{c.status}</span>
-                <span className="min-w-0 flex-1 truncate">{KIND[c.kind]} · {where(c)}</span>
+                <span className="text-muted-foreground w-24 shrink-0 text-xs">{t(`seo.status.${c.status}` as Key)}</span>
+                <span className="min-w-0 flex-1 truncate">{KIND(c.kind)} · {where(c)}</span>
                 <span className="text-muted-foreground text-xs">{c.source === "ai" ? "AI" : c.by}</span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-muted-foreground p-6 text-center text-sm">No changes yet.</p>
+          <p className="text-muted-foreground p-6 text-center text-sm">{t("seo.noChanges")}</p>
         )}
       </section>
     </>
@@ -300,8 +305,8 @@ function Issues({ run, ai, busy, onFix }: { run: Run; ai: boolean; busy: string 
   return (
     <>
       <div className="flex gap-2">
-        <Select aria-label="Severity" size="sm" value={severity} onChange={setSeverity} options={[{ value: "", label: "Every severity" }, ...Object.entries(SEVERITY).map(([value, x]) => ({ value, label: x.label }))]} />
-        <Select aria-label="Category" size="sm" value={category} onChange={setCategory} options={[{ value: "", label: "Every category" }, ...["indexing", "meta", "content", "links", "schema", "social", "keywords"].map((c) => ({ value: c, label: c[0].toUpperCase() + c.slice(1) }))]} />
+        <Select aria-label={t("seo.severity")} size="sm" value={severity} onChange={setSeverity} options={[{ value: "", label: t("seo.everySeverity") }, ...Object.entries(SEVERITY).map(([value, x]) => ({ value, label: t(x.labelKey) }))]} />
+        <Select aria-label={t("seo.category")} size="sm" value={category} onChange={setCategory} options={[{ value: "", label: t("seo.everyCategory") }, ...["indexing", "meta", "content", "links", "schema", "social", "keywords"].map((c) => ({ value: c, label: t(`seo.cat.${c}` as Key) }))]} />
       </div>
       {groups.length ? (
         groups.map((g) => {
@@ -309,21 +314,21 @@ function Issues({ run, ai, busy, onFix }: { run: Run; ai: boolean; busy: string 
           return (
             <details key={g[0].code} className={`${card} group`}>
               <summary className="flex cursor-pointer items-start gap-3 px-4 py-3 text-sm">
-                <x.icon className={`mt-0.5 size-4 shrink-0 ${x.tone}`} aria-label={x.label} />
+                <x.icon className={`mt-0.5 size-4 shrink-0 ${x.tone}`} aria-label={t(x.labelKey)} />
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="font-medium">{g[0].title} <span className="text-muted-foreground font-normal">· {g.length}</span></span>
                   <span className="text-muted-foreground text-xs">{g[0].hint}</span>
                 </span>
-                <span className={sectionLabel}>{g[0].category}</span>
+                <span className={sectionLabel}>{t(`seo.cat.${g[0].category}` as Key)}</span>
               </summary>
               <ul className="divide-y border-t">
                 {g.map((f, i) => (
                   <li key={i} className="flex items-center gap-3 px-4 py-2 text-sm">
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate">{f.url ? path(f.url) : "Whole site"}</span>
+                      <span className="truncate">{f.url ? path(f.url) : t("seo.wholeSite")}</span>
                       {f.current && <span className="text-muted-foreground truncate text-xs" title={f.current}>{f.current}</span>}
                     </span>
-                    {ai && f.url && <button type="button" className={button("ghost", "sm")} disabled={!!busy} onClick={() => onFix(`${f.fix ? "Fix" : "Explain how to fix"}: ${f.title} (${f.code}).`, f.url)}><Sparkles /> {f.fix ? "Fix" : "How?"}</button>}
+                    {ai && f.url && <button type="button" className={button("ghost", "sm")} disabled={!!busy} onClick={() => onFix(`${f.fix ? "Fix" : "Explain how to fix"}: ${f.title} (${f.code}).`, f.url)}><Sparkles /> {t(f.fix ? "seo.fix" : "seo.how")}</button>}
                   </li>
                 ))}
               </ul>
@@ -331,7 +336,7 @@ function Issues({ run, ai, busy, onFix }: { run: Run; ai: boolean; busy: string 
           );
         })
       ) : (
-        <p className="text-muted-foreground p-6 text-center text-sm">No issues here.</p>
+        <p className="text-muted-foreground p-6 text-center text-sm">{t("seo.noIssues")}</p>
       )}
     </>
   );
@@ -341,16 +346,16 @@ function Approvals({ list, busy, act, api, outcome }: { list: Change[]; busy: st
   const [edits, setEdits] = useState<Record<number, string>>({});
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const ids = picked.size ? [...picked] : list.map((c) => c.id);
-  if (!list.length) return <p className="text-muted-foreground p-6 text-center text-sm">Nothing waiting. Ask the AI above (in Overview or Issues) and its changes show up here.</p>;
+  if (!list.length) return <p className="text-muted-foreground p-6 text-center text-sm">{t("seo.nothingWaiting")}</p>;
   const toggle = (id: number) => setPicked((p) => (p.has(id) ? (p.delete(id), new Set(p)) : new Set(p.add(id))));
   return (
     <>
       <div className="flex items-center gap-2">
         <button type="button" className={button("primary", "sm")} disabled={!!busy} onClick={() => act("approve", async () => outcome(await post(api, { action: "approve", ids, edits })))}>
-          {busy === "approve" ? <Loader2 className="animate-spin" /> : <Check />} Approve {picked.size ? `${picked.size} selected` : "all"}
+          {busy === "approve" ? <Loader2 className="animate-spin" /> : <Check />} {picked.size ? t("seo.approveSelected", { n: picked.size }) : t("seo.approveAll")}
         </button>
         <button type="button" className={button("outline", "sm")} disabled={!!busy} onClick={() => act("reject", async () => (await post(api, { action: "reject", ids }), "Rejected."))}>
-          <X /> Reject {picked.size ? `${picked.size} selected` : "all"}
+          <X /> {picked.size ? t("seo.rejectSelected", { n: picked.size }) : t("seo.rejectAll")}
         </button>
       </div>
       {list.map((c) => {
@@ -360,24 +365,24 @@ function Approvals({ list, busy, act, api, outcome }: { list: Change[]; busy: st
           <div key={c.id} className={`${card} flex flex-col gap-2 p-4`}>
             <label className="flex items-center gap-2 text-sm font-medium">
               <input type="checkbox" className="size-4" checked={picked.has(c.id)} onChange={() => toggle(c.id)} />
-              {KIND[c.kind]} · {where(c)}
+              {KIND(c.kind)} · {where(c)}
               <span className="text-muted-foreground ml-auto text-xs font-normal">{c.source === "ai" ? "AI" : c.by}</span>
             </label>
             {c.note && <p className="text-muted-foreground text-xs">{c.note}</p>}
             {c.kind === "alt" && c.target && <img src={c.target} alt="" className="bg-muted max-h-40 self-start rounded-md border object-contain" />}
-            {c.kind === "redirect" && <p className="text-muted-foreground text-xs">Visitors and search engines that open {where(c)} go to the page below instead.</p>}
+            {c.kind === "redirect" && <p className="text-muted-foreground text-xs">{t("seo.redirectNote", { from: where(c) })}</p>}
             {c.kind === "sitemap" ? (
-              <p className="text-sm">Adds a sitemap (sitemap-index.xml) to the site: a small integration in astro.config, with no new package. It lists every page on each build, less the ones set to noindex or draft.</p>
+              <p className="text-sm">{t("seo.sitemapNote")}</p>
             ) : (
               <>
-            <p className="text-muted-foreground text-xs"><span className={sectionLabel}>Now</span> {c.before == null ? "(none)" : long ? `${c.before.split("\n").length} lines` : c.before || "(none)"}</p>
-            <textarea className={`${inputClass} py-2 ${long ? "min-h-48 font-mono text-xs" : "min-h-16"}`} value={value} onChange={(e) => setEdits({ ...edits, [c.id]: e.target.value })} aria-label={`New ${KIND[c.kind]}`} />
+            <p className="text-muted-foreground text-xs"><span className={sectionLabel}>{t("seo.now")}</span> {c.before == null ? t("seo.none") : long ? t("seo.lines", { n: c.before.split("\n").length }) : c.before || t("seo.none")}</p>
+            <textarea className={`${inputClass} py-2 ${long ? "min-h-48 font-mono text-xs" : "min-h-16"}`} value={value} onChange={(e) => setEdits({ ...edits, [c.id]: e.target.value })} aria-label={t("seo.newValue", { kind: KIND(c.kind) })} />
               </>
             )}
             <div className="flex items-center gap-2">
               <Count value={value} range={RANGE[c.kind as keyof typeof RANGE]} />
-              <button type="button" className={`${button("ghost", "sm")} ml-auto`} disabled={!!busy} onClick={() => act(`approve:${c.id}`, async () => outcome(await post(api, { action: "approve", ids: [c.id], edits })))}><Check /> Approve</button>
-              <button type="button" className={button("ghost", "sm")} disabled={!!busy} onClick={() => act(`reject:${c.id}`, async () => (await post(api, { action: "reject", ids: [c.id] }), "Rejected."))}><X /> Reject</button>
+              <button type="button" className={`${button("ghost", "sm")} ml-auto`} disabled={!!busy} onClick={() => act(`approve:${c.id}`, async () => outcome(await post(api, { action: "approve", ids: [c.id], edits })))}><Check /> {t("seo.approve")}</button>
+              <button type="button" className={button("ghost", "sm")} disabled={!!busy} onClick={() => act(`reject:${c.id}`, async () => (await post(api, { action: "reject", ids: [c.id] }), "Rejected."))}><X /> {t("seo.reject")}</button>
             </div>
           </div>
         );
@@ -392,9 +397,9 @@ const COLS = "grid-cols-[minmax(0,1fr)_4.5rem_5.5rem_minmax(0,8rem)_1rem]";
 const Length = ({ value, range: [lo, hi] }: { value: string; range: readonly [number, number] }) => {
   const ok = value.length >= lo && value.length <= hi;
   return (
-    <span className="flex items-center gap-1.5 text-xs tabular-nums" title={ok ? "Good length" : value ? `Aim for ${lo}–${hi} characters` : "Missing"}>
+    <span className="flex items-center gap-1.5 text-xs tabular-nums" title={ok ? t("seo.goodLength") : value ? t("seo.aimFor", { lo, hi }) : t("seo.missing")}>
       <span className={`size-1.5 shrink-0 rounded-full ${ok ? "bg-emerald-500" : "bg-amber-500"}`} />
-      <span className={ok ? "text-muted-foreground" : ""}>{value ? `${value.length}/${hi}` : "None"}</span>
+      <span className={ok ? "text-muted-foreground" : ""}>{value ? `${value.length}/${hi}` : t("seo.noneShort")}</span>
     </span>
   );
 };
@@ -416,40 +421,40 @@ function Meta({ pages, keywords, ai, busy, onSave, onAsk }: { pages: PageFacts[]
   const todo = pages.filter((p) => p.status < 400 && snippetIssues(p, keywords[p.url] ?? "").length).length;
   return (
     <>
-      <p className="text-muted-foreground text-sm">What search results show for each page. Open a page to edit it; fields save when you leave them.</p>
+      <p className="text-muted-foreground text-sm">{t("seo.metaIntro")}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <input className={`${inputClass} h-9 min-w-48 flex-1`} placeholder="Search pages…" aria-label="Search pages" value={q} onChange={(e) => (setQ(e.target.value), setPage(1))} />
+        <input className={`${inputClass} h-9 min-w-48 flex-1`} placeholder={`${t("seo.searchPages")}…`} aria-label={t("seo.searchPages")} value={q} onChange={(e) => (setQ(e.target.value), setPage(1))} />
         <div className="w-44">
-          <Select value={show} onChange={(v) => (setShow(v), setPage(1))} options={[{ value: "todo", label: `Needs work (${todo})` }, { value: "all", label: `All pages (${pages.filter((p) => p.status < 400).length})` }]} />
+          <Select value={show} onChange={(v) => (setShow(v), setPage(1))} options={[{ value: "todo", label: t("seo.needsWork", { n: todo }) }, { value: "all", label: t("seo.allPages", { n: pages.filter((p) => p.status < 400).length }) }]} />
         </div>
       </div>
       <section className={`${card} overflow-hidden`}>
         <div className={`text-muted-foreground grid ${COLS} gap-3 border-b px-4 py-2 text-[11px] font-medium`} aria-hidden>
-          <span>Page</span><span>Title</span><span>Description</span><span>Keyword</span><span />
+          <span>{t("seo.colPage")}</span><span>{KIND("title")}</span><span>{KIND("description")}</span><span>{t("seo.colKeyword")}</span><span />
         </div>
-        {visible.length === 0 && <p className="text-muted-foreground p-4 text-sm">{show === "todo" && !q ? "Every page has a good title, description and focus keyword." : "No page matches."}</p>}
+        {visible.length === 0 && <p className="text-muted-foreground p-4 text-sm">{t(show === "todo" && !q ? "seo.allPagesGood" : "seo.noMatch")}</p>}
         {visible.map(({ p, issues }) => {
           const isOpen = open === p.url;
           return (
             <div key={p.url} className="border-b last:border-b-0">
               <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : p.url)} className={`hover:bg-muted/50 grid w-full ${COLS} items-center gap-3 px-4 py-2 text-left ${isOpen ? "bg-muted/50" : ""}`}>
                 <span className="grid min-w-0 gap-0.5">
-                  <span className="truncate text-sm font-medium">{p.title || "(no title)"}</span>
+                  <span className="truncate text-sm font-medium">{p.title || t("seo.noTitle")}</span>
                   <span className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs">
                     <span className="truncate">{path(p.url)}</span>
-                    {!!p.pending?.length && <span className="bg-muted shrink-0 rounded px-1 text-[10px]">Waiting for deploy</span>}
+                    {!!p.pending?.length && <span className="bg-muted shrink-0 rounded px-1 text-[10px]">{t("seo.waitingDeploy")}</span>}
                   </span>
                 </span>
                 <Length value={p.title} range={RANGE.title} />
                 <Length value={p.description} range={RANGE.description} />
                 <span className={`truncate text-xs ${keywords[p.url] ? "" : "text-muted-foreground"}`}>{keywords[p.url] || "—"}</span>
-                <ChevronDown className={`text-muted-foreground size-4 transition-transform ${isOpen ? "rotate-180" : ""}`} aria-label={issues.length ? `${issues.length} to fix` : "Good"} />
+                <ChevronDown className={`text-muted-foreground size-4 transition-transform ${isOpen ? "rotate-180" : ""}`} aria-label={issues.length ? t("seo.toFix", { n: issues.length }) : t("seo.good")} />
               </button>
               {isOpen && (
                 <div className="bg-muted/30 flex flex-col gap-3 border-t px-4 py-3">
                   <div className="flex items-center gap-2">
                     <a href={p.url} target="_blank" rel="noreferrer" className="text-muted-foreground min-w-0 flex-1 truncate text-xs hover:underline">{p.url}</a>
-                    {ai && <button type="button" className={button("ghost", "sm")} disabled={!!busy} onClick={() => onAsk("Suggest a focus keyword if it has none, then write a better title and description for this page using it.", p.url)}><Sparkles /> Suggest</button>}
+                    {ai && <button type="button" className={button("ghost", "sm")} disabled={!!busy} onClick={() => onAsk("Suggest a focus keyword if it has none, then write a better title and description for this page using it.", p.url)}><Sparkles /> {t("seo.suggest")}</button>}
                   </div>
                   <MetaField key={`keyword${keywords[p.url] ?? ""}`} field="keyword" value={keywords[p.url] ?? ""} busy={busy === `save:keyword:${p.url}`} onSave={(v) => onSave("keyword", v, p.url)} />
                   {(["title", "description"] as const).map((field) => <MetaField key={field + p[field]} field={field} value={p[field]} busy={busy === `save:${field}:${p.url}`} onSave={(v) => onSave(field, v, p.url)} />)}
@@ -461,9 +466,9 @@ function Meta({ pages, keywords, ai, busy, onSave, onAsk }: { pages: PageFacts[]
       </section>
       {pageCount > 1 && (
         <div className="flex items-center justify-end gap-2 text-xs">
-          <span className="text-muted-foreground">Page {current} of {pageCount}</span>
-          <button type="button" className={button("outline", "sm")} disabled={current === 1} onClick={() => setPage(current - 1)}>Previous</button>
-          <button type="button" className={button("outline", "sm")} disabled={current === pageCount} onClick={() => setPage(current + 1)}>Next</button>
+          <span className="text-muted-foreground">{t("seo.pageOf", { n: current, total: pageCount })}</span>
+          <button type="button" className={button("outline", "sm")} disabled={current === 1} onClick={() => setPage(current - 1)}>{t("seo.previous")}</button>
+          <button type="button" className={button("outline", "sm")} disabled={current === pageCount} onClick={() => setPage(current + 1)}>{t("seo.next")}</button>
         </div>
       )}
     </>
@@ -474,29 +479,29 @@ function MetaField({ field, value, busy, onSave }: { field: "title" | "descripti
   const Tag = field === "description" ? "textarea" : "input";
   return (
     <label className={label}>
-      <span className="flex items-center justify-between">{KIND[field]} <span className="flex items-center gap-2">{busy && <Loader2 className="size-3.5 animate-spin" />}<Count value={v} range={field === "keyword" ? undefined : RANGE[field]} /></span></span>
-      <Tag className={`${inputClass} ${field === "description" ? "min-h-16 py-2" : "h-9"}`} placeholder={field === "keyword" ? "e.g. wedding photographer berlin" : undefined} value={v} onChange={(e) => setV(e.target.value)} onBlur={() => v !== value && onSave(v)} />
+      <span className="flex items-center justify-between">{KIND(field)} <span className="flex items-center gap-2">{busy && <Loader2 className="size-3.5 animate-spin" />}<Count value={v} range={field === "keyword" ? undefined : RANGE[field]} /></span></span>
+      <Tag className={`${inputClass} ${field === "description" ? "min-h-16 py-2" : "h-9"}`} placeholder={field === "keyword" ? t("seo.keywordPlaceholder") : undefined} value={v} onChange={(e) => setV(e.target.value)} onBlur={() => v !== value && onSave(v)} />
     </label>
   );
 }
 
 function Robots({ s, busy, onSave, onBots }: { s: State; busy: string | null; onSave: (kind: string, value: string) => void; onBots: (group: string, allow: boolean) => void }) {
   const GROUPS = [
-    { id: "search", title: "AI search", help: "ChatGPT search, Perplexity and Claude can find and cite your pages." },
-    { id: "assistants", title: "AI assistants", help: "Assistants can open a page when someone asks about it." },
-    { id: "training", title: "AI training", help: "Your text can be used to train AI models (GPTBot, Google-Extended, CCBot …)." },
+    { id: "search", title: t("seo.aiSearch"), help: t("seo.aiSearchHelp") },
+    { id: "assistants", title: t("seo.aiAssistants"), help: t("seo.aiAssistantsHelp") },
+    { id: "training", title: t("seo.aiTraining"), help: t("seo.aiTrainingHelp") },
   ] as const;
   return (
     <>
-      {s.files.robotsRoute && <p role="alert" className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm">{s.files.robotsRoute} makes the site's robots.txt, so public/robots.txt (edited here) is not used.</p>}
+      {s.files.robotsRoute && <p role="alert" className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm">{t("seo.robotsRoute", { file: s.files.robotsRoute })}</p>}
       <section className={`${card} flex items-start justify-between gap-4 px-4 py-3 text-sm font-medium`}>
         <span className="flex flex-col gap-1">
-          Sitemap
-          <span className={hint}>{s.files.sitemap ? "astro.config makes a sitemap on each build." : "None yet: search engines find new pages slower. Gitupcms SEO can add one (no new package)."}</span>
+          {KIND("sitemap")}
+          <span className={hint}>{t(s.files.sitemap ? "seo.sitemapOn" : "seo.sitemapOff")}</span>
         </span>
         {!s.files.sitemap && (
           <button type="button" className={button("outline", "sm")} disabled={!!busy} onClick={() => onSave("sitemap", "on")}>
-            {busy === "save:sitemap:" && <Loader2 className="animate-spin" />} Add a sitemap
+            {busy === "save:sitemap:" && <Loader2 className="animate-spin" />} {t("seo.chip.addSitemap")}
           </button>
         )}
       </section>
@@ -508,14 +513,14 @@ function Robots({ s, busy, onSave, onBots }: { s: State; busy: string | null; on
               <span className="flex flex-col gap-1">{g.title}<span className={hint}>{g.help}</span></span>
               <span className="flex items-center gap-2">
                 {busy === `bots:${g.id}` && <Loader2 className="size-3.5 animate-spin" />}
-                <span className="text-muted-foreground text-xs font-normal">{allowed ? "Allowed" : "Blocked"}</span>
+                <span className="text-muted-foreground text-xs font-normal">{t(allowed ? "seo.allowed" : "seo.blocked")}</span>
                 <input type="checkbox" role="switch" className="mt-0.5 size-4 accent-current" checked={allowed} disabled={!!busy} onChange={(e) => onBots(g.id, e.target.checked)} />
               </span>
             </label>
           );
         })}
       </section>
-      <TextFile key={s.files.robots ?? ""} name="public/robots.txt" value={s.files.robots ?? ""} busy={busy === "save:robots:"} onSave={(v) => onSave("robots", v)} help="Which crawlers may read which pages, and where the sitemap is." />
+      <TextFile key={s.files.robots ?? ""} name="public/robots.txt" value={s.files.robots ?? ""} busy={busy === "save:robots:"} onSave={(v) => onSave("robots", v)} help={t("seo.robotsHelp")} />
     </>
   );
 }
@@ -526,8 +531,8 @@ function TextFile({ name, value, busy, help, onSave }: { name: string; value: st
     <label className={label}>
       <span className="font-mono text-xs">{name}</span>
       <span className={hint}>{help}</span>
-      <textarea className={`${inputClass} min-h-64 py-2 font-mono text-xs`} value={v} onChange={(e) => setV(e.target.value)} placeholder="(the file doesn't exist yet)" />
-      <button type="button" className={`${button("primary", "sm")} self-start`} disabled={busy || v === value} onClick={() => onSave(v)}>{busy && <Loader2 className="animate-spin" />} Save</button>
+      <textarea className={`${inputClass} min-h-64 py-2 font-mono text-xs`} value={v} onChange={(e) => setV(e.target.value)} placeholder={t("seo.noFile")} />
+      <button type="button" className={`${button("primary", "sm")} self-start`} disabled={busy || v === value} onClick={() => onSave(v)}>{busy && <Loader2 className="animate-spin" />} {t("seo.save")}</button>
     </label>
   );
 }
@@ -537,24 +542,24 @@ function Log({ list, busy, onUndo }: { list: Change[]; busy: string | null; onUn
   const shown = list.filter((c) => !source || c.source === source);
   return (
     <>
-      <Select aria-label="Made by" size="sm" className="self-start" value={source} onChange={setSource} options={[{ value: "", label: "Everyone" }, { value: "ai", label: "AI" }, { value: "you", label: "People" }]} />
+      <Select aria-label={t("seo.madeBy")} size="sm" className="self-start" value={source} onChange={setSource} options={[{ value: "", label: t("seo.everyone") }, { value: "ai", label: "AI" }, { value: "you", label: t("seo.people") }]} />
       {shown.length ? (
         <ul className={`${card} divide-y`}>
           {shown.map((c) => (
             <li key={c.id} className="flex flex-col gap-1 px-4 py-3 text-sm">
               <span className="flex items-center gap-2">
-                <span className="font-medium">{KIND[c.kind]} · {where(c)}</span>
-                <span className="bg-muted rounded px-1.5 text-xs">{c.status}</span>
+                <span className="font-medium">{KIND(c.kind)} · {where(c)}</span>
+                <span className="bg-muted rounded px-1.5 text-xs">{t(`seo.status.${c.status}` as Key)}</span>
                 <span className="text-muted-foreground ml-auto text-xs">{c.source === "ai" ? "AI" : c.by} · {when(c.decided ?? c.created)}</span>
-                {c.status === "applied" && <button type="button" className={button("ghost", "sm")} disabled={!!busy} onClick={() => onUndo(c.id)}>{busy === `undo:${c.id}` ? <Loader2 className="animate-spin" /> : <Undo2 />} Undo</button>}
+                {c.status === "applied" && <button type="button" className={button("ghost", "sm")} disabled={!!busy} onClick={() => onUndo(c.id)}>{busy === `undo:${c.id}` ? <Loader2 className="animate-spin" /> : <Undo2 />} {t("seo.undo")}</button>}
               </span>
-              {!LONG.has(c.kind) && c.kind !== "sitemap" && <span className="text-muted-foreground truncate text-xs" title={c.after}>{c.before || "(default)"} → {c.after || "(default)"}</span>}
+              {!LONG.has(c.kind) && c.kind !== "sitemap" && <span className="text-muted-foreground truncate text-xs" title={c.after}>{c.before || t("seo.default")} → {c.after || t("seo.default")}</span>}
               {c.reason && <span className="text-muted-foreground text-xs">{c.reason}</span>}
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-muted-foreground p-6 text-center text-sm">No changes yet.</p>
+        <p className="text-muted-foreground p-6 text-center text-sm">{t("seo.noChanges")}</p>
       )}
     </>
   );
@@ -565,20 +570,20 @@ function SettingsForm({ value, busy, onSave }: { value: SeoSettings; busy: boole
   return (
     <div className="flex flex-col gap-4">
       <label className={label}>
-        AI changes
-        <Select value={v.approval} onChange={(approval) => setV({ ...v, approval: approval as SeoSettings["approval"] })} options={[{ value: "ask", label: "Wait for my approval" }, { value: "auto", label: "Apply them (I can undo)" }]} />
-        <span className={hint}>Your own edits are always applied at once.</span>
+        {t("seo.aiChanges")}
+        <Select value={v.approval} onChange={(approval) => setV({ ...v, approval: approval as SeoSettings["approval"] })} options={[{ value: "ask", label: t("seo.waitApproval") }, { value: "auto", label: t("seo.applyThem") }]} />
+        <span className={hint}>{t("seo.ownEdits")}</span>
       </label>
       <label className={label}>
-        Check the site
-        <Select value={v.schedule} onChange={(schedule) => setV({ ...v, schedule: schedule as SeoSettings["schedule"] })} options={[{ value: "weekly", label: "Every week" }, { value: "daily", label: "Every day" }, { value: "off", label: "Only when I click Check" }]} />
-        <span className={hint}>Scheduled checks read the live site and keep a score history. A site without a public address is checked only from this page.</span>
+        {t("seo.checkSite")}
+        <Select value={v.schedule} onChange={(schedule) => setV({ ...v, schedule: schedule as SeoSettings["schedule"] })} options={[{ value: "weekly", label: t("seo.everyWeek") }, { value: "daily", label: t("seo.everyDay") }, { value: "off", label: t("seo.onlyOnClick") }]} />
+        <span className={hint}>{t("seo.scheduleHelp")}</span>
       </label>
       <label className={label}>
-        About the site
-        <textarea className={`${inputClass} min-h-28 py-2`} maxLength={2000} value={v.brief} onChange={(e) => setV({ ...v, brief: e.target.value })} placeholder="Who it's for, what it offers, the tone, words to use or avoid. The AI reads this before every change." />
+        {t("seo.aboutSite")}
+        <textarea className={`${inputClass} min-h-28 py-2`} maxLength={2000} value={v.brief} onChange={(e) => setV({ ...v, brief: e.target.value })} placeholder={t("seo.briefPlaceholder")} />
       </label>
-      <button type="button" className={`${button("primary")} self-start`} disabled={busy} onClick={() => onSave(v)}>{busy && <Loader2 className="animate-spin" />} Save</button>
+      <button type="button" className={`${button("primary")} self-start`} disabled={busy} onClick={() => onSave(v)}>{busy && <Loader2 className="animate-spin" />} {t("seo.save")}</button>
     </div>
   );
 }

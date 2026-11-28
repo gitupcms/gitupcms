@@ -19,6 +19,13 @@ The template is English-only by default. Add a locale to `i18n` in `astro.config
 Images live in `src/assets/site-images/` and are rendered through `SiteImage.astro`. Clinic logos and
 country flags are in `public/`. Brand icons come from `astro-icon`.
 
+## Comments
+
+Blog posts end with `<GitupcmsComments />` (`src/components/GitupcmsComments.astro`). In the template it is an empty
+placeholder. When Gitupcms creates a site from this template it replaces the file with the Gitupcms comments widget
+(with that site's own key) and switches the Comments plugin on. Keep the file name and the `<GitupcmsComments />` tag.
+A template update never overwrites this file.
+
 ## Commands
 
 ```sh

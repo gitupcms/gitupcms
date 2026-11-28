@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bodyTag, componentName, insertComponent, missingProps, moveBlock, newPageSource, pageBlocks, pageComponent, setBlockProp, containerClass } from "./blocks.ts";
+import { bodyTag, componentName, insertComponent, missingProps, moveBlock, removeBlock, newPageSource, pageBlocks, pageComponent, setBlockProp, containerClass } from "./blocks.ts";
 
 const ABOUT = `---
 import Layout from '@/layouts/Layout.astro'
@@ -75,16 +75,25 @@ test("pageComponent and a layout's <script> beside <main>", () => {
   assert.equal(bodyTag(home), "main");
 });
 
-test("moveBlock: reorders body blocks, keeps the text between them", () => {
+test("moveBlock: reorders body blocks, keeps the text between them and a block's comment with it", () => {
   const page = `---\nimport L from "@/layouts/Layout.astro";\n---\n<L>\n  <A />\n  <!-- keep -->\n  <B x="1" />\n  <section>c</section>\n</L>\n`;
   const labels = (src: string) => pageBlocks(src)!.map((b) => b.label);
   assert.deepEqual(labels(moveBlock(page, 0, 3)), ["B", "section", "A"]);
   assert.deepEqual(labels(moveBlock(page, 2, 0)), ["section", "A", "B"]);
   assert.equal(moveBlock(page, 1, 1), page);
   assert.equal(moveBlock(page, 1, 2), page);
-  assert.equal(moveBlock(page, 0, 3), `---\nimport L from "@/layouts/Layout.astro";\n---\n<L>\n  <B x="1" />\n  <!-- keep -->\n  <section>c</section>\n  <A />\n</L>\n`);
+  assert.equal(moveBlock(page, 0, 3), `---\nimport L from "@/layouts/Layout.astro";\n---\n<L>\n  <!-- keep -->\n  <B x="1" />\n  <section>c</section>\n  <A />\n</L>\n`);
+  assert.equal(moveBlock(page, 1, 0), `---\nimport L from "@/layouts/Layout.astro";\n---\n<L>\n  <!-- keep -->\n  <B x="1" />\n  <A />\n  <section>c</section>\n</L>\n`);
+  // A comment after a blank line is not the block's: it stays.
+  const loose = `<main>\n  <A />\n  <!-- note -->\n\n  <B />\n</main>`;
+  assert.equal(moveBlock(loose, 1, 0), `<main>\n  <B />\n  <!-- note -->\n\n  <A />\n</main>`);
   assert.deepEqual(labels(moveBlock(ABOUT, 1, 0)), ["section", "InternalHero"]);
   assert.throws(() => moveBlock(page, 3, 0), /No such block/);
+});
+
+test("insertComponent: goes above the comment of the block it is put before", () => {
+  const page = `<main>\n  <A />\n  <!-- FAQ -->\n  <Faq />\n</main>`;
+  assert.match(insertComponent(page, "src/pages/a.astro", "src/components/Cta.astro", "", 1), /<A \/>\n  <Cta \/>\n  <!-- FAQ -->\n  <Faq \/>/);
 });
 
 test("setBlockProp: adds, changes and removes a string attribute", () => {
@@ -106,4 +115,22 @@ test("containerClass: the site's centred width class, else Tailwind's container"
   assert.equal(containerClass([".btn { margin: 0 auto }\n.hero .x { width: 1px; margin-inline: auto }\n.shell { width: min(90rem, calc(100% - 2.5rem)); margin-inline: auto; }"]), "shell");
   assert.equal(containerClass([".wrap{max-width:72rem;margin:0 auto}"]), "wrap");
   assert.equal(containerClass([".a { color: red }"]), "container");
+});
+
+test("removeBlock: takes the block, its comment and its line; the import goes when nothing else uses it", () => {
+  const page = `---\nimport L from "@/layouts/Layout.astro";\nimport Cta from "@/components/Cta.astro";\nimport Faq from "@/components/Faq.astro";\n---\n<L>\n  <Faq />\n  <!-- cta -->\n  <Cta x="1" />\n  <Faq />\n  <section>c</section>\n</L>\n`;
+  const labels = (src: string) => pageBlocks(src)!.map((b) => b.label);
+  const noCta = removeBlock(page, 1);
+  assert.deepEqual(labels(noCta), ["Faq", "Faq", "section"]);
+  assert.doesNotMatch(noCta, /Cta|cta/);
+  assert.match(noCta, /import Faq from/);
+  // Another use of the same component keeps its import.
+  assert.match(removeBlock(page, 0), /import Faq from/);
+  assert.equal(removeBlock(removeBlock(page, 0), 1 + 0).includes("import Faq"), false);
+  // Last block: the closing tag stays on its own line.
+  assert.match(removeBlock(page, 3), /<Faq \/>\n<\/L>/);
+  assert.throws(() => removeBlock(page, 9), /No such block/);
+  // Insert then remove gives the page back.
+  const added = insertComponent(page, "src/pages/a.astro", "src/components/New.astro", "", 1);
+  assert.equal(removeBlock(added, 1), page);
 });

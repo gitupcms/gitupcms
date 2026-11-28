@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { Select } from "@/components/ui/select/react";
 import { button } from "@/components/ui/island";
+import { t } from "@/lib/i18n-react";
 
 export const PAGE_SIZES = [10, 20, 50, 100];
 
@@ -70,7 +71,7 @@ export function ListTabs({ tabs, value, onChange, extra, children }: { tabs: { i
 }
 
 export function ListCount({ count }: { count: number }) {
-  return <p className="text-muted-foreground border-b px-3 py-2 text-xs">{count} {count === 1 ? "item" : "items"}</p>;
+  return <p className="text-muted-foreground border-b px-3 py-2 text-xs">{t(count === 1 ? "list.item" : "list.items", { n: count })}</p>;
 }
 
 export function ListBody({ empty, children }: { empty?: ReactNode; children: ReactNode }) {
@@ -96,24 +97,24 @@ export function ListPager({ total, page, pageCount, pageSize, onPage, onPageSize
   return (
     <div className="text-muted-foreground grid gap-1 border-t px-3 py-2 text-[11px]">
       <div className="flex items-center justify-between gap-2">
-        <span className="tabular-nums">Showing {total ? (page - 1) * pageSize + 1 : 0}-{Math.min(page * pageSize, total)} of {total}</span>
+        <span className="tabular-nums">{t("list.showing", { from: total ? (page - 1) * pageSize + 1 : 0, to: Math.min(page * pageSize, total), total })}</span>
         {aside}
       </div>
       <div className="flex items-center justify-between gap-1">
-        <nav className="flex items-center gap-0.5" aria-label="Pagination">
-          <button type="button" className={`${button("ghost", "icon")} size-7`} aria-label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+        <nav className="flex items-center gap-0.5" aria-label={t("list.pagination")}>
+          <button type="button" className={`${button("ghost", "icon")} size-7`} aria-label={t("list.prev")} disabled={page <= 1} onClick={() => onPage(page - 1)}>
             <ChevronLeft />
           </button>
           {pages.map((n) => (
-            <button key={n} type="button" className={`${button(n === page ? "outline" : "ghost", "icon")} size-7 text-[11px]`} aria-label={`Page ${n}`} aria-current={n === page ? "page" : undefined} onClick={() => onPage(n)}>
+            <button key={n} type="button" className={`${button(n === page ? "outline" : "ghost", "icon")} size-7 text-[11px]`} aria-label={t("list.page", { n })} aria-current={n === page ? "page" : undefined} onClick={() => onPage(n)}>
               {n}
             </button>
           ))}
-          <button type="button" className={`${button("ghost", "icon")} size-7`} aria-label="Next page" disabled={page >= pageCount} onClick={() => onPage(page + 1)}>
+          <button type="button" className={`${button("ghost", "icon")} size-7`} aria-label={t("list.next")} disabled={page >= pageCount} onClick={() => onPage(page + 1)}>
             <ChevronRight />
           </button>
         </nav>
-        <Select aria-label="Per page" size="sm" className="w-20" value={String(pageSize)} onChange={(v) => onPageSize(Number(v))} options={PAGE_SIZES.map((n) => ({ value: String(n), label: String(n) }))} />
+        <Select aria-label={t("list.perPage")} size="sm" className="w-20" value={String(pageSize)} onChange={(v) => onPageSize(Number(v))} options={PAGE_SIZES.map((n) => ({ value: String(n), label: String(n) }))} />
       </div>
     </div>
   );
