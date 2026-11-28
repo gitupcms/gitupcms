@@ -24,6 +24,9 @@ const isolate = (html: string, data: Pick<Data, "blocks" | "container">) => {
     // Everything beside the body element or its ancestors (header, footer, other sections, chat widgets) goes too.
     for (let e: Element | null = body; e && e !== doc.body; e = e.parentElement) [...(e.parentElement?.children ?? [])].forEach((n) => n !== e && !/^(SCRIPT|STYLE|TEMPLATE|LINK)$/.test(n.tagName) && ((n as HTMLElement).style.display = "none"));
   }
+  // A component that draws nothing without scripts (the comments widget) or is all empty boxes: no blank card.
+  const last = mapped ? kids[kids.length - 1] : null;
+  if (last && !last.textContent?.trim() && !last.querySelector("img,svg,video,picture,canvas,iframe,input,button,textarea,select")) return null;
   return `<!doctype html>${doc.documentElement.outerHTML}`;
 };
 const PREVIEW = { width: 1200, scale: 0.36, height: 700 };
@@ -75,12 +78,22 @@ export default function ComponentsPanel({ api, page, doc, refresh, onInserted, o
       setPreviews((p) => ({ ...p, [path]: null }));
     }
   };
+  // Render the previews in the background, one at a time, so a hover finds its card ready.
+  useEffect(() => {
+    if (!data?.blocks) return;
+    let live = true;
+    (async () => {
+      for (const c of data.components) if (live && !c.missing.length) await preview(c.path);
+    })();
+    return () => void (live = false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
   const showTip = (path: string, el: HTMLElement) => {
     clearTimeout(hoverTimer.current);
     hoverTimer.current = setTimeout(() => {
       setTip({ path, top: el.getBoundingClientRect().top, left: asideRef.current!.getBoundingClientRect().right + 8 });
       void preview(path);
-    }, 350);
+    }, 150);
   };
   const hideTip = () => (clearTimeout(hoverTimer.current), setTip(null));
 

@@ -206,3 +206,5 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - Köşe düzeltmesi: `gitupcms/` içinde derlenen `embed.js` boş sayfaya yüklenip denendi (8px → 11.2px, 20px → 28px). Canlıda değil.
 - Bulundu ve düzeltildi (CMS): Otomatik temada editör önizlemesi canlıdan farklı olarak arka plan çiziyordu. Canlıda doğrulandı.
 - Denenmedi: o düzeltmeden sonra CMS karanlık modunu açıp kapatınca önizleme (arka plan bir sonraki çizime kadar geri gelebilir; kalıcı çözüm bileşenin sonraki sürümünde). Cloudflare'e yayımlanmış site.
+
+- Components hover preview: previews render in the background right after the panel opens (one at a time), components that draw nothing without scripts (comments widget) show "No preview" instead of a blank card. Checked on production (CtaBanner, Home show; comments says no preview). Not tested: switching pages while the background render is still running (a stale card could appear), many-component sites (render cost).
