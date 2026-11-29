@@ -122,6 +122,8 @@ Rules:
 - To create a new file (e.g. a component), use an empty "search" and a new path under src/.
 - If the change belongs in a file you were not given (for example the component that renders a selected element), reply only {"need": ["src/..."]} with up to 3 paths from "Other files"; you will get them and answer again.
 - Only edit the files given (or new ones under src/). Keep the existing code style, Tailwind classes and content language.
+- A new section or block follows the site's design system and code system, shown under "Design reference": write it as its own component in src/components/ (like the site's existing sections), import it in the page and place it there with one short tag; use the same wrappers (container/shell class), spacing, typography, colors and tokens as the reference, and read text the way the reference does (a translation dictionary stays the place for text). Never invent generic Tailwind styling and never put a whole section's markup inline in the page.
+- To add something to a page, "search" is one short existing line or tag and "replace" is that same text plus the addition. Never use a whole container (like <main>…</main>) as "search".
 - A request about a selected element is about that spot: if what it asks for already exists elsewhere on the page, move it there instead of answering that nothing is needed.
 - Something added next to a selected element is written in the file that renders it ("rendered by"), right at that element. If that file is a shared component and only this page should get the addition, give the component a <slot /> or an optional prop at that spot and pass the content from the page.
 - "html" has one entry per selected element: its new outerHTML for a live preview (with any element added before or after it, in page order), or "" if it was removed.`;
@@ -166,6 +168,15 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   files.forEach((p) => emit({ type: "action", label: site.t("visual.act.read", { path: p }) }));
   attachments.forEach((a: { path: string }) => emit({ type: "action", label: site.t("visual.act.image", { name: a.path.split("/").pop()! }) }));
 
+  // How the site's own sections are written: two of them and the global styles, so new sections look and read like them.
+  const sourcePaths = sourceFiles(site).map((e) => e.path);
+  const sections = sourcePaths.filter((p) => /^src\/components\/[^/]+\.astro$/.test(p) && !files.includes(p) && !/header|footer|layout|image|brand|bridge|comments|whatsapp|switcher/i.test(p));
+  const likeSection = (p: string) => /cta|why|about|feature|banner|service|faq|testimonial|section/i.test(p);
+  const reference = [...sections.filter(likeSection), ...sections.filter((p) => !likeSection(p))].slice(0, 2);
+  const styles = sourcePaths.find((p) => /^src\/styles\/globals?\.css$/.test(p));
+  const refContents = await read(site, [...reference, ...(styles ? [styles] : [])]);
+  const designReference = [...reference, ...(styles ? [styles] : [])].flatMap((p) => (refContents.get(p) != null ? [`--- ${p}\n${refContents.get(p)!.slice(0, p === styles ? 3000 : 6000)}`] : [])).join("\n\n");
+
   // Paths only: the AI asks for the ones it needs (a selection's component when the preview has no source attributes).
   const others = () => sourceFiles(site).map((e) => e.path).filter((p) => !files.includes(p)).slice(0, 400);
   const promptFor = () => [
@@ -178,6 +189,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
         : "No element selected: the request is about the whole page.",
     attached.length ? `Attached components (the user dropped these files on the chat; the request is about them, edit them):\n${attached.join("\n")}` : "",
     attachments.length ? `Attached images (shown to you; saved to the site when the change is applied), use these URLs for them:\n${attachments.map((a: { url: string }, i: number) => `#${i + 1}: ${a.url}`).join("\n")}` : "",
+    designReference ? `Design reference (existing parts of this site; new work must look and be written like these; read-only unless listed under Files):\n${designReference}` : "",
     `Files:\n${files.map((p) => `--- ${p}\n${contents.get(p)}`).join("\n\n")}`,
     `Other files (not shown; ask with "need"):\n${others().join("\n")}`,
   ].join("\n\n");
