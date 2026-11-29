@@ -236,7 +236,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
   const [chatId, setChatId] = useState<string>(() => crypto.randomUUID());
   const [showHistory, setShowHistory] = useState(false);
   const [prompt, setPrompt] = useState("");
-  // Components dropped on the chat: the AI edits their files.
+  // Components dropped on the chat: the AI edits their files. They stay (every send) until removed with the X.
   const [comps, setComps] = useState<string[]>([]);
   const [dropping, setDropping] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -710,7 +710,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
     const images = typed ? attachments : [];
     const files = typed ? comps : [];
     say({ role: "user", text, picks: [...picked.map((p) => p.label), ...files.map((f) => f.split("/").pop()!)], images: images.length || undefined });
-    if (typed) setPrompt(""), setAttachments([]), setComps([]);
+    if (typed) setPrompt(""), setAttachments([]);
     setShowHistory(false);
     setBusy(true);
     let live: Run = { steps: [], current: 0, actions: [], thoughts: "", started: Date.now() };
@@ -765,7 +765,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
     } catch (err: any) {
       say({ role: "assistant", text: err.message, error: true, run: live.steps.length ? { ...live, ended: Date.now(), failed: true } : undefined });
       // The request is kept to send again.
-      if (typed) setPrompt((p) => p || text), setAttachments((a) => (a.length ? a : images)), setComps((c) => (c.length ? c : files));
+      if (typed) setPrompt((p) => p || text), setAttachments((a) => (a.length ? a : images));
     }
     setRun(null);
     setBusy(false);
