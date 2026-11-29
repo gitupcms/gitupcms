@@ -44,7 +44,7 @@ export default defineConfig({
     gitupcmsSeo(),
     sitemap({ filter: sitemapFilter }),
     og(),
-    icon({ include: { lucide: ["arrow-right", "clock-3", "mail", "map-pin", "phone"], "simple-icons": ["facebook", "instagram", "youtube"] } }),
+    icon(),
   ],
   vite: { plugins: [tailwindcss()] },
 });

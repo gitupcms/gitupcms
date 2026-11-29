@@ -123,9 +123,23 @@ Rules:
 - If the change belongs in a file you were not given (for example the component that renders a selected element), reply only {"need": ["src/..."]} with up to 3 paths from "Other files"; you will get them and answer again.
 - Only edit the files given (or new ones under src/). Keep the existing code style, Tailwind classes and content language.
 - A new section or block follows the site's design system and code system, shown under "Design reference": write it as its own component in src/components/ (like the site's existing sections), import it in the page and place it there with one short tag; use the same wrappers (container/shell class), spacing, typography, colors and tokens as the reference, and read text the way the reference does (a translation dictionary stays the place for text). Never invent generic Tailwind styling and never put a whole section's markup inline in the page.
+- Interactive UI (lightbox or enlarged image, gallery preview, any panel opened from an element, accordion, tabs, dialog, tooltip, select, …) uses the matching component of the site's UI kit (Bejamas UI), listed under "UI kit installed in src/ui" in the Design reference: import it from "@/ui/<name>". A lightbox or enlarged-image view is a Popover (see the next rule). Never hand-write a modal, lightbox, accordion or tab with <dialog>, custom JS or a <script>. If the needed component is not in that list, say in your summary that it must be added with "bejamas add <name>" and still write the section with it.
+- Write a lightbox exactly like this (a plain Popover opens beside the thumbnail and makes the page jump, so the data-lightbox attribute and the global style are required; never use asChild on the trigger):
+  <Popover>
+    <PopoverTrigger variant="ghost" class="block h-auto w-full cursor-zoom-in rounded-none p-0">thumbnail image</PopoverTrigger>
+    <PopoverContent class="w-screen rounded-none bg-transparent p-0 shadow-none ring-0" data-lightbox>
+      <PopoverClose class="grid h-dvh w-screen cursor-zoom-out place-items-center bg-black/80 p-4" aria-label={alt}>large image with class="h-auto max-h-[90dvh] w-auto max-w-full object-contain"</PopoverClose>
+    </PopoverContent>
+  </Popover>
+  and once at the end of the component:
+  <style is:global>
+    [data-slot='popover-positioner']:has(> [data-lightbox]) { position: fixed !important; inset: 0 !important; transform: none !important; display: grid; place-items: center; }
+  </style>
+- Icons: import them the way the Design reference components do (e.g. import { Compass } from "@lucide/astro"). Use <Icon name="…"> from astro-icon only for names the site already uses: its config may bundle only those, and any other name breaks the build.
 - To add something to a page, "search" is one short existing line or tag and "replace" is that same text plus the addition. Never use a whole container (like <main>…</main>) as "search".
 - A request about a selected element is about that spot: if what it asks for already exists elsewhere on the page, move it there instead of answering that nothing is needed.
-- Something added next to a selected element is written in the file that renders it ("rendered by"), right at that element. If that file is a shared component and only this page should get the addition, give the component a <slot /> or an optional prop at that spot and pass the content from the page.
+- A selected element that is the whole of a component the page itself places in its body (the page file has a tag such as <TeamSection … /> or <StorySection … />) is a block of the page: to add something before or after it, write the new component and put its tag in the PAGE file right before/after that tag, as a sibling. Never touch the existing component for that: no <slot />, no new prop, no wrapping.
+- Something added next to a selected element is written in the file that renders it ("rendered by"), right at that element. If that file is a shared component and only this page should get the addition (and the element is inside the component, not the component's whole output), give the component a <slot /> or an optional prop at that spot and pass the content from the page.
 - "html" has one entry per selected element: its new outerHTML for a live preview (with any element added before or after it, in page order), or "" if it was removed.`;
 
 /** { instruction, page, elements } -> proposed edits with the new file contents. Nothing is committed. */
@@ -175,7 +189,8 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   const reference = [...sections.filter(likeSection), ...sections.filter((p) => !likeSection(p))].slice(0, 2);
   const styles = sourcePaths.find((p) => /^src\/styles\/globals?\.css$/.test(p));
   const refContents = await read(site, [...reference, ...(styles ? [styles] : [])]);
-  const designReference = [...reference, ...(styles ? [styles] : [])].flatMap((p) => (refContents.get(p) != null ? [`--- ${p}\n${refContents.get(p)!.slice(0, p === styles ? 3000 : 6000)}`] : [])).join("\n\n");
+  const uiKit = [...new Set(sourcePaths.flatMap((p) => p.match(/^src\/ui\/([^/]+)\//)?.[1] ?? []))];
+  const designReference = [...reference, ...(styles ? [styles] : [])].flatMap((p) => (refContents.get(p) != null ? [`--- ${p}\n${refContents.get(p)!.slice(0, p === styles ? 3000 : 6000)}`] : [])).concat(uiKit.length ? `\n\n--- UI kit installed in src/ui (import from "@/ui/<name>", e.g. import { Popover, PopoverTrigger, PopoverContent } from "@/ui/popover"): ${uiKit.join(", ")}` : "").join("\n\n");
 
   // Paths only: the AI asks for the ones it needs (a selection's component when the preview has no source attributes).
   const others = () => sourceFiles(site).map((e) => e.path).filter((p) => !files.includes(p)).slice(0, 400);
@@ -221,20 +236,37 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
       // The preview html is the AI's claim: an addition only lands next to the element when the file rendering it changes.
       // shortcut: checks the file, not the line within it; compare edit offsets with e.line if additions still land elsewhere in that file.
       const source = e.source ? repoPathOf(site, str(e.source, 1000)) : null;
-      const edited = (Array.isArray(answer.edits) ? answer.edits : []).some((x: any) => str(x?.path, 300).replace(/^\/+/, "") === source);
+      const tag = source?.split("/").pop()?.replace(/\.astro$/, "");
+      // The selected element is a whole component the page places: the page file (its tag) changing is the right edit.
+      const edited = (Array.isArray(answer.edits) ? answer.edits : []).some((x: any) => {
+        const path = str(x?.path, 300).replace(/^\/+/, "");
+        return path === source || (tag && path.startsWith("src/pages/") && str(x?.search, 50_000).includes(`<${tag}`));
+      });
+      // A slot added to the selected component is the wrong tool for a before/after: the new block belongs in the page file beside the component's tag.
+      const slotted = (e.position === "before" || e.position === "after") && (Array.isArray(answer.edits) ? answer.edits : []).some((x: any) => str(x?.path, 300).replace(/^\/+/, "") === source && /<slot\b/.test(str(x?.replace, 50_000)) && !/<slot\b/.test(str(x?.search, 50_000)));
+      if (slotted && source) return [{ ai: `Selected element #${i + 1}: do not add a <slot /> or a prop to ${source}. Leave that file unchanged, write the new component, and put its tag in the page file right ${e.position} the tag that places ${source}.`, user: site.t("visual.err.misplaced", { n: i + 1, file: source }) }];
       const file = `${source}${Number(e.line) > 0 ? ` line ${Number(e.line)}` : ""}`;
       return source && addsBeside(str(e.html, 3000), html) && !edited
-        ? [{ ai: `Selected element #${i + 1} is rendered by ${file}, but no edit changes that file, so the addition would not render next to it. Write it there (with a <slot /> or optional prop if only this page should get it).`, user: site.t("visual.err.misplaced", { n: i + 1, file }) }]
+        ? [{ ai: `Selected element #${i + 1} is rendered by ${file}, but no edit changes that file, so the addition would not render next to it. Write it there, but only when the new content is part of that component for every page; for one block of this page, put its own tag in the page file instead (no <slot />, no new prop).`, user: site.t("visual.err.misplaced", { n: i + 1, file }) }]
         : [];
     });
-  let parsed: any = await answerWithFiles<any>(parse(reply), async (asked) => {
+  // The model now and then breaks the JSON; one more try beats sending the user an error.
+  const parseReply = async () => {
+    try {
+      return parse(reply);
+    } catch {
+      reply = await complete(SYSTEM, `${prompt}\n\nYour previous answer:\n${reply}\n\nProblem: it is not valid JSON. Answer again with only the full JSON, every string escaped.`, { timeoutMs: 300_000, images: attachments.map((a: { data: string }) => a.data) });
+      return parse(reply);
+    }
+  };
+  let parsed: any = await answerWithFiles<any>(await parseReply(), async (asked) => {
     const need = asked.map((p) => str(p, 300).replace(/^\/+/, "")).filter((p) => isEditable(p) && site.sha(p) && !files.includes(p)).slice(0, 3);
     if (!need.length) return null;
     const more = await read(site, need);
     for (const [path, content] of more) if (content != null && (budget -= content.length) >= 0) contents.set(path, content), files.push(path), emit({ type: "action", label: site.t("visual.act.read", { path }) });
     prompt = promptFor();
     reply = await complete(SYSTEM, prompt, { timeoutMs: 300_000, images: attachments.map((a: { data: string }) => a.data), onReasoning: (text) => emit({ type: "thought", text }) });
-    return parse(reply);
+    return parseReply();
   });
   let wrong = misplaced(parsed);
   if (wrong.length) {
