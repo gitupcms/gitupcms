@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cleanSettings, routePattern, setupChanges } from "./pagesettings.ts";
-import { dedupeHead } from "../../apps/astro-tailwind-business-starter/src/components/gitupcms/seo.mjs";
+import { breadcrumbSchema, dedupeHead } from "../../apps/astro-tailwind-business-starter/src/components/gitupcms/seo.mjs";
 
 test("routePattern follows Astro.routePattern", () => {
   assert.equal(routePattern("src/pages/index.astro"), "/");
@@ -75,6 +75,22 @@ test("dedupeHead drops the layout's tags of each kind PageSeo writes, and the ma
   // Without PageSeo's markers nothing changes.
   assert.equal(dedupeHead(`<head>${theme}<title>2</title></head>`), `<head>${theme}<title>2</title></head>`);
   assert.equal(dedupeHead("<p>no head</p>"), "<p>no head</p>");
+});
+
+test("breadcrumbSchema adds BreadcrumbList for a visible breadcrumb that has none", () => {
+  const nav = `<nav aria-label="breadcrumb"><ol><li><a href="/tr/">Ana sayfa</a></li><li aria-hidden="true"><svg><path/></svg></li><li><a href="/tr/blog/"><span>Blog &amp; Haber</span></a></li><li aria-hidden="true">/</li><li><span aria-current="page">Kahve &#39;si&#x27; &lt;b&gt;</span></li></ol></nav>`;
+  const page = `<html><head></head><body>${nav}</body></html>`;
+  const out = breadcrumbSchema(page, new URL("https://a.com/tr/blog/kahve/"));
+  const json = out.match(/<script type="application\/ld\+json">(.*?)<\/script><\/head>/)![1];
+  assert.ok(!json.includes("<"));
+  assert.deepEqual(JSON.parse(json).itemListElement.map((i: any) => [i.position, i.name, i.item]), [
+    [1, "Ana sayfa", "https://a.com/tr/"],
+    [2, "Blog & Haber", "https://a.com/tr/blog/"],
+    [3, "Kahve 'si' <b>", "https://a.com/tr/blog/kahve/"],
+  ]);
+  // The page's own schema, no breadcrumb, a breadcrumb in a script, or a lone crumb: unchanged.
+  for (const same of [out, "<head></head><body></body>", `<head></head><script>'${nav}'</script>`, `<head></head><nav aria-label="Breadcrumb"><span>Tek</span></nav>`])
+    assert.equal(breadcrumbSchema(same, new URL("https://a.com/")), same);
 });
 
 test("setupChanges wraps sitemap() options with the gitupcms filter", () => {
