@@ -254,3 +254,8 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - Keyboard: Tab never stopped on the scroll buttons (Space did nothing); links inside the carousel stay reachable and the browser scrolls them into view, so keyboard users are not blocked, but the arrows themselves are mouse/touch/assistive-tech only. Not tested: a real screen reader.
 - Playwright coordinate clicks on the buttons were unreliable (worked once, then failed on the same build); the accessibility-tree click worked. Not understood.
 - Not tested: Safari/Firefox (no arrows there by design; touch/wheel still scroll).
+
+## AI Editor never writes its own JavaScript (2026-12-01)
+- New rule in the AI Editor SYSTEM prompt, and the wuppycms-template skill now says "no custom JavaScript" (it used to say scripts are fine). The skill lives in .claude/ (gitignored), so it is not in the repo.
+- Live test on the test site: asked for fade-in on scroll, counting numbers and a back-to-top button. The proposal had no `<script>` and no inline handlers: scroll-driven CSS animation (`animation-timeline: view()`, `@property` counter) and a plain `#` link. Discarded, not committed.
+- Not checked: how that CSS animation looks in Safari/Firefox (scroll-driven animations are Chrome-only, content may stay static or at the start value there); other prompts that tempt scripts (tabs, forms, filters).
