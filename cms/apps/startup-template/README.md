@@ -34,6 +34,16 @@ placeholder. When Gitupcms creates a site from this template it replaces the fil
 (with that site's own key) and switches the Comments plugin on. Keep the file name and the `<GitupcmsComments />` tag.
 A template update never overwrites this file.
 
+## Structured data (schema.org)
+
+Every page that needs JSON-LD ships it; keep it when you edit or add pages.
+
+- Breadcrumbs: any `<nav aria-label="Breadcrumb">` gets a `BreadcrumbList` automatically (the SEO middleware in
+  `src/components/gitupcms/seo.mjs`), unless the page writes its own.
+- Blog post: `BlogPosting` (`blog/[slug].astro`).
+- Write JSON-LD with `ldJson()` and `imageUrl()` from `src/lib/schema.ts`, with only facts the site has (no invented ratings or prices).
+- Set `site` in `astro.config.mjs` to the real domain: the schema URLs are built from it.
+
 ## Commands
 
 ```sh
