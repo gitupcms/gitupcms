@@ -247,3 +247,8 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - Still JS (not asked yet): business ServiceCarousel arrows, ProjectForm and PostDetail quick form (WhatsApp), Home.astro script, startup Cost calculator, GitupcmsBridge (editor only).
 - The AI Editor prompt does not yet forbid writing own JS in new components.
 - Existing sites: template update does not delete removed files; they keep the unused init.ts / motion-init.js until the owner deletes them.
+
+## Carousel arrows via ::scroll-button (2026-12-01)
+- Business ServiceCarousel and Home testimonials: custom buttons and both scripts removed; `[data-scroll-arrows]` in globals.css draws the browser's own scroll buttons over the carousel edges. Checked in Chrome 151 at 900px: arrows show, left one disabled at the start, click on the right arrow scrolled the carousel.
+- Not tested: Safari/Firefox (no arrows there by design, touch/wheel still scroll), RTL (CSS swaps sides, never rendered), keyboard use, screen-reader names (the buttons have no alt text), 1920px width (carousel fits, so both arrows are idle).
+- chrome-devtools screenshot hung on this page; used Playwright instead.
