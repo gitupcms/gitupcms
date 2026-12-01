@@ -169,7 +169,7 @@ const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').s
     <!-- Two pillars -->
     <section class="border-y border-neutral-200 bg-white py-20 lg:py-28 [content-visibility:auto] [contain-intrinsic-size:auto_1100px]" id="pillars">
       <div class="shell">
-        <div class="text-center max-w-4xl mx-auto mb-16" data-reveal>
+        <div class="text-center max-w-4xl mx-auto mb-16">
           <div class="inline-block">
             <span class="inline-block -skew-x-12 bg-neutral-950 px-5 py-1.5 text-xs font-black uppercase tracking-[0.2em] text-white">
               <span class="inline-block skew-x-12">{t.pillars.badge}</span>
@@ -181,7 +181,7 @@ const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').s
           <p class="mt-4 text-sm sm:text-base text-neutral-600 max-w-2xl mx-auto leading-relaxed">{t.pillars.text}</p>
         </div>
 
-        <div class="grid gap-10 lg:grid-cols-2 lg:gap-12" data-reveal>
+        <div class="grid gap-10 lg:grid-cols-2 lg:gap-12">
           {pillars.map((p, i) => {
             const green = p.color === 'emerald'
             return (
@@ -253,13 +253,13 @@ const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').s
       <div class="absolute inset-0 -z-20 bg-[linear-gradient(180deg,rgba(8,10,11,.72)_0%,rgba(8,10,11,.78)_38%,rgba(8,10,11,.97)_80%,#0d0f10_100%)]" aria-hidden="true"></div>
       <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,.2)_48%,rgba(0,0,0,.75)_100%)]" aria-hidden="true"></div>
       <div class="shell relative">
-        <div class="mx-auto max-w-5xl text-center" data-reveal>
+        <div class="mx-auto max-w-5xl text-center">
           <p class="mx-auto w-fit -skew-x-12 bg-primary px-7 py-3 text-[13px] font-black uppercase tracking-[.08em] text-white"><span class="block skew-x-12">{t.process.badge}</span></p>
           <h2 class="mt-6 text-balance text-[clamp(2.35rem,4.8vw,4.75rem)] font-black uppercase leading-[.98] tracking-[-.055em] text-white" id="process-title">{t.process.title}</h2>
           <p class="mx-auto mt-6 max-w-3xl text-base leading-7 text-white/72">{t.process.text}</p>
         </div>
         <div class="relative mx-auto mt-14 max-w-7xl lg:min-h-[27rem]">
-          <div class="relative z-10 mx-auto mt-10 grid size-[17rem] place-items-center rounded-full bg-[linear-gradient(145deg,#f1f1f1_0%,#777_28%,#d8d8d8_51%,#575757_76%,#e2e2e2_100%)] p-[13px] shadow-[0_24px_65px_rgba(0,0,0,.6)] md:size-[19rem] lg:mt-0 lg:size-[21rem]" data-process-core>
+          <div class="relative z-10 mx-auto mt-10 grid size-[17rem] place-items-center rounded-full bg-[linear-gradient(145deg,#f1f1f1_0%,#777_28%,#d8d8d8_51%,#575757_76%,#e2e2e2_100%)] p-[13px] shadow-[0_24px_65px_rgba(0,0,0,.6)] md:size-[19rem] lg:mt-0 lg:size-[21rem]">
             <div class="grid size-full place-items-center rounded-full bg-[#202224] p-3 shadow-[inset_0_0_0_3px_rgba(255,255,255,.22),inset_0_12px_25px_rgba(255,255,255,.1)]">
               <a
                 class="group grid size-full place-items-center rounded-full bg-[radial-gradient(circle_at_50%_30%,#36393b_0%,#181a1b_50%,#090a0a_100%)] text-center shadow-[inset_0_8px_24px_rgba(255,255,255,.12),0_0_28px_rgba(239,68,68,.65)] focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-white"
@@ -268,7 +268,7 @@ const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').s
                 rel="noreferrer"
               >
                 <span class="flex flex-col items-center px-4">
-                  <span class="mb-5 block h-4 w-14 rounded-full bg-gradient-to-r from-orange-400 to-red-600 shadow-[0_0_18px_rgba(239,68,68,.9)]" data-process-indicator aria-hidden="true"></span>
+                  <span class="mb-5 block h-4 w-14 rounded-full bg-gradient-to-r from-orange-400 to-red-600 shadow-[0_0_18px_rgba(239,68,68,.9)]" aria-hidden="true"></span>
                   <span class="text-xs font-bold italic uppercase tracking-wider text-white/75">{t.process.kicker}</span>
                   <strong class="mt-1.5 text-[1.45rem] font-black uppercase leading-tight tracking-[-.04em] text-white md:text-[1.75rem]">{t.process.center}</strong>
                   <span class="mt-3 inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-primary group-hover:text-white transition-colors">
@@ -282,7 +282,7 @@ const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').s
           <ol class="mt-10 grid gap-px bg-white/16 md:grid-cols-2 lg:absolute lg:inset-0 lg:mt-0 lg:grid-cols-[1fr_22rem_1fr] lg:grid-rows-2 lg:gap-0 lg:bg-transparent" aria-labelledby="process-title">
             {t.process.steps.slice(0, 4).map((step, index) => {
               const positions = ['lg:col-start-1 lg:row-start-1 lg:self-start lg:pe-16', 'lg:col-start-3 lg:row-start-1 lg:self-start lg:ps-16 lg:text-end', 'lg:col-start-1 lg:row-start-2 lg:self-end lg:pe-16', 'lg:col-start-3 lg:row-start-2 lg:self-end lg:ps-16 lg:text-end']
-              return <li class:list={[`bg-[#111415]/95 p-6 md:p-7 lg:bg-transparent lg:p-0 ${positions[index] ?? ''}`, 'text-white']} data-reveal><h3 class="text-[clamp(1.25rem,1.8vw,1.65rem)] font-black uppercase leading-tight tracking-[-.035em] text-white"><span class="me-2 text-primary">0{index + 1} ·</span>{step.title}</h3><p class="mt-4 text-base leading-7 text-white/68">{step.text}</p><span class="mt-7 block h-px bg-white/18 lg:mt-8" aria-hidden="true"></span></li>
+              return <li class:list={[`bg-[#111415]/95 p-6 md:p-7 lg:bg-transparent lg:p-0 ${positions[index] ?? ''}`, 'text-white']}><h3 class="text-[clamp(1.25rem,1.8vw,1.65rem)] font-black uppercase leading-tight tracking-[-.035em] text-white"><span class="me-2 text-primary">0{index + 1} ·</span>{step.title}</h3><p class="mt-4 text-base leading-7 text-white/68">{step.text}</p><span class="mt-7 block h-px bg-white/18 lg:mt-8" aria-hidden="true"></span></li>
             })}
           </ol>
         </div>
@@ -293,7 +293,7 @@ const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').s
     {t.testimonials.items.length > 0 && (
     <section class="border-b border-neutral-200 bg-white py-20 md:py-28 [content-visibility:auto] [contain-intrinsic-size:auto_1000px]">
       <div class="shell">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-8" data-reveal>
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-8">
           <div>
             <div class="inline-flex items-center gap-2 border border-neutral-300 bg-neutral-100 px-3.5 py-1 text-[11px] font-black uppercase tracking-[0.16em] text-neutral-900 shadow-2xs">
               <span class="size-2 rounded-full bg-primary animate-pulse"></span>
@@ -340,7 +340,7 @@ const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').s
           <Carousel class="gap-6 pb-4" align="start" snapType="proximity" data-testimonial-carousel>
             {t.testimonials.items.map((item) => (
               <CarouselSlide class="w-full md:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]">
-                <article class="flex h-full min-h-[22rem] flex-col justify-between border border-neutral-200 bg-white p-7 shadow-xs transition-all duration-300 hover:border-neutral-300 hover:shadow-md" data-reveal>
+                <article class="flex h-full min-h-[22rem] flex-col justify-between border border-neutral-200 bg-white p-7 shadow-xs transition-all duration-300 hover:border-neutral-300 hover:shadow-md">
                   <div>
                     <div class="flex items-center justify-between gap-3 border-b border-neutral-100 pb-4">
                       <div class="flex items-center gap-1.5">
@@ -389,7 +389,7 @@ const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').s
     <!-- Quote form -->
     <section class="border-y border-neutral-200 bg-[#f8f9fa] py-20 lg:py-28 [content-visibility:auto] [contain-intrinsic-size:auto_1100px]" id="quote">
       <div class="shell grid gap-12 lg:grid-cols-12 lg:gap-16 items-center">
-        <div class="lg:col-span-5 flex flex-col justify-between" data-reveal>
+        <div class="lg:col-span-5 flex flex-col justify-between">
           <div>
             <div class="inline-block">
               <span class="inline-block -skew-x-12 bg-neutral-950 px-4 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-white">
@@ -432,7 +432,7 @@ const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').s
           </div>
         </div>
 
-        <div class="lg:col-span-7" data-reveal>
+        <div class="lg:col-span-7">
           <ProjectForm locale={locale} hideHeading />
         </div>
       </div>
@@ -441,7 +441,7 @@ const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').s
     <!-- Blog -->
     <section class="bg-white py-20 md:py-24 [content-visibility:auto] [contain-intrinsic-size:auto_1000px]">
       <div class="shell">
-        <div class="mx-auto max-w-3xl text-center" data-reveal>
+        <div class="mx-auto max-w-3xl text-center">
           <p class="mx-auto w-fit -skew-x-12 bg-primary px-7 py-3 text-xs font-black uppercase italic tracking-[.12em] text-white">
             <span class="block skew-x-12">{t.blog.badge}</span>
           </p>
@@ -457,7 +457,7 @@ const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').s
     <!-- FAQ -->
     <section class="bg-white py-20 md:py-24 [content-visibility:auto] [contain-intrinsic-size:auto_1100px]" id="faq">
       <div class="shell">
-        <div class="grid items-end gap-5 md:grid-cols-[10rem_1fr]" data-reveal>
+        <div class="grid items-end gap-5 md:grid-cols-[10rem_1fr]">
           <p class="w-fit -skew-x-12 bg-primary px-7 py-3 text-xs font-black uppercase italic tracking-[.12em] text-white">
             <span class="block skew-x-12">{t.faq.badge}</span>
           </p>
@@ -467,10 +467,10 @@ const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').s
           </div>
         </div>
         <div class="mt-14 grid gap-10 lg:grid-cols-[.85fr_1.15fr] lg:gap-16">
-          <div class="relative min-h-[22rem] overflow-hidden md:min-h-[31rem]" data-reveal>
+          <div class="relative min-h-[22rem] overflow-hidden md:min-h-[31rem]">
             <SiteImage class="absolute inset-0 size-full object-cover" src="/images/faq.webp" alt="" loading="lazy" />
           </div>
-          <div data-reveal>
+          <div>
             <Accordion type="single">
               {t.faq.items.map((f, index) => (
                 <AccordionItem value={`faq-${index}`} open={index === 0}>

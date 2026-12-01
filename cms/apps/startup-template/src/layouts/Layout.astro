@@ -60,35 +60,5 @@ const searchExcluded = (await pageSettings(Astro.routePattern))?.search?.exclude
     </div>
     <GitupcmsBridge />
     <PageCode />
-    <script is:inline>
-      for (const nav of document.querySelectorAll("[data-nav]")) {
-        const update = () => {
-          nav.dataset.scrolled = String(window.scrollY > 8);
-        };
-        window.addEventListener("scroll", update, { passive: true });
-        update();
-      }
-      document.addEventListener("click", async (event) => {
-        const trigger = event.target.closest("[data-copy]");
-        if (!trigger) return;
-        event.preventDefault();
-        const text = trigger.getAttribute("data-copy") || "";
-        try {
-          await navigator.clipboard.writeText(text);
-        } catch {
-          const area = document.createElement("textarea");
-          area.value = text;
-          document.body.appendChild(area);
-          area.select();
-          document.execCommand("copy");
-          area.remove();
-        }
-        trigger.setAttribute("data-copied", "true");
-        window.clearTimeout(trigger._copyTimer);
-        trigger._copyTimer = window.setTimeout(() => {
-          trigger.setAttribute("data-copied", "false");
-        }, 2400);
-      });
-    </script>
   </body>
 </html>

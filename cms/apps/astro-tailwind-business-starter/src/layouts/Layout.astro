@@ -57,11 +57,5 @@ const searchExcluded = (await pageSettings(Astro.routePattern)).search?.exclude
     <FloatingWhatsApp locale={locale} />
     <GitupcmsBridge />
     <PageCode />
-    <script is:inline>
-      const loadInit = () => import('/scripts/motion-init.js')
-      window.addEventListener('scroll', loadInit, { once: true, passive: true })
-      window.addEventListener('pointerdown', loadInit, { once: true })
-      window.addEventListener('keydown', loadInit, { once: true })
-    </script>
   </body>
 </html>

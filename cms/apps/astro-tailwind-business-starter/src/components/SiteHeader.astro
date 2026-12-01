@@ -36,8 +36,8 @@ const serviceHref = (slug: string) => href(locale, `/services/${slug}/`)
 const isActive = (url: string) => Astro.url.pathname === url || (url !== href(locale) && Astro.url.pathname.startsWith(url))
 ---
 
-<header id="site-header" class="sticky top-0 z-50 bg-white group-data-[sticky=true]/header:bg-transparent transition-all duration-300 group/header">
-  <div class="hidden lg:block bg-[#111111] text-white border-b border-white/10 group-data-[sticky=true]/header:hidden transition-all duration-200">
+<header id="site-header" class="contents">
+  <div class="hidden lg:block bg-[#111111] text-white border-b border-white/10">
     <div class="mx-auto flex min-h-9 w-[95vw] items-center justify-between text-xs px-2">
       <span class="text-white/70 font-medium">{t.topbar}</span>
       <div class="flex items-stretch h-9">
@@ -47,8 +47,9 @@ const isActive = (url: string) => Astro.url.pathname === url || (url !== href(lo
       </div>
     </div>
   </div>
-  <div class="py-2.5 transition-all duration-300">
-    <div class="nav-shell mx-auto flex min-h-[4.5rem] w-[95vw] items-center justify-between bg-white px-5 shadow-[0_8px_25px_rgba(0,0,0,0.06)] border border-neutral-200/80 transition-all duration-300 group-data-[sticky=true]/header:bg-[#111111]/95 group-data-[sticky=true]/header:backdrop-blur-md group-data-[sticky=true]/header:border-white/12 group-data-[sticky=true]/header:shadow-2xl">
+  <div class="sticky top-0 z-50 bg-white">
+    <div class="py-2.5 transition-all duration-300">
+      <div class="nav-shell mx-auto flex min-h-[4.5rem] w-[95vw] items-center justify-between bg-white px-5 shadow-[0_8px_25px_rgba(0,0,0,0.06)] border border-neutral-200/80 transition-all duration-300">
       <div class="mobile-logo lg:hidden"><Brand locale={locale} /></div>
       <div class="hidden shrink-0 lg:block"><Brand locale={locale} /></div>
       <NavigationMenu class="hidden lg:flex" aria-label={t.nav.home} openOnFocus>
@@ -104,10 +105,10 @@ const isActive = (url: string) => Astro.url.pathname === url || (url !== href(lo
         <a class="inline-flex h-9 sm:h-10 items-center gap-1.5 sm:gap-2 bg-primary px-3 sm:px-3.5 text-[11px] sm:text-xs font-black uppercase tracking-wider text-white shadow-sm transition hover:bg-black" href={href(locale, '/contact/#form')}>
           <span class="grid size-4.5 sm:size-5 place-items-center bg-black text-white"><ArrowRight size={13} class="rtl:rotate-180" /></span> <span>{t.cta}</span>
         </a>
-        <a class="icon-button hidden lg:grid size-10 place-items-center border border-neutral-200 text-neutral-900 transition hover:border-primary hover:text-primary group-data-[sticky=true]/header:border-white/20 group-data-[sticky=true]/header:text-white" aria-label={t.contact.phone} href={phoneHref(s.phone)}><Phone size={17} /></a>
+        <a class="icon-button hidden lg:grid size-10 place-items-center border border-neutral-200 text-neutral-900 transition hover:border-primary hover:text-primary" aria-label={t.contact.phone} href={phoneHref(s.phone)}><Phone size={17} /></a>
       </div>
       <details class="relative lg:hidden group/mobile">
-        <summary aria-label="Menu" class="grid size-10 place-items-center cursor-pointer list-none text-neutral-900 group-data-[sticky=true]/header:text-white"><Menu class="group-open/mobile:hidden" size={23} /><X class="hidden group-open/mobile:block" size={23} /></summary>
+        <summary aria-label="Menu" class="grid size-10 place-items-center cursor-pointer list-none text-neutral-900"><Menu class="group-open/mobile:hidden" size={23} /><X class="hidden group-open/mobile:block" size={23} /></summary>
         <nav aria-label="Menu" class="absolute end-0 top-full mt-2 w-[min(22rem,calc(100vw-2.5rem))] bg-white p-4 sm:p-5 shadow-2xl border border-neutral-200 z-50 text-neutral-900 [content-visibility:auto]">
           <ul class="flex flex-col gap-0.5">
             {navItems.map((item) => (
@@ -129,6 +130,7 @@ const isActive = (url: string) => Astro.url.pathname === url || (url !== href(lo
           <a class="mt-4 flex items-center justify-between bg-primary p-3.5 text-xs font-black uppercase text-white shadow-sm hover:bg-black transition-colors" href={whatsappHref(s.whatsapp, t.whatsapp.message)} target="_blank" rel="noreferrer">{t.whatsapp.ask} <ArrowRight size={16} class="rtl:rotate-180" /></a>
         </nav>
       </details>
+      </div>
     </div>
   </div>
 </header>

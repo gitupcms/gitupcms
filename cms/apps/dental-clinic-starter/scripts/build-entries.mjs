@@ -15,6 +15,5 @@ const run = (entry, outfile) =>
     logLevel: "info",
   });
 
-await run("src/scripts/init.ts", "motion-init.js");
 await run("src/scripts/navigation-menu.ts", "navigation-menu-init.js");
 console.log("✔ Entry bundles written to public/scripts/");

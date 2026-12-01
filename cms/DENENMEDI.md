@@ -238,3 +238,12 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - The AI Editor then completed the skipped PostDetail BlogPosting (url, mainEntityOfPage, image, author, publisher); rebuilt: 0 problems.
 - Dental and startup: simulated (old template = commit b9c206e, planUpdate against current, planned files applied to the old copy, built). Plans are complete (dental includes CollectionIndexPage + schema.ts), builds pass, validator 0 problems. Not run through the real endpoint (no real dental/startup site exists).
 - Test site was left with the TEST rollback commit and merged PR #1; it is not deployed.
+
+## Starters ship no JavaScript of their own except Bejamas UI and schema (2026-12-01)
+- Removed: `motion`, `src/scripts/init.ts`, `public/scripts/motion-init.js`, the loader in Layout, `data-reveal*` attributes, the `opacity-0` start state in WhyChooseUs, the scroll-state script in dental/startup Layout and dental's `--nav-panel-top` script.
+- Business header: top bar scrolls away, nav is `sticky top-0` (Tailwind), always white. The dark-on-scroll look and the animated "stuck" transition are gone (no portable CSS-only way).
+- Dental mega menu now positions with CSS (`absolute top-[calc(100%+1px)]`); checked on desktop in Chrome, not on mobile or RTL.
+- Startup header is now always bordered/white (it used to turn white on scroll).
+- Still JS (not asked yet): business ServiceCarousel arrows, ProjectForm and PostDetail quick form (WhatsApp), Home.astro script, startup Cost calculator, GitupcmsBridge (editor only).
+- The AI Editor prompt does not yet forbid writing own JS in new components.
+- Existing sites: template update does not delete removed files; they keep the unused init.ts / motion-init.js until the owner deletes them.

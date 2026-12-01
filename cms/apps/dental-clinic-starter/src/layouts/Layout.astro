@@ -53,14 +53,5 @@ const searchExcluded = (await pageSettings(Astro.routePattern))?.search?.exclude
     <SiteFooter locale={locale} />
     <WuppycmsBridge />
     <PageCode />
-    <script is:inline>
-      for (const nav of document.querySelectorAll("[data-nav]")) {
-        const update = () => {
-          nav.dataset.scrolled = String(window.scrollY > 8);
-        };
-        window.addEventListener("scroll", update, { passive: true });
-        update();
-      }
-    </script>
   </body>
 </html>

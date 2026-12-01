@@ -19,7 +19,7 @@ const map = `https://maps.google.com/maps?q=${encodeURIComponent(s.address)}`
     <section class="bg-white py-10 md:py-14" id="form">
       <div class="shell max-w-6xl">
         <div class="grid gap-7 lg:grid-cols-[1fr_22rem] lg:items-start">
-          <div class="border border-slate-200 bg-[#f7f7f7] p-5 md:p-7" data-reveal>
+          <div class="border border-slate-200 bg-[#f7f7f7] p-5 md:p-7">
             <div class="mb-6">
               <h3 class="text-xs font-black uppercase tracking-[.16em] text-primary">[ {t.contact.kicker} ]</h3>
               <h2 class="mt-4 text-3xl font-black uppercase leading-none tracking-[-.055em] text-slate-950 md:text-5xl">{t.contact.heading}</h2>
@@ -27,7 +27,7 @@ const map = `https://maps.google.com/maps?q=${encodeURIComponent(s.address)}`
             </div>
             <ProjectForm locale={locale} hideHeading />
           </div>
-          <aside class="lg:sticky lg:top-28 flex flex-col gap-6 border border-neutral-700/60 bg-gradient-to-b from-[#2a2d32] via-[#1e2024] to-[#121315] p-6 text-white md:p-7 shadow-2xl" data-reveal>
+          <aside class="lg:sticky lg:top-28 flex flex-col gap-6 border border-neutral-700/60 bg-gradient-to-b from-[#2a2d32] via-[#1e2024] to-[#121315] p-6 text-white md:p-7 shadow-2xl">
             <div class="flex flex-col items-start gap-1">
               <span class="grid size-12 -skew-x-12 place-items-center bg-primary text-white shadow-sm mb-2"><MapPin class="skew-x-12" size={21} /></span>
               <small class="text-xs font-medium uppercase tracking-wider text-neutral-300">{t.contact.office}</small>
@@ -53,7 +53,7 @@ const map = `https://maps.google.com/maps?q=${encodeURIComponent(s.address)}`
             </div>
           </aside>
         </div>
-        <div class="mt-8 h-64 overflow-hidden border border-slate-200 md:h-80" data-reveal>
+        <div class="mt-8 h-64 overflow-hidden border border-slate-200 md:h-80">
           <iframe class="size-full border-0" loading="lazy" src={`${map}&t=m&z=14&output=embed&iwloc=near`} title={s.brand} aria-label={s.brand}></iframe>
         </div>
       </div>
