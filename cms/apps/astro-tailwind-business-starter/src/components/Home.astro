@@ -329,7 +329,7 @@ const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').s
 
         <div class="relative mt-12 md:mt-16 px-0 sm:px-14">
 
-          <Carousel class="gap-6 pb-4" align="start" snapType="proximity" data-scroll-arrows>
+          <Carousel class="gap-6 pb-4" align="start" snapType="proximity" data-scroll-arrows data-prev={t.testimonials.prev} data-next={t.testimonials.next}>
             {t.testimonials.items.map((item) => (
               <CarouselSlide class="w-full md:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]">
                 <article class="flex h-full min-h-[22rem] flex-col justify-between border border-neutral-200 bg-white p-7 shadow-xs transition-all duration-300 hover:border-neutral-300 hover:shadow-md">

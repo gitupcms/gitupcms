@@ -29,7 +29,7 @@ const initials = brand.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUppe
     </div>
 
     <div class="mt-10 overflow-hidden xl:mt-12">
-      <Carousel class="gap-5 pb-4 sm:gap-6" align="start" snapType="proximity" data-scroll-arrows>
+      <Carousel class="gap-5 pb-4 sm:gap-6" align="start" snapType="proximity" data-scroll-arrows data-prev={t.testimonials.prev} data-next={t.testimonials.next}>
         {services.map((service, index) => {
           const url = href(locale, `/services/${service.slug}/`)
           return (

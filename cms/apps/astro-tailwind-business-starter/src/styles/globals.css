@@ -569,11 +569,11 @@
   border: 1px solid var(--color-neutral-300); background: #fff; color: var(--color-neutral-900);
   font-size: 1.125rem; box-shadow: 0 1px 2px rgb(0 0 0 / .08);
 }
-[data-scroll-arrows]::scroll-button(inline-start) { content: "←"; left: calc(anchor(left) + .5rem); }
-[data-scroll-arrows]::scroll-button(inline-end) { content: "→"; right: calc(anchor(right) + .5rem); }
-[data-scroll-arrows]:dir(rtl)::scroll-button(inline-start) { content: "→"; left: auto; right: calc(anchor(right) + .5rem); }
-[data-scroll-arrows]:dir(rtl)::scroll-button(inline-end) { content: "←"; right: auto; left: calc(anchor(left) + .5rem); }
+[data-scroll-arrows]::scroll-button(inline-start) { content: "←" / attr(data-prev); left: calc(anchor(left) + .5rem); }
+[data-scroll-arrows]::scroll-button(inline-end) { content: "→" / attr(data-next); right: calc(anchor(right) + .5rem); }
+[data-scroll-arrows]:dir(rtl)::scroll-button(inline-start) { content: "→" / attr(data-prev); left: auto; right: calc(anchor(right) + .5rem); }
+[data-scroll-arrows]:dir(rtl)::scroll-button(inline-end) { content: "←" / attr(data-next); right: auto; left: calc(anchor(left) + .5rem); }
 [data-scroll-arrows]::scroll-button(inline-start):hover,
 [data-scroll-arrows]::scroll-button(inline-end):hover { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
 [data-scroll-arrows]::scroll-button(inline-start):disabled,
-[data-scroll-arrows]::scroll-button(inline-end):disabled { opacity: .35; cursor: default; }
+[data-scroll-arrows]::scroll-button(inline-end):disabled { visibility: hidden; }

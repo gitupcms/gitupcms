@@ -249,6 +249,8 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - Existing sites: template update does not delete removed files; they keep the unused init.ts / motion-init.js until the owner deletes them.
 
 ## Carousel arrows via ::scroll-button (2026-12-01)
-- Business ServiceCarousel and Home testimonials: custom buttons and both scripts removed; `[data-scroll-arrows]` in globals.css draws the browser's own scroll buttons over the carousel edges. Checked in Chrome 151 at 900px: arrows show, left one disabled at the start, click on the right arrow scrolled the carousel.
-- Not tested: Safari/Firefox (no arrows there by design, touch/wheel still scroll), RTL (CSS swaps sides, never rendered), keyboard use, screen-reader names (the buttons have no alt text), 1920px width (carousel fits, so both arrows are idle).
-- chrome-devtools screenshot hung on this page; used Playwright instead.
+- Business ServiceCarousel and Home testimonials: custom buttons and both scripts removed; `[data-scroll-arrows]` in globals.css draws the browser's own scroll buttons over the carousel edges. Names come from `t.testimonials.prev/next` through `data-prev` / `data-next` (CSS alt text), so they are localized.
+- Checked in Chrome 151: arrows show at 900px, prev hides at the start and next hides at the end, nothing shows at 1920px (everything fits), RTL renders mirrored (carousel starts on the right, the left arrow scrolled to the end), the accessibility tree lists "Previous review" / "Next review" buttons, and a click through the accessibility tree scrolled the carousel.
+- Keyboard: Tab never stopped on the scroll buttons (Space did nothing); links inside the carousel stay reachable and the browser scrolls them into view, so keyboard users are not blocked, but the arrows themselves are mouse/touch/assistive-tech only. Not tested: a real screen reader.
+- Playwright coordinate clicks on the buttons were unreliable (worked once, then failed on the same build); the accessibility-tree click worked. Not understood.
+- Not tested: Safari/Firefox (no arrows there by design; touch/wheel still scroll).
