@@ -2,15 +2,34 @@
 import { render } from "astro:content";
 import DetailPage from "@/components/site/DetailPage.astro";
 import { entryPaths } from "@/lib/collections";
-import { siteText } from "@/lib/i18n";
+import { href, settings, siteText } from "@/lib/i18n";
+import { imageUrl, ldJson } from "@/lib/schema";
 
 export const getStaticPaths = () => entryPaths("treatments");
 const { locale, entry } = Astro.props;
 const t = await siteText(locale);
 const { Content } = await render(entry);
 const ctas = [{ label: t.actions!.appointment, href: "/contact/", primary: true }];
+const s = await settings();
+const site = Astro.site ?? Astro.url.origin;
+const url = new URL(Astro.url.pathname, site).href;
+const provider = {
+  "@type": "Dentist",
+  name: s.brand,
+  url: new URL(href(locale), site).href,
+  telephone: s.phone,
+  address: { "@type": "PostalAddress", streetAddress: s.address },
+};
 ---
 
 <DetailPage locale={locale} title={entry.data.heroTitle} description={entry.data.heroText} label={entry.data.badge} meta={entry.data.duration} ctas={ctas}>
+  <script is:inline type="application/ld+json" set:html={ldJson({
+    "@type": "Service",
+    name: entry.data.title,
+    description: entry.data.description,
+    url,
+    ...(entry.data.image ? { image: imageUrl(entry.data.image, site) } : {}),
+    provider,
+  })} />
   <Content />
 </DetailPage>

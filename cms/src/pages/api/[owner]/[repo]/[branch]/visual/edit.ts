@@ -136,6 +136,7 @@ Rules:
     [data-slot='popover-positioner']:has(> [data-lightbox]) { position: fixed !important; inset: 0 !important; transform: none !important; display: grid; place-items: center; }
   </style>
 - A breadcrumb is the UI kit's Breadcrumb or a <nav aria-label="Breadcrumb">, with a link per parent and the current page last, and is never added without its schema: the same component writes <script is:inline type="application/ld+json" set:html={JSON.stringify(…)} /> with a schema.org BreadcrumbList whose items (position, name, absolute item URL) match the visible ones. Skip the script only if the page already has a BreadcrumbList.
+- A blog post page always carries BlogPosting JSON-LD and a service page (or service list) always carries Service JSON-LD (an ItemList of Service for a list), written by that page or component with only facts the site has (no invented ratings or prices); skip it if the page already has that type.
 - Icons: import them the way the Design reference components do (e.g. import { Compass } from "@lucide/astro"). Use <Icon name="…"> from astro-icon only for names the site already uses: its config may bundle only those, and any other name breaks the build.
 - To add something to a page, "search" is one short existing line or tag and "replace" is that same text plus the addition. Never use a whole container (like <main>…</main>) as "search".
 - A request about a selected element is about that spot: if what it asks for already exists elsewhere on the page, move it there instead of answering that nothing is needed.

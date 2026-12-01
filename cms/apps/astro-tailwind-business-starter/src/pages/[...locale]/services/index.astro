@@ -2,6 +2,7 @@
 import { ArrowRight, Phone } from '@lucide/astro'
 import Layout from '@/layouts/Layout.astro'
 import { href, localePaths, localized, locales, phoneHref, settings, siteText, whatsappHref } from '@/lib/i18n'
+import { imageUrl, ldJson } from '@/lib/schema'
 
 export const getStaticPaths = localePaths
 
@@ -9,10 +10,33 @@ const { locale } = Astro.props
 const t = await siteText(locale)
 const s = await settings()
 const services = (await localized('services', locale)).sort((a, b) => a.data.order - b.data.order)
+const site = Astro.site ?? Astro.url.origin
+const provider = {
+  '@type': 'LocalBusiness',
+  name: s.brand,
+  url: new URL(href(locale), site).href,
+  telephone: s.phone,
+  address: { '@type': 'PostalAddress', streetAddress: s.address },
+}
 ---
 
 <Layout locale={locale} title={t.nav.services} description={t.services.intro} translated={await locales()}>
   <main>
+    <script is:inline type="application/ld+json" set:html={ldJson({
+      '@type': 'ItemList',
+      itemListElement: services.map((service, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        item: {
+          '@type': 'Service',
+          name: service.data.title,
+          description: service.data.description,
+          url: new URL(href(locale, `/services/${service.slug}/`), site).href,
+          ...(service.data.image ? { image: imageUrl(service.data.image, site) } : {}),
+          provider,
+        },
+      })),
+    })} />
     <section class="border-b border-neutral-200 bg-white py-14 lg:py-20">
       <div class="shell">
         <div class="inline-block -skew-x-12 bg-neutral-950 px-5 py-1.5">

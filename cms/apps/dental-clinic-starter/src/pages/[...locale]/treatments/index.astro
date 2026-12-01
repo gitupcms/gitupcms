@@ -1,7 +1,8 @@
 ---
 import CollectionIndexPage from "@/components/site/CollectionIndexPage.astro";
 import { entries } from "@/lib/collections";
-import { localePaths, siteText } from "@/lib/i18n";
+import { href, localePaths, settings, siteText } from "@/lib/i18n";
+import { imageUrl, ldJson } from "@/lib/schema";
 
 export const getStaticPaths = localePaths;
 const { locale } = Astro.props;
@@ -14,6 +15,31 @@ const items = list.map((entry) => ({
   label: entry.data.badge,
   meta: entry.data.duration,
 }));
+const s = await settings();
+const site = Astro.site ?? Astro.url.origin;
+const provider = {
+  "@type": "Dentist",
+  name: s.brand,
+  url: new URL(href(locale), site).href,
+  telephone: s.phone,
+  address: { "@type": "PostalAddress", streetAddress: s.address },
+};
 ---
 
-<CollectionIndexPage locale={locale} page={t.pages!.treatments} items={items} />
+<CollectionIndexPage locale={locale} page={t.pages!.treatments} items={items}>
+  <script is:inline type="application/ld+json" set:html={ldJson({
+    "@type": "ItemList",
+    itemListElement: list.map((entry, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "Service",
+        name: entry.data.title,
+        description: entry.data.description,
+        url: new URL(href(locale, `/treatments/${entry.slug}/`), site).href,
+        ...(entry.data.image ? { image: imageUrl(entry.data.image, site) } : {}),
+        provider,
+      },
+    })),
+  })} />
+</CollectionIndexPage>
