@@ -1,0 +1,60 @@
+---
+import "@/styles/globals.css";
+import PageSeo from "@/components/wuppy/PageSeo.astro";
+import PageCode from "@/components/wuppy/PageCode.astro";
+import { pageSettings } from "@/components/wuppy/page-settings";
+import SiteHeader from "@/components/site/SiteHeader.astro";
+import SiteFooter from "@/components/site/SiteFooter.astro";
+import WuppycmsBridge from "@/components/WuppycmsBridge.astro";
+import Hreflang from "@/components/i18n/Hreflang.astro";
+import { tag } from "@/components/i18n/languages";
+import { dir, settings, siteText } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+  title?: string;
+  description?: string;
+  translated?: string[];
+}
+
+const { locale, title: pageTitle, description: pageDescription, translated } = Astro.props;
+const s = await settings();
+const t = await siteText(locale);
+const rawTitle = pageTitle ?? t.meta.title;
+const rawDescription = pageDescription ?? t.meta.description;
+const title = pageTitle && !rawTitle.includes(s.brand) ? `${rawTitle} | ${s.brand}` : rawTitle;
+const description = rawDescription.length > 155 ? `${rawDescription.slice(0, 152).trimEnd()}...` : rawDescription;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
+const searchExcluded = (await pageSettings(Astro.routePattern))?.search?.exclude;
+---
+
+<!doctype html>
+<html lang={tag(locale)} dir={dir(locale)}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="theme-color" content="#091842" />
+    <PageSeo
+      title={title}
+      description={description}
+      canonical={canonical}
+      image="/og-image.png"
+      siteName={s.brand}
+      locale={tag(locale).replace("-", "_")}
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <Hreflang translated={translated} />
+  </head>
+  <body
+    class="min-h-screen bg-white font-sans text-ink antialiased"
+    data-pagefind-ignore={searchExcluded ? "all" : undefined}
+  >
+    <SiteHeader locale={locale} />
+    <main>
+      <slot />
+    </main>
+    <SiteFooter locale={locale} />
+    <WuppycmsBridge />
+    <PageCode />
+  </body>
+</html>

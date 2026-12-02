@@ -1,0 +1,67 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Hero from "@/components/site/Hero.astro";
+import ServiceGrid from "@/components/site/ServiceGrid.astro";
+import EmergencyCta from "@/components/site/EmergencyCta.astro";
+import Testimonials from "@/components/site/Testimonials.astro";
+import Stats from "@/components/site/Stats.astro";
+import LocationSearch from "@/components/site/LocationSearch.astro";
+import WhyChoose from "@/components/site/WhyChoose.astro";
+import OfferBanner from "@/components/site/OfferBanner.astro";
+import BlogSlider from "@/components/site/BlogSlider.astro";
+import HelpCta from "@/components/site/HelpCta.astro";
+import { href, localePaths, settings } from "@/lib/i18n";
+import { ldJson } from "@/lib/schema";
+
+export const getStaticPaths = localePaths;
+const { locale } = Astro.props;
+
+const s = await settings();
+const site = Astro.site ?? Astro.url.origin;
+const home = new URL(href(locale, "/"), site).href;
+const search = new URL(href(locale, "/search/"), site).href;
+const organization = {
+  "@type": "Organization",
+  "@id": `${home}#organization`,
+  name: s.brand,
+  url: home,
+  logo: new URL("/logo.png", site).href,
+  image: new URL("/og-image.png", site).href,
+  telephone: s.phone,
+  email: s.email,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: s.address,
+    addressLocality: "London",
+    addressCountry: "GB",
+  },
+  sameAs: [s.facebook, s.instagram, s.youtube].filter(Boolean),
+};
+const website = {
+  "@type": "WebSite",
+  "@id": `${home}#website`,
+  url: home,
+  name: s.brand,
+  inLanguage: locale,
+  publisher: { "@id": `${home}#organization` },
+  potentialAction: {
+    "@type": "SearchAction",
+    target: { "@type": "EntryPoint", urlTemplate: `${search}?q={search_term_string}` },
+    "query-input": "required name=search_term_string",
+  },
+};
+---
+
+<Layout locale={locale} translated={[locale]}>
+  <script is:inline type="application/ld+json" set:html={ldJson({ "@graph": [organization, website] })} />
+  <Hero locale={locale} />
+  <ServiceGrid locale={locale} />
+  <EmergencyCta locale={locale} />
+  <Testimonials locale={locale} />
+  <Stats locale={locale} />
+  <LocationSearch locale={locale} />
+  <WhyChoose locale={locale} />
+  <OfferBanner locale={locale} />
+  <BlogSlider locale={locale} />
+  <HelpCta locale={locale} />
+</Layout>

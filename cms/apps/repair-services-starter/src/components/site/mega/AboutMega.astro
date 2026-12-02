@@ -1,0 +1,57 @@
+---
+import { Icon } from "astro-icon/components";
+import MegaPanel from "@/components/site/mega/MegaPanel.astro";
+import SiteImage from "@/components/SiteImage.astro";
+import { href, siteText } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const data = t.mega!.about!;
+---
+
+<MegaPanel>
+  <div class="grid gap-8 px-10 py-10 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12">
+    <div>
+      <a href={href(locale, "/about/")} class="inline-flex items-center gap-2.5 text-[24px] font-bold text-indigo">
+        {data.title}
+        <span class="grid size-6 shrink-0 place-items-center rounded-full bg-indigo text-white">
+          <Icon name="lucide:chevron-right" class="size-3.5" aria-hidden="true" />
+        </span>
+      </a>
+      <p class="mt-5 max-w-[44ch] text-[15px] leading-[1.65] text-muted">{data.text}</p>
+    </div>
+
+    <div class="rounded-[16px] bg-mist p-8">
+      <p class="eyebrow text-[12px]">{data.label}</p>
+      <ul class="mt-4">
+        {
+          data.links.map((link: any) => (
+            <li>
+              <a
+                href={href(locale, link.href)}
+                class="flex items-center gap-2 rounded px-2 py-2.5 text-[15px] text-ink transition-colors hover:text-indigo"
+              >
+                {link.label}
+                <Icon name="lucide:chevron-right" class="size-4 text-navy" aria-hidden="true" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="overflow-hidden rounded-[16px]">
+      <SiteImage
+        src={data.image}
+        alt={data.imageAlt}
+        widths={[420, 640, 900]}
+        sizes="(min-width: 1024px) 560px, 100vw"
+        class="aspect-[580/450] w-full object-cover"
+      />
+    </div>
+  </div>
+</MegaPanel>

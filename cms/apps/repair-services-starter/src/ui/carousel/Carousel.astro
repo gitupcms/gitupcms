@@ -1,0 +1,176 @@
+---
+/**
+ * @component Carousel
+ * @title Carousel
+ * @description A CSS scroll-snap carousel with optional previous/next buttons (the buttons are the only script).
+ *
+ * @usage
+ *
+ * ```astro
+ * ---
+ * import { Carousel, CarouselSlide } from '@/ui/carousel';
+ * ---
+ *
+ * <Carousel controls>
+ *   <CarouselSlide><div class="w-72 bg-muted rounded-xl p-6">Item 1</div></CarouselSlide>
+ *   <CarouselSlide><div class="w-72 bg-muted rounded-xl p-6">Item 2</div></CarouselSlide>
+ * </Carousel>
+ * ```
+ *
+ * @props
+ * - axis?: "x" | "y" — Scroll direction. Default: "x".
+ * - snapType?: "mandatory" | "proximity" — Scroll-snap behavior. Default: "mandatory".
+ * - align?: "start" | "center" | "end" — Child snap alignment. Default: "start".
+ * - fade?: boolean — Add edge fade via CSS mask on the scroll axis. Default: false.
+ * - controls?: boolean — Render previous/next buttons. Default: false.
+ * - controlsClass?: string — Classes for the button row (position it with absolute utilities).
+ * - buttonClass?: string — Classes for each button.
+ * - labelPrev?: string, labelNext?: string — Accessible button labels.
+ */
+
+import type { HTMLAttributes } from "astro/types";
+import { cva } from "class-variance-authority";
+import { cn } from "@/lib/utils";
+import { Icon } from "astro-icon/components";
+
+type Axis = "x" | "y";
+type SnapType = "mandatory" | "proximity";
+type Align = "start" | "center" | "end";
+
+interface Props extends HTMLAttributes<"div"> {
+  axis?: Axis;
+  snapType?: SnapType;
+  align?: Align;
+  fade?: boolean;
+  class?: string;
+  controls?: boolean;
+  controlsClass?: string;
+  buttonClass?: string;
+  labelPrev?: string;
+  labelNext?: string;
+}
+
+const {
+  axis = "x",
+  snapType = "mandatory",
+  align = "start",
+  fade = false,
+  class: className = "",
+  controls = false,
+  controlsClass = "",
+  buttonClass = "",
+  labelPrev = "Previous",
+  labelNext = "Next",
+  ...rest
+} = Astro.props as Props;
+
+const carouselVariants = cva(
+  "relative w-full overflow-auto scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden",
+  {
+    variants: {
+      axis: {
+        x: "flex flex-row snap-x",
+        y: "flex flex-col snap-y",
+      },
+      snapType: {
+        mandatory: "snap-mandatory",
+        proximity: "snap-proximity",
+      },
+      align: {
+        start: "[&>[data-slot=carousel-slide]]:snap-start [&>[data-slot=carousel-slide]]:shrink-0",
+        center: "[&>[data-slot=carousel-slide]]:snap-center [&>[data-slot=carousel-slide]]:shrink-0",
+        end: "[&>[data-slot=carousel-slide]]:snap-end [&>[data-slot=carousel-slide]]:shrink-0",
+      },
+    },
+    defaultVariants: { axis: "x", snapType: "mandatory", align: "start" },
+  },
+);
+
+const defaultFadeX = "mask-x-from-80% mask-x-to-95%";
+const defaultFadeY = "mask-y-from-80% mask-y-to-95%";
+---
+
+<div data-slot="carousel-root" class="relative">
+  {
+    controls && (
+      <div data-slot="carousel-controls" class={cn("flex items-center justify-end gap-3", controlsClass)}>
+        <button
+          type="button"
+          data-slot="carousel-prev"
+          aria-label={labelPrev}
+          class={cn(
+            "grid size-12 place-items-center rounded-full border border-navy bg-white text-navy transition-colors hover:bg-navy hover:text-white disabled:cursor-default disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-navy",
+            buttonClass,
+          )}
+        >
+          <Icon name="lucide:arrow-left" class="size-5" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          data-slot="carousel-next"
+          aria-label={labelNext}
+          class={cn(
+            "grid size-12 place-items-center rounded-full border border-navy bg-white text-navy transition-colors hover:bg-navy hover:text-white disabled:cursor-default disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-navy",
+            buttonClass,
+          )}
+        >
+          <Icon name="lucide:arrow-right" class="size-5" aria-hidden="true" />
+        </button>
+      </div>
+    )
+  }
+  <div
+    {...rest}
+    data-slot="carousel"
+    data-axis={axis}
+    class={cn(
+      carouselVariants({ axis, snapType, align }),
+      fade && axis === "x" && defaultFadeX,
+      fade && axis === "y" && defaultFadeY,
+      className,
+    )}
+  >
+    <slot />
+  </div>
+</div>
+
+<script>
+  const setup = (root: HTMLElement) => {
+    if (root.dataset.carouselReady) return;
+    root.dataset.carouselReady = "true";
+
+    const rail = root.querySelector<HTMLElement>('[data-slot="carousel"]');
+    const prev = root.querySelector<HTMLButtonElement>('[data-slot="carousel-prev"]');
+    const next = root.querySelector<HTMLButtonElement>('[data-slot="carousel-next"]');
+    if (!rail || !prev || !next) return;
+
+    const vertical = rail.dataset.axis === "y";
+
+    const step = () => {
+      const first = rail.querySelector<HTMLElement>('[data-slot="carousel-slide"]');
+      if (!first) return rail.clientWidth;
+      const styles = getComputedStyle(rail);
+      const gap = parseFloat(styles.columnGap || styles.gap || "0") || 0;
+      return vertical ? first.offsetHeight + gap : first.offsetWidth + gap;
+    };
+
+    const sync = () => {
+      const max = vertical ? rail.scrollHeight - rail.clientHeight : rail.scrollWidth - rail.clientWidth;
+      const pos = vertical ? rail.scrollTop : rail.scrollLeft;
+      prev.disabled = pos <= 4;
+      next.disabled = pos >= max - 4;
+    };
+
+    const go = (direction: 1 | -1) => {
+      rail.scrollBy({ [vertical ? "top" : "left"]: step() * direction, behavior: "smooth" });
+    };
+
+    prev.addEventListener("click", () => go(-1));
+    next.addEventListener("click", () => go(1));
+    rail.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync, { passive: true });
+    sync();
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-slot="carousel-root"]').forEach(setup);
+</script>

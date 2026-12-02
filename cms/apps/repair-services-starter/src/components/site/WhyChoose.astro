@@ -1,0 +1,39 @@
+---
+import SiteImage from "@/components/SiteImage.astro";
+import { siteText } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const copy = t.why!;
+---
+
+<section class="shell mt-16 lg:mt-[140px]">
+  <p class="eyebrow text-center">{copy.eyebrow}</p>
+  <h2 class="mx-auto mt-3 max-w-[36ch] text-center text-[30px] leading-[1.15] lg:text-[40px] lg:leading-[48px]">
+    {copy.title}
+  </h2>
+
+  <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4 lg:gap-8">
+    {
+      copy.items.map((item) => (
+        <li>
+          <div class="overflow-hidden rounded-[12px]">
+            <SiteImage
+              src={item.image}
+              alt=""
+              widths={[300, 420, 640]}
+              sizes="(min-width: 1024px) 23vw, (min-width: 640px) 46vw, 92vw"
+              class="aspect-[3/2] w-full object-cover"
+            />
+          </div>
+          <h3 class="mt-6 text-center text-[19px] font-bold leading-snug text-ink lg:text-[20px]">{item.title}</h3>
+          <p class="mx-auto mt-3 max-w-[34ch] text-center text-[15px] leading-[1.6] text-muted">{item.text}</p>
+        </li>
+      ))
+    }
+  </ul>
+</section>

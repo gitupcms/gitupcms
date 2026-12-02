@@ -1,0 +1,133 @@
+{
+  "header": [
+    {
+      "label": "Emergency Repairs",
+      "href": "/services/",
+      "type": "emergency",
+      "children": [
+        {
+          "label": "Emergency plumber",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Emergency heating",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Emergency electrics",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Blocked drains",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Emergency roofing",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Pest control",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Repairs & Installations",
+      "href": "/services/",
+      "type": "repairs",
+      "children": [
+        {
+          "label": "Plumbing",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Heating",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Electrics",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Drainage",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Carpentry",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Roofing",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Building",
+          "href": "/services/building/"
+        },
+        {
+          "label": "Air conditioning",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Appliances",
+          "href": "/services/appliances/"
+        },
+        {
+          "label": "Handyman",
+          "href": "/services/handyman/"
+        },
+        {
+          "label": "Pest control",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Renovations",
+      "href": "/services/building/",
+      "type": "renovations"
+    },
+    {
+      "label": "Landlords",
+      "href": "/contact/",
+      "type": "landlords"
+    },
+    {
+      "label": "Commercial",
+      "href": "/contact/",
+      "type": "commercial"
+    },
+    {
+      "label": "About us",
+      "href": "/about/",
+      "type": "about"
+    },
+    {
+      "label": "All Trades",
+      "href": "/services/",
+      "type": "allTrades"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Emergency Repairs",
+      "href": "/services/"
+    },
+    {
+      "label": "Our Services",
+      "href": "/services/"
+    },
+    {
+      "label": "About Us",
+      "href": "/about/"
+    },
+    {
+      "label": "News",
+      "href": "/blog/"
+    },
+    {
+      "label": "Contact Us",
+      "href": "/contact/"
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+---
+import { Icon } from "astro-icon/components";
+import { Button } from "@/ui/button";
+import { Field, FieldLabel } from "@/ui/field";
+import { Input } from "@/ui/input";
+import { Textarea } from "@/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/select";
+import { entries } from "@/lib/collections";
+import { href, phoneHref, settings, siteText } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const copy = t.contact!;
+const s = await settings();
+const services = await entries("services", locale);
+const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address)}`;
+const field =
+  "h-12 w-full rounded-[10px] border border-hairline bg-white px-4 text-[15px] text-ink shadow-none placeholder:text-[#8b93a8] focus-visible:border-navy focus-visible:ring-0";
+const label = "text-[13px] font-medium text-muted";
+---
+
+<section class="shell mt-10 lg:mt-14">
+  <div class="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8">
+    <div class="rounded-[24px] bg-mist p-6 lg:p-10">
+      <form class="grid gap-5" action="#" method="post">
+        <div class="grid gap-5 sm:grid-cols-2">
+          <Field class="gap-2">
+            <FieldLabel for="contact-name" class={label}>{copy.form.name}</FieldLabel>
+            <Input id="contact-name" class={field} type="text" name="name" autocomplete="name" required />
+          </Field>
+          <Field class="gap-2">
+            <FieldLabel for="contact-phone" class={label}>{copy.form.phone}</FieldLabel>
+            <Input id="contact-phone" class={field} type="tel" name="phone" autocomplete="tel" required />
+          </Field>
+        </div>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <Field class="gap-2">
+            <FieldLabel for="contact-email" class={label}>{copy.form.email}</FieldLabel>
+            <Input id="contact-email" class={field} type="email" name="email" autocomplete="email" required />
+          </Field>
+          <Field class="gap-2">
+            <FieldLabel for="contact-postcode" class={label}>{copy.form.postcode}</FieldLabel>
+            <Input id="contact-postcode" class={field} type="text" name="postcode" autocomplete="postal-code" required />
+          </Field>
+        </div>
+        <Field class="gap-2">
+          <span class={label} id="contact-service-label">{copy.form.service}</span>
+          <Select name="service" defaultValue={services[0]?.slug} class="w-full">
+            <SelectTrigger
+              aria-labelledby="contact-service-label"
+              class="h-12 w-full justify-between rounded-[10px] border border-hairline bg-white px-4 text-[15px] text-ink shadow-none focus-visible:border-navy focus-visible:ring-0 [&_svg]:size-4 [&_svg]:text-muted"
+            >
+              <SelectValue placeholder={copy.form.service} />
+            </SelectTrigger>
+            <SelectContent
+              position="popper"
+              side="bottom"
+              align="start"
+              sideOffset={6}
+              class="max-h-80 w-[var(--select-trigger-width,20rem)] rounded-xl border border-hairline bg-white p-1.5 shadow-[0_24px_60px_-24px_rgba(9,24,66,0.35)]"
+            >
+              {services.map((service) => (
+                <SelectItem value={service.slug} class="rounded-lg px-3 py-2 text-[15px]">
+                  {service.data.title}
+                </SelectItem>
+              ))}
+              <SelectItem value="other" class="rounded-lg px-3 py-2 text-[15px]">
+                Something else
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field class="gap-2">
+          <FieldLabel for="contact-message" class={label}>{copy.form.message}</FieldLabel>
+          <Textarea
+            id="contact-message"
+            class="min-h-[140px] w-full rounded-[10px] border border-hairline bg-white px-4 py-3 text-[15px] text-ink shadow-none placeholder:text-[#8b93a8] focus-visible:border-navy focus-visible:ring-0"
+            name="message"
+            rows="5"
+          />
+        </Field>
+        <div class="flex flex-wrap items-center gap-4">
+          <Button
+            type="submit"
+            class="h-13 rounded-full bg-brand px-8 text-[15px] font-semibold text-white shadow-none transition-colors hover:bg-brand-dark"
+          >
+            {copy.form.submit}
+            <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" />
+          </Button>
+          <p class="max-w-[36ch] text-[13px] leading-[1.5] text-muted">{copy.form.note}</p>
+        </div>
+      </form>
+    </div>
+
+    <div class="rounded-[24px] bg-navy p-6 text-white lg:p-10">
+      <h2 class="text-[22px] font-bold text-white">{copy.title}</h2>
+      <dl class="mt-6 flex flex-col gap-5">
+        {
+          copy.details.map((detail) => (
+            <div>
+              <dt class="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/50">{detail.label}</dt>
+              <dd class="mt-1 text-[16px] leading-[1.5] text-white">
+                {detail.label === "Phone" ? (
+                  <a href={phoneHref(s.phone)} class="hover:underline">
+                    {detail.value}
+                  </a>
+                ) : detail.label === "Email" ? (
+                  <a href={`mailto:${s.email}`} class="break-words hover:underline">
+                    {detail.value}
+                  </a>
+                ) : detail.label === "Office" ? (
+                  <a href={mapHref} target="_blank" rel="noreferrer" class="hover:underline">
+                    {detail.value}
+                  </a>
+                ) : (
+                  detail.value
+                )}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <a
+        href={phoneHref(s.phone)}
+        class="mt-8 flex h-14 items-center justify-center gap-3 rounded-full bg-brand px-6 text-[16px] font-semibold text-white transition-colors hover:bg-brand-dark"
+      >
+        <Icon name="lucide:phone" class="size-5" aria-hidden="true" />
+        {t.actions?.call} {s.phone}
+      </a>
+      <a
+        href={href(locale, "/services/")}
+        class="mt-4 flex h-14 items-center justify-center gap-3 rounded-full border border-white/40 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-white hover:text-navy"
+      >
+        {t.actions?.viewServices}
+        <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" />
+      </a>
+    </div>
+  </div>
+</section>

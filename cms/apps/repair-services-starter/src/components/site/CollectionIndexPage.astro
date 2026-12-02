@@ -1,0 +1,78 @@
+---
+import { Icon } from "astro-icon/components";
+import SiteImage from "@/components/SiteImage.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import { href } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+  page: { label?: string; title: string; intro?: string };
+  items: {
+    title: string;
+    description: string;
+    href: string;
+    label?: string;
+    meta?: string;
+    image?: string;
+  }[];
+  breadcrumbLabel: string;
+}
+
+const { locale, page, items, breadcrumbLabel } = Astro.props;
+---
+
+<PageHero
+  label={page.label}
+  title={page.title}
+  intro={page.intro}
+  breadcrumb={[
+    { label: "Home", href: href(locale, "/") },
+    { label: breadcrumbLabel, href: href(locale, "/services/") },
+  ]}
+/>
+
+<section class="shell mt-10 lg:mt-14">
+  <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+    {
+      items.map((item) => (
+        <li class="flex flex-col rounded-[16px] bg-mist p-6">
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-[12px] font-semibold uppercase tracking-[0.12em] text-muted">{item.label}</p>
+            {item.meta && (
+              <span class="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-navy">{item.meta}</span>
+            )}
+          </div>
+          <h2 class="mt-2 text-[22px] font-bold leading-snug text-ink">
+            <a href={item.href} class="transition-colors hover:text-navy">
+              {item.title}
+            </a>
+          </h2>
+          <p class="mt-3 text-[15px] leading-[1.65] text-muted">{item.description}</p>
+          <div class="mt-auto flex items-center justify-between gap-4 pt-6">
+            <a href={item.href} class="text-[15px] font-bold text-navy transition-colors hover:text-brand">
+              Explore {item.title}
+            </a>
+            <a href={item.href} class="grid size-10 shrink-0 place-items-center rounded-full bg-indigo text-white" tabindex="-1" aria-hidden="true">
+              <Icon name="lucide:arrow-up-right" class="size-4" />
+            </a>
+          </div>
+          {
+            item.image && (
+              <a href={item.href} class="mt-5 block overflow-hidden rounded-[12px]" tabindex="-1" aria-hidden="true">
+                <SiteImage
+                  src={item.image}
+                  alt=""
+                  widths={[320, 480, 640]}
+                  sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw"
+                  class="aspect-[4/3] w-full object-cover"
+                />
+              </a>
+            )
+          }
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<slot />

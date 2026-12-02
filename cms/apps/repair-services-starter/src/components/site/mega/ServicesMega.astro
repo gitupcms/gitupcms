@@ -1,0 +1,74 @@
+---
+import { Icon } from "astro-icon/components";
+import MegaPanel from "@/components/site/mega/MegaPanel.astro";
+import { href, phoneHref, settings } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+  data: any;
+}
+
+const { locale, data } = Astro.props;
+const s = await settings();
+---
+
+<MegaPanel>
+  <div class="grid gap-8 px-10 py-10 lg:grid-cols-[minmax(0,400px)_minmax(0,1.25fr)_minmax(0,0.6fr)] lg:gap-12">
+    <div>
+      <a href={href(locale, "/contact/")} class="inline-flex items-center gap-2.5 text-[24px] font-bold text-indigo">
+        {data.title}
+        <span class="grid size-6 shrink-0 place-items-center rounded-full bg-indigo text-white">
+          <Icon name="lucide:chevron-right" class="size-3.5" aria-hidden="true" />
+        </span>
+      </a>
+      <p class="mt-5 max-w-[44ch] text-[15px] leading-[1.65] text-muted">{data.text}</p>
+      <a
+        href={phoneHref(s.phone)}
+        class="mt-8 inline-flex h-12 items-center gap-2.5 rounded-full bg-brand pl-1.5 pr-6 text-[16px] font-semibold text-white transition-colors hover:bg-brand-dark"
+      >
+        <span class="grid size-9 place-items-center rounded-full bg-white">
+          <Icon name="lucide:phone" class="size-4 text-brand" aria-hidden="true" />
+        </span>
+        {s.phone}
+      </a>
+    </div>
+
+    <div class="rounded-[16px] bg-mist p-8">
+      <p class="eyebrow text-[12px]">{data.quickLabel}</p>
+      <ul class="mt-4">
+        {
+          data.quicklinks.map((link: any) => (
+            <li>
+              <a
+                href={href(locale, link.href)}
+                class="flex items-center gap-2 rounded px-2 py-2.5 text-[15px] text-ink transition-colors hover:text-indigo"
+              >
+                {link.label}
+                <Icon name="lucide:chevron-right" class="size-4 text-navy" aria-hidden="true" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div>
+      <p class="eyebrow text-[12px]">{data.coreLabel}</p>
+      <ul class="mt-4">
+        {
+          data.corelinks.map((link: any) => (
+            <li>
+              <a
+                href={href(locale, link.href)}
+                class="flex items-center gap-2 rounded px-2 py-2.5 text-[15px] text-ink transition-colors hover:text-indigo"
+              >
+                {link.label}
+                <Icon name="lucide:chevron-right" class="size-4 text-navy" aria-hidden="true" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</MegaPanel>

@@ -1,0 +1,43 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import BlogCard from "@/components/site/BlogCard.astro";
+import { entries } from "@/lib/collections";
+import { href, localePaths, siteText } from "@/lib/i18n";
+
+export const getStaticPaths = localePaths;
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const page = t.pages!.blog;
+const list = (await entries("posts", locale)).sort(
+  (a, b) => new Date(b.data.publishedAt).getTime() - new Date(a.data.publishedAt).getTime(),
+);
+---
+
+<Layout locale={locale} translated={[locale]}>
+<PageHero
+  label={page.label}
+  title={page.title}
+  intro={page.intro}
+  breadcrumb={[
+    { label: "Home", href: href(locale, "/") },
+    { label: page.title, href: href(locale, "/blog/") },
+  ]}
+/>
+
+<section class="shell mt-10 lg:mt-14">
+  {
+    list.length === 0 ? (
+      <p class="text-[16px] text-muted">{t.blog?.empty}</p>
+    ) : (
+      <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        {list.map((post) => (
+          <li class="flex">
+            <BlogCard locale={locale} post={post} readLabel={t.blog?.read} class="w-full bg-mist" />
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</section>
+</Layout>

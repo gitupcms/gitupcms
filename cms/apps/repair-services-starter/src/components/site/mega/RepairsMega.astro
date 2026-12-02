@@ -1,0 +1,122 @@
+---
+import { Icon } from "astro-icon/components";
+import MegaPanel from "@/components/site/mega/MegaPanel.astro";
+import SiteImage from "@/components/SiteImage.astro";
+import { href, phoneHref, settings, siteText } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const s = await settings();
+const data = t.mega!.repairs!;
+const services = data.services as any[];
+
+// Each core service carries its own sub-panel and photo, absolutely placed over the two right-hand
+// columns. Because both live inside the row, moving the pointer from the row into them keeps the row
+// hovered — the two-level menu holds its selection without a script.
+const swap = services
+  .map(
+    (_, index) => `
+.repairs-mega:has([data-core="${index}"]:hover) [data-sub="${index}"],
+.repairs-mega:has([data-core="${index}"]:focus-within) [data-sub="${index}"] { display: flex; }
+.repairs-mega:has([data-core="${index}"]:hover) [data-img="${index}"],
+.repairs-mega:has([data-core="${index}"]:focus-within) [data-img="${index}"] { opacity: 1; }`,
+  )
+  .join("\n");
+
+const swapCss = `
+@media (min-width: 1024px) {
+  .repairs-mega [data-sub] { display: none; }
+  .repairs-mega [data-sub="0"] { display: flex; }
+  .repairs-mega [data-img] { opacity: 0; transition: opacity 200ms ease; }
+  .repairs-mega [data-img="0"] { opacity: 1; }
+  .repairs-mega:has([data-core]:hover) [data-sub],
+  .repairs-mega:has([data-core]:focus-within) [data-sub] { display: none; }
+  .repairs-mega:has([data-core]:hover) [data-img],
+  .repairs-mega:has([data-core]:focus-within) [data-img] { opacity: 0; }
+  ${swap}
+}
+`;
+---
+
+<MegaPanel>
+  <div class="repairs-mega relative grid gap-2 p-2 [--core-w:380px] [--sub-w:400px] lg:grid-cols-[var(--core-w)_var(--sub-w)_1fr] 2xl:[--core-w:430px] 2xl:[--sub-w:440px]">
+    <div class="py-6">
+      <p class="eyebrow px-6 text-[12px]">{data.label}</p>
+      <ul class="mt-3">
+        {
+          services.map((service: any, index: number) => (
+            <li data-core={index} class="transition-colors hover:bg-mist">
+              <a
+                href={href(locale, service.href)}
+                class="flex items-center justify-between gap-4 rounded-lg px-6 py-3 text-[16px] font-medium text-ink"
+              >
+                {service.title}
+                <Icon name="lucide:chevron-right" class="size-4 text-navy" aria-hidden="true" />
+              </a>
+
+              <div
+                data-sub={index}
+                class="absolute bottom-2 left-[calc(var(--core-w)+16px)] top-2 hidden w-[var(--sub-w)] flex-col rounded-[16px] bg-mist p-8"
+              >
+                <a
+                  href={href(locale, service.href)}
+                  class="flex items-center gap-2.5 text-[20px] font-bold text-indigo"
+                >
+                  All {service.title}
+                  <span class="grid size-6 shrink-0 place-items-center rounded-full bg-indigo text-white">
+                    <Icon name="lucide:chevron-right" class="size-3.5" aria-hidden="true" />
+                  </span>
+                </a>
+                <ul class="mt-5">
+                  {service.subs.map((sub: any) => (
+                    <li>
+                      <a
+                        href={href(locale, sub.href)}
+                        class="flex items-center justify-between gap-3 rounded px-2 py-2 text-[15px] text-ink transition-colors hover:text-indigo"
+                      >
+                        {sub.label}
+                        <Icon name="lucide:chevron-right" class="size-4 shrink-0 text-navy" aria-hidden="true" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <div class="mt-auto pt-8">
+                  <a
+                    href={phoneHref(s.phone)}
+                    class="inline-flex h-12 items-center gap-2.5 rounded-full bg-brand pl-1.5 pr-6 text-[16px] font-semibold text-white transition-colors hover:bg-brand-dark"
+                  >
+                    <span class="grid size-9 place-items-center rounded-full bg-white">
+                      <Icon name="lucide:phone" class="size-4 text-brand" aria-hidden="true" />
+                    </span>
+                    {s.phone}
+                  </a>
+                </div>
+              </div>
+
+              <div
+                data-img={index}
+                class="absolute bottom-2 right-2 top-2 left-[calc(var(--core-w)+var(--sub-w)+24px)] hidden overflow-hidden rounded-[16px] lg:block"
+              >
+                <SiteImage
+                  src={service.image}
+                  alt=""
+                  widths={[420, 640, 900]}
+                  sizes="480px"
+                  class="size-full object-cover"
+                />
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="hidden lg:block"></div>
+    <div class="hidden lg:block"></div>
+  </div>
+</MegaPanel>
+
+<style is:global set:html={swapCss} />

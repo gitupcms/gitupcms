@@ -1,0 +1,25 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import ContactSection from "@/components/site/ContactSection.astro";
+import { href, localePaths, siteText } from "@/lib/i18n";
+
+export const getStaticPaths = localePaths;
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const page = t.pages!.contact;
+---
+
+<Layout locale={locale} translated={[locale]}>
+<PageHero
+  label={page.label}
+  title={page.title}
+  intro={page.intro}
+  breadcrumb={[
+    { label: "Home", href: href(locale, "/") },
+    { label: page.title, href: href(locale, "/contact/") },
+  ]}
+/>
+
+<ContactSection locale={locale} />
+</Layout>

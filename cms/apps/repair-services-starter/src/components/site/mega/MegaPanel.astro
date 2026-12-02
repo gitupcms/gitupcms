@@ -1,0 +1,22 @@
+---
+/**
+ * The panel that drops below the header navigation, as wide as the page container.
+ * Shown on hover and on keyboard focus of the parent `<li class="group">`, so a template needs no script for it.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className = "" } = Astro.props;
+---
+
+<div
+  data-mega-panel
+  class="invisible absolute inset-x-0 top-full z-50 translate-y-1 opacity-0 transition-[opacity,transform] duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100"
+>
+  <div class="shell">
+    <div class={`overflow-hidden rounded-b-[24px] bg-white shadow-[0_40px_80px_-40px_rgba(9,24,66,0.45)] ${className}`}>
+      <slot />
+    </div>
+  </div>
+</div>

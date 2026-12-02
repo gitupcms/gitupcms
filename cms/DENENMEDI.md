@@ -259,3 +259,6 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - New rule in the AI Editor SYSTEM prompt, and the wuppycms-template skill now says "no custom JavaScript" (it used to say scripts are fine). The skill lives in .claude/ (gitignored), so it is not in the repo.
 - Live test on the test site: asked for fade-in on scroll, counting numbers and a back-to-top button. The proposal had no `<script>` and no inline handlers: scroll-driven CSS animation (`animation-timeline: view()`, `@property` counter) and a plain `#` link. Discarded, not committed.
 - Not checked: how that CSS animation looks in Safari/Firefox (scroll-driven animations are Chrome-only, content may stay static or at the start value there); other prompts that tempt scripts (tabs, forms, filters).
+
+## Service areas (location pages): design only (2026-12-02)
+- Written into the business starter README as a design. Nothing is built: no `serviceAreas` flag, no `locations` collection, no pages, no setup question. Dental and startup READMEs do not mention it.

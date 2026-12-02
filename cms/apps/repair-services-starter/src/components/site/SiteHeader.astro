@@ -1,0 +1,270 @@
+---
+import { Icon } from "astro-icon/components";
+import { Button } from "@/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/ui/popover";
+import { Input } from "@/ui/input";
+import Brand from "@/components/site/Brand.astro";
+import EmergencyMega from "@/components/site/mega/EmergencyMega.astro";
+import RepairsMega from "@/components/site/mega/RepairsMega.astro";
+import RenovationsMega from "@/components/site/mega/RenovationsMega.astro";
+import ServicesMega from "@/components/site/mega/ServicesMega.astro";
+import AboutMega from "@/components/site/mega/AboutMega.astro";
+import AllTradesMega from "@/components/site/mega/AllTradesMega.astro";
+import { href, menu, menuHref, phoneHref, settings, siteText } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const s = await settings();
+const nav = t.nav ?? {};
+const promo = t.promo;
+const mega = t.mega ?? {};
+const navItems = (await menu(locale, "header")).map((item) => ({
+  ...item,
+  href: menuHref(locale, item.href),
+  children: item.children?.map((child) => ({ ...child, href: menuHref(locale, child.href) })),
+}));
+const allTradesItem = navItems.find((item) => item.type === "allTrades") ?? navItems[navItems.length - 1];
+const primary = navItems.filter((item) => item !== allTradesItem);
+const contactHref = href(locale, "/contact/");
+const searchHref = href(locale, "/search/");
+---
+
+<!-- Mobile top bar -->
+<div class="bg-navy text-white xl:hidden">
+  <div class="flex h-11 items-stretch justify-between">
+    <p class="flex flex-1 items-center pl-4 text-[12px] font-medium">{t.topbar?.notice}</p>
+    <a
+      href={phoneHref(s.phone)}
+      class="flex items-center gap-2 bg-brand px-4 text-[14px] font-semibold tracking-[0.02em]"
+    >
+      <Icon name="lucide:phone" class="size-4" aria-hidden="true" />
+      {s.phone}
+    </a>
+  </div>
+</div>
+
+<header class="relative z-50 bg-white">
+  <!-- Row 1: brand, tagline, emergency pills -->
+  <div class="shell flex h-[72px] items-center gap-5 xl:h-[90px] xl:gap-7">
+    <Brand locale={locale} class="xl:mr-1" />
+    <p class="hidden text-[15px] text-muted xl:block">{s.tagline}</p>
+
+    <div class="ml-auto hidden items-center xl:flex">
+      <a
+        href={contactHref}
+        class="flex h-12 items-center rounded-full bg-navy px-6 text-[15px] font-semibold text-white transition-colors hover:bg-navy-deep"
+      >
+        {t.topbar?.notice}
+      </a>
+      <a
+        href={phoneHref(s.phone)}
+        class="-ml-3 flex h-12 items-center gap-2.5 rounded-full bg-brand pl-1.5 pr-6 text-[16px] font-semibold text-white transition-colors hover:bg-brand-dark"
+      >
+        <span class="grid size-9 place-items-center rounded-full bg-white">
+          <Icon name="lucide:phone" class="size-4 text-brand" aria-hidden="true" />
+        </span>
+        {s.phone}
+      </a>
+    </div>
+
+    <!-- Mobile actions -->
+    <div class="ml-auto flex items-center gap-3 xl:hidden">
+      <a
+        href={searchHref}
+        aria-label={t.search?.title ?? "Search"}
+        class="grid size-11 place-items-center rounded-full bg-mist text-navy"
+      >
+        <Icon name="lucide:search" class="size-5" aria-hidden="true" />
+      </a>
+      <a
+        href={phoneHref(s.phone)}
+        aria-label={`${t.actions?.call ?? "Call us"} ${s.phone}`}
+        class="grid size-11 place-items-center rounded-full bg-brand text-white"
+      >
+        <Icon name="lucide:phone" class="size-5" aria-hidden="true" />
+      </a>
+
+      <Popover>
+        <PopoverTrigger
+          aria-label={nav.openMenu ?? "Open menu"}
+          class="size-11 rounded-full border-0 bg-transparent p-0 text-navy shadow-none hover:bg-mist"
+        >
+          <Icon name="lucide:menu" class="size-7" aria-hidden="true" />
+        </PopoverTrigger>
+        <PopoverContent
+          side="bottom"
+          align="end"
+          sideOffset={10}
+          class="max-h-[calc(100dvh-8.5rem)] w-[min(21rem,calc(100vw-1.5rem))] gap-0 overflow-y-auto rounded-2xl border border-hairline bg-white p-2 shadow-[0_24px_60px_-24px_rgba(9,24,66,0.35)] ring-0"
+        >
+          <nav aria-label={nav.primary ?? "Primary"}>
+            <ul class="flex flex-col">
+              {
+                primary.map((item) =>
+                  item.children?.length ? (
+                    <li>
+                      <details class="group/item">
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
+                          {item.label}
+                          <Icon
+                            name="lucide:chevron-down"
+                            class="size-4 text-muted transition-transform group-open/item:rotate-180"
+                            aria-hidden="true"
+                          />
+                        </summary>
+                        <ul class="mb-1 ml-3 border-l border-hairline pl-2">
+                          {item.children.map((child) => (
+                            <li>
+                              <a href={child.href} class="block rounded-lg px-2 py-2 text-[14px] text-muted hover:text-navy">
+                                {child.label}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    </li>
+                  ) : (
+                    <li>
+                      <a
+                        href={item.href}
+                        class="block rounded-lg px-3 py-2.5 text-[15px] font-semibold text-ink hover:bg-mist"
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  ),
+                )
+              }
+              {
+                allTradesItem ? (
+                  <li class="mt-1 border-t border-hairline pt-1">
+                    <a href={allTradesItem.href} class="block rounded-lg px-3 py-2.5 text-[15px] font-semibold text-navy">
+                      {allTradesItem.label}
+                    </a>
+                  </li>
+                ) : null
+              }
+            </ul>
+          </nav>
+          <a
+            href={contactHref}
+            class="mt-2 flex h-11 items-center justify-center rounded-full bg-brand text-[15px] font-semibold text-white"
+          >
+            {t.actions?.booking}
+          </a>
+        </PopoverContent>
+      </Popover>
+    </div>
+  </div>
+
+  <!-- Row 2: navigation with full-width mega panels -->
+  <div class="relative hidden border-t border-hairline/70 xl:block">
+    <div class="shell flex h-[72px] items-center">
+      <nav aria-label={nav.primary ?? "Primary"} class="flex-1">
+        <ul class="flex items-center gap-6 2xl:gap-10">
+          {
+            primary.map((item) => (
+              <li class="group static">
+                <a
+                  href={item.href}
+                  aria-haspopup="true"
+                  class="flex h-[72px] items-center gap-1.5 text-[15px] font-semibold text-ink transition-colors group-hover:text-navy 2xl:text-[16px]"
+                >
+                  {item.label}
+                  <Icon
+                    name="lucide:chevron-down"
+                    class="size-4 text-navy transition-transform duration-150 group-hover:rotate-180"
+                    aria-hidden="true"
+                  />
+                </a>
+
+                {item.type === "emergency" && <EmergencyMega locale={locale} />}
+                {item.type === "repairs" && <RepairsMega locale={locale} />}
+                {item.type === "renovations" && <RenovationsMega locale={locale} />}
+                {item.type === "landlords" && <ServicesMega locale={locale} data={mega.landlords} />}
+                {item.type === "commercial" && <ServicesMega locale={locale} data={mega.commercial} />}
+                {item.type === "about" && <AboutMega locale={locale} />}
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      {
+        allTradesItem ? (
+          <div class="flex shrink-0 items-center gap-6">
+            <div class="group static flex items-center gap-6">
+              <a
+                href={allTradesItem.href}
+                aria-haspopup="true"
+                class="flex h-[72px] items-center gap-1.5 text-[15px] font-semibold text-ink transition-colors group-hover:text-navy 2xl:text-[16px]"
+              >
+                {allTradesItem.label}
+                <Icon
+                  name="lucide:chevron-down"
+                  class="size-4 text-navy transition-transform duration-150 group-hover:rotate-180"
+                  aria-hidden="true"
+                />
+              </a>
+              <AllTradesMega locale={locale} />
+            </div>
+
+            <Popover class="shrink-0">
+              <PopoverTrigger
+                aria-label={t.search?.title ?? "Search"}
+                class="size-[46px] rounded-full border-0 bg-mist p-0 text-navy shadow-none transition-colors hover:bg-navy hover:text-white"
+              >
+                <Icon name="lucide:search" class="size-5" aria-hidden="true" />
+              </PopoverTrigger>
+              <PopoverContent
+                side="bottom"
+                align="end"
+                sideOffset={12}
+                class="w-[min(360px,calc(100vw-2rem))] gap-0 rounded-full border border-hairline bg-white p-1.5 shadow-[0_24px_60px_-24px_rgba(9,24,66,0.35)] ring-0"
+              >
+                <form action={searchHref} method="get" role="search" class="flex items-center gap-2">
+                  <label for="header-search" class="sr-only">{t.search?.label ?? "Search the site"}</label>
+                  <Input
+                    id="header-search"
+                    type="search"
+                    name="q"
+                    autocomplete="off"
+                    placeholder={t.search?.placeholder ?? "Search"}
+                    class="h-10 w-full min-w-0 border-0 bg-transparent px-3 text-[15px] text-ink shadow-none placeholder:text-[#8b93a8] focus-visible:ring-0"
+                  />
+                  <Button
+                    type="submit"
+                    class="h-10 shrink-0 rounded-full bg-brand px-5 text-[14px] font-semibold text-white shadow-none transition-colors hover:bg-brand-dark"
+                  >
+                    {t.search?.cta ?? "Search"}
+                  </Button>
+                </form>
+              </PopoverContent>
+            </Popover>
+          </div>
+        ) : null
+      }
+    </div>
+  </div>
+
+  <!-- Promo strip -->
+  {
+    promo ? (
+      <div class="bg-navy">
+        <div class="shell flex min-h-[54px] items-center justify-center py-2 text-center text-[14px] text-white/90">
+          <p class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+            <Icon name="lucide:tag" class="size-4 shrink-0 text-white" aria-hidden="true" />
+            <a href={contactHref} class="link-underline font-semibold text-white">
+              {promo.strong}
+            </a>
+            <span class="hidden sm:inline">{promo.text}</span>
+          </p>
+        </div>
+      </div>
+    ) : null
+  }
+</header>

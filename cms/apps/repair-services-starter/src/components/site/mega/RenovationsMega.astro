@@ -1,0 +1,48 @@
+---
+import { Icon } from "astro-icon/components";
+import MegaPanel from "@/components/site/mega/MegaPanel.astro";
+import SiteImage from "@/components/SiteImage.astro";
+import { href, siteText } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const data = t.mega!.renovations!;
+---
+
+<MegaPanel>
+  <div class="px-10 py-9">
+    <ul class="grid gap-6 md:grid-cols-3">
+      {
+        data.items.map((item: any) => (
+          <li>
+            <a href={href(locale, item.href)} class="relative block overflow-hidden rounded-[16px]">
+              <SiteImage
+                src={item.image}
+                alt=""
+                widths={[420, 640, 820]}
+                sizes="(min-width: 1024px) 440px, 100vw"
+                class="aspect-[467/220] w-full object-cover"
+              />
+              <span class="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,24,66,0)_35%,rgba(9,24,66,0.75)_100%)]">
+              </span>
+              <span class="absolute bottom-4 left-6 text-[22px] font-semibold text-white">{item.title}</span>
+              <span class="absolute bottom-4 right-4 grid size-11 place-items-center rounded-full bg-white text-navy">
+                <Icon name="lucide:arrow-right" class="size-5" aria-hidden="true" />
+              </span>
+            </a>
+            <a
+              href={href(locale, item.href)}
+              class="mt-6 flex h-12 items-center justify-center rounded-full border border-navy/25 text-[15px] font-medium text-ink transition-colors hover:border-navy hover:bg-navy hover:text-white"
+            >
+              {item.button}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</MegaPanel>

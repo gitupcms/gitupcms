@@ -1,0 +1,29 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { Button } from "@/ui/button";
+import { Icon } from "astro-icon/components";
+import { DEFAULT_LOCALE, siteText } from "@/lib/i18n";
+
+const t = await siteText(DEFAULT_LOCALE);
+const page = t.notFound!;
+---
+
+<Layout locale={DEFAULT_LOCALE} title={page.title} description={page.text}>
+  <section class="shell py-16 lg:py-24">
+    <div class="mx-auto flex min-h-[480px] max-w-3xl flex-col items-center justify-center rounded-[24px] bg-mist px-6 py-20 text-center">
+      <span class="rounded-full bg-navy px-4 py-1.5 text-[12px] font-bold uppercase tracking-[0.16em] text-white">
+        404
+      </span>
+      <h1 class="mt-7 max-w-[18ch] text-[34px] leading-[1.1] text-ink lg:text-[48px]">{page.title}</h1>
+      <p class="mt-5 max-w-md text-[16px] leading-relaxed text-muted">{page.text}</p>
+      <Button
+        as="a"
+        href="/"
+        class="mt-8 h-14 rounded-full bg-brand px-8 text-[16px] font-semibold text-white shadow-none transition-colors hover:bg-brand-dark"
+      >
+        {page.home}
+        <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" />
+      </Button>
+    </div>
+  </section>
+</Layout>

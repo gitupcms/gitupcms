@@ -1,0 +1,49 @@
+---
+import { Icon } from "astro-icon/components";
+import MegaPanel from "@/components/site/mega/MegaPanel.astro";
+import { href, siteText } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const data = t.mega!.allTrades!;
+---
+
+<MegaPanel>
+  <div class="px-10 py-9">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="text-[22px] font-bold text-ink">{data.title}</p>
+        <p class="mt-2 text-[15px] text-muted">{data.text}</p>
+      </div>
+      <a
+        href={href(locale, "/services/")}
+        class="flex h-12 items-center gap-2 rounded-full border border-navy px-6 text-[15px] font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
+      >
+        {data.cta}
+        <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" />
+      </a>
+    </div>
+
+    <ul class="mt-7 grid gap-1 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        data.items.map((item: any) => (
+          <li>
+            <a
+              href={href(locale, item.href)}
+              class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-medium text-ink transition-colors hover:bg-mist"
+            >
+              <span class="grid size-9 shrink-0 place-items-center rounded-full bg-mist text-navy">
+                <Icon name={item.icon ?? "lucide:wrench"} class="size-4" aria-hidden="true" />
+              </span>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</MegaPanel>

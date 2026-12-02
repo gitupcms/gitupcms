@@ -1,0 +1,51 @@
+---
+import { Icon } from "astro-icon/components";
+import SiteImage from "@/components/SiteImage.astro";
+import { href } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+  post: { slug: string; data: any };
+  readLabel?: string;
+  class?: string;
+}
+
+const { locale, post, readLabel = "Read Article", class: className = "" } = Astro.props;
+const { title, description, image, category, readingTime, publishedAt } = post.data;
+const date = new Date(publishedAt).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+---
+
+<article class={`flex h-full flex-col rounded-[16px] bg-white p-4 ${className}`}>
+  <a href={href(locale, `/blog/${post.slug}/`)} class="block overflow-hidden rounded-[12px]" tabindex="-1" aria-hidden="true">
+    {
+      image ? (
+        <SiteImage
+          src={image}
+          alt=""
+          widths={[360, 560, 768]}
+          sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw"
+          class="aspect-[16/10] w-full object-cover"
+        />
+      ) : (
+        <div class="aspect-[16/10] w-full bg-mist" />
+      )
+    }
+  </a>
+  <div class="flex flex-1 flex-col px-2 pb-2 pt-6">
+    <p class="text-[12px] font-semibold uppercase tracking-[0.12em] text-muted">{category}</p>
+    <h3 class="mt-2 text-[22px] font-bold leading-[1.25] text-ink">
+      <a href={href(locale, `/blog/${post.slug}/`)} class="transition-colors hover:text-navy">{title}</a>
+    </h3>
+    <p class="sr-only">{description}</p>
+    <div class="mt-auto flex items-center justify-between gap-4 pt-7">
+      <a
+        href={href(locale, `/blog/${post.slug}/`)}
+        class="flex items-center gap-2 text-[15px] font-bold text-navy transition-colors hover:text-brand"
+      >
+        {readLabel}
+        <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" />
+      </a>
+      <span class="text-[14px] text-muted">{readingTime ?? date}</span>
+    </div>
+  </div>
+</article>

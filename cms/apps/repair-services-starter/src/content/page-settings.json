@@ -1,0 +1,10 @@
+{
+  "/[...locale]/search": {
+    "seo": {
+      "noindex": true
+    },
+    "search": {
+      "exclude": true
+    }
+  }
+}

@@ -1,0 +1,66 @@
+---
+import { Icon } from "astro-icon/components";
+import MegaPanel from "@/components/site/mega/MegaPanel.astro";
+import SiteImage from "@/components/SiteImage.astro";
+import { href, phoneHref, settings, siteText } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const s = await settings();
+const data = t.mega!.emergency!;
+---
+
+<MegaPanel>
+  <div class="grid gap-2 p-2 lg:grid-cols-[minmax(0,440px)_1fr]">
+    <ul class="py-5">
+      {
+        data.items.map((item: any) => (
+          <li>
+            <a
+              href={href(locale, item.href)}
+              class="flex items-center gap-4 rounded-lg px-5 py-2.5 transition-colors hover:bg-mist"
+            >
+              <span class="grid size-[46px] shrink-0 place-items-center rounded-full bg-navy text-white">
+                <Icon name={item.icon ?? "lucide:wrench"} class="size-5" aria-hidden="true" />
+              </span>
+              <span class="text-[16px] font-medium text-ink">{item.label}</span>
+              <Icon name="lucide:chevron-right" class="ml-auto size-4 text-navy" aria-hidden="true" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="rounded-[16px] bg-mist p-8">
+      <div class="grid items-center gap-8 lg:grid-cols-[minmax(0,0.72fr)_1fr]">
+        <div>
+          <h3 class="text-[30px] font-bold leading-[1.15] text-ink">{data.title}</h3>
+          <p class="mt-5 max-w-[42ch] text-[15px] leading-[1.65] text-muted">{data.text}</p>
+          <p class="mt-9 text-[15px] font-bold text-brand">{data.callLabel}</p>
+          <a
+            href={phoneHref(s.phone)}
+            class="mt-4 inline-flex h-12 items-center gap-2.5 rounded-full bg-brand pl-1.5 pr-6 text-[16px] font-semibold text-white transition-colors hover:bg-brand-dark"
+          >
+            <span class="grid size-9 place-items-center rounded-full bg-white">
+              <Icon name="lucide:phone" class="size-4 text-brand" aria-hidden="true" />
+            </span>
+            {s.phone}
+          </a>
+        </div>
+        <div class="overflow-hidden rounded-[16px]">
+          <SiteImage
+            src={data.image}
+            alt={data.imageAlt}
+            widths={[420, 640, 860]}
+            sizes="(min-width: 1024px) 560px, 100vw"
+            class="aspect-[590/437] w-full object-cover"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</MegaPanel>

@@ -1,0 +1,116 @@
+---
+import { Icon } from "astro-icon/components";
+import { Button } from "@/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/select";
+import SiteImage from "@/components/SiteImage.astro";
+import { entries } from "@/lib/collections";
+import { href, siteText } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const hero = t.hero!;
+const services = await entries("services", locale);
+const [lineOne, lineTwo] = hero.title.split("\n");
+---
+
+<section class="shell pt-4 lg:pt-6">
+  <div class="relative overflow-hidden rounded-[24px] bg-navy">
+    <!-- Mobile: photo on top, copy below -->
+    <div class="relative h-[286px] w-full lg:hidden">
+      <SiteImage
+        src={hero.mobileImage ?? hero.image}
+        alt=""
+        widths={[400, 600, 800]}
+        sizes="100vw"
+        loading="eager"
+        fetchpriority="high"
+        class="media-cover"
+      />
+    </div>
+    <!-- Desktop: photo fills the panel -->
+    <div class="absolute inset-x-0 top-0 hidden h-[614px] lg:block">
+      <SiteImage
+        src={hero.image}
+        alt=""
+        widths={[1024, 1440, 2000]}
+        sizes="(min-width: 1550px) 1440px, 100vw"
+        loading="eager"
+        fetchpriority="high"
+        class="media-cover"
+      />
+      <div
+        class="absolute inset-0 bg-[linear-gradient(90deg,rgba(9,24,66,0.95)_0%,rgba(9,24,66,0.84)_34%,rgba(9,24,66,0.42)_58%,rgba(9,24,66,0.04)_78%)]"
+      >
+      </div>
+    </div>
+
+    <div class="relative px-6 pb-8 pt-8 lg:h-[614px] lg:px-[80px] lg:pb-0 lg:pt-[262px]">
+      <h1 class="max-w-[15ch] text-[36px] font-semibold leading-[1.06] text-white lg:text-[64px] lg:leading-[1.1]">
+        {lineOne}
+        {lineTwo && <br />}
+        {lineTwo}
+      </h1>
+      <p class="mt-4 max-w-[650px] text-[16px] leading-relaxed text-white/80 lg:mt-6 lg:text-[20px]">
+        {hero.text}
+      </p>
+
+      <form
+        action={href(locale, "/contact/")}
+        method="get"
+        class="mt-7 flex w-full max-w-[650px] flex-col gap-2 rounded-[22px] bg-white p-2 lg:mt-4 lg:h-[68px] lg:flex-row lg:items-center lg:gap-0 lg:rounded-full lg:pl-6"
+      >
+        <div class="flex flex-1 flex-col px-4 pt-2 pb-1 lg:flex-row lg:items-center lg:gap-3 lg:p-0">
+          <span class="shrink-0 text-[15px] text-muted" id="hero-service-label">{hero.formLabel}</span>
+          <Select name="service" defaultValue={services[0]?.slug} class="min-w-0 flex-1">
+            <SelectTrigger
+              aria-labelledby="hero-service-label"
+              class="h-10 w-full justify-between gap-2 rounded-none border-0 bg-transparent px-0 py-0 text-[17px] font-semibold text-brand shadow-none focus-visible:ring-0 lg:text-[18px] [&_svg]:size-5 [&_svg]:text-muted"
+            >
+              <SelectValue placeholder={hero.formValue} />
+            </SelectTrigger>
+            <SelectContent
+              position="popper"
+              side="bottom"
+              align="start"
+              sideOffset={12}
+              class="max-h-80 w-[min(320px,calc(100vw-3rem))] rounded-xl border border-hairline bg-white p-1.5 shadow-[0_24px_60px_-24px_rgba(9,24,66,0.35)]"
+            >
+              {services.map((service) => (
+                <SelectItem value={service.slug} class="rounded-lg px-3 py-2 text-[15px]">
+                  {service.data.title}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div class="hidden h-9 w-px shrink-0 bg-hairline lg:block"></div>
+        <Button
+          type="submit"
+          class="h-[52px] shrink-0 rounded-full bg-brand px-7 text-[16px] font-semibold text-white shadow-none transition-colors hover:bg-brand-dark lg:ml-1.5 lg:h-[56px]"
+        >
+          {hero.formCta}
+        </Button>
+      </form>
+    </div>
+
+    <!-- Feature strip -->
+    <div class="relative bg-navy-deep">
+      <ul class="grid grid-cols-1 gap-x-6 gap-y-3 px-4 py-5 sm:grid-cols-2 lg:grid-cols-4 lg:px-[78px]">
+        {
+          hero.features.map((feature) => (
+            <li class="flex items-center gap-3 text-[15px] text-white">
+              <span class="grid size-6 shrink-0 place-items-center rounded-full bg-[#00b67a]">
+                <Icon name="lucide:check" class="size-4 text-white" aria-hidden="true" />
+              </span>
+              {feature.label}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>

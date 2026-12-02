@@ -1,0 +1,56 @@
+---
+import { render } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import DetailPage from "@/components/site/DetailPage.astro";
+import GitupcmsComments from "@/components/GitupcmsComments.astro";
+import { entryPaths } from "@/lib/collections";
+import { href, settings, siteText } from "@/lib/i18n";
+import { imageUrl, ldJson } from "@/lib/schema";
+
+export const getStaticPaths = () => entryPaths("posts");
+const { locale, entry } = Astro.props;
+const t = await siteText(locale);
+const { Content } = await render(entry);
+const meta =
+  new Date(entry.data.publishedAt).toLocaleDateString(locale, { month: "long", day: "numeric", year: "numeric" }) +
+  (entry.data.readingTime ? ` · ${entry.data.readingTime}` : "");
+const s = await settings();
+const site = Astro.site ?? Astro.url.origin;
+const url = new URL(Astro.url.pathname, site).href;
+const organization = { "@type": "Organization", name: s.brand, url: new URL(href(locale), site).href };
+---
+
+<Layout locale={locale} translated={[locale]}>
+<DetailPage
+  locale={locale}
+  title={entry.data.title}
+  description={entry.data.description}
+  label={entry.data.category}
+  meta={meta}
+  image={entry.data.image}
+  breadcrumb={[
+    { label: "Home", href: href(locale, "/") },
+    { label: t.pages!.blog.title, href: href(locale, "/blog/") },
+    { label: entry.data.title, href: href(locale, `/blog/${entry.slug}/`) },
+  ]}
+>
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={ldJson({
+      "@type": "BlogPosting",
+      headline: entry.data.title,
+      description: entry.data.description,
+      ...(entry.data.image ? { image: imageUrl(entry.data.image, site) } : {}),
+      datePublished: new Date(entry.data.publishedAt).toISOString(),
+      inLanguage: locale,
+      url,
+      mainEntityOfPage: url,
+      author: organization,
+      publisher: organization,
+    })}
+  />
+  <Content />
+  <GitupcmsComments />
+</DetailPage>
+</Layout>

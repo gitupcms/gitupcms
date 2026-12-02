@@ -1,0 +1,58 @@
+---
+import { Icon } from "astro-icon/components";
+import { Button } from "@/ui/button";
+import SiteImage from "@/components/SiteImage.astro";
+import { href, phoneHref, settings, siteText } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const copy = t.emergency!;
+const s = await settings();
+const [lineOne, lineTwo] = copy.title.split("\n");
+---
+
+<section class="shell mt-16 lg:mt-[140px]">
+  <div class="mx-auto grid max-w-[1120px] items-center gap-8 lg:grid-cols-[373px_1fr] lg:gap-20">
+    <div class="overflow-hidden rounded-[24px]">
+      <SiteImage
+        src={copy.image}
+        alt={copy.imageAlt}
+        widths={[373, 520, 746]}
+        sizes="(min-width: 1024px) 373px, 100vw"
+        class="aspect-[373/310] w-full object-cover"
+      />
+    </div>
+    <div>
+      <h2 class="text-[30px] leading-[1.15] lg:text-[40px] lg:leading-[48px]">
+        {lineOne}
+        {lineTwo && <br />}
+        {lineTwo}
+      </h2>
+      <p class="mt-5 text-[16px] leading-[1.6] text-muted lg:mt-7">
+        {copy.text} <strong class="font-bold text-ink">{copy.textStrong}</strong>
+      </p>
+      <div class="mt-7 flex flex-wrap items-center gap-4 lg:mt-9">
+        <Button
+          as="a"
+          href={phoneHref(s.phone)}
+          class="h-14 rounded-full bg-brand px-7 text-[16px] font-semibold text-white shadow-none transition-colors hover:bg-brand-dark"
+        >
+          <Icon name="lucide:phone" class="size-5" aria-hidden="true" />
+          {t.actions?.call}
+        </Button>
+        <Button
+          as="a"
+          href={href(locale, "/contact/")}
+          variant="outline"
+          class="h-14 rounded-full border border-navy bg-transparent px-7 text-[16px] font-semibold text-navy shadow-none transition-colors hover:bg-navy hover:text-white"
+        >
+          {t.actions?.booking}
+        </Button>
+      </div>
+    </div>
+  </div>
+</section>

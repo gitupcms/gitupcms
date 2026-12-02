@@ -1,0 +1,52 @@
+---
+import SiteImage from "@/components/SiteImage.astro";
+import { Button } from "@/ui/button";
+import { href, siteText } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const copy = t.offer!;
+---
+
+<section class="shell mt-16 lg:mt-[140px]">
+  <div class="relative grid overflow-hidden rounded-[24px] bg-indigo lg:grid-cols-[1.15fr_1fr]">
+    <div class="relative z-10 px-7 py-10 lg:px-14 lg:py-14">
+      <h2 class="max-w-[18ch] text-[30px] leading-[1.12] text-white lg:text-[40px] lg:leading-[46px]">{copy.title}</h2>
+      <p class="mt-5 max-w-[46ch] text-[16px] leading-[1.6] text-white/85 lg:mt-6">{copy.text}</p>
+      <p class="mt-5 text-[14px] text-white/70">{copy.note}</p>
+      <Button
+        as="a"
+        href={href(locale, "/services/building/")}
+        class="mt-7 h-14 rounded-full bg-brand px-8 text-[14px] font-bold uppercase tracking-[0.06em] text-white shadow-none transition-colors hover:bg-brand-dark lg:mt-8"
+      >
+        {copy.cta}
+      </Button>
+    </div>
+
+    <div class="relative min-h-[240px] lg:min-h-[340px]">
+      <SiteImage
+        src={copy.image}
+        alt={copy.imageAlt}
+        widths={[480, 760, 1000]}
+        sizes="(min-width: 1024px) 45vw, 100vw"
+        class="absolute inset-0 size-full object-cover"
+      />
+    </div>
+
+    <div
+      class="absolute right-4 top-4 z-20 grid size-[104px] place-items-center rounded-full bg-brand text-center text-white lg:right-8 lg:top-8 lg:size-[120px]"
+    >
+      <span class="block text-[11px] font-semibold uppercase leading-none tracking-[0.16em] lg:text-[12px]">
+        {copy.badgeTop}
+      </span>
+      <span class="block text-[28px] font-bold leading-none lg:text-[32px]">{copy.badgeBig}</span>
+      <span class="block text-[11px] font-semibold uppercase leading-none tracking-[0.16em] lg:text-[12px]">
+        {copy.badgeBottom}
+      </span>
+    </div>
+  </div>
+</section>

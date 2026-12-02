@@ -1,0 +1,58 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import { Search } from "@/ui/search";
+import { entries } from "@/lib/collections";
+import { href, localePaths, siteText } from "@/lib/i18n";
+
+export const getStaticPaths = localePaths;
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const page = t.pages!.search;
+const copy = t.search!;
+const services = await entries("services", locale);
+const posts = await entries("posts", locale);
+
+/** Markdown to a flat string, so a result matches words from the body too. */
+const plain = (markdown?: string) =>
+  (markdown ?? "")
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[#>*_`|~-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const items = [
+  ...services.map((service) => ({
+    title: service.data.title,
+    description: service.data.description,
+    href: href(locale, `/services/${service.slug}/`),
+    kind: copy.kindService,
+    text: `${service.data.heroTitle} ${service.data.heroText} ${plain(service.body)}`,
+  })),
+  ...posts.map((post) => ({
+    title: post.data.title,
+    description: post.data.description,
+    href: href(locale, `/blog/${post.slug}/`),
+    kind: copy.kindArticle,
+    text: plain(post.body),
+  })),
+];
+---
+
+<Layout locale={locale} translated={[locale]}>
+  <PageHero label={page.label} title={page.title} intro={page.intro} />
+  <section class="shell mt-10 lg:mt-14">
+    <div class="mx-auto max-w-[840px]">
+      <Search
+        items={items}
+        action={href(locale, "/search/")}
+        placeholder={copy.placeholder}
+        label={copy.label}
+        cta={copy.cta}
+        empty={copy.empty}
+      />
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,57 @@
+---
+import { render } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import DetailPage from "@/components/site/DetailPage.astro";
+import { entryPaths } from "@/lib/collections";
+import { href, settings, siteText } from "@/lib/i18n";
+import { imageUrl, ldJson } from "@/lib/schema";
+
+export const getStaticPaths = () => entryPaths("services");
+const { locale, entry } = Astro.props;
+const t = await siteText(locale);
+const { Content } = await render(entry);
+const ctas = [
+  { label: t.actions!.booking, href: href(locale, "/contact/"), primary: true },
+];
+const s = await settings();
+const site = Astro.site ?? Astro.url.origin;
+const url = new URL(Astro.url.pathname, site).href;
+const provider = {
+  "@type": "Plumber",
+  name: s.brand,
+  url: new URL(href(locale), site).href,
+  telephone: s.phone,
+  address: { "@type": "PostalAddress", streetAddress: s.address },
+};
+---
+
+<Layout locale={locale} translated={[locale]}>
+<DetailPage
+  locale={locale}
+  title={entry.data.heroTitle}
+  description={entry.data.heroText}
+  label={entry.data.badge}
+  meta={entry.data.duration}
+  image={entry.data.image}
+  ctas={ctas}
+  breadcrumb={[
+    { label: "Home", href: href(locale, "/") },
+    { label: "Services", href: href(locale, "/services/") },
+    { label: entry.data.title, href: href(locale, `/services/${entry.slug}/`) },
+  ]}
+>
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={ldJson({
+      "@type": "Service",
+      name: entry.data.title,
+      description: entry.data.description,
+      url,
+      ...(entry.data.image ? { image: imageUrl(entry.data.image, site) } : {}),
+      provider,
+    })}
+  />
+  <Content />
+</DetailPage>
+</Layout>
