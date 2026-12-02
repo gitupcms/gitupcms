@@ -319,6 +319,16 @@
     "formHeading": "Naplánujme váš projekt společně.",
     "formText": "Ujasníme rozsah, harmonogram a náklady a pošleme vám jednoduchý plán."
   },
+  "locations": {
+    "badge": "Oblasti působení",
+    "title": "Naše oblasti působení",
+    "intro": "Spolupracujeme s firmami v těchto místech a okolí, na místě i na dálku.",
+    "areas": "Oblasti působení",
+    "servicesIn": "Služby v {place}",
+    "whereWeOffer": "Kde nabízíme {service}",
+    "faq": "Časté dotazy",
+    "directions": "Jak se dostat a místní informace"
+  },
   "contact": {
     "eyebrow": "Kontakt a nabídka",
     "title": "Kontakt",

@@ -319,6 +319,16 @@
     "formHeading": "讓我們一起規劃您的專案。",
     "formText": "我們釐清範圍、時程與費用，然後寄送一份簡明計畫。"
   },
+  "locations": {
+    "badge": "服務區域",
+    "title": "我們的服務區域",
+    "intro": "我們為這些地區及周邊的企業提供現場與遠端服務。",
+    "areas": "服務區域",
+    "servicesIn": "{place}的服務",
+    "whereWeOffer": "我們提供{service}的地區",
+    "faq": "常見問題",
+    "directions": "交通與在地資訊"
+  },
   "contact": {
     "eyebrow": "聯絡與報價",
     "title": "聯絡我們",

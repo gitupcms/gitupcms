@@ -319,6 +319,16 @@
     "formHeading": "Suunnitellaan projektisi yhdessä.",
     "formText": "Selvitämme laajuuden, aikataulun ja kustannukset ja lähetämme yksinkertaisen suunnitelman."
   },
+  "locations": {
+    "badge": "Palvelualueet",
+    "title": "Palvelualueemme",
+    "intro": "Työskentelemme näiden paikkakuntien yritysten kanssa paikan päällä ja etänä.",
+    "areas": "Palvelualueet",
+    "servicesIn": "Palvelut kohteessa {place}",
+    "whereWeOffer": "Missä tarjoamme palvelua {service}",
+    "faq": "Usein kysytyt kysymykset",
+    "directions": "Saapuminen ja paikalliset tiedot"
+  },
   "contact": {
     "eyebrow": "Yhteystiedot ja tarjous",
     "title": "Yhteystiedot",

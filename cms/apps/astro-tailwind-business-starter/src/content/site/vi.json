@@ -319,6 +319,16 @@
     "formHeading": "Hãy cùng lên kế hoạch cho dự án của bạn.",
     "formText": "Chúng tôi làm rõ phạm vi, tiến độ và chi phí, rồi gửi bạn một kế hoạch đơn giản."
   },
+  "locations": {
+    "badge": "Khu vực phục vụ",
+    "title": "Khu vực phục vụ của chúng tôi",
+    "intro": "Chúng tôi làm việc với doanh nghiệp tại những nơi này và vùng lân cận, tại chỗ và từ xa.",
+    "areas": "Khu vực phục vụ",
+    "servicesIn": "Dịch vụ tại {place}",
+    "whereWeOffer": "Nơi chúng tôi cung cấp {service}",
+    "faq": "Câu hỏi thường gặp",
+    "directions": "Đường đi và thông tin địa phương"
+  },
   "contact": {
     "eyebrow": "Liên hệ & báo giá",
     "title": "Liên hệ",

@@ -254,6 +254,15 @@ const texts = {
                       </div>
                       {tpl.languages && <datalist id={`language-codes-${tpl.id}`}>{tpl.languages.map((c) => <option value={c} />)}</datalist>}
                     </fieldset>
+                    {tpl.geoPages && (
+                      <label class="flex items-start gap-3 rounded-xl border p-4 text-sm">
+                        <input type="checkbox" name="geoPages" value="true" class="mt-0.5 size-4 accent-current" />
+                        <span class="flex flex-col gap-0.5">
+                          <span class="font-medium">{t("home.geoPages")}</span>
+                          <span class="text-muted-foreground text-xs">{t("home.geoPagesHint")}</span>
+                        </span>
+                      </label>
+                    )}
                     <div class="hidden flex-col gap-2" data-progress>
                       <div class="flex items-center justify-between gap-3 text-sm">
                         <span data-progress-step>{t("home.stepCreating")}</span>
@@ -501,7 +510,7 @@ const texts = {
       const res = await fetch("/api/templates", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ template: form.dataset.template, owner: data.owner, name: data.name, i18n: languages(form) }),
+        body: JSON.stringify({ template: form.dataset.template, owner: data.owner, name: data.name, i18n: languages(form), geoPages: data.geoPages === "true" }),
       });
       const json = await res.json().catch(() => ({ error: texts.unexpected }));
       if (res.ok) {

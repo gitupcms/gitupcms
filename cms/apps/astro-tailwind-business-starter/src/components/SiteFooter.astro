@@ -12,6 +12,7 @@ const { locale } = Astro.props
 const t = await siteText(locale)
 const s = await settings()
 const services = (await localized('services', locale)).sort((a, b) => a.data.order - b.data.order)
+const locations = (await localized('locations', locale)).sort((a, b) => a.data.order - b.data.order)
 const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address)}`
 const quickLinks = (await menu(locale, 'footer')).map((l) => [l.label, menuHref(locale, l.href)])
 ---
@@ -20,7 +21,7 @@ const quickLinks = (await menu(locale, 'footer')).map((l) => [l.label, menuHref(
 <CtaBanner locale={locale} />
 
 <!-- Footer Main -->
-<footer class="site-footer">
+<footer class:list={['site-footer', { 'site-footer--areas': locations.length > 0 }]}>
   <div class="shell footer-grid">
     <section class="footer-brand" aria-labelledby="footer-brand-title">
       <h2 class="sr-only" id="footer-brand-title">{s.brand}</h2>
@@ -35,6 +36,15 @@ const quickLinks = (await menu(locale, 'footer')).map((l) => [l.label, menuHref(
         {services.map((service) => <li><a href={href(locale, `/services/${service.slug}/`)}>{service.data.title}</a></li>)}
       </ul>
     </nav>
+    {locations.length > 0 && (
+      <nav class="footer-column footer-areas" aria-labelledby="footer-areas-title">
+        <h3 id="footer-areas-title">{t.locations.areas}</h3>
+        <ul>
+          {locations.map((location) => <li><a href={href(locale, `/locations/${location.slug}/`)}>{location.data.place}</a></li>)}
+          <li class="all-link"><a href={href(locale, '/locations/')}>{t.locations.title}</a></li>
+        </ul>
+      </nav>
+    )}
     <nav class="footer-column" aria-labelledby="footer-corporate-title"><h3 id="footer-corporate-title">{t.nav.company}</h3><ul>{quickLinks.map(([label, url]) => <li><a href={url}>{label}</a></li>)}</ul></nav>
     <section class="footer-column footer-contact" aria-labelledby="footer-contact-title"><h3 id="footer-contact-title">{t.footer.contact}</h3><address><a href={phoneHref(s.phone)}><Icon name="lucide:phone" size={16} /><span><small>{t.contact.phone}</small><bdi dir="ltr">{s.phone}</bdi></span></a>{s.email && <a href={`mailto:${s.email}`}><Icon name="lucide:mail" size={16} /><span><small>{t.contact.email}</small>{s.email}</span></a>}<a href={mapHref} target="_blank" rel="noreferrer"><Icon name="lucide:map-pin" size={16} /><span><small>{t.contact.office}</small>{s.address}</span></a><div><Icon name="lucide:clock-3" size={16} /><span><small>{t.contact.hours}</small>{t.contact.hoursValue}<small>{t.contact.closed}</small></span></div></address></section>
   </div>

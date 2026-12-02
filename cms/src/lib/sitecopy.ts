@@ -121,6 +121,7 @@ const rewriteEntries = async (files: string[], lang: string, b: Business) => {
   const reply = parse(
     await complete(
       `You adapt a website template's Markdown pages (services and blog posts) to one real local business. You get them as a JSON object of file name to file content. Return the same object: the same file names, each a whole Markdown file with the same frontmatter keys and value types (keep "order", "image", dates and slugs as they are), the title, description, lists and body rewritten. Each service page becomes a different one of this business's real services, so that together the pages cover the services listed for it; a blog post becomes a short, useful article for its customers.
+Files under a "locations" folder are location pages for places near the business's address. Each must be unique for its place: real nearby landmarks for the directions, local organisations, and FAQ questions that name the place. The title is the service plus the place, and the "place" field stays consistent with the title. Never the same text with the name swapped.
 ${RULES(lang)}`,
       `${facts(b)}\n\nFiles:\n${JSON.stringify(names)}`,
       { timeoutMs: 240_000 },

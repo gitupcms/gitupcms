@@ -319,6 +319,16 @@
     "formHeading": "Planifiquemos juntos su proyecto.",
     "formText": "Aclaramos alcance, plazos y coste, y le enviamos un plan sencillo."
   },
+  "locations": {
+    "badge": "Zonas de servicio",
+    "title": "Nuestras zonas de servicio",
+    "intro": "Trabajamos con empresas de estas localidades y sus alrededores, en persona y en remoto.",
+    "areas": "Zonas de servicio",
+    "servicesIn": "Servicios en {place}",
+    "whereWeOffer": "Dónde ofrecemos {service}",
+    "faq": "Preguntas frecuentes",
+    "directions": "Cómo llegar y datos locales"
+  },
   "contact": {
     "eyebrow": "Contacto y presupuesto",
     "title": "Contacto",

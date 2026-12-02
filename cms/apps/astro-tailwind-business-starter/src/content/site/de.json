@@ -319,6 +319,16 @@
     "formHeading": "Planen wir Ihr Projekt gemeinsam.",
     "formText": "Wir klären Umfang, Zeitrahmen und Kosten und senden Ihnen einen einfachen Plan."
   },
+  "locations": {
+    "badge": "Einsatzgebiete",
+    "title": "Unsere Einsatzgebiete",
+    "intro": "Wir arbeiten mit Unternehmen in und um diese Orte, vor Ort und remote.",
+    "areas": "Einsatzgebiete",
+    "servicesIn": "Leistungen in {place}",
+    "whereWeOffer": "Wo wir {service} anbieten",
+    "faq": "Häufige Fragen",
+    "directions": "Anfahrt & Lokales"
+  },
   "contact": {
     "eyebrow": "Kontakt & Angebot",
     "title": "Kontakt",

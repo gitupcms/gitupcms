@@ -477,6 +477,8 @@
   .process-band__grid { grid-template-columns: repeat(5, 1fr); }
   .detail-layout { grid-template-columns: minmax(0, 1fr) 22rem; gap: 4rem; }
   .footer-grid { grid-template-columns: 0.95fr 1.65fr .7fr 0.95fr; gap: 0; padding: 4.5rem 0; }
+  .site-footer--areas .footer-grid { grid-template-columns: .9fr 1.5fr .65fr .65fr .95fr; }
+  .footer-areas .all-link a { color: var(--primary); font-weight: 900; }
   .footer-column { border-top: 0; border-left: 1px solid rgba(255,255,255,.1); padding: 0 2rem; }
   .footer-brand { padding-right: 2rem; }
   .footer-contact { padding-right: 0; }

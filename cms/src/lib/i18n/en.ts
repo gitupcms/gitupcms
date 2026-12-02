@@ -190,6 +190,8 @@ export default {
   "home.byLocale": "Manage content by locale",
   "home.byLocaleMulti": "Keeps several of the template's {n} languages, with a language switcher and hreflang tags.",
   "home.byLocaleSingle": "Turns on Astro's i18n routing, with a language switcher and hreflang tags. Pages not translated yet fall back to the default locale.",
+  "home.geoPages": "Location pages (Geo-Pages)",
+  "home.geoPagesHint": "A page for each area you serve, linked to your services. You can delete them later.",
   "home.locales": "Locales",
   "home.addLocale": "Add, e.g. de",
   "home.defaultLocale": "Default locale",

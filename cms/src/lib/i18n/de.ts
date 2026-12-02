@@ -190,6 +190,8 @@ export default {
   "home.byLocale": "Inhalte nach Sprache verwalten",
   "home.byLocaleMulti": "Behält mehrere der {n} Sprachen der Vorlage, mit Sprachumschalter und hreflang-Tags.",
   "home.byLocaleSingle": "Aktiviert das i18n-Routing von Astro, mit Sprachumschalter und hreflang-Tags. Noch nicht übersetzte Seiten fallen auf die Standardsprache zurück.",
+  "home.geoPages": "Standortseiten (Geo-Pages)",
+  "home.geoPagesHint": "Eine Seite für jedes Einsatzgebiet, verlinkt mit Ihren Leistungen. Sie können sie später löschen.",
   "home.locales": "Sprachen",
   "home.addLocale": "Hinzufügen, z. B. de",
   "home.defaultLocale": "Standardsprache",

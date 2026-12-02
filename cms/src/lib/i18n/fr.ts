@@ -190,6 +190,8 @@ export default {
   "home.byLocale": "Gérer le contenu par langue",
   "home.byLocaleMulti": "Conserve plusieurs des {n} langues du modèle, avec un sélecteur de langue et des balises hreflang.",
   "home.byLocaleSingle": "Active le routage i18n d'Astro, avec un sélecteur de langue et des balises hreflang. Les pages pas encore traduites utilisent la langue par défaut.",
+  "home.geoPages": "Pages locales (Geo-Pages)",
+  "home.geoPagesHint": "Une page par zone desservie, reliée à vos services. Vous pourrez les supprimer plus tard.",
   "home.locales": "Langues",
   "home.addLocale": "Ajouter, ex. de",
   "home.defaultLocale": "Langue par défaut",

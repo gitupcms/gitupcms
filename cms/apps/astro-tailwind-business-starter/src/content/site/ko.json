@@ -319,6 +319,16 @@
     "formHeading": "함께 프로젝트를 계획해요.",
     "formText": "범위, 일정, 비용을 정리해 간단한 계획을 보내 드립니다."
   },
+  "locations": {
+    "badge": "서비스 지역",
+    "title": "서비스 지역",
+    "intro": "이 지역과 주변 기업과 방문 및 원격으로 협업합니다.",
+    "areas": "서비스 지역",
+    "servicesIn": "{place} 서비스",
+    "whereWeOffer": "{service} 제공 지역",
+    "faq": "자주 묻는 질문",
+    "directions": "오시는 길과 지역 정보"
+  },
   "contact": {
     "eyebrow": "문의 및 견적",
     "title": "문의하기",

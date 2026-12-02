@@ -11,12 +11,15 @@ import { basename, dirname, join } from "node:path";
 import { promisify } from "node:util";
 import type { Octokit } from "@octokit/rest";
 import { editAstroConfig, readAstroConfig } from "./configedit";
+import { dropGeoPages } from "./geo";
 import { HttpError } from "./github";
 import { applyI18nKit } from "./i18nkit";
 import { adaptToBusiness, type Business } from "./sitecopy";
 import { COMPONENT_PATH, componentSource, ensureSite } from "@/plugins/comments/lib/comments";
 import { setPlugin } from "./plugins";
 import { isSiteOwned, MANIFEST, SKIP, templateVersion, trackedFiles, type Manifest } from "./templateupdate";
+
+export { dropGeoPages };
 
 const ROOT = join(process.cwd(), "apps");
 const run = promisify(execFile);
@@ -25,7 +28,7 @@ const run = promisify(execFile);
  * `lang`: the language the template is written in, the default locale to offer.
  * `languages`: the locales a multilingual template has content for (its astro.config `i18n.locales`); null: any language.
  */
-export type Template = { id: string; name: string; suggested: string; thumbnail: string | null; lang: string | null; languages: string[] | null };
+export type Template = { id: string; name: string; suggested: string; thumbnail: string | null; lang: string | null; languages: string[] | null; geoPages: boolean };
 export type TemplateI18n = { locales: string[]; defaultLocale: string; prefixDefaultLocale: boolean };
 
 /** .astro files under src/, as repo-relative paths. */
@@ -96,6 +99,7 @@ export const listTemplates = (): Template[] => {
         thumbnail: existsSync(join(process.cwd(), "public", "templates", `${d.name}.png`)) ? `/templates/${d.name}.png` : null,
         lang: i18n?.defaultLocale || templateLang(join(ROOT, d.name)),
         languages: i18n?.locales ?? null,
+        geoPages: existsSync(join(ROOT, d.name, "src/content/locations")),
       };
     });
 };
@@ -133,7 +137,7 @@ export const validRepoName = (name: unknown): name is string => typeof name === 
 /** Creates `owner/name` and pushes the template files as its first commit. */
 export const createFromTemplate = async (
   octokit: Octokit,
-  params: { template: string; owner: string; name: string; login: string; token: string; i18n?: TemplateI18n | null; settings?: Record<string, string>; business?: Business; email?: string },
+  params: { template: string; owner: string; name: string; login: string; token: string; i18n?: TemplateI18n | null; settings?: Record<string, string>; business?: Business; email?: string; geoPages?: boolean },
 ) => {
   const template = listTemplates().find((t) => t.id === params.template);
   if (!template) throw new HttpError("Template not found.", 404);
@@ -156,6 +160,7 @@ export const createFromTemplate = async (
   try {
     cpSync(join(ROOT, template.id), dir, { recursive: true, filter: (src) => !SKIP.has(basename(src)) });
     if (params.i18n) localizeTemplate(dir, params.i18n);
+    dropGeoPages(dir, params.geoPages === true);
     // A business's own details (Google Maps) over the template's placeholders.
     const settings = join(dir, "src", "content", "settings", "site.json");
     if (params.settings && existsSync(settings)) {

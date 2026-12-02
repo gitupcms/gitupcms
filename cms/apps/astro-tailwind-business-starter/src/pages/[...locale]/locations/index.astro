@@ -1,0 +1,74 @@
+---
+import { ArrowRight } from '@lucide/astro'
+import Layout from '@/layouts/Layout.astro'
+import InternalHero from '@/components/InternalHero.astro'
+import { href, localized, locales, segment, settings, siteText } from '@/lib/i18n'
+import { ldJson } from '@/lib/schema'
+
+// Only locales with at least one location page get an index.
+export const getStaticPaths = async () =>
+  (
+    await Promise.all(
+      (await locales()).map(async (locale) => {
+        const locations = await localized('locations', locale)
+        return locations.length ? [{ params: { locale: segment(locale) }, props: { locale } }] : []
+      }),
+    )
+  ).flat()
+
+const { locale } = Astro.props
+const t = await siteText(locale)
+const s = await settings()
+const locations = (await localized('locations', locale)).sort((a, b) => a.data.order - b.data.order)
+const site = Astro.site ?? Astro.url.origin
+// Only locales that also have location pages get hreflang/switcher entries.
+const translated = (await Promise.all((await locales()).map(async (l) => ((await localized('locations', l)).length ? l : null)))).filter((l): l is string => Boolean(l))
+---
+
+<Layout locale={locale} title={t.locations.title} description={t.locations.intro} translated={translated}>
+  <main>
+    <script is:inline type="application/ld+json" set:html={ldJson({
+      '@type': 'ItemList',
+      name: `${s.brand} · ${t.locations.title}`,
+      itemListElement: locations.map((location, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        item: {
+          '@type': 'Service',
+          name: location.data.title,
+          description: location.data.description,
+          url: new URL(href(locale, `/locations/${location.slug}/`), site).href,
+          areaServed: { '@type': 'Place', name: location.data.place },
+          provider: { '@type': 'LocalBusiness', name: s.brand, url: new URL(href(locale), site).href, telephone: s.phone },
+        },
+      })),
+    })} />
+    <InternalHero locale={locale} eyebrow={t.locations.badge} title={t.locations.title} description={t.locations.intro} breadcrumbTitle={t.locations.title} />
+
+    <section class="border-b border-neutral-200 bg-white py-14">
+      <div class="shell">
+        <div class="flex items-end justify-between gap-4">
+          <h2 class="text-xl font-black uppercase tracking-tight text-neutral-950 sm:text-2xl">{t.locations.areas}</h2>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-neutral-500">{locations.length}</span>
+        </div>
+        <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {locations.map((location) => (
+            <li>
+              <a href={href(locale, `/locations/${location.slug}/`)} class="group flex h-full flex-col border border-neutral-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-primary hover:shadow-lg">
+                <span class="text-[10px] font-black uppercase tracking-[0.16em] text-primary">{t.locations.badge}</span>
+                <h3 class="mt-2 text-base font-black uppercase leading-tight text-neutral-950 group-hover:text-primary">{location.data.title}</h3>
+                <p class="mt-2 line-clamp-3 text-[13px] leading-relaxed text-neutral-600">{location.data.description}</p>
+                <span class="mt-auto inline-flex items-center gap-1.5 pt-4 text-[11px] font-black uppercase tracking-wider text-primary">
+                  {location.data.place} <ArrowRight size={13} class="rtl:rotate-180" />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-8 text-sm text-neutral-600">
+          <a class="text-link" href={href(locale, '/services/')}>{t.services.all} <ArrowRight size={14} class="rtl:rotate-180" /></a>
+        </p>
+      </div>
+    </section>
+  </main>
+</Layout>

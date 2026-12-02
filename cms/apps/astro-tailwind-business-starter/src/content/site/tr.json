@@ -319,6 +319,16 @@
     "formHeading": "Projenizi birlikte planlayalım.",
     "formText": "Kapsamı, takvimi ve maliyeti netleştirir, size sade bir plan göndeririz."
   },
+  "locations": {
+    "badge": "Hizmet bölgeleri",
+    "title": "Hizmet verdiğimiz bölgeler",
+    "intro": "Bu bölgelerdeki ve çevresindeki işletmelerle yerinde ve uzaktan çalışıyoruz.",
+    "areas": "Hizmet bölgeleri",
+    "servicesIn": "{place} bölgesinde hizmetler",
+    "whereWeOffer": "{service} hizmetini sunduğumuz yerler",
+    "faq": "Sık sorulan sorular",
+    "directions": "Ulaşım ve yerel bilgiler"
+  },
   "contact": {
     "eyebrow": "İletişim ve teklif",
     "title": "İletişim",

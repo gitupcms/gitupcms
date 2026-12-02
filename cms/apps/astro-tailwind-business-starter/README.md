@@ -27,38 +27,32 @@ A translation keeps the same file name in every locale (`posts/de/welcome.md` tr
 others at `/<locale>/`. The language switcher and hreflang tags come from `src/components/i18n/`
 (the Gitupcms language kit) and follow the same config. Arabic pages are right-to-left.
 
-## Service areas (location pages) — design, not built yet
+## Location / Geo-Pages
 
-Some businesses win local search with one page per place they serve (a `/locations/` index plus
-`/locations/<place>/` pages, like a plumber listing every district). Others serve one place or do not want
-location pages. The template must work both ways, so it is a choice made when the site is created.
+One page per area the business serves (`/locations/` plus `/locations/<slug>/`), each targeting
+"service + place" searches. Not every business wants them, so site setup asks: **Location pages
+(Geo-Pages)**, a checkbox next to the languages, off by default. The content folder is the switch:
+- **Off:** setup deletes `src/content/locations/`. The location routes build no pages, and the footer
+  column and the "Where we offer" lists do not render.
+- **On:** the sample location pages stay. With the Google Maps setup and AI, they are rewritten for the
+  business: places near its address, each with its own text.
 
-**Setup question** (asked next to the languages): "Do you want pages per city, district or state?"
-- **No** (default): nothing location-related is added. No `locations` collection content, no
-  `/locations/` routes, no menu item, no footer list, no sitemap entries, no `Place`/`areaServed` schema.
-- **Yes**: asks the area level (`city`, `district` or `state`) and the list of places. The setup then
-  writes one file per place and per language, adds the menu item and the footer list, and turns the routes on.
+What the template has:
+- `src/content/locations/<locale>/<slug>.md`: `title` (service + place), `description`, `place`, `tldr`,
+  `order`, `faqs` (questions name the place). The body holds the place-specific part: why this place,
+  directions from landmarks, local organisations. A translation keeps the same file name.
+- `src/pages/[...locale]/locations/index.astro` (only for languages that have locations) and `[slug].astro`:
+  TLDR at the top, the body, "Services we offer in {place}" links, FAQ, contact call next to reviews.
+- Service pages list "Where we offer {service}"; the footer gets a "Service areas" column. Links use
+  keyword anchor text ("Consulting in Riverside").
+- Schema (JSON-LD only, no custom JavaScript): `ItemList` on the index; `Service` with `areaServed` and
+  `FAQPage` on each place page; the breadcrumb adds `BreadcrumbList`.
 
-**What "Yes" adds** (all optional pieces switch together on one flag, `serviceAreas` in
-`.gitupcms/template.json`, default `false`):
-- `src/content/locations/<locale>/<slug>.md`: one page per place (title, short intro, body, image,
-  optional list of services offered there). A translation keeps the same file name, like `posts`.
-- `src/pages/[...locale]/locations/index.astro` and `[slug].astro`: the index lists every place, a place
-  page links to the services and back to the index.
-- Menu and footer entries pointing at `/locations/`.
-- Schema (JSON-LD, no custom JavaScript): the index writes an `ItemList` of places, a place page writes the
-  business (`LocalBusiness`) with `areaServed` set to that place, and the breadcrumb middleware adds its
-  `BreadcrumbList`.
-- Each place page needs its own text. Do not publish near-identical pages that only swap the place name:
-  search engines treat them as doorway pages. The setup should ask for a real sentence or two per place
-  (local landmarks, response time, anything true) before it creates the page.
+Every page needs its own text: never copy a page and swap the place name, search engines treat those as
+doorway pages. The AI Editor follows the same rule when it writes or edits location pages.
 
-**Turning it off later:** set `serviceAreas` to `false` and delete `src/content/locations/`. The routes, the
-menu and footer entries and the schema disappear with the flag. Turning it on later adds the same files.
-
-**Not built yet:** the `serviceAreas` flag, the collection, the pages, and the setup question do not exist
-in the template or the setup flow. This section is the agreed design; building it needs changes in the
-template, the site-creation steps and the AI Editor rules.
+**Turn off later:** delete `src/content/locations/`. **Turn on later:** add Markdown files there (or ask
+the AI Editor for a location page).
 
 ## Comments
 

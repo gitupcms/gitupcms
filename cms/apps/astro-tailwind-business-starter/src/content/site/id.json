@@ -319,6 +319,16 @@
     "formHeading": "Mari rencanakan proyek Anda bersama.",
     "formText": "Kami memperjelas cakupan, jadwal, dan biaya, lalu mengirimkan rencana sederhana."
   },
+  "locations": {
+    "badge": "Area layanan",
+    "title": "Area layanan kami",
+    "intro": "Kami bekerja dengan bisnis di dan sekitar tempat ini, di lokasi maupun jarak jauh.",
+    "areas": "Area layanan",
+    "servicesIn": "Layanan di {place}",
+    "whereWeOffer": "Tempat kami menawarkan {service}",
+    "faq": "Pertanyaan umum",
+    "directions": "Rute dan info lokal"
+  },
   "contact": {
     "eyebrow": "Kontak & penawaran",
     "title": "Kontak",

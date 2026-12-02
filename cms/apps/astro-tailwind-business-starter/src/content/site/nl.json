@@ -319,6 +319,16 @@
     "formHeading": "Laten we samen uw project plannen.",
     "formText": "We bepalen scope, planning en kosten en sturen u een eenvoudig plan."
   },
+  "locations": {
+    "badge": "Werkgebieden",
+    "title": "Onze werkgebieden",
+    "intro": "We werken met bedrijven in en rond deze plaatsen, op locatie en op afstand.",
+    "areas": "Werkgebieden",
+    "servicesIn": "Diensten in {place}",
+    "whereWeOffer": "Waar we {service} aanbieden",
+    "faq": "Veelgestelde vragen",
+    "directions": "Route en lokale info"
+  },
   "contact": {
     "eyebrow": "Contact & offerte",
     "title": "Contact",

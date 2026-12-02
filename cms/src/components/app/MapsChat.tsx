@@ -7,7 +7,7 @@ import { t } from "@/lib/i18n-react";
 import { placeRepoName as repoName, placeSettings, type Place } from "@/lib/place";
 
 type City = { label: string; lat: string; lon: string; country: string };
-type Template = { id: string; name: string; thumbnail: string | null; lang: string | null; languages: string[] | null };
+type Template = { id: string; name: string; thumbnail: string | null; lang: string | null; languages: string[] | null; geoPages: boolean };
 type Made = { state: "waiting" | "creating" | "done" | "failed"; name: string; url?: string; error?: string; notes?: string[] };
 type Props = { templates: Template[]; accounts: string[]; workspace?: string | null; fromLink?: boolean };
 type Stage = "start" | "city" | "size" | "search" | "pick" | "services" | "template" | "languages" | "account" | "confirm" | "create";
@@ -76,6 +76,7 @@ function Chat({ templates, accounts, workspace, fromLink, first, restart }: Prop
   const [template, setTemplate] = useState(templates[0]?.id ?? "");
   const [locales, setLocales] = useState<string[]>([]);
   const [def, setDef] = useState("");
+  const [geoPages, setGeoPages] = useState(false);
   const [owner, setOwner] = useState(accounts[0] ?? "");
   const [made, setMade] = useState<Record<string, Made>>({});
   const [error, setError] = useState("");
@@ -284,6 +285,7 @@ function Chat({ templates, accounts, workspace, fromLink, first, restart }: Prop
       setTemplate(id);
       setLocales([start]);
       setDef(start);
+      setGeoPages(false);
       next();
     },
     languages: (a) => {
@@ -323,7 +325,7 @@ function Chat({ templates, accounts, workspace, fromLink, first, restart }: Prop
     for (const { p, name } of queue) {
       setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "creating" } }));
       try {
-        const site = await post("/api/templates", { template, owner, name, preview: false, settings: placeSettings(p, p.country || city?.country || ""), business: { ...p, services: servicesOf(p) }, i18n });
+        const site = await post("/api/templates", { template, owner, name, preview: false, settings: placeSettings(p, p.country || city?.country || ""), business: { ...p, services: servicesOf(p) }, i18n, geoPages });
         setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "done", url: `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`, notes: site.notes } }));
       } catch (e: any) {
         setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "failed", error: e.message } }));
@@ -348,7 +350,7 @@ function Chat({ templates, accounts, workspace, fromLink, first, restart }: Prop
     pick: [null, names],
     services: [t("maps.servicesShort"), servicesText ?? t("maps.googleList")],
     template: [t("maps.templateShort"), chosen?.name ?? ""],
-    languages: [t("maps.languagesShort"), langs],
+    languages: [t("maps.languagesShort"), `${langs}${geoPages ? ` · ${t("home.geoPages")}` : ""}`],
     account: [t("maps.accountShort"), owner],
     confirm: [null, t("maps.create", { sites })],
   };
@@ -460,6 +462,16 @@ function Chat({ templates, accounts, workspace, fromLink, first, restart }: Prop
               title={stage === "city" ? t("maps.finding", { what: first }) : t("maps.fewQuestions")}
               subtitle={t("maps.subtitle")}
             />
+          )}
+
+          {stage === "languages" && chosen?.geoPages && (
+            <label className="bg-card flex items-start gap-3 rounded-xl border p-4 text-sm shadow-sm">
+              <input type="checkbox" className="mt-0.5 size-4 accent-current" checked={geoPages} onChange={(e) => setGeoPages(e.target.checked)} />
+              <span className="flex flex-col gap-0.5">
+                <span className="font-medium">{t("home.geoPages")}</span>
+                <span className="text-muted-foreground text-xs">{t("home.geoPagesHint")}</span>
+              </span>
+            </label>
           )}
 
           {stage === "pick" && (

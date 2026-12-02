@@ -319,6 +319,16 @@
     "formHeading": "一緒にプロジェクトを計画しましょう。",
     "formText": "範囲・スケジュール・費用を明確にし、シンプルな計画をお送りします。"
   },
+  "locations": {
+    "badge": "対応エリア",
+    "title": "対応エリア",
+    "intro": "これらの地域とその周辺の企業と、訪問・リモートの両方で仕事をしています。",
+    "areas": "対応エリア",
+    "servicesIn": "{place}でのサービス",
+    "whereWeOffer": "{service}を提供している地域",
+    "faq": "よくある質問",
+    "directions": "アクセスと地域情報"
+  },
   "contact": {
     "eyebrow": "お問い合わせ・見積もり",
     "title": "お問い合わせ",

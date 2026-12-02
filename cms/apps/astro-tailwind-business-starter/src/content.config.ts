@@ -180,6 +180,16 @@ const site = defineCollection({
       phone: z.string(),
       email: z.string(),
     }),
+    locations: z.object({
+      badge: z.string(),
+      title: z.string(),
+      intro: z.string(),
+      areas: z.string(),
+      servicesIn: z.string(),
+      whereWeOffer: z.string(),
+      faq: z.string(),
+      directions: z.string(),
+    }),
     footer: z.object({ tagline: z.string(), rights: z.string(), contact: z.string(), trust: z.array(z.string()) }),
     notFound: z.object({ title: z.string(), text: z.string(), home: z.string() }),
   }),
@@ -213,6 +223,19 @@ const services = defineCollection({
   }),
 })
 
+/** Service-area pages: one per place the business serves, translated by file name like the other collections. */
+const locations = defineCollection({
+  loader: glob({ base: './src/content/locations', pattern: '**/*.md' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    place: z.string(),
+    tldr: z.string(),
+    order: z.number().default(0),
+    faqs: z.array(z.object({ question: z.string(), answer: z.string() })).default([]),
+  }),
+})
+
 const posts = defineCollection({
   loader: glob({ base: './src/content/posts', pattern: '**/*.md' }),
   schema: z.object({
@@ -243,4 +266,4 @@ const menuLocations = defineCollection({
 /** Page settings from Gitupcms (SEO, sharing, schema, page code), keyed by `Astro.routePattern`: components/gitupcms/. */
 const pageSettings = defineCollection({ loader: file('./src/content/page-settings.json') })
 
-export const collections = { site, settings, services, posts, menus, menuLocations, pageSettings }
+export const collections = { site, settings, services, locations, posts, menus, menuLocations, pageSettings }

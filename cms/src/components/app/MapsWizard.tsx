@@ -6,7 +6,7 @@ import { t } from "@/lib/i18n-react";
 import { placeRepoName as repoName, placeSettings, type Place } from "@/lib/place";
 
 type City = { label: string; lat: string; lon: string; country: string };
-type Template = { id: string; name: string; thumbnail: string | null; lang: string | null; languages: string[] | null };
+type Template = { id: string; name: string; thumbnail: string | null; lang: string | null; languages: string[] | null; geoPages: boolean };
 type Made = { state: "waiting" | "creating" | "done" | "failed"; name: string; url?: string; error?: string; notes?: string[] };
 
 const STEPS = ["maps.stepSearch", "maps.choose", "maps.template", "maps.stepCreate"] as const;
@@ -66,6 +66,7 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
   const [locales, setLocales] = useState<string[]>([]);
   const [def, setDef] = useState("");
   const [prefix, setPrefix] = useState(false);
+  const [geoPages, setGeoPages] = useState(false);
   const [localeInput, setLocaleInput] = useState("");
   const [localeError, setLocaleError] = useState("");
   const [made, setMade] = useState<Record<string, Made>>({});
@@ -110,6 +111,8 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
   }, [job]);
 
   const chosen = templates.find((t) => t.id === template);
+  // Location pages belong to the template: switching templates starts the choice again (off).
+  useEffect(() => setGeoPages(false), [template]);
   // A multilingual template offers its own languages only, and always asks for the sites' language.
   const available = chosen?.languages ?? null;
   // The sites' language defaults to the searched city's country (TR → tr) when the template has it.
@@ -201,7 +204,7 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
         const site = await api("/api/templates", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ template, owner, name, preview: false, settings: placeSettings(p, p.country || city?.country || ""), business: { ...p, services: servicesOf(p) }, i18n }),
+          body: JSON.stringify({ template, owner, name, preview: false, settings: placeSettings(p, p.country || city?.country || ""), business: { ...p, services: servicesOf(p) }, i18n, geoPages }),
         });
         setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "done", url: `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`, notes: site.notes } }));
       } catch (e: any) {
@@ -483,6 +486,16 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
               </div>
             )}
           </fieldset>
+
+          {chosen?.geoPages && (
+            <label className="flex items-start gap-3 rounded-xl border p-4 text-sm">
+              <input type="checkbox" className="mt-0.5 size-4 accent-current" checked={geoPages} onChange={(e) => setGeoPages(e.target.checked)} />
+              <span className="flex flex-col gap-0.5">
+                <span className="font-medium">{t("home.geoPages")}</span>
+                <span className="text-muted-foreground text-xs">{t("home.geoPagesHint")}</span>
+              </span>
+            </label>
+          )}
 
           <div className="flex flex-col gap-1.5 text-sm font-medium">
             <label htmlFor="maps-owner">{t("maps.account")}</label>

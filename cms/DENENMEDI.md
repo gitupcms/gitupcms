@@ -262,3 +262,11 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 
 ## Service areas (location pages): design only (2026-12-02)
 - Written into the business starter README as a design. Nothing is built: no `serviceAreas` flag, no `locations` collection, no pages, no setup question. Dental and startup READMEs do not mention it.
+
+## Location / Geo-Pages (2026-12-02)
+- Kurulumdaki "Location sayfaları" kutusu (ana sayfa, Maps sihirbazı, Maps sohbet) tarayıcıda tıklanmadı; yalnızca `pnpm verify` (tip kontrolü + testler) geçti. Gerçek repo oluşturulmadı.
+- Maps + AI kurulumunda location sayfalarının işletmeye göre yeniden yazılması canlı denenmedi (rewriteEntries prompt'u eklendi).
+- 25 dildeki örnek location metinleri OpenCode yazdı; yalnızca en ve tr okundu.
+- Yalnızca business starter'da var; dental ve startup'ta yok.
+- Kurulumda yer listesi sorulmuyor; örnek yerler (Riverside, Northgate) kalıyor, sahibi ya da AI Editor düzenliyor.
+- Location sayfası yalnızca dar ekranda (Playwright) görüldü; masaüstü ve RTL görsel kontrol yapılmadı (ar JSON-LD doğrulandı).

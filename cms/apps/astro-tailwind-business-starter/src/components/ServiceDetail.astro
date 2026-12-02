@@ -15,6 +15,7 @@ const { Content } = await render(service)
 const site = Astro.site ?? Astro.url.origin
 const servicesUrl = href(locale, '/services/')
 const related = (await localized('services', locale)).filter((item) => item.slug !== service.slug).slice(0, 3)
+const locations = (await localized('locations', locale)).sort((a, b) => a.data.order - b.data.order)
 const wa = whatsappHref(s.whatsapp, `${t.whatsapp.message} (${service.data.title})`)
 const icons = [BadgeCheck, FileCheck, ShieldCheck]
 const provider = {
@@ -80,6 +81,7 @@ const provider = {
       <ul>{t.service.checkItems.map((item) => <li>{item}</li>)}</ul>
       <div class="process-band" style="margin-top: 2.5rem"><p class="section-kicker">{t.process.badge}</p><h2>{t.service.stepsTitle}</h2><div class="process-band__grid">{t.process.steps.map((step, i) => <div class="process-band__item"><span>0{i + 1}</span><h3>{step.title}</h3><p>{step.text}</p></div>)}</div></div>
       <h3>{t.faq.title}</h3><div class="faq-list">{t.faq.items.map((f) => <details><summary>{f.question}<span><CircleCheck size={15} /></span></summary><p>{f.answer}</p></details>)}</div>
+      {locations.length > 0 && <div class="mt-12"><h2>{t.locations.whereWeOffer.replace('{service}', service.data.title)}</h2><ul class="mt-4">{locations.map((location) => <li><a href={href(locale, `/locations/${location.slug}/`)}>{service.data.title} in {location.data.place}</a></li>)}</ul></div>}
     </article>
     <aside class="detail-side"><div class="side-card"><p class="eyebrow"><ShieldCheck size={16} /> {t.service.sideKicker}</p><h2>{t.service.sideTitle}</h2><p>{t.service.sideText}</p><a class="button button--primary" href={wa} target="_blank" rel="noreferrer">{t.whatsapp.ask} <ArrowRight size={15} class="rtl:rotate-180" /></a><a class="button" style="width:100%; margin-top:.6rem; border:1px solid var(--line)" href={phoneHref(s.phone)}><Phone size={15} /> <bdi dir="ltr">{s.phone}</bdi></a><ul class="info-list">{t.service.sideList.map((item, i) => { const Icon = icons[i % icons.length]; return <li><Icon size={15} /> {item}</li> })}</ul></div></aside>
   </div></section>

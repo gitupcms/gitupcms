@@ -190,6 +190,8 @@ export default {
   "home.byLocale": "İçeriği dile göre yönet",
   "home.byLocaleMulti": "Şablonun {n} dilinden birkaçını, dil değiştirici ve hreflang etiketleriyle tutar.",
   "home.byLocaleSingle": "Astro'nun i18n yönlendirmesini dil değiştirici ve hreflang etiketleriyle açar. Henüz çevrilmemiş sayfalar varsayılan dile düşer.",
+  "home.geoPages": "Konum sayfaları (Geo-Pages)",
+  "home.geoPagesHint": "Hizmet verdiğiniz her bölge için hizmetlerinize bağlı bir sayfa. Daha sonra silebilirsiniz.",
   "home.locales": "Diller",
   "home.addLocale": "Ekle, ör. de",
   "home.defaultLocale": "Varsayılan dil",

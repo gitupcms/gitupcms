@@ -319,6 +319,16 @@
     "formHeading": "Zaplanujmy razem Twój projekt.",
     "formText": "Ustalamy zakres, harmonogram i koszt, a potem wysyłamy prosty plan."
   },
+  "locations": {
+    "badge": "Obszar działania",
+    "title": "Nasze obszary działania",
+    "intro": "Pracujemy z firmami w tych miejscowościach i okolicach, na miejscu i zdalnie.",
+    "areas": "Obszar działania",
+    "servicesIn": "Usługi w {place}",
+    "whereWeOffer": "Gdzie oferujemy {service}",
+    "faq": "Najczęstsze pytania",
+    "directions": "Dojazd i informacje lokalne"
+  },
   "contact": {
     "eyebrow": "Kontakt i wycena",
     "title": "Kontakt",

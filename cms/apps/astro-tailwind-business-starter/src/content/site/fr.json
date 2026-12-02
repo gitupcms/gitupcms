@@ -319,6 +319,16 @@
     "formHeading": "Planifions votre projet ensemble.",
     "formText": "Nous précisons le périmètre, le calendrier et le coût, puis vous envoyons un plan simple."
   },
+  "locations": {
+    "badge": "Zones d'intervention",
+    "title": "Nos zones d'intervention",
+    "intro": "Nous accompagnons les entreprises de ces villes et de leurs environs, sur place et à distance.",
+    "areas": "Zones d'intervention",
+    "servicesIn": "Nos services à {place}",
+    "whereWeOffer": "Où nous proposons {service}",
+    "faq": "Questions fréquentes",
+    "directions": "Accès et infos locales"
+  },
   "contact": {
     "eyebrow": "Contact & devis",
     "title": "Contact",

@@ -319,6 +319,16 @@
     "formHeading": "Let's plan your project together.",
     "formText": "We clarify scope, timeline and cost, then send you a simple plan."
   },
+  "locations": {
+    "badge": "Service areas",
+    "title": "Areas we serve",
+    "intro": "We work with businesses in and around these places, on site and remotely.",
+    "areas": "Service areas",
+    "servicesIn": "Services we offer in {place}",
+    "whereWeOffer": "Where we offer {service}",
+    "faq": "Frequently asked questions",
+    "directions": "Directions & local details"
+  },
   "contact": {
     "eyebrow": "Contact & quote",
     "title": "Contact",

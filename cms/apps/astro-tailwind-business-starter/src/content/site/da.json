@@ -319,6 +319,16 @@
     "formHeading": "Lad os planlægge dit projekt sammen.",
     "formText": "Vi afklarer omfang, tidsplan og pris og sender dig en enkel plan."
   },
+  "locations": {
+    "badge": "Serviceområder",
+    "title": "Vores serviceområder",
+    "intro": "Vi arbejder med virksomheder i og omkring disse byer, på stedet og remote.",
+    "areas": "Serviceområder",
+    "servicesIn": "Ydelser i {place}",
+    "whereWeOffer": "Hvor vi tilbyder {service}",
+    "faq": "Ofte stillede spørgsmål",
+    "directions": "Vejbeskrivelse og lokalt"
+  },
   "contact": {
     "eyebrow": "Kontakt & tilbud",
     "title": "Kontakt",

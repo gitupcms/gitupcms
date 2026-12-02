@@ -319,6 +319,16 @@
     "formHeading": "Vamos planejar seu projeto juntos.",
     "formText": "Definimos escopo, prazo e custo e enviamos um plano simples."
   },
+  "locations": {
+    "badge": "Áreas de atendimento",
+    "title": "Nossas áreas de atendimento",
+    "intro": "Atendemos empresas nestas cidades e arredores, no local e remotamente.",
+    "areas": "Áreas de atendimento",
+    "servicesIn": "Serviços em {place}",
+    "whereWeOffer": "Onde oferecemos {service}",
+    "faq": "Perguntas frequentes",
+    "directions": "Como chegar e informações locais"
+  },
   "contact": {
     "eyebrow": "Contato e orçamento",
     "title": "Contato",

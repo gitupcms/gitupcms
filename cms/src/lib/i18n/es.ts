@@ -190,6 +190,8 @@ export default {
   "home.byLocale": "Gestionar el contenido por idioma",
   "home.byLocaleMulti": "Conserva varios de los {n} idiomas de la plantilla, con selector de idioma y etiquetas hreflang.",
   "home.byLocaleSingle": "Activa el enrutamiento i18n de Astro, con selector de idioma y etiquetas hreflang. Las páginas aún sin traducir usan el idioma predeterminado.",
+  "home.geoPages": "Páginas locales (Geo-Pages)",
+  "home.geoPagesHint": "Una página por cada zona que atiendes, enlazada con tus servicios. Puedes borrarlas más adelante.",
   "home.locales": "Idiomas",
   "home.addLocale": "Añadir, p. ej. de",
   "home.defaultLocale": "Idioma predeterminado",
