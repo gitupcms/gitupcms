@@ -3,7 +3,7 @@ import Layout from "@/layouts/Layout.astro";
 import PageHero from "@/components/site/PageHero.astro";
 import { Icon } from "astro-icon/components";
 import { entries } from "@/lib/collections";
-import { href, locales, segment, settings, siteText } from "@/lib/i18n";
+import { href, locales, params, settings, siteText } from "@/lib/i18n";
 import { ldJson } from "@/lib/schema";
 
 // Only locales that have at least one area page get an index.
@@ -11,8 +11,8 @@ export const getStaticPaths = async () =>
   (
     await Promise.all(
       (await locales()).map(async (locale) =>
-        (await entries("locations", locale)).length
-          ? [{ params: { locale: segment(locale) }, props: { locale } }]
+        (await entries("locations", locale)).filter((entry) => !entry.data.draft).length
+          ? [{ params: params(locale), props: { locale } }]
           : [],
       ),
     )
@@ -21,7 +21,7 @@ export const getStaticPaths = async () =>
 const { locale } = Astro.props;
 const t = await siteText(locale);
 const s = await settings();
-const places = (await entries("locations", locale)).sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
+const places = (await entries("locations", locale)).filter((entry) => !entry.data.draft).sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
 const site = Astro.site ?? Astro.url.origin;
 const provider = {
   "@type": "Plumber",

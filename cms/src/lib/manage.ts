@@ -4,6 +4,7 @@ import { ASTRO_CONFIGS, PAGES_COLLECTION, type Collection } from "./detect";
 import { commitFiles, readBlobs } from "./github";
 import { materialize, toLocations } from "./menulocations";
 import { entryLink, isEntryRoute, pageLinks } from "./menulinks";
+import { canonicalFile, SECTION_PATHS, sectionPaths } from "./route";
 import type { Site } from "./site";
 
 /** astro.config's path and source. */
@@ -49,6 +50,9 @@ export const readJson = async (site: Site, path: string): Promise<{ sha: string 
   }
 };
 
+/** The site's translated URL sections (src/content/paths.json), {} without one. */
+export const sitePaths = async (site: Site) => (site.sha(SECTION_PATHS) ? sectionPaths((await readJson(site, SECTION_PATHS)).value) : {});
+
 /** Git's blob sha of `text`: the file's sha after a commit, for the next save's conflict check. */
 export const blobSha = (text: string) => {
   const bytes = Buffer.from(text, "utf8");
@@ -66,27 +70,29 @@ export const menuSources = async (site: Site) => {
   for (const c of site.schema.collections) {
     // Markdown pages are already in pages.
     if (c.name === "menus" || c.name === PAGES_COLLECTION) continue;
-    const route = routeOf(routes, c);
+    const route = routeOf(routes, c)?.route;
     if (!route) continue;
     const entries = (await site.listEntries(c)).filter((e) => !e.error && e.data.draft !== true);
     if (entries.length) collections.push({ name: c.label, links: entries.map((e) => entryLink(route, e.slug, e.data[c.primary])) });
   }
-  return { pages: pageLinks(site.tree.entries.filter((e) => e.type === "blob").map((e) => e.path)), collections };
+  const paths = await sitePaths(site);
+  return { pages: pageLinks(site.tree.entries.filter((e) => e.type === "blob").map((e) => canonicalFile(e.path, paths))), collections };
 };
 
-/** The [slug] pages and their source. */
+/** The [slug] pages and their source; `route` is the file with translated section folders in English, for links. */
 const entryRoutes = async (site: Site) => {
-  const routes = site.tree.entries.filter((e) => e.type === "blob" && isEntryRoute(e.path));
+  const paths = await sitePaths(site);
+  const routes = site.tree.entries.filter((e) => e.type === "blob" && isEntryRoute(canonicalFile(e.path, paths)));
   const sources = await readBlobs(site.octokit, site.owner, site.repo, routes);
-  return routes.map((r) => ({ path: r.path, source: sources.get(r.path) ?? "" }));
+  return routes.map((r) => ({ path: r.path, route: canonicalFile(r.path, paths), source: sources.get(r.path) ?? "" }));
 };
-const routeOf = (routes: { path: string; source: string }[], c: Collection) =>
-  routes.find((r) => new RegExp(`["'\`]${c.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["'\`]`).test(r.source))?.path;
+const routeOf = (routes: { path: string; route: string; source: string }[], c: Collection) =>
+  routes.find((r) => new RegExp(`["'\`]${c.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["'\`]`).test(r.source));
 
 /** Which collection each [slug] page shows: route file -> collection. */
 export const routeCollections = async (site: Site) => {
   const routes = await entryRoutes(site);
-  return new Map(site.schema.collections.flatMap((c) => (routeOf(routes, c) ? [[routeOf(routes, c)!, c] as const] : [])));
+  return new Map(site.schema.collections.flatMap((c) => (routeOf(routes, c) ? [[routeOf(routes, c)!.path, c] as const] : [])));
 };
 
 /**
@@ -100,7 +106,7 @@ export const autoAddEntry = async (site: Site, c: Collection, slug: string, data
   if (!autoAdd.length || data.draft === true) return [];
   const loc = locationsFile(site);
   const locs = loc && !loc.theme ? toLocations((await readJson(site, loc.path)).value) : null;
-  const route = c.name === PAGES_COLLECTION ? null : routeOf(await entryRoutes(site), c);
+  const route = c.name === PAGES_COLLECTION ? null : routeOf(await entryRoutes(site), c)?.route;
   if (c.name !== PAGES_COLLECTION && !route) return [];
   const label = typeof data[c.primary] === "string" && (data[c.primary] as string).trim();
   const link = route ? entryLink(route, slug, data[c.primary]) : { ...pageLinks([`${c.path}/${slug}`])[0], ...(label && { label }) };

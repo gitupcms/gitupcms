@@ -173,7 +173,7 @@
     "title": "Area yang kami layani",
     "text": "Siap untuk memulai? Masukkan kode pos Anda atau",
     "linkLabel": "melihat semua lokasi",
-    "linkHref": "/lokasi/",
+    "linkHref": "/locations/",
     "placeholder": "Masukkan kode pos Anda",
     "cta": "Cari",
     "image": "/repair/london-van.webp",

@@ -173,7 +173,7 @@
     "title": "Oblasti, které obsluhujeme",
     "text": "Jste připraveni začít? Zadejte své PSČ nebo",
     "linkLabel": "zobrazit všechna místa",
-    "linkHref": "/místa/",
+    "linkHref": "/locations/",
     "placeholder": "Zadejte své PSČ",
     "cta": "Hledat",
     "image": "/repair/london-van.webp",

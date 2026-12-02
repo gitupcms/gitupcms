@@ -15,7 +15,7 @@ const { Content } = await render(service)
 const site = Astro.site ?? Astro.url.origin
 const servicesUrl = href(locale, '/services/')
 const related = (await localized('services', locale)).filter((item) => item.slug !== service.slug).slice(0, 3)
-const locations = (await localized('locations', locale)).sort((a, b) => a.data.order - b.data.order)
+const locations = (await localized('locations', locale)).filter((l) => !l.data.draft).sort((a, b) => a.data.order - b.data.order)
 const wa = whatsappHref(s.whatsapp, `${t.whatsapp.message} (${service.data.title})`)
 const icons = [BadgeCheck, FileCheck, ShieldCheck]
 const provider = {

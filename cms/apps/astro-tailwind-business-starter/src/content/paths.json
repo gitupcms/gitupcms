@@ -1,0 +1,8 @@
+{
+  "de": { "services": "leistungen", "locations": "standorte", "blog": "blog", "about": "ueber-uns", "contact": "kontakt" },
+  "fr": { "services": "services", "locations": "zones", "blog": "blog", "about": "a-propos", "contact": "contact" },
+  "es": { "services": "servicios", "locations": "zonas", "blog": "blog", "about": "sobre-nosotros", "contact": "contacto" },
+  "pt-br": { "services": "servicos", "locations": "regioes", "blog": "blog", "about": "sobre", "contact": "contato" },
+  "it": { "services": "servizi", "locations": "zone", "blog": "blog", "about": "chi-siamo", "contact": "contatti" },
+  "tr": { "services": "hizmetler", "locations": "bolgeler", "blog": "blog", "about": "hakkimizda", "contact": "iletisim" }
+}

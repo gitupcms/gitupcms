@@ -8,7 +8,7 @@ import { entryPaths, entries } from "@/lib/collections";
 import { href, settings, siteText, translations } from '@/lib/i18n';
 import { ldJson } from "@/lib/schema";
 
-export const getStaticPaths = () => entryPaths("locations");
+export const getStaticPaths = async () => (await entryPaths("locations")).filter((path) => !path.props.entry.data.draft);
 const { locale, entry } = Astro.props;
 const t = await siteText(locale);
 const s = await settings();
@@ -17,12 +17,26 @@ const services = (await entries("services", locale)).sort((a, b) => (a.data.orde
 const place = entry.data.place;
 const site = Astro.site ?? Astro.url.origin;
 const pageUrl = new URL(Astro.url.pathname, site).href;
+// The area level says what Google should see: a state, a city, or another administrative area.
+const servedType = (() => {
+  const area = entry.data.areaType;
+  if (!area) return "Place";
+  if (["il", "state", "bundesland", "kanton", "region", "comunidad", "estado", "distrito"].includes(area)) return "State";
+  if (area === "county" && entry.data.country === "GB") return "State";
+  if (["ilce", "stadt", "gemeinde", "commune", "municipio", "comune", "city"].includes(area)) return "City";
+  return "AdministrativeArea";
+})();
+const areaServed = {
+  "@type": servedType,
+  name: place,
+  ...(entry.data.parent ? { containedInPlace: { "@type": "AdministrativeArea", name: entry.data.parent } } : {}),
+};
 const provider = {
   "@type": "Plumber",
   name: s.brand,
   url: new URL(href(locale), site).href,
   telephone: s.phone,
-  address: { "@type": "PostalAddress", streetAddress: s.address, addressCountry: "GB" },
+  address: { "@type": "PostalAddress", streetAddress: s.address, addressCountry: entry.data.country || "GB" },
 };
 ---
 
@@ -37,7 +51,7 @@ const provider = {
           name: entry.data.title,
           description: entry.data.description,
           url: pageUrl,
-          areaServed: { "@type": "Place", name: place },
+          areaServed,
           provider,
         },
         ...(entry.data.faqs.length

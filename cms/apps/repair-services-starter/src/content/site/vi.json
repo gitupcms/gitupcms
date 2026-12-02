@@ -173,7 +173,7 @@
     "title": "Khu vực chúng tôi phục vụ",
     "text": "Sẵn sàng để bắt đầu? Nhập mã bưu điện của bạn hoặc",
     "linkLabel": "xem tất cả các địa điểm",
-    "linkHref": "/địa điểm/",
+    "linkHref": "/locations/",
     "placeholder": "Nhập mã bưu điện của bạn",
     "cta": "Tìm kiếm",
     "image": "/repair/london-van.webp",

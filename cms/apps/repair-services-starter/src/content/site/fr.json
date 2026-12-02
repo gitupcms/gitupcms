@@ -173,7 +173,7 @@
     "title": "Zones que nous servons",
     "text": "Prêt à commencer ? Entrez votre code postal ou",
     "linkLabel": "voir tous les emplacements",
-    "linkHref": "/emplacements/",
+    "linkHref": "/locations/",
     "placeholder": "Entrez votre code postal",
     "cta": "Rechercher",
     "image": "/repair/london-van.webp",

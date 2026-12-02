@@ -25,6 +25,21 @@ export const tag = (code: string) =>
     .map((p, i) => (i === 0 ? p.toLowerCase() : p.length === 4 ? p[0].toUpperCase() + p.slice(1).toLowerCase() : p.length === 2 ? p.toUpperCase() : p))
     .join("-");
 
+/**
+ * Translated URL sections from src/content/paths.json (`{ "tr": { "services": "hizmetler" } }`): the key is the
+ * English segment (the page folder, `[services]`), a missing language or key keeps the English one.
+ */
+const paths: Record<string, Record<string, string>> = Object.values(import.meta.glob<Record<string, Record<string, string>>>("/src/content/paths.json", { eager: true, import: "default" }))[0] ?? {};
+/** English section names, the `[services]`-style page folders (`-` is `_` in a folder name: `[international_patients]`). */
+export const sectionNames = [...new Set(Object.values(paths).flatMap((m) => Object.keys(m)))];
+const swapFirst = (path: string, to: (s: string) => string) => path.replace(/^\/([^/?#]+)/, (_, s: string) => `/${to(s)}`);
+/** `/services/x/` → `/hizmetler/x/` in tr. */
+export const localizePath = (locale: string, path: string) => swapFirst(path, (s) => paths[locale]?.[s] ?? s);
+/** `/hizmetler/x/` in tr → `/services/x/`. */
+export const canonicalPath = (locale: string, path: string) => swapFirst(path, (s) => Object.keys(paths[locale] ?? {}).find((k) => paths[locale][k] === s) ?? s);
+/** getStaticPaths params of every section folder in `locale` (Astro ignores the ones a route doesn't have). */
+export const sectionParams = (locale: string) => Object.fromEntries(sectionNames.map((n) => [n.replace(/-/g, "_"), paths[locale]?.[n] ?? n]));
+
 const locales = (i18n?.locales ?? []).map((l) => (typeof l === "string" ? { path: l, code: l } : { path: l.path, code: l.codes[0] ?? l.path }));
 const prefixDefault = typeof i18n?.routing === "object" && Boolean((i18n.routing as { prefixDefaultLocale?: boolean }).prefixDefaultLocale);
 
@@ -59,13 +74,14 @@ export const languages = (url: URL, translated?: string[]): Language[] => {
   const first = pathname.split("/")[1] ?? "";
   const current = locales.find((l) => l.path === first) ?? (prefixDefault ? undefined : locales.find((l) => l.path === i18n!.defaultLocale));
   if (!current) return [];
-  const rest = current.path === first ? pathname.slice(first.length + 1) || "/" : pathname;
+  const rest = canonicalPath(current.path, current.path === first ? pathname.slice(first.length + 1) || "/" : pathname);
   // Keep the page's own trailing-slash style so hreflang URLs match its canonical URL.
   const slash = pathname === "/" ? trailingSlash === "always" || (trailingSlash !== "never" && build.format === "directory") : pathname.endsWith("/");
   const join = (p: string) => (p === "/" ? "/" : slash ? `${p.replace(/\/$/, "")}/` : p.replace(/\/$/, ""));
   return locales.map((l) => {
     const isDefault = l.path === i18n!.defaultLocale;
-    const local = isDefault && !prefixDefault ? rest : `/${l.path}${rest === "/" ? "" : rest}` || "/";
+    const own = localizePath(l.path, rest);
+    const local = isDefault && !prefixDefault ? own : `/${l.path}${own === "/" ? "" : own}` || "/";
     return {
       path: l.path,
       tag: tag(l.code),

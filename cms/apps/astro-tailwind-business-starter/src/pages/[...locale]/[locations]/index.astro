@@ -2,7 +2,7 @@
 import { ArrowRight } from '@lucide/astro'
 import Layout from '@/layouts/Layout.astro'
 import InternalHero from '@/components/InternalHero.astro'
-import { href, localized, locales, segment, settings, siteText } from '@/lib/i18n'
+import { href, localized, locales, params, settings, siteText } from '@/lib/i18n'
 import { ldJson } from '@/lib/schema'
 
 // Only locales with at least one location page get an index.
@@ -10,8 +10,8 @@ export const getStaticPaths = async () =>
   (
     await Promise.all(
       (await locales()).map(async (locale) => {
-        const locations = await localized('locations', locale)
-        return locations.length ? [{ params: { locale: segment(locale) }, props: { locale } }] : []
+        const locations = (await localized('locations', locale)).filter((l) => !l.data.draft)
+        return locations.length ? [{ params: params(locale), props: { locale } }] : []
       }),
     )
   ).flat()
@@ -19,10 +19,10 @@ export const getStaticPaths = async () =>
 const { locale } = Astro.props
 const t = await siteText(locale)
 const s = await settings()
-const locations = (await localized('locations', locale)).sort((a, b) => a.data.order - b.data.order)
+const locations = (await localized('locations', locale)).filter((l) => !l.data.draft).sort((a, b) => a.data.order - b.data.order)
 const site = Astro.site ?? Astro.url.origin
 // Only locales that also have location pages get hreflang/switcher entries.
-const translated = (await Promise.all((await locales()).map(async (l) => ((await localized('locations', l)).length ? l : null)))).filter((l): l is string => Boolean(l))
+const translated = (await Promise.all((await locales()).map(async (l) => ((await localized('locations', l)).filter((e) => !e.data.draft).length ? l : null)))).filter((l): l is string => Boolean(l))
 ---
 
 <Layout locale={locale} title={t.locations.title} description={t.locations.intro} translated={translated}>

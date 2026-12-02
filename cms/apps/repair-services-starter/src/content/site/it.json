@@ -173,7 +173,7 @@
     "title": "Aree che serviamo",
     "text": "Pronto per iniziare? Inserisci il tuo codice postale o",
     "linkLabel": "visualizzare tutte le sedi",
-    "linkHref": "/località/",
+    "linkHref": "/locations/",
     "placeholder": "Inserisci il tuo codice postale",
     "cta": "Cerca",
     "image": "/repair/london-van.webp",

@@ -9,12 +9,12 @@ export const entries = async (collection: LocalizedCollection, locale: string): 
   }));
 
 export const entryPaths = async (collection: LocalizedCollection) => {
-  const { locales, segment } = await import("@/lib/i18n");
+  const { locales, params } = await import("@/lib/i18n");
   return (
     await Promise.all(
       (await locales()).map(async (locale) =>
         (await entries(collection, locale)).map((entry) => ({
-          params: { locale: segment(locale), slug: entry.slug },
+          params: { ...params(locale), slug: entry.slug },
           props: { locale, entry },
         })),
       ),

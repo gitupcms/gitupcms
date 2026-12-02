@@ -4,6 +4,8 @@ import { getImage } from 'astro:assets'
 import { i18n } from 'astro:config/client'
 import { getEntry } from 'astro:content'
 
+const sections = Object.values(import.meta.glob<Record<string, Record<string, string>>>('/src/content/paths.json', { eager: true, import: 'default' })).flatMap((m) => Object.values(m).flatMap(Object.keys))
+
 export type PageSettings = {
   title?: string
   draft?: boolean
@@ -33,6 +35,8 @@ export type PageText = Pick<PageSettings, 'title'> & {
  */
 export const pageSettings = async (route: string, locale?: string): Promise<PageSettings> => {
   let p: PageSettings = {}
+  // Translated section folders (`[services]`, src/content/paths.json) keep their English key: "/[...locale]/services/[slug]".
+  route = route.replace(/\[(\w+)\]/g, (m, name: string) => sections.find((s) => s.replace(/-/g, '_') === name) ?? m)
   try {
     p = ((await getEntry('pageSettings' as never, route)) as { data?: PageSettings } | undefined)?.data ?? {}
   } catch {

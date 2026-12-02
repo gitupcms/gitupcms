@@ -233,6 +233,10 @@ const locations = defineCollection({
     tldr: z.string(),
     order: z.number().default(0),
     faqs: z.array(z.object({ question: z.string(), answer: z.string() })).default([]),
+    areaType: z.string().optional(),
+    parent: z.string().optional(),
+    country: z.string().optional(),
+    draft: z.boolean().default(false),
   }),
 })
 

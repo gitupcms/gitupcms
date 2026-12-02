@@ -173,7 +173,7 @@
     "title": "Områder vi betjener",
     "text": "Klar til at komme i gang? Indtast dit postnummer eller",
     "linkLabel": "se alle lokationer",
-    "linkHref": "/placeringer/",
+    "linkHref": "/locations/",
     "placeholder": "Indtast dit postnummer",
     "cta": "Søg",
     "image": "/repair/london-van.webp",

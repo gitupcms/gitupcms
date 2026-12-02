@@ -50,6 +50,28 @@ test("planUpdate updates untouched files, adds new ones, skips edited ones, remo
   });
 });
 
+test("pages moved to translated section folders: old file removed, new one and src/content/paths.json added", () => {
+  const manifest: Manifest = { template: "t", version: "v1", files: { "src/pages/[...locale]/services/[slug].astro": "s1", "src/pages/[...locale]/about.astro": "a1" } };
+  const repoFiles = new Map([
+    ["src/pages/[...locale]/services/[slug].astro", "s1"],
+    ["src/pages/[...locale]/about.astro", "a-edited"],
+    ["src/content/page-settings.json", "p"],
+  ]);
+  const newFiles = new Map([
+    ["src/pages/[...locale]/[services]/[slug].astro", { hash: "s1" }],
+    ["src/pages/[...locale]/[about].astro", { hash: "a1" }],
+    ["src/content/paths.json", { hash: "j1" }],
+    ["src/content/page-settings.json", { hash: "p2" }],
+  ]);
+  assert.deepEqual(planUpdate({ manifest, repoFiles, newFiles }), {
+    update: [],
+    add: ["src/pages/[...locale]/[services]/[slug].astro", "src/pages/[...locale]/[about].astro", "src/content/paths.json"],
+    skipped: [{ path: "src/pages/[...locale]/about.astro", reason: "removed from the template, edited in the site" }],
+    remove: ["src/pages/[...locale]/services/[slug].astro"],
+  });
+  assert.deepEqual(trackedFiles([["src/content/paths.json", "j1"]]), { "src/content/paths.json": "j1" });
+});
+
 test("the manifest tracks no content, media or itself", () => {
   assert.deepEqual(
     trackedFiles([

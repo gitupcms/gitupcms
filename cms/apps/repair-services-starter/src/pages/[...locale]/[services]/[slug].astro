@@ -10,7 +10,7 @@ import { imageUrl, ldJson } from "@/lib/schema";
 export const getStaticPaths = () => entryPaths("services");
 const { locale, entry } = Astro.props;
 const t = await siteText(locale);
-const places = (await entries("locations", locale)).sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
+const places = (await entries("locations", locale)).filter((place) => !place.data.draft).sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
 const { Content } = await render(entry);
 const ctas = [
   { label: t.actions!.booking, href: href(locale, "/contact/"), primary: false },

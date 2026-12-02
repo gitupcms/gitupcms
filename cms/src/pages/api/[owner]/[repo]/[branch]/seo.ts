@@ -15,6 +15,7 @@ import { pluginEnabled } from "@/lib/plugins";
 import { checkRedirects, editRedirects, readRedirects } from "@/lib/redirects";
 import { commitForReview, reviewMode } from "@/lib/review";
 import { loadSite, requireAdmin, requireEditor, type Site } from "@/lib/site";
+import { sitePaths } from "@/lib/manage";
 import { previewUrl } from "@/lib/visual";
 import { assertPublicUrl } from "@/lib/publicurl";
 import { crawl } from "@/lib/seo/crawl";
@@ -116,7 +117,7 @@ const plan = async (site: Site, c: Pick<store.Change, "kind" | "url" | "target">
     }
   }
   const field = c.kind as Field;
-  const t = findTarget(paths(site), site.schema.collections, routePath(c.url ?? "/", ctx.base), field, ctx.i18n);
+  const t = findTarget(paths(site), site.schema.collections, routePath(c.url ?? "/", ctx.base), field, ctx.i18n, await sitePaths(site));
   if ("error" in t) throw new HttpError(t.error, 422);
   const check = (v: string) => {
     if (field !== "schema" || !v.trim()) return v;

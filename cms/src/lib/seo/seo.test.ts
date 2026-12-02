@@ -50,6 +50,10 @@ test("matchRoute and findTarget", () => {
   assert.deepEqual(findTarget(FILES, [BLOG], "/blog/hello", "description", I18N), { kind: "entry", path: "src/content/blog/hello.md", collection: "blog", key: "excerpt" });
   assert.ok("error" in findTarget(FILES, [BLOG], "/blog/nope", "title", I18N));
   assert.ok("error" in findTarget(FILES, [BLOG], "/blog/hello", "ogImage", I18N));
+  const paths = { tr: { about: "hakkimizda", blog: "yazilar" } };
+  const files = ["src/pages/[...locale]/[about].astro", "src/pages/[...locale]/[blog]/[slug].astro", "src/content/blog/hello.md"];
+  assert.deepEqual(findTarget(files, [BLOG], "/tr/hakkimizda/", "title", I18N, paths), { kind: "settings", route: "/[...locale]/about", locale: "tr" });
+  assert.deepEqual(findTarget(files, [BLOG], "/tr/yazilar/hello", "description", I18N, paths), { kind: "entry", path: "src/content/blog/hello.md", collection: "blog", key: "excerpt" });
 });
 
 test("readField / writeField: page settings by locale, and frontmatter", () => {

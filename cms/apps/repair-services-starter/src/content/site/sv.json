@@ -173,7 +173,7 @@
     "title": "Områden vi betjänar",
     "text": "Redo att komma igång? Ange ditt postnummer eller",
     "linkLabel": "se alla platser",
-    "linkHref": "/platser/",
+    "linkHref": "/locations/",
     "placeholder": "Ange ditt postnummer",
     "cta": "Sök",
     "image": "/repair/london-van.webp",

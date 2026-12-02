@@ -72,7 +72,7 @@ const read = async (site: Site, paths: string[]) => {
 /** Live text edits: { page, changes: [{ from, to, source? }] } -> one commit. */
 const saveText = async (site: Site, body: any) => {
   if (!Array.isArray(body.changes) || !body.changes.length || body.changes.length > 100) throw new HttpError(site.t("visual.err.nothingSave"), 400);
-  const page = routeFile(site, str(body.page, 500));
+  const page = await routeFile(site, str(body.page, 500));
   const files = new Map<string, string>();
   const pairs = new Map<string, { before: string; after: string }[]>();
   const done = (path: string, content: string, before: string, after: string) => (files.set(path, content), pairs.set(path, [...(pairs.get(path) ?? []), { before, after }]));
@@ -137,6 +137,7 @@ Rules:
   </style>
 - Never write your own JavaScript: no <script> (except the JSON-LD structured-data scripts and the UI kit components' own), no inline event handlers, no animation or scroll libraries, no client: islands. Animation, sticky bars, carousel arrows, reveal effects and similar are done with CSS (Tailwind utilities, sticky, scroll-snap, ::scroll-button(), details, :has()). If something cannot be done without a script, say so in your summary and leave it out.
 - Location pages (Geo-Pages, src/content/locations/<locale>/<slug>.md): each page targets one service in one place, so its title is the service plus the place ("Drain cleaning in Phoenix") and it opens with a short TLDR. Every page is written for its own place: why the business serves it, directions from real landmarks there, local organisations or jobs nearby, FAQ questions that name the place. Never copy another location page and swap the name (search engines treat that as doorway pages); if you do not know enough about a place, write less and say so in your summary instead of inventing facts. Keep the cross-links: location pages link to the services with keyword anchor text ("Drain cleaning in Phoenix", not "click here"), service pages list where they are offered. Add a new location in every language the site has, with the same file name. Schema stays as the templates write it: Service with areaServed and FAQPage on the place page, ItemList on the index.
+- Internal links on a multilingual site are built with href(locale, '/services/…') (or menuHref), always with the English path: never hard-code a language prefix or a translated section such as '/tr/hizmetler/'. If the site has src/content/paths.json, section folders under src/pages/[...locale]/ are dynamic ([services]/, [about].astro; '-' becomes '_' in the folder name), and a new section gets its translated URL segment there for en, de, fr, es, pt-br, it and tr (ASCII, lowercase, dash-separated; English is the folder name, so it needs no entry).
 - A breadcrumb is the UI kit's Breadcrumb or a <nav aria-label="Breadcrumb">, with a link per parent and the current page last, and is never added without its schema: the same component writes <script is:inline type="application/ld+json" set:html={JSON.stringify(…)} /> with a schema.org BreadcrumbList whose items (position, name, absolute item URL) match the visible ones. Skip the script only if the page already has a BreadcrumbList.
 - Structured data belongs to the component, as with breadcrumbs: a blog post page writes BlogPosting JSON-LD, a service page writes Service JSON-LD, and every component you create or rewrite that lists services (a short section on any page counts, not only the services page) writes <script is:inline type="application/ld+json" set:html={JSON.stringify(…)} /> with a schema.org ItemList whose ListItems (position, item: a Service with name, description and absolute url) match the listed ones. Use only facts the site has (no invented ratings or prices). Skip the script only if the page already writes that type.
 - Icons: import them the way the Design reference components do (e.g. import { Compass } from "@lucide/astro"). Use <Icon name="…"> from astro-icon only for names the site already uses: its config may bundle only those, and any other name breaks the build.
@@ -163,7 +164,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     const text = str(el.text, 300).trim();
     if (text.length >= 3) textSources(await locateText(site, text), page).forEach(add);
   }
-  const route = routeFile(site, page);
+  const route = await routeFile(site, page);
   if (route && elements.some((e) => !e.source)) {
     // No source attribute: the route's components that contain the element's tag go first.
     const src = (await read(site, [route])).get(route) ?? "";
@@ -382,8 +383,8 @@ const palette = async (site: Site) => {
     .slice(0, 200);
 };
 
-const astroPage = (site: Site, page: string) => {
-  const file = routeFile(site, page);
+const astroPage = async (site: Site, page: string) => {
+  const file = await routeFile(site, page);
   if (!file) throw new HttpError(site.t("visual.err.pageNotFound", { path: page }), 404);
   if (!file.endsWith(".astro")) throw new HttpError(site.t("visual.err.astroOnly"), 400);
   return file;
@@ -391,7 +392,7 @@ const astroPage = (site: Site, page: string) => {
 
 /** The file whose body a page's components go in: the page, or the one component it renders (`<Home />`) when that has a layout body. */
 const bodyFile = async (site: Site, page: string) => {
-  const file = astroPage(site, page);
+  const file = await astroPage(site, page);
   const src = (await read(site, [file])).get(file) ?? "";
   if (pageBlocks(src)) return file;
   const inner = pageComponent(file, src);
@@ -541,7 +542,7 @@ const replaceImage = async (site: Site, body: any) => {
     changes.push({ path: next, content: match[2] });
   }
 
-  const page = routeFile(site, str(body.page, 500));
+  const page = await routeFile(site, str(body.page, 500));
   const located = (await locateText(site, name)).map((r) => r.path);
   const contents = await read(site, located);
   const found = located

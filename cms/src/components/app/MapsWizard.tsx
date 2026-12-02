@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Check, ExternalLink, Globe, LayoutTemplate, Loader2, MapPin, Search, Star, X } from "lucide-react";
 import { button, inputClass, tabList, tabTrigger } from "@/components/ui/island";
 import { Select } from "@/components/ui/select/react";
-import { t } from "@/lib/i18n-react";
+import { countryCode, countryForLocale, defaultAreaType, levelsFor, placeExamples, splitPlaces, COUNTRY_CODES } from "@/lib/areas";
+import { t, type Key } from "@/lib/i18n-react";
 import { placeRepoName as repoName, placeSettings, type Place } from "@/lib/place";
 
 type City = { label: string; lat: string; lon: string; country: string };
@@ -23,6 +24,14 @@ const MISTAKES: Record<string, string> = { jp: "ja", cn: "zh-cn", eng: "en", ger
 const languageName = (code: string) => {
   try {
     return new Intl.DisplayNames([document.documentElement.lang || "en"], { type: "language" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+};
+const regionName = (code: string) => {
+  if (code === "OTHER") return t("home.geoCountryOther");
+  try {
+    return new Intl.DisplayNames([document.documentElement.lang || "en"], { type: "region" }).of(code) ?? code;
   } catch {
     return code;
   }
@@ -67,6 +76,10 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
   const [def, setDef] = useState("");
   const [prefix, setPrefix] = useState(false);
   const [geoPages, setGeoPages] = useState(false);
+  const [geoCountry, setGeoCountry] = useState("OTHER");
+  const [geoAreaType, setGeoAreaType] = useState("city");
+  const [geoParent, setGeoParent] = useState("");
+  const [geoPlaces, setGeoPlaces] = useState("");
   const [localeInput, setLocaleInput] = useState("");
   const [localeError, setLocaleError] = useState("");
   const [made, setMade] = useState<Record<string, Made>>({});
@@ -124,6 +137,11 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
     setLocales([start]);
     setDef(start);
     setLocaleError("");
+    // Location pages: the business's country, else the language's (TR → TR, en → US…).
+    const geo = countryCode(places.find((p) => picked.has(p.id))?.country || city?.country || "") ?? countryForLocale(start);
+    setGeoCountry(geo);
+    setGeoAreaType(defaultAreaType(geo));
+    setGeoParent("");
   }, [template, city, step === 2]);
   const pickDefault = (v: string) => (setDef(v), i18nOn || setLocales([v]));
   const toggleI18n = (on: boolean) => (setI18nOn(on), on || setLocales([def]));
@@ -144,6 +162,11 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
   };
   // As on the home page: null leaves a single-language template as it is; a multilingual one keeps only the picked language(s).
   const i18n = !available && (!i18nOn || locales.length < 2) ? null : { locales: i18nOn ? locales : [def], defaultLocale: def, prefixDefaultLocale: i18nOn && prefix };
+  // The country's own levels: the parent field only exists below the top level.
+  const geoLevels = levelsFor(geoCountry);
+  const geoLevelIndex = geoLevels.findIndex((l) => l.key === geoAreaType);
+  const geoParentKey = geoLevelIndex > 0 ? geoLevels[geoLevelIndex - 1].labelKey : null;
+  const pickGeoCountry = (value: string) => (setGeoCountry(value), setGeoAreaType(defaultAreaType(value)), setGeoParent(""));
 
   const counts = { all: places.length, none: places.filter((p) => !p.website).length, has: places.filter((p) => p.website).length };
   const shown = useMemo(() => places.filter((p) => (filter === "all" ? true : filter === "none" ? !p.website : Boolean(p.website))), [places, filter]);
@@ -204,7 +227,7 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
         const site = await api("/api/templates", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ template, owner, name, preview: false, settings: placeSettings(p, p.country || city?.country || ""), business: { ...p, services: servicesOf(p) }, i18n, geoPages }),
+          body: JSON.stringify({ template, owner, name, preview: false, settings: placeSettings(p, p.country || city?.country || ""), business: { ...p, services: servicesOf(p) }, i18n, geoPages: geoPages ? { country: geoCountry, areaType: geoAreaType, ...(geoParent.trim() ? { parent: geoParent.trim() } : {}), places: splitPlaces(geoPlaces) } : false }),
         });
         setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "done", url: `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`, notes: site.notes } }));
       } catch (e: any) {
@@ -488,13 +511,46 @@ export default function MapsWizard({ templates, accounts }: { templates: Templat
           </fieldset>
 
           {chosen?.geoPages && (
-            <label className="flex items-start gap-3 rounded-xl border p-4 text-sm">
-              <input type="checkbox" className="mt-0.5 size-4 accent-current" checked={geoPages} onChange={(e) => setGeoPages(e.target.checked)} />
-              <span className="flex flex-col gap-0.5">
-                <span className="font-medium">{t("home.geoPages")}</span>
-                <span className="text-muted-foreground text-xs">{t("home.geoPagesHint")}</span>
-              </span>
-            </label>
+            <div className="grid gap-3 rounded-xl border p-4">
+              <label className="flex items-start gap-3 text-sm">
+                <input type="checkbox" className="mt-0.5 size-4 accent-current" checked={geoPages} onChange={(e) => setGeoPages(e.target.checked)} />
+                <span className="flex flex-col gap-0.5">
+                  <span className="font-medium">{t("home.geoPages")}</span>
+                  <span className="text-muted-foreground text-xs">{t("home.geoPagesHint")}</span>
+                </span>
+              </label>
+              {geoPages && (
+                <div className="grid gap-4 pt-1">
+                  <div className="flex flex-col gap-1.5 text-sm font-medium">
+                    <label htmlFor="maps-geo-country">{t("home.geoCountry")}</label>
+                    <Select id="maps-geo-country" value={geoCountry} onChange={pickGeoCountry} options={COUNTRY_CODES.map((c) => ({ value: c, label: `${c} — ${regionName(c)}` }))} className="w-full" />
+                  </div>
+                  <div className="flex flex-col gap-1.5 text-sm font-medium">
+                    <label htmlFor="maps-geo-area">{t("home.geoAreaType")}</label>
+                    <Select id="maps-geo-area" value={geoAreaType} onChange={setGeoAreaType} options={geoLevels.map((l) => ({ value: l.key, label: t(l.labelKey as Key) }))} className="w-full" />
+                  </div>
+                  {geoParentKey && (
+                    <div className="flex flex-col gap-1.5 text-sm font-medium">
+                      <label htmlFor="maps-geo-parent">{t("home.geoParentFor", { area: t(geoParentKey as Key) })}</label>
+                      <input id="maps-geo-parent" className={inputClass + " h-9"} value={geoParent} maxLength={80} onChange={(e) => setGeoParent(e.target.value)} />
+                    </div>
+                  )}
+                  <div className="flex flex-col gap-1.5 text-sm font-medium">
+                    <label htmlFor="maps-geo-places">{t("home.geoPlaces")}</label>
+                    <textarea
+                      id="maps-geo-places"
+                      className={inputClass + " min-h-24 py-2"}
+                      value={geoPlaces}
+                      onChange={(e) => setGeoPlaces(e.target.value)}
+                      placeholder={placeExamples(geoCountry, geoAreaType).join("\n")}
+                    />
+                    <span className="text-muted-foreground text-xs font-normal">
+                      {t("home.geoPlacesHint")} {t("home.geoPlacesEmpty")}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
           )}
 
           <div className="flex flex-col gap-1.5 text-sm font-medium">

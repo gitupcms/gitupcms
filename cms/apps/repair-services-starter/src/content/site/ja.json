@@ -173,7 +173,7 @@
     "title": "私たちがサービスを提供している地域",
     "text": "始める準備はできていますか?郵便番号を入力するか、",
     "linkLabel": "すべての場所を表示",
-    "linkHref": "/場所/",
+    "linkHref": "/locations/",
     "placeholder": "郵便番号を入力してください",
     "cta": "検索",
     "image": "/repair/london-van.webp",

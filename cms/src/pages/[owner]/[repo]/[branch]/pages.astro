@@ -5,7 +5,8 @@ import { PAGES_COLLECTION } from "@/lib/detect";
 import { lastCommitDates } from "@/lib/github";
 import { knownLanguage } from "@/lib/i18nkit";
 import { readAstroConfig } from "@/lib/configedit";
-import { astroConfig, readJson, routeCollections } from "@/lib/manage";
+import { astroConfig, readJson, routeCollections, sitePaths } from "@/lib/manage";
+import { canonicalFile } from "@/lib/route";
 import { isPage, pageLanguages, pageName, pageUrl } from "@/lib/menulinks";
 import { PAGE_SETTINGS, routePattern, SEO_COMPONENT, type PageSettings } from "@/lib/pagesettings";
 import { loadSitePage } from "@/lib/site";
@@ -21,6 +22,8 @@ const markdown = site.schema.collections.find((c) => c.name === PAGES_COLLECTION
 const front = new Map(markdown ? (await site.listEntries(markdown)).map((e) => [e.path, e.data]) : []);
 const routes = await routeCollections(site);
 const settingsFile = await readJson(site, PAGE_SETTINGS);
+// Translated section folders ([services]) as their English URL.
+const paths = await sitePaths(site);
 const settings: Record<string, PageSettings> = settingsFile.value && typeof settingsFile.value === "object" ? settingsFile.value : {};
 const hasSettings = site.tree.entries.some((e) => e.path === SEO_COMPONENT);
 const siteUrl = await previewUrl(site);
@@ -31,11 +34,12 @@ const modified = await lastCommitDates(site.octokit, site.owner, site.repo, site
 const all = files
   .map((e) => {
     // The default language's address (prefixed with prefixDefaultLocale) for View, preview and the AI Editor.
-    const url = pageLanguages(e.path, i18n).find((l) => l.default)?.url ?? pageUrl(e.path);
+    const file = canonicalFile(e.path, paths);
+    const url = pageLanguages(file, i18n, paths).find((l) => l.default)?.url ?? pageUrl(file);
     const kind = e.path.split(".").pop()!;
     const dynamic = /\[/.test(url);
     const collection = routes.get(e.path);
-    const s = settings[routePattern(e.path)] ?? {};
+    const s = settings[routePattern(e.path, paths)] ?? {};
     const fm = front.get(e.path) ?? {};
     // Astro's i18n folders (src/pages/fr/about.astro) or a language parameter serving them all.
     const first = e.path.split("/")[2];
@@ -47,7 +51,7 @@ const all = files
       dynamic,
       language,
       collection: collection ? { name: collection.name, label: collection.label } : null,
-      title: s.title || String(fm[markdown?.primary ?? "title"] ?? "") || (collection && dynamic ? t("pages.entryOf", { name: collection.label }) : pageName(e.path)),
+      title: s.title || String(fm[markdown?.primary ?? "title"] ?? "") || (collection && dynamic ? t("pages.entryOf", { name: collection.label }) : pageName(file)),
       draft: Boolean(s.draft || fm.draft),
       author: s.author ?? "",
       modified: modified.get(e.path) ?? "",

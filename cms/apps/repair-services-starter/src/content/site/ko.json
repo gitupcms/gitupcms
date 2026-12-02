@@ -173,7 +173,7 @@
     "title": "우리가 봉사하는 지역",
     "text": "시작할 준비가 되셨나요? 우편번호를 입력하시거나",
     "linkLabel": "모든 위치 보기",
-    "linkHref": "/위치/",
+    "linkHref": "/locations/",
     "placeholder": "우편번호를 입력하세요",
     "cta": "검색",
     "image": "/repair/london-van.webp",

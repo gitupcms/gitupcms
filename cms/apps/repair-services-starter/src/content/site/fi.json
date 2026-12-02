@@ -173,7 +173,7 @@
     "title": "Palvelemme alueet",
     "text": "Oletko valmis aloittamaan? Syötä postinumerosi tai",
     "linkLabel": "katso kaikki paikat",
-    "linkHref": "/paikat/",
+    "linkHref": "/locations/",
     "placeholder": "Anna postinumerosi",
     "cta": "Etsi",
     "image": "/repair/london-van.webp",

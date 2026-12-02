@@ -29,6 +29,7 @@ test("pageLanguages prefixes the default language only with prefixDefaultLocale"
   assert.equal(pageLanguages("src/pages/[lang]/index.astro", { ...i18n, prefixDefaultLocale: true })[0].url, "/en/");
   assert.deepEqual(pageLanguages("src/pages/about.astro", i18n), []);
   assert.deepEqual(pageLanguages("src/pages/[...locale]/about.astro", null), []);
+  assert.deepEqual(pageLanguages("src/pages/[...locale]/services/[slug].astro", i18n, { tr: { services: "hizmetler" }, constructor: {} }), [{ code: "en", default: true, url: "/services/[slug]/" }, { code: "tr", default: false, url: "/tr/hizmetler/[slug]/" }]);
 });
 
 test("isPage and pageUrl: whole paths only, `_` anywhere in the folder tree, a language parameter only when it is the whole segment", () => {

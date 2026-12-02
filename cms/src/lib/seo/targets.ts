@@ -5,6 +5,7 @@
  */
 import type { Collection } from "../detect";
 import { routePattern } from "../pagesettings.ts";
+import { canonicalUrl, type SectionPaths } from "../route.ts";
 import { parse, stringify } from "../serialization.ts";
 
 export type Field = "title" | "description" | "ogImage" | "schema";
@@ -15,13 +16,13 @@ export type Target =
 const PAGE = /^src\/pages\/(?!.*\/_)(.+)\.(astro|md|mdx)$/;
 const LOCALE = /^\[\.\.\.(locale|lang)\]$/;
 
-/** The route of `pathname` among the site's page files: the most specific match first (fewer parameters). */
-export const matchRoute = (files: string[], pathname: string) => {
-  const want = pathname.replace(/\/+$/, "").replace(/^\//, "");
+/** The route of `pathname` among the site's page files: the most specific match first (fewer parameters). `paths`: translated sections. */
+export const matchRoute = (files: string[], pathname: string, paths: SectionPaths = {}) => {
+  const want = canonicalUrl(pathname, paths).replace(/\/+$/, "").replace(/^\//, "");
   const routes = files
     .filter((f) => PAGE.test(f))
     .map((file) => {
-      const segs = routePattern(file).split("/").filter(Boolean);
+      const segs = routePattern(file, paths).split("/").filter(Boolean);
       return { file, segs, params: segs.filter((s) => s.startsWith("[")).length };
     })
     .sort((a, b) => a.params - b.params);
@@ -63,8 +64,8 @@ export const descriptionKey = (c: Collection) => c.fields.find((f) => /^(descrip
  * Where `field` of the page at `pathname` is written. `entries` are content files (path → collection) the
  * dynamic route may render; the one named like the last URL segment is the page's entry.
  */
-export const findTarget = (files: string[], collections: Collection[], pathname: string, field: Field, i18n: { defaultLocale: string; locales: string[] } | null): Target | { error: string } => {
-  const m = matchRoute(files, pathname);
+export const findTarget = (files: string[], collections: Collection[], pathname: string, field: Field, i18n: { defaultLocale: string; locales: string[] } | null, paths: SectionPaths = {}): Target | { error: string } => {
+  const m = matchRoute(files, pathname, paths);
   if (!m) return { error: `No page file serves ${pathname}.` };
   if (!m.dynamic) {
     const lang = m.values.locale ?? m.values.lang ?? "";

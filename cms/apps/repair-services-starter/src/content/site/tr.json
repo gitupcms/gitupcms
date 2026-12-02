@@ -173,7 +173,7 @@
     "title": "Hizmet verdiğimiz alanlar",
     "text": "Başlamaya hazır mısınız? Posta kodunuzu girin veya",
     "linkLabel": "tüm konumları görüntüle",
-    "linkHref": "/konumlar/",
+    "linkHref": "/locations/",
     "placeholder": "Posta kodunuzu girin",
     "cta": "Ara",
     "image": "/repair/london-van.webp",

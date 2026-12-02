@@ -6,6 +6,7 @@
  */
 import { addIntegration, editContentConfig } from "./configedit.ts";
 import { balanced } from "./detect.ts";
+import { canonicalFile, type SectionPaths } from "./route.ts";
 
 export const PAGE_SETTINGS = "src/content/page-settings.json";
 export const SETTINGS_COLLECTION = "pageSettings";
@@ -14,9 +15,12 @@ export const SEO_COMPONENT = "src/components/gitupcms/PageSeo.astro";
 /** Added by the setup; passed in `components` under this key. */
 export const PUBLISH_WORKFLOW = ".github/workflows/gitupcms-publish.yml";
 
-/** `Astro.routePattern` of a src/pages file: "src/pages/[...locale]/about.astro" → "/[...locale]/about". */
-export const routePattern = (path: string) => {
-  const segs = path.replace(/^src\/pages\/|\.(astro|md|mdx)$/g, "").split("/");
+/**
+ * The page-settings key of a src/pages file: "src/pages/[...locale]/about.astro" → "/[...locale]/about", Astro.routePattern
+ * with translated section folders in English (`[services]` → services, `paths`: src/content/paths.json), as the theme reads it.
+ */
+export const routePattern = (path: string, paths?: SectionPaths) => {
+  const segs = canonicalFile(path, paths).replace(/^src\/pages\/|\.(astro|md|mdx)$/g, "").split("/");
   if (segs.at(-1) === "index") segs.pop();
   return `/${segs.join("/")}`;
 };

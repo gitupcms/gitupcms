@@ -270,3 +270,13 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - Yalnızca business starter'da var; dental ve startup'ta yok.
 - Kurulumda yer listesi sorulmuyor; örnek yerler (Riverside, Northgate) kalıyor, sahibi ya da AI Editor düzenliyor.
 - Location sayfası yalnızca dar ekranda (Playwright) görüldü; masaüstü ve RTL görsel kontrol yapılmadı (ar JSON-LD doğrulandı).
+
+## Geo-Pages bölge listesi + çevrilmiş URL yolları (2026-12-02)
+- Kurulumdaki ülke / bölge türü / bağlı il / bölgeler alanları tarayıcıda tıklanmadı; gerçek repo oluşturulmadı. Yalnızca birim testleri ve starter build'leri.
+- AI ile bölge metni yazma ve Maps'te boş listede AI'ın 5 yer seçmesi canlı denenmedi.
+- AI yokken taslak sayfa metni İngilizce ("Services in X"), sitenin diline çevrilmiyor; draft olduğu için yayında görünmüyor.
+- Yol çevirisi yalnızca en, de, fr, es, pt-br, it, tr; diğer 18 dil İngilizce yol. Startup'ın `for-[slug]` sayfası çevrilmedi; startup yalnızca İngilizce olduğu için çeviriler derlemede denenmedi.
+- Mevcut sitelerde template güncellemesi: sayfa dosyaları `[services]/` gibi klasörlere taşındı. Site eski dosyayı (ör. about.astro) düzenlemişse silinmez, yenisi de eklenir: aynı URL iki rota, güncelleme PR'ında elle bakılmalı. kadikoy test sitesinde denenmedi.
+- `paths.json`'da olmayan bir bölüm klasörü derlemeyi "Missing parameter" ile durdurur; kodda koruma yok (AI Editor kuralı var).
+- AI Editor ve Sayfalar ekranının çevrilmiş URL'de (`/tr/hizmetler/…`) doğru dosyayı açması yalnızca birim testiyle denendi, canlı önizlemede değil.
+- 404 sayfasındaki dil değiştirici `/xx/404/` linkleri boş hedefe gidiyor (eskiden de böyle).

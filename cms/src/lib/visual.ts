@@ -2,6 +2,7 @@
 import { db } from "./db";
 import { extensionOf, type TreeEntry } from "./detect";
 import { HttpError, readBlobs } from "./github";
+import { sitePaths } from "./manage";
 import { matchRoute } from "./route";
 import type { Key } from "./i18n";
 import type { Site } from "./site";
@@ -52,9 +53,9 @@ export const routes = (site: Site) =>
     .map((r) => (r.endsWith("/") ? r : `${r}/`))
     .sort((a, b) => a.split("/").length - b.split("/").length || a.localeCompare(b));
 
-/** The src/pages file that renders `path`. */
-export const routeFile = (site: Site, path: string) =>
-  matchRoute(site.tree.entries.filter((e) => e.type === "blob" && /^src\/pages\/.+\.(astro|md|mdx)$/.test(e.path)).map((e) => e.path), path);
+/** The src/pages file that renders `path` (translated sections, `/tr/hizmetler/x/`, included). */
+export const routeFile = async (site: Site, path: string) =>
+  matchRoute(site.tree.entries.filter((e) => e.type === "blob" && /^src\/pages\/.+\.(astro|md|mdx)$/.test(e.path)).map((e) => e.path), path, await sitePaths(site));
 
 /** `/Users/me/site/src/components/Hero.astro` (from astro dev) -> `src/components/Hero.astro`. */
 export const repoPathOf = (site: Site, file: string) => {

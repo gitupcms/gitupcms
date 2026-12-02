@@ -7,6 +7,7 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { SECTION_PATHS } from "./route.ts";
 import type { TemplateI18n } from "./templates.ts";
 
 export const MANIFEST = ".gitupcms/template.json";
@@ -26,8 +27,11 @@ export const blobHash = (bytes: Buffer | string) => {
 /** Holds this site's comments key (written when the site is created): a template update may add it, never replace or remove it. */
 const COMMENTS = "src/components/GitupcmsComments.astro";
 
-/** The site's own content and media: never compared, updated or removed. */
-export const isSiteOwned = (path: string) => path === MANIFEST || /^(src\/content|public)\//.test(path);
+/**
+ * The site's own content and media: never compared, updated or removed. The translated URL sections (src/content/paths.json)
+ * belong to the template: its page folders ([services]) need them to build.
+ */
+export const isSiteOwned = (path: string) => path === MANIFEST || (path !== SECTION_PATHS && /^(src\/content|public)\//.test(path));
 
 const walk = (dir: string, sub = ""): string[] =>
   readdirSync(join(dir, sub), { withFileTypes: true }).flatMap((d) =>

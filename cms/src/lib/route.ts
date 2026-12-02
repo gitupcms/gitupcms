@@ -1,5 +1,43 @@
 /** Which src/pages file Astro would render for a path. Pure, so it can be tested without a site. */
 
+/** A site's translated URL sections, src/content/paths.json: `{ "tr": { "services": "hizmetler" } }` (key = English segment). */
+export type SectionPaths = Record<string, Record<string, string>>;
+export const SECTION_PATHS = "src/content/paths.json";
+
+/** Only string maps of strings: the file is site content. */
+export const sectionPaths = (value: unknown): SectionPaths =>
+  Object.fromEntries(
+    Object.entries(value && typeof value === "object" && !Array.isArray(value) ? value : {})
+      .filter(([, m]) => m && typeof m === "object" && !Array.isArray(m))
+      .map(([locale, m]) => [locale, Object.fromEntries(Object.entries(m as object).filter(([, v]) => typeof v === "string"))]),
+  );
+
+/**
+ * A src/pages path with its translated section folders as their English segment: `[...locale]/[services]/[slug].astro`
+ * → `[...locale]/services/[slug].astro`, the route Astro.routePattern keys and English URLs use. A folder param is
+ * the English segment with `_` for `-` (`[international_patients]`).
+ */
+export const canonicalFile = (file: string, paths: SectionPaths = {}) => {
+  const names = new Map(Object.values(paths).flatMap((m) => Object.keys(m)).map((k) => [k.replace(/-/g, "_"), k]));
+  return file.replace(/\[(\w+)\]/g, (m, name: string) => names.get(name) ?? m);
+};
+
+/**
+ * A URL with its translated section back in English: `/tr/hizmetler/x/` → `/tr/services/x/`.
+ * shortcut: an unprefixed section is looked up in every language (the default language has no prefix), fine while
+ * languages don't reuse each other's words for different sections; upgrade by passing the default locale.
+ */
+export const canonicalUrl = (path: string, paths: SectionPaths = {}) => {
+  const back = (maps: Record<string, string>[], s: string) => {
+    for (const m of maps) for (const [k, v] of Object.entries(m)) if (v === s) return k;
+    return s;
+  };
+  const [, lead, first, second, tail] = /^(\/*)([^/?#]*)\/?([^/?#]*)(.*)$/s.exec(path) ?? [];
+  if (first === undefined) return path;
+  if (Object.hasOwn(paths, first)) return second ? `${lead}${first}/${back([paths[first]], second)}${tail}` : path;
+  return `${lead}${back(Object.values(paths), first)}${path.slice(lead.length + first.length)}`;
+};
+
 const LOCALE_REST = /^\[\.\.\.(locale|lang)\]$/;
 const LOCALE = /^[a-z]{2}(-[a-z]{2,4})?$/i;
 const isRest = (s: string) => s.startsWith("[...");
@@ -15,12 +53,12 @@ const matches = (route: string[], parts: string[]): boolean => {
   return matches(tail, parts.slice(1));
 };
 
-/** `files` are src/pages paths. Most static segments wins, then the fewest rest parts, then the longer route. */
-export const matchRoute = (files: string[], path: string): string | null => {
-  const clean = path.split(/[?#]/)[0].replace(/^\/+|\/+$/g, "");
+/** `files` are src/pages paths. Most static segments wins, then the fewest rest parts, then the longer route. `paths`: the site's translated sections. */
+export const matchRoute = (files: string[], path: string, paths: SectionPaths = {}): string | null => {
+  const clean = canonicalUrl(path.split(/[?#]/)[0], paths).replace(/^\/+|\/+$/g, "");
   const parts = clean ? clean.split("/") : [];
   const found = files
-    .map((file) => ({ file, route: file.slice("src/pages/".length).replace(/\.(astro|md|mdx)$/, "").replace(/(^|\/)index$/, "").split("/").filter(Boolean) }))
+    .map((file) => ({ file, route: canonicalFile(file, paths).slice("src/pages/".length).replace(/\.(astro|md|mdx)$/, "").replace(/(^|\/)index$/, "").split("/").filter(Boolean) }))
     .filter((c) => matches(c.route, parts));
   const rank = (r: string[]) => [r.filter((s) => !isDynamic(s)).length, -r.filter(isRest).length, r.length];
   found.sort((a, b) => {

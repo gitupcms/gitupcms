@@ -12,7 +12,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = await siteText(locale);
 const s = await settings();
-const places = (await entries("locations", locale)).sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
+const places = (await entries("locations", locale)).filter((entry) => !entry.data.draft).sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
 const footer = t.footer!;
 const columns = (footer.columns ?? []).map((column: any) => ({
   ...column,

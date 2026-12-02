@@ -173,7 +173,7 @@
     "title": "我们服务的地区",
     "text": "准备好开始了吗？输入您的邮政编码或",
     "linkLabel": "查看所有地点",
-    "linkHref": "/地点/",
+    "linkHref": "/locations/",
     "placeholder": "输入您的邮政编码",
     "cta": "搜索",
     "image": "/repair/london-van.webp",

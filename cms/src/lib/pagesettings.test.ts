@@ -8,6 +8,11 @@ test("routePattern follows Astro.routePattern", () => {
   assert.equal(routePattern("src/pages/[...locale]/index.astro"), "/[...locale]");
   assert.equal(routePattern("src/pages/[...locale]/about.astro"), "/[...locale]/about");
   assert.equal(routePattern("src/pages/docs/intro.mdx"), "/docs/intro");
+  // Translated section folders keep the English key the theme's page-settings.ts reads.
+  const paths = { tr: { services: "hizmetler", "international-patients": "uluslararasi-hastalar" } };
+  assert.equal(routePattern("src/pages/[...locale]/[services]/[slug].astro", paths), "/[...locale]/services/[slug]");
+  assert.equal(routePattern("src/pages/[...locale]/[international_patients].astro", paths), "/[...locale]/international-patients");
+  assert.equal(routePattern("src/pages/[...locale]/[services]/index.astro"), "/[...locale]/[services]");
 });
 
 test("cleanSettings drops empty values and checks types", () => {

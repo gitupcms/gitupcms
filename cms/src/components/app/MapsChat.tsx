@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUp, Check, ExternalLink, Globe, Link, Loader2, MapPin, Star, UserPlus, X } from "lucide-react";
-import { button, tabList, tabTrigger } from "@/components/ui/island";
+import { button, inputClass, tabList, tabTrigger } from "@/components/ui/island";
+import { Select } from "@/components/ui/select/react";
 import ClarifyingQuestions from "@/components/app/ClarifyingQuestions";
 import { limitQuestion, selectedValues, splitList, type ClarifyingQuestion, type QuestionAnswer } from "@/lib/questionnaire";
-import { t } from "@/lib/i18n-react";
+import { COUNTRY_CODES, countryCode, countryForLocale, defaultAreaType, levelsFor, placeExamples, splitPlaces } from "@/lib/areas";
+import { t, type Key } from "@/lib/i18n-react";
 import { placeRepoName as repoName, placeSettings, type Place } from "@/lib/place";
 
 type City = { label: string; lat: string; lon: string; country: string };
@@ -30,6 +32,14 @@ const MISTAKES: Record<string, string> = { jp: "ja", cn: "zh-cn", eng: "en", ger
 const languageName = (code: string) => {
   try {
     return new Intl.DisplayNames([document.documentElement.lang || "en"], { type: "language" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+};
+const regionName = (code: string) => {
+  if (code === "OTHER") return t("home.geoCountryOther");
+  try {
+    return new Intl.DisplayNames([document.documentElement.lang || "en"], { type: "region" }).of(code) ?? code;
   } catch {
     return code;
   }
@@ -77,6 +87,10 @@ function Chat({ templates, accounts, workspace, fromLink, first, restart }: Prop
   const [locales, setLocales] = useState<string[]>([]);
   const [def, setDef] = useState("");
   const [geoPages, setGeoPages] = useState(false);
+  const [geoCountry, setGeoCountry] = useState("OTHER");
+  const [geoAreaType, setGeoAreaType] = useState("city");
+  const [geoParent, setGeoParent] = useState("");
+  const [geoPlaces, setGeoPlaces] = useState("");
   const [owner, setOwner] = useState(accounts[0] ?? "");
   const [made, setMade] = useState<Record<string, Made>>({});
   const [error, setError] = useState("");
@@ -180,6 +194,20 @@ function Chat({ templates, accounts, workspace, fromLink, first, restart }: Prop
   };
   // As on the home page: null leaves a single-language template as it is; a multilingual one keeps only the picked language(s).
   const i18n = !available && locales.length < 2 ? null : { locales, defaultLocale: def, prefixDefaultLocale: false };
+  // Location pages: the country's own levels, the parent above the picked one, and the places.
+  const geoLevels = levelsFor(geoCountry);
+  const geoLevelIndex = geoLevels.findIndex((l) => l.key === geoAreaType);
+  const geoParentKey = geoLevelIndex > 0 ? geoLevels[geoLevelIndex - 1].labelKey : null;
+  const pickGeoCountry = (value: string) => (setGeoCountry(value), setGeoAreaType(defaultAreaType(value)), setGeoParent(""));
+  // First switch-on starts from the business's country, else the site's language (TR → TR, en → US…).
+  const toggleGeo = (on: boolean) => {
+    setGeoPages(on);
+    if (!on) return;
+    const country = countryCode(only?.country || city?.country || "") ?? countryForLocale(chosen?.lang ?? def);
+    setGeoCountry(country);
+    setGeoAreaType(defaultAreaType(country));
+    setGeoParent("");
+  };
 
   // The owner's Services list when Google has one (a place found by its link), else its categories.
   const googleServices = (p: Place) => (p.services?.length ? p.services : (p.categories ?? []));
@@ -325,7 +353,7 @@ function Chat({ templates, accounts, workspace, fromLink, first, restart }: Prop
     for (const { p, name } of queue) {
       setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "creating" } }));
       try {
-        const site = await post("/api/templates", { template, owner, name, preview: false, settings: placeSettings(p, p.country || city?.country || ""), business: { ...p, services: servicesOf(p) }, i18n, geoPages });
+        const site = await post("/api/templates", { template, owner, name, preview: false, settings: placeSettings(p, p.country || city?.country || ""), business: { ...p, services: servicesOf(p) }, i18n, geoPages: geoPages ? { country: geoCountry, areaType: geoAreaType, ...(geoParent.trim() ? { parent: geoParent.trim() } : {}), places: splitPlaces(geoPlaces) } : false });
         setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "done", url: `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`, notes: site.notes } }));
       } catch (e: any) {
         setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "failed", error: e.message } }));
@@ -465,13 +493,46 @@ function Chat({ templates, accounts, workspace, fromLink, first, restart }: Prop
           )}
 
           {stage === "languages" && chosen?.geoPages && (
-            <label className="bg-card flex items-start gap-3 rounded-xl border p-4 text-sm shadow-sm">
-              <input type="checkbox" className="mt-0.5 size-4 accent-current" checked={geoPages} onChange={(e) => setGeoPages(e.target.checked)} />
-              <span className="flex flex-col gap-0.5">
-                <span className="font-medium">{t("home.geoPages")}</span>
-                <span className="text-muted-foreground text-xs">{t("home.geoPagesHint")}</span>
-              </span>
-            </label>
+            <div className="bg-card grid gap-3 rounded-xl border p-4 text-sm shadow-sm">
+              <label className="flex items-start gap-3">
+                <input type="checkbox" className="mt-0.5 size-4 accent-current" checked={geoPages} onChange={(e) => toggleGeo(e.target.checked)} />
+                <span className="flex flex-col gap-0.5">
+                  <span className="font-medium">{t("home.geoPages")}</span>
+                  <span className="text-muted-foreground text-xs">{t("home.geoPagesHint")}</span>
+                </span>
+              </label>
+              {geoPages && (
+                <div className="grid gap-4">
+                  <div className="flex flex-col gap-1.5 font-medium">
+                    <label htmlFor="chat-geo-country">{t("home.geoCountry")}</label>
+                    <Select id="chat-geo-country" value={geoCountry} onChange={pickGeoCountry} options={COUNTRY_CODES.map((c) => ({ value: c, label: `${c} — ${regionName(c)}` }))} className="w-full" />
+                  </div>
+                  <div className="flex flex-col gap-1.5 font-medium">
+                    <label htmlFor="chat-geo-area">{t("home.geoAreaType")}</label>
+                    <Select id="chat-geo-area" value={geoAreaType} onChange={setGeoAreaType} options={geoLevels.map((l) => ({ value: l.key, label: t(l.labelKey as Key) }))} className="w-full" />
+                  </div>
+                  {geoParentKey && (
+                    <div className="flex flex-col gap-1.5 font-medium">
+                      <label htmlFor="chat-geo-parent">{t("home.geoParentFor", { area: t(geoParentKey as Key) })}</label>
+                      <input id="chat-geo-parent" className={inputClass + " h-9"} value={geoParent} maxLength={80} onChange={(e) => setGeoParent(e.target.value)} />
+                    </div>
+                  )}
+                  <div className="flex flex-col gap-1.5 font-medium">
+                    <label htmlFor="chat-geo-places">{t("home.geoPlaces")}</label>
+                    <textarea
+                      id="chat-geo-places"
+                      className={inputClass + " min-h-24 py-2"}
+                      value={geoPlaces}
+                      onChange={(e) => setGeoPlaces(e.target.value)}
+                      placeholder={placeExamples(geoCountry, geoAreaType).join("\n")}
+                    />
+                    <span className="text-muted-foreground text-xs font-normal">
+                      {t("home.geoPlacesHint")} {t("home.geoPlacesEmpty")}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
           )}
 
           {stage === "pick" && (

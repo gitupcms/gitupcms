@@ -7,6 +7,8 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { aiEnabled, complete } from "./ai.ts";
+import { areaLevel, normalizePlaces, type GeoPages } from "./areas.ts";
+import { hasDraftLocations, locationLocales } from "./geo.ts";
 import type { Review } from "./place.ts";
 
 export type Business = {
@@ -82,6 +84,33 @@ Answer with the requested JSON only, no code fences.`;
 
 const parse = (text: string) => JSON.parse(text.replace(/^```\w*\n?|```$/g, "").trim());
 
+/** The country as an AI prompt can name it. */
+const countryName = (code: string) => {
+  try {
+    return code === "OTHER" ? "the business's country" : (new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code);
+  } catch {
+    return code;
+  }
+};
+
+/** Location pages need places: when the owner left the list empty, the AI names five near the address. */
+export const suggestPlaces = async (b: Business, geo: Omit<GeoPages, "places">): Promise<string[]> => {
+  const level = areaLevel(geo.country, geo.areaType);
+  const reply = parse(
+    await complete(
+      `You pick the service areas for one local business's website. Each one gets a location page.
+Return JSON only: {"places": ["name", "name", "name", "name", "name"]} with exactly 5 real places.
+They must be ${level?.name ?? "places"} in ${countryName(geo.country)} near the business's address${geo.parent ? `, inside ${geo.parent}` : ""}. Use the names local people use, no descriptions and no invented places.
+${facts(b)}`,
+      `Name 5 ${level?.name ?? "places"} near this business.`,
+      { timeoutMs: 60_000 },
+    ),
+  );
+  const places = normalizePlaces(reply?.places).slice(0, 5);
+  if (!places.length) throw new Error("the AI named no places");
+  return places;
+};
+
 /** One locale's site texts: same JSON back, testimonials from the reviews. */
 const rewriteSite = async (file: string, lang: string, b: Business) => {
   const original = JSON.parse(readFileSync(file, "utf8"));
@@ -113,7 +142,10 @@ const addServicePages = (dir: string, services: string[] = []) => {
   }
 };
 
-/** One locale's Markdown entries (services, posts): same files back, rewritten. */
+/** Frontmatter keys in order, to catch an AI answer that changed the page's shape. */
+const frontmatterKeys = (md: string) => md.match(/^---\n([\s\S]*?)\n---/)?.[1].match(/^[\w-]+(?=:)/gm)?.join() ?? null;
+
+/** One locale's Markdown entries (services, posts): same files back, rewritten. Locations have their own call below. */
 const rewriteEntries = async (files: string[], lang: string, b: Business) => {
   if (!files.length) return;
   const original = Object.fromEntries(files.map((f) => [f, readFileSync(f, "utf8")]));
@@ -121,26 +153,54 @@ const rewriteEntries = async (files: string[], lang: string, b: Business) => {
   const reply = parse(
     await complete(
       `You adapt a website template's Markdown pages (services and blog posts) to one real local business. You get them as a JSON object of file name to file content. Return the same object: the same file names, each a whole Markdown file with the same frontmatter keys and value types (keep "order", "image", dates and slugs as they are), the title, description, lists and body rewritten. Each service page becomes a different one of this business's real services, so that together the pages cover the services listed for it; a blog post becomes a short, useful article for its customers.
-Files under a "locations" folder are location pages for places near the business's address. Each must be unique for its place: real nearby landmarks for the directions, local organisations, and FAQ questions that name the place. The title is the service plus the place, and the "place" field stays consistent with the title. Never the same text with the name swapped.
 ${RULES(lang)}`,
       `${facts(b)}\n\nFiles:\n${JSON.stringify(names)}`,
       { timeoutMs: 240_000 },
     ),
   );
-  const frontmatter = (md: string) => md.match(/^---\n([\s\S]*?)\n---/)?.[1].match(/^[\w-]+(?=:)/gm)?.join() ?? null;
   files.forEach((f, i) => {
     const md = reply[`${i + 1}.md`];
-    if (typeof md !== "string" || frontmatter(md) !== frontmatter(original[f])) throw new Error("the AI changed a page's frontmatter");
+    if (typeof md !== "string" || frontmatterKeys(md) !== frontmatterKeys(original[f])) throw new Error("the AI changed a page's frontmatter");
   });
   files.forEach((f, i) => writeFileSync(f, reply[`${i + 1}.md`].replace(/\n*$/, "\n")));
 };
 
+const setDraft = (md: string) => (/^draft:\s*(true|false)\s*$/m.test(md) ? md.replace(/^draft:\s*(true|false)\s*$/m, "draft: false") : md);
+
+/** Location pages: their own calls, at most 8 files each, so one bad answer doesn't take services or posts with it. */
+const rewriteLocationEntries = async (files: string[], lang: string, b: Business, geo?: GeoPages) => {
+  if (!files.length) return;
+  const original = Object.fromEntries(files.map((f) => [f, readFileSync(f, "utf8")]));
+  const names = Object.fromEntries(files.map((f, i) => [`${i + 1}.md`, original[f]]));
+  const level = geo ? areaLevel(geo.country, geo.areaType) : null;
+  const area = geo
+    ? `The site's service areas are ${level?.name ?? "places"} in ${countryName(geo.country)}${geo.parent ? `, all inside ${geo.parent}` : ""}.`
+    : "The area type is the kind of place named in each page's \"place\" field.";
+  const reply = parse(
+    await complete(
+      `You write the location pages of one real local business's website. You get them as a JSON object of file name to file content. Return the same object: the same file names, each a whole Markdown file with the same frontmatter keys and value types.
+${area}
+Each page must be unique for the place in its "place" field: why the business serves that place, real landmarks and specific directions, local organisations or jobs nearby, and FAQ questions that name the place. The title is the service plus the place in the page's language. Never copy another page and swap the name. Keep "areaType", "parent" and "country" as they are, and set "draft" to false.
+${RULES(lang)}`,
+      `${facts(b)}\n\nFiles:\n${JSON.stringify(names)}`,
+      { timeoutMs: 240_000 },
+    ),
+  );
+  files.forEach((f, i) => {
+    const md = reply[`${i + 1}.md`];
+    if (typeof md !== "string" || frontmatterKeys(md) !== frontmatterKeys(original[f])) throw new Error("the AI changed a page's frontmatter");
+  });
+  files.forEach((f, i) => writeFileSync(f, setDraft(reply[`${i + 1}.md`]).replace(/\n*$/, "\n")));
+};
+
 /**
  * Adapts the copied template in `dir` to the business, for each of `locales`. Returns what could not be
- * adapted (the template's text stays there); the reviews go in even without AI.
+ * adapted (the template's text stays there); the reviews go in even without AI. Location pages are
+ * rewritten in their own calls, in every locale folder the template kept.
  */
-export const adaptToBusiness = async (dir: string, locales: string[], b: Business): Promise<string[]> => {
+export const adaptToBusiness = async (dir: string, locales: string[], b: Business, geo?: GeoPages): Promise<string[]> => {
   const content = join(dir, "src", "content");
+  const locationRoot = join(content, "locations");
   const problems: string[] = [];
   const markdown = (lang: string) =>
     existsSync(content)
@@ -148,6 +208,7 @@ export const adaptToBusiness = async (dir: string, locales: string[], b: Busines
           .filter((d) => d.isDirectory() && existsSync(join(content, d.name, lang)))
           .flatMap((d) => readdirSync(join(content, d.name, lang)).filter((f) => f.endsWith(".md")).map((f) => join(content, d.name, lang, f)))
       : [];
+  const isLocation = (file: string) => file.startsWith(locationRoot);
   await Promise.all(
     locales.flatMap((lang) => {
       const site = join(content, "site", `${lang}.json`);
@@ -162,9 +223,20 @@ export const adaptToBusiness = async (dir: string, locales: string[], b: Busines
           writeFileSync(site, `${JSON.stringify(putReviews(JSON.parse(readFileSync(site, "utf8")), b), null, 2)}\n`);
           problems.push(`texts (${lang}): ${e.message}`);
         }) : null,
-        rewriteEntries(markdown(lang), lang, b).catch((e) => problems.push(`services and posts (${lang}): ${e.message}`)),
+        rewriteEntries(markdown(lang).filter((f) => !isLocation(f)), lang, b).catch((e) => problems.push(`services and posts (${lang}): ${e.message}`)),
       ];
     }),
   );
+  if (!aiEnabled()) {
+    if (hasDraftLocations(dir)) problems.push("Location pages are drafts: write their text, then set draft to false");
+  } else {
+    await Promise.all(
+      locationLocales(dir).map(async (lang) => {
+        const files = markdown(lang).filter(isLocation);
+        for (let i = 0; i < files.length; i += 8)
+          await rewriteLocationEntries(files.slice(i, i + 8), lang, b, geo).catch((e) => problems.push(`location pages (${lang}): ${e.message}`));
+      }),
+    );
+  }
   return [...new Set(problems)];
 };

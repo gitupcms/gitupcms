@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { json } from "@/lib/api";
+import { parseGeoPages } from "@/lib/areas";
 import { getGithubToken } from "@/lib/auth";
 import { devPreview, devPreviewEnabled, devPreviewStatus } from "@/lib/devserver";
 import { createOctokit, HttpError } from "@/lib/github";
@@ -51,11 +52,13 @@ export const POST: APIRoute = ({ request, locals }) =>
     if (listSites(locals.user!.id).length >= plan.sites) throw new HttpError(`The ${plan.name} plan covers ${plan.sites} site. ${upgradeMessage("Another site", "solo")}`, 402);
     const body = await request.json();
     const i18n = parseI18n(body.i18n);
+    const geoPages = parseGeoPages(body.geoPages);
+    if ("error" in geoPages) throw new HttpError(geoPages.error, 400);
     const octokit = createOctokit(token);
     const { data: me } = await octokit.users.getAuthenticated();
     // Only text values: they replace the template's placeholder business details.
     const settings = body.settings && typeof body.settings === "object" ? Object.fromEntries(Object.entries(body.settings).filter(([, v]) => typeof v === "string").map(([k, v]) => [k, (v as string).slice(0, 500)])) : undefined;
-    const created = await createFromTemplate(octokit, { template: String(body.template), owner: String(body.owner || me.login), name: body.name, login: me.login, token, i18n, settings, business: parseBusiness(body.business), email: me.email ?? undefined, geoPages: body.geoPages === true });
+    const created = await createFromTemplate(octokit, { template: String(body.template), owner: String(body.owner || me.login), name: body.name, login: me.login, token, i18n, settings, business: parseBusiness(body.business), email: me.email ?? undefined, geoPages: geoPages.value });
     addSite(locals.user!.id, created.owner, created.repo);
     // Many sites at once (Google Maps) skip the preview: each one installs a whole site.
     if (body.preview === false) return { ...created, preview: false };

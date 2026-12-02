@@ -12,7 +12,7 @@ const { locale } = Astro.props
 const t = await siteText(locale)
 const s = await settings()
 const services = (await localized('services', locale)).sort((a, b) => a.data.order - b.data.order)
-const locations = (await localized('locations', locale)).sort((a, b) => a.data.order - b.data.order)
+const locations = (await localized('locations', locale)).filter((l) => !l.data.draft).sort((a, b) => a.data.order - b.data.order)
 const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address)}`
 const quickLinks = (await menu(locale, 'footer')).map((l) => [l.label, menuHref(locale, l.href)])
 ---

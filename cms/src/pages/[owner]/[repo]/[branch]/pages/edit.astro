@@ -4,7 +4,8 @@ import Repo from "@/layouts/Repo.astro";
 import PageSettingsEditor from "@/components/manage/PageSettingsEditor";
 import { readAstroConfig } from "@/lib/configedit";
 import { PAGES_COLLECTION } from "@/lib/detect";
-import { astroConfig, readJson } from "@/lib/manage";
+import { astroConfig, readJson, sitePaths } from "@/lib/manage";
+import { canonicalFile } from "@/lib/route";
 import { isPage, pageLanguages, pageName, pageUrl } from "@/lib/menulinks";
 import { PAGE_SETTINGS, routePattern, SEO_COMPONENT } from "@/lib/pagesettings";
 import { loadSitePage, pickerLibraries } from "@/lib/site";
@@ -17,8 +18,10 @@ if (site instanceof Response) return site;
 const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
 const path = Astro.url.searchParams.get("file") ?? "";
 if (!isPage(path) || !site.tree.entries.some((e) => e.type === "blob" && e.path === path)) return new Response("Page not found.", { status: 404 });
-const route = routePattern(path);
-const url = pageUrl(path);
+// Translated section folders ([services]) as their English URL.
+const paths = await sitePaths(site);
+const route = routePattern(path, paths);
+const url = pageUrl(canonicalFile(path, paths));
 // Without the gitupcms components (a site that didn't start from the starter) the editor offers the setup pull request;
 // settings saved before it is merged create the file and wait for it.
 const hasSettings = site.tree.entries.some((e) => e.path === SEO_COMPONENT);
@@ -26,10 +29,10 @@ const file = await readJson(site, PAGE_SETTINGS);
 const value = file.value && typeof file.value === "object" ? (file.value[route] ?? {}) : {};
 const markdown = site.schema.collections.find((c) => c.name === PAGES_COLLECTION);
 const isMarkdown = markdown && /\.mdx?$/.test(path);
-const title = isMarkdown ? String((await site.listEntries(markdown)).find((e) => e.path === path)?.data[markdown.primary] ?? "") || pageName(path) : pageName(path);
+const title = isMarkdown ? String((await site.listEntries(markdown)).find((e) => e.path === path)?.data[markdown.primary] ?? "") || pageName(path) : pageName(canonicalFile(path, paths));
 const siteUrl = await previewUrl(site);
 // A page with a language parameter serves every language in astro.config's i18n: its texts are set per language.
-const languages = /\[/.test(path) ? pageLanguages(path, readAstroConfig((await astroConfig(site)).source ?? "").i18n) : [];
+const languages = /\[/.test(path) ? pageLanguages(canonicalFile(path, paths), readAstroConfig((await astroConfig(site)).source ?? "").i18n, paths) : [];
 const defaultUrl = languages.find((l) => l.default)?.url ?? url;
 ---
 

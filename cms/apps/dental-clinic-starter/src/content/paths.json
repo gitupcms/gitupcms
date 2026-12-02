@@ -1,0 +1,8 @@
+{
+  "de": { "treatments": "behandlungen", "blog": "blog", "about": "ueber-uns", "contact": "kontakt", "international-patients": "internationale-patienten", "privacy": "datenschutz", "terms": "agb", "videos": "videos" },
+  "fr": { "treatments": "soins", "blog": "blog", "about": "a-propos", "contact": "contact", "international-patients": "patients-internationaux", "privacy": "confidentialite", "terms": "conditions", "videos": "videos" },
+  "es": { "treatments": "tratamientos", "blog": "blog", "about": "sobre-nosotros", "contact": "contacto", "international-patients": "pacientes-internacionales", "privacy": "privacidad", "terms": "terminos", "videos": "videos" },
+  "pt-br": { "treatments": "tratamentos", "blog": "blog", "about": "sobre", "contact": "contato", "international-patients": "pacientes-internacionais", "privacy": "privacidade", "terms": "termos", "videos": "videos" },
+  "it": { "treatments": "trattamenti", "blog": "blog", "about": "chi-siamo", "contact": "contatti", "international-patients": "pazienti-internazionali", "privacy": "privacy", "terms": "termini", "videos": "video" },
+  "tr": { "treatments": "tedaviler", "blog": "blog", "about": "hakkimizda", "contact": "iletisim", "international-patients": "uluslararasi-hastalar", "privacy": "gizlilik", "terms": "kosullar", "videos": "videolar" }
+}

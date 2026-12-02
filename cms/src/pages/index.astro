@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
   DialogClose,
@@ -26,6 +27,8 @@ import {
 import { getGithubToken } from "@/lib/auth";
 import { createOctokit, listAccounts, listRepos } from "@/lib/github";
 import { listTemplates } from "@/lib/templates";
+import { AREA_COUNTRIES, COUNTRY_CODES, LOCALE_COUNTRY, countryForLocale, defaultAreaType, placeExamples } from "@/lib/areas";
+import type { Key } from "@/lib/i18n";
 import { timeAgo } from "@/lib/time";
 import { listMembers, listSites, managedWorkspaces, memberSites } from "@/lib/workspaces";
 import { planOf } from "@/lib/plans";
@@ -85,7 +88,16 @@ const texts = {
   openSite: t("home.openSite"),
   creating: t("home.creating"),
   createCopy: t("home.createCopy"),
+  geoParentFor: t("home.geoParentFor"),
+  geoPlacesRequired: t("home.geoPlacesRequired"),
 };
+// The country/level table, with its labels in the admin's language, for the client script.
+const GEO = {
+  levels: Object.fromEntries(COUNTRY_CODES.map((code) => [code, AREA_COUNTRIES[code].map((l) => ({ key: l.key, label: t(l.labelKey as Key) }))])),
+  examples: Object.fromEntries(COUNTRY_CODES.map((code) => [code, Object.fromEntries(AREA_COUNTRIES[code].map((l) => [l.key, placeExamples(code, l.key).join("\n")]))])),
+  localeCountry: LOCALE_COUNTRY,
+};
+const regionName = new Intl.DisplayNames([lang], { type: "region" });
 ---
 
 <Base title={t("home.title")}>
@@ -255,13 +267,47 @@ const texts = {
                       {tpl.languages && <datalist id={`language-codes-${tpl.id}`}>{tpl.languages.map((c) => <option value={c} />)}</datalist>}
                     </fieldset>
                     {tpl.geoPages && (
-                      <label class="flex items-start gap-3 rounded-xl border p-4 text-sm">
-                        <input type="checkbox" name="geoPages" value="true" class="mt-0.5 size-4 accent-current" />
-                        <span class="flex flex-col gap-0.5">
-                          <span class="font-medium">{t("home.geoPages")}</span>
-                          <span class="text-muted-foreground text-xs">{t("home.geoPagesHint")}</span>
-                        </span>
-                      </label>
+                      <div class="flex flex-col gap-3" data-geo data-locale={tpl.lang ?? "en"}>
+                        <label class="flex items-start gap-3 rounded-xl border p-4 text-sm">
+                          <input type="checkbox" name="geoPages" value="true" class="mt-0.5 size-4 accent-current" data-geo-on />
+                          <span class="flex flex-col gap-0.5">
+                            <span class="font-medium">{t("home.geoPages")}</span>
+                            <span class="text-muted-foreground text-xs">{t("home.geoPagesHint")}</span>
+                          </span>
+                        </label>
+                        <div class="flex flex-col gap-4 rounded-xl border p-4" data-geo-fields hidden>
+                          <div class="flex flex-col gap-1.5 text-sm font-medium">
+                            <Label for={`geo-country-${tpl.id}`}>{t("home.geoCountry")}</Label>
+                            <Select name="geoCountry" defaultValue={countryForLocale(tpl.lang)} class="w-full" data-geo-country data-mount-strategy="eager">
+                              <SelectTrigger id={`geo-country-${tpl.id}`} class="w-full"><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                {COUNTRY_CODES.map((code) => (
+                                  <SelectItem value={code}>{code === "OTHER" ? t("home.geoCountryOther") : `${code} — ${regionName.of(code) ?? code}`}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div class="flex flex-col gap-1.5 text-sm font-medium">
+                            <Label for={`geo-area-${tpl.id}`}>{t("home.geoAreaType")}</Label>
+                            <Select name="geoAreaType" defaultValue={defaultAreaType(countryForLocale(tpl.lang))} class="w-full" data-geo-area data-mount-strategy="eager">
+                              <SelectTrigger id={`geo-area-${tpl.id}`} class="w-full"><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                {AREA_COUNTRIES[countryForLocale(tpl.lang)].map((l) => <SelectItem value={l.key}>{t(l.labelKey as Key)}</SelectItem>)}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div class="flex flex-col gap-1.5 text-sm font-medium" data-geo-parent hidden>
+                            <Label for={`geo-parent-${tpl.id}`} data-geo-parent-label>{t("home.geoParentFor", { area: "…" })}</Label>
+                            <Input id={`geo-parent-${tpl.id}`} name="geoParent" maxlength="80" data-geo-parent-input />
+                          </div>
+                          <div class="flex flex-col gap-1.5 text-sm font-medium">
+                            <Label for={`geo-places-${tpl.id}`}>{t("home.geoPlaces")}</Label>
+                            <Textarea id={`geo-places-${tpl.id}`} name="geoPlaces" rows="4" class="min-h-24" placeholder={placeExamples(countryForLocale(tpl.lang), defaultAreaType(countryForLocale(tpl.lang))).join("\n")} data-geo-places />
+                            <span class="text-muted-foreground text-xs font-normal">{t("home.geoPlacesHint")}</span>
+                            <span class="text-destructive text-xs font-normal" data-geo-required hidden>{t("home.geoPlacesRequired")}</span>
+                          </div>
+                        </div>
+                      </div>
                     )}
                     <div class="hidden flex-col gap-2" data-progress>
                       <div class="flex items-center justify-between gap-3 text-sm">
@@ -316,7 +362,7 @@ const texts = {
   <SettingsDialog />
 </Base>
 
-<script define:vars={{ PER_ACCOUNT, lang, texts }}>
+<script define:vars={{ PER_ACCOUNT, lang, texts, GEO }}>
   /**
    * The languages picked in a template form. Null leaves a single-language template as it is; a
    * multilingual template always gets them, so it keeps only the picked language(s).
@@ -487,6 +533,96 @@ const texts = {
     toggle();
   });
 
+  // Location pages: the country and its own area levels, the parent above the picked level, and the places.
+  const parsePlaces = (value) => {
+    const seen = new Set();
+    const places = [];
+    for (const line of String(value).split(/\r?\n/)) {
+      const place = line.trim().slice(0, 80);
+      if (!place || seen.has(place.toLowerCase())) continue;
+      seen.add(place.toLowerCase());
+      places.push(place);
+      if (places.length === 30) break;
+    }
+    return places;
+  };
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("[data-geo]").forEach((box) => {
+      const form = box.closest("form");
+      const on = box.querySelector("[data-geo-on]");
+      const fields = box.querySelector("[data-geo-fields]");
+      const country = box.querySelector("[data-geo-country]");
+      const area = box.querySelector("[data-geo-area]");
+      const parentBox = box.querySelector("[data-geo-parent]");
+      const parentLabel = box.querySelector("[data-geo-parent-label]");
+      const parentInput = box.querySelector("[data-geo-parent-input]");
+      const places = box.querySelector("[data-geo-places]");
+      const required = box.querySelector("[data-geo-required]");
+      const submit = form.querySelector("button[type=submit]");
+      const levels = () => GEO.levels[country.dataset.value] ?? GEO.levels.OTHER;
+      const examples = () => GEO.examples[country.dataset.value] ?? GEO.examples.OTHER;
+      const syncParent = () => {
+        const list = levels();
+        const index = list.findIndex((l) => l.key === area.dataset.value);
+        parentBox.hidden = index < 1;
+        if (index > 0) parentLabel.textContent = texts.geoParentFor.replace("{area}", list[index - 1].label);
+        places.placeholder = examples()[area.dataset.value] ?? "";
+        syncRequired();
+      };
+      const syncRequired = () => {
+        const need = on.checked && parsePlaces(places.value).length === 0;
+        required.hidden = !need;
+        submit.disabled = need;
+      };
+      // The Select's list can be portaled while open: keep the nodes, and clone the server-rendered item for new options.
+      const content = area.querySelector("[data-slot=select-content]");
+      const item = content.querySelector("[data-slot=select-item]").cloneNode(true);
+      const renderAreas = () => {
+        const list = levels();
+        const current = area.dataset.value;
+        const value = list.some((l) => l.key === current) ? current : list[Math.min(1, list.length - 1)].key;
+        content.querySelectorAll("[data-slot=select-item]").forEach((i) => i.remove());
+        content.append(
+          ...list.map((l) => {
+            const option = item.cloneNode(true);
+            option.dataset.value = l.key;
+            option.removeAttribute("data-selected");
+            option.querySelector("[data-slot=select-item-text]").textContent = l.label;
+            return option;
+          }),
+        );
+        area.dispatchEvent(new CustomEvent("select:set", { detail: { value } }));
+        syncParent();
+      };
+      country.addEventListener("select:change", () => {
+        parentInput.value = "";
+        renderAreas();
+      });
+      area.addEventListener("select:change", syncParent);
+      places.addEventListener("input", syncRequired);
+      const toggle = () => {
+        fields.hidden = !on.checked;
+        if (on.checked) syncParent();
+        syncRequired();
+      };
+      on.addEventListener("change", toggle);
+      renderAreas();
+      toggle();
+    });
+  });
+  // The geoPages field of a template form: false when off, the country/area/parent/places object when on.
+  const geoPages = (form) => {
+    const box = form.querySelector("[data-geo]");
+    if (!box || !box.querySelector("[data-geo-on]").checked) return false;
+    const parent = box.querySelector("[data-geo-parent-input]").value.trim();
+    return {
+      country: box.querySelector("[data-geo-country]").dataset.value,
+      areaType: box.querySelector("[data-geo-area]").dataset.value,
+      ...(parent ? { parent } : {}),
+      places: parsePlaces(box.querySelector("[data-geo-places]").value),
+    };
+  };
+
   // Create from a template.
   document.querySelectorAll("[data-template-form]").forEach((form) =>
     form.addEventListener("submit", async (event) => {
@@ -510,7 +646,7 @@ const texts = {
       const res = await fetch("/api/templates", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ template: form.dataset.template, owner: data.owner, name: data.name, i18n: languages(form), geoPages: data.geoPages === "true" }),
+        body: JSON.stringify({ template: form.dataset.template, owner: data.owner, name: data.name, i18n: languages(form), geoPages: geoPages(form) }),
       });
       const json = await res.json().catch(() => ({ error: texts.unexpected }));
       if (res.ok) {

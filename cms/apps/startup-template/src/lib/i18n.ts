@@ -1,5 +1,6 @@
 import { i18n } from 'astro:config/client'
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content'
+import { localizePath, sectionParams } from '@/components/i18n/languages'
 
 const configured = (i18n?.locales ?? []).map((l) => (typeof l === 'string' ? l : l.path))
 export const DEFAULT_LOCALE = i18n?.defaultLocale ?? configured[0] ?? 'en'
@@ -14,14 +15,18 @@ export const locales = async () => {
 /** The `[...locale]` URL segment: none for the default locale unless it's prefixed. */
 export const segment = (locale: string) => (locale === DEFAULT_LOCALE && !prefixDefault ? undefined : locale)
 
-/** Root-relative link to `path` in `locale`. */
+/** Root-relative link to `path` (English sections: `/services/x/`) in `locale`, its section translated by src/content/paths.json. */
 export const href = (locale: string, path = '/') => {
   const s = segment(locale)
-  return s ? `/${s}${path === '/' ? '/' : path}` : path
+  const local = localizePath(locale, path)
+  return s ? `/${s}${local === '/' ? '/' : local}` : local
 }
 
+/** getStaticPaths params of a page in `locale`: the language folder and the translated section folders (`[services]`). */
+export const params = (locale: string) => ({ ...sectionParams(locale), locale: segment(locale) })
+
 /** getStaticPaths for pages under `[...locale]`. */
-export const localePaths = async () => (await locales()).map((locale) => ({ params: { locale: segment(locale) }, props: { locale } }))
+export const localePaths = async () => (await locales()).map((locale) => ({ params: params(locale), props: { locale } }))
 
 export const siteText = async (locale: string) => (await getEntry('site', locale))!.data
 /**
@@ -47,7 +52,7 @@ export const translations = async (collection: 'posts', slug: string) => {
 
 /** getStaticPaths for `[...locale]/<collection>/[slug]` pages. */
 export const entryPaths = async <C extends 'posts'>(collection: C) =>
-  (await Promise.all((await locales()).map(async (locale) => (await localized(collection, locale)).map((entry) => ({ params: { locale: segment(locale), slug: entry.slug }, props: { locale, entry } }))))).flat()
+  (await Promise.all((await locales()).map(async (locale) => (await localized(collection, locale)).map((entry) => ({ params: { ...params(locale), slug: entry.slug }, props: { locale, entry } }))))).flat()
 
 /** Right-to-left scripts among the supported languages. */
 export const dir = (locale: string) => (['ar', 'fa', 'he', 'ur'].includes(locale.split('-')[0]) ? 'rtl' : 'ltr')

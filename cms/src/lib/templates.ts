@@ -11,10 +11,12 @@ import { basename, dirname, join } from "node:path";
 import { promisify } from "node:util";
 import type { Octokit } from "@octokit/rest";
 import { editAstroConfig, readAstroConfig } from "./configedit";
-import { dropGeoPages } from "./geo";
+import { dropGeoPages, hasDraftLocations, writeLocationPages } from "./geo";
 import { HttpError } from "./github";
 import { applyI18nKit } from "./i18nkit";
-import { adaptToBusiness, type Business } from "./sitecopy";
+import { adaptToBusiness, suggestPlaces, type Business } from "./sitecopy";
+import { aiEnabled } from "./ai";
+import type { GeoPagesChoice } from "./areas";
 import { COMPONENT_PATH, componentSource, ensureSite } from "@/plugins/comments/lib/comments";
 import { setPlugin } from "./plugins";
 import { isSiteOwned, MANIFEST, SKIP, templateVersion, trackedFiles, type Manifest } from "./templateupdate";
@@ -137,7 +139,7 @@ export const validRepoName = (name: unknown): name is string => typeof name === 
 /** Creates `owner/name` and pushes the template files as its first commit. */
 export const createFromTemplate = async (
   octokit: Octokit,
-  params: { template: string; owner: string; name: string; login: string; token: string; i18n?: TemplateI18n | null; settings?: Record<string, string>; business?: Business; email?: string; geoPages?: boolean },
+  params: { template: string; owner: string; name: string; login: string; token: string; i18n?: TemplateI18n | null; settings?: Record<string, string>; business?: Business; email?: string; geoPages?: GeoPagesChoice },
 ) => {
   const template = listTemplates().find((t) => t.id === params.template);
   if (!template) throw new HttpError("Template not found.", 404);
@@ -160,7 +162,22 @@ export const createFromTemplate = async (
   try {
     cpSync(join(ROOT, template.id), dir, { recursive: true, filter: (src) => !SKIP.has(basename(src)) });
     if (params.i18n) localizeTemplate(dir, params.i18n);
-    dropGeoPages(dir, params.geoPages === true);
+    // Off deletes the folder; on keeps the samples; a place list replaces them with draft pages.
+    let geoPages = params.geoPages;
+    if (geoPages === false || geoPages === undefined) dropGeoPages(dir, false);
+    else if (typeof geoPages === "object") {
+      let places = geoPages.places;
+      // Maps can leave the list empty: the AI names five places near the address first.
+      if (!places.length && params.business && aiEnabled()) {
+        try {
+          places = await suggestPlaces(params.business, geoPages);
+        } catch (e: any) {
+          notes.push(`location places: ${e.message}`);
+        }
+      }
+      geoPages = { ...geoPages, places };
+      if (places.length) writeLocationPages(dir, geoPages);
+    }
     // A business's own details (Google Maps) over the template's placeholders.
     const settings = join(dir, "src", "content", "settings", "site.json");
     if (params.settings && existsSync(settings)) {
@@ -169,7 +186,10 @@ export const createFromTemplate = async (
       writeFileSync(settings, `${JSON.stringify(current, null, 2)}\n`);
     }
     // ...and the texts written for its field, with its own Google reviews.
-    if (params.business) notes = await adaptToBusiness(dir, params.i18n?.locales ?? [template.lang ?? "en"], params.business);
+    if (params.business) notes = [...notes, ...(await adaptToBusiness(dir, params.i18n?.locales ?? [template.lang ?? "en"], params.business, typeof geoPages === "object" ? geoPages : undefined))];
+    // A plain template dialog never writes location text: say what is left to do. AI failures note themselves.
+    if (hasDraftLocations(dir) && !notes.some((note) => note.startsWith("Location pages are drafts") || note.startsWith("location pages (")))
+      notes.push("Location pages are drafts: write their text, then set draft to false");
     // Comments are on from the start: the blog posts already carry the widget, here it gets this site's key.
     if (existsSync(join(dir, COMPONENT_PATH))) {
       const site = ensureSite(repo.owner.login, repo.name, { domain: "", notifyEmail: params.email ?? "" });

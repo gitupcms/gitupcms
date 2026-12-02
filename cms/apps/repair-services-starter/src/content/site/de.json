@@ -173,7 +173,7 @@
     "title": "Bereiche, die wir bedienen",
     "text": "Bereit, loszulegen? Geben Sie Ihre Postleitzahl ein bzw",
     "linkLabel": "Alle Standorte anzeigen",
-    "linkHref": "/Standorte/",
+    "linkHref": "/locations/",
     "placeholder": "Geben Sie Ihre Postleitzahl ein",
     "cta": "Suchen",
     "image": "/repair/london-van.webp",

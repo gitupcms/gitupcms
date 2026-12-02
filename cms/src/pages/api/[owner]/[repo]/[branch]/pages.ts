@@ -7,7 +7,7 @@ import publishWorkflow from "../../../../../../apps/astro-tailwind-business-star
 import sitemapFilter from "../../../../../../apps/astro-tailwind-business-starter/src/components/gitupcms/sitemap-filter.mjs?raw";
 import { json } from "@/lib/api";
 import { commitFiles, HttpError, readBlobs } from "@/lib/github";
-import { blobSha, readJson } from "@/lib/manage";
+import { blobSha, readJson, sitePaths } from "@/lib/manage";
 import { isPage } from "@/lib/menulinks";
 import { cleanSettings, PAGE_SETTINGS, PUBLISH_WORKFLOW, routePattern, setupChanges } from "@/lib/pagesettings";
 import { commitForReview, reviewMode } from "@/lib/review";
@@ -28,6 +28,7 @@ export const POST: APIRoute = (ctx) =>
     const site = await loadSite(ctx);
     requireEditor(site);
     const body = await ctx.request.json();
+    const paths = await sitePaths(site);
 
     if (body.create) {
       const { name, slug, from } = body.create as Record<string, unknown>;
@@ -36,7 +37,7 @@ export const POST: APIRoute = (ctx) =>
       // A static .astro page (a language folder or parameter is fine): a dynamic one makes its pages from data.
       if (typeof from !== "string" || !site.sha(from) || !/^src\/pages\/(.+\/)?[^/[\]]+\.astro$/.test(from)) throw new HttpError("Pick a page to start from.", 400);
       const path = `${from.replace(/[^/]+$/, "")}${slug}.astro`;
-      if (site.tree.entries.some((e) => e.type === "blob" && isPage(e.path) && routePattern(e.path) === routePattern(path))) throw new HttpError("A page with this URL already exists.", 409);
+      if (site.tree.entries.some((e) => e.type === "blob" && isPage(e.path) && routePattern(e.path, paths) === routePattern(path, paths))) throw new HttpError("A page with this URL already exists.", 409);
       let text;
       try {
         text = newPageSource((await readBlobs(site.octokit, site.owner, site.repo, site.tree.entries.filter((e) => e.path === from))).get(from) ?? "");
@@ -47,10 +48,10 @@ export const POST: APIRoute = (ctx) =>
       // The page name, where the site has page settings.
       if (title && site.sha(PAGE_SETTINGS)) {
         const current = (await readJson(site, PAGE_SETTINGS)).value;
-        const all = { ...(current && typeof current === "object" && !Array.isArray(current) ? current : {}), [routePattern(path)]: { title } };
+        const all = { ...(current && typeof current === "object" && !Array.isArray(current) ? current : {}), [routePattern(path, paths)]: { title } };
         changes.push({ path: PAGE_SETTINGS, content: base64(`${JSON.stringify(all, null, 2)}\n`) });
       }
-      const message = `Add page ${routePattern(path)} (via Gitupcms)`;
+      const message = `Add page ${routePattern(path, paths)} (via Gitupcms)`;
       const commit = (branch: string) => commitFiles(site.octokit, { owner: site.owner, repo: site.repo, branch, author: site.author, message, changes });
       const review = reviewMode(site) ? await commitForReview(site, "new-page", message, commit) : (await commit(site.branch), await syncDevPreview(site, true), null);
       return { path, review };
@@ -77,7 +78,7 @@ export const POST: APIRoute = (ctx) =>
     }
 
     const route = String(body.route ?? "");
-    if (!site.tree.entries.some((e) => e.type === "blob" && isPage(e.path) && routePattern(e.path) === route)) throw new HttpError("Unknown page.", 400);
+    if (!site.tree.entries.some((e) => e.type === "blob" && isPage(e.path) && routePattern(e.path, paths) === route)) throw new HttpError("Unknown page.", 400);
     if ((body.sha ?? null) !== (site.sha(PAGE_SETTINGS) ?? null)) throw new HttpError(`${PAGE_SETTINGS} changed on GitHub since you opened it. Reload and try again.`, 409);
     let value;
     try {

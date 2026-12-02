@@ -173,7 +173,7 @@
     "title": "Gebieden die wij bedienen",
     "text": "Klaar om aan de slag te gaan? Vul uw postcode in of",
     "linkLabel": "bekijk alle locaties",
-    "linkHref": "/locaties/",
+    "linkHref": "/locations/",
     "placeholder": "Vul uw postcode in",
     "cta": "Zoeken",
     "image": "/repair/london-van.webp",

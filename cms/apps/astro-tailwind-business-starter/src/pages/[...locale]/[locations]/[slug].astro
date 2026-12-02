@@ -8,7 +8,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { entryPaths, href, localized, phoneHref, settings, siteText, translations } from '@/lib/i18n'
 import { ldJson } from '@/lib/schema'
 
-export const getStaticPaths = () => entryPaths('locations')
+export const getStaticPaths = async () => (await entryPaths('locations')).filter((path) => !path.props.entry.data.draft)
 
 const { locale, entry } = Astro.props
 const t = await siteText(locale)
@@ -24,7 +24,21 @@ const provider = {
   name: s.brand,
   url: new URL(href(locale), site).href,
   telephone: s.phone,
-  address: { '@type': 'PostalAddress', streetAddress: s.address },
+  address: { '@type': 'PostalAddress', streetAddress: s.address, ...(entry.data.country ? { addressCountry: entry.data.country } : {}) },
+}
+// The area level says what Google should see: a state, a city, or another administrative area.
+const servedType = (() => {
+  const area = entry.data.areaType
+  if (!area) return 'Place'
+  if (['il', 'state', 'bundesland', 'kanton', 'region', 'comunidad', 'estado', 'distrito'].includes(area)) return 'State'
+  if (area === 'county' && entry.data.country === 'GB') return 'State'
+  if (['ilce', 'stadt', 'gemeinde', 'commune', 'municipio', 'comune', 'city'].includes(area)) return 'City'
+  return 'AdministrativeArea'
+})()
+const areaServed = {
+  '@type': servedType,
+  name: place,
+  ...(entry.data.parent ? { containedInPlace: { '@type': 'AdministrativeArea', name: entry.data.parent } } : {}),
 }
 const testimonials = t.testimonials.items.slice(0, 2)
 const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
@@ -47,7 +61,7 @@ const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').s
           name: entry.data.title,
           description: entry.data.description,
           url: pageUrl,
-          areaServed: { '@type': 'Place', name: place },
+          areaServed,
           provider,
         },
         ...(entry.data.faqs.length
