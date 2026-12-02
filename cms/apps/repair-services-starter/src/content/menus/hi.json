@@ -1,0 +1,133 @@
+{
+  "header": [
+    {
+      "label": "आपातकालीन मरम्मत",
+      "href": "/services/",
+      "type": "आपातकालीन",
+      "children": [
+        {
+          "label": "आपातकालीन प्लम्बर",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "आपातकालीन हीटिंग",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "आपातकालीन विद्युत",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "अवरुद्ध नालियाँ",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "आपातकालीन छत",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "कीट नियंत्रण",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "मरम्मत एवं स्थापना",
+      "href": "/services/",
+      "type": "मरम्मत",
+      "children": [
+        {
+          "label": "नलसाजी",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "गरम करना",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "इलेक्ट्रिक्स",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "जलनिकास",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "बढ़ईगीरी",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "छत",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "इमारत",
+          "href": "/services/building/"
+        },
+        {
+          "label": "एयर कंडीशनिंग",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "उपकरण",
+          "href": "/services/appliances/"
+        },
+        {
+          "label": "नौकर",
+          "href": "/services/handyman/"
+        },
+        {
+          "label": "कीट नियंत्रण",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "नवीनीकरण",
+      "href": "/services/building/",
+      "type": "नवीकरण"
+    },
+    {
+      "label": "जमींदार",
+      "href": "/contact/",
+      "type": "जमींदार"
+    },
+    {
+      "label": "वाणिज्यिक",
+      "href": "/contact/",
+      "type": "वाणिज्यिक"
+    },
+    {
+      "label": "हमारे बारे में",
+      "href": "/about/",
+      "type": "के बारे में"
+    },
+    {
+      "label": "सभी व्यापार",
+      "href": "/services/",
+      "type": "सभी व्यापार"
+    }
+  ],
+  "footer": [
+    {
+      "label": "आपातकालीन मरम्मत",
+      "href": "/services/"
+    },
+    {
+      "label": "हमारी सेवाएँ",
+      "href": "/services/"
+    },
+    {
+      "label": "हमारे बारे में",
+      "href": "/about/"
+    },
+    {
+      "label": "समाचार",
+      "href": "/blog/"
+    },
+    {
+      "label": "हमसे संपर्क करें",
+      "href": "/contact/"
+    }
+  ]
+}

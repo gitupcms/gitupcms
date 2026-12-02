@@ -1,0 +1,1165 @@
+{
+  "meta": {
+    "title": "Meridian Plumbers | Loodgieters-, verwarmings- en elektrische reparaties in Londen",
+    "description": "Het reparatie- en onderhoudsteam van Londen voor verwarming, loodgieterswerk, elektriciteit, afvoeren, timmerwerk, dakbedekking en meer. BHV van één uur, 24/7, alle zaken onder één dak.",
+    "locale": "en_GB"
+  },
+  "topbar": {
+    "notice": "24 uur en noodgevallen",
+    "hours": "24 uur per dag, 7 dagen per week geopend"
+  },
+  "nav": {
+    "emergency": "Noodreparaties",
+    "repairs": "Reparaties & Installaties",
+    "renovations": "Renovaties",
+    "landlords": "Verhuurders",
+    "commercial": "Commercieel",
+    "about": "Over ons",
+    "allTrades": "Alle transacties",
+    "openMenu": "Menu openen",
+    "primary": "Primair"
+  },
+  "promo": {
+    "strong": "10% korting op badkamerinstallaties.",
+    "text": "Boek uw badkamerrenovatie vóór het einde van de maand"
+  },
+  "actions": {
+    "call": "Bel ons",
+    "booking": "Vraag een boeking aan",
+    "viewServices": "Bekijk al onze diensten",
+    "readArticle": "Lees artikel",
+    "viewAllArticles": "Bekijk alle artikelen",
+    "subscribe": "Abonneer je",
+    "contact": "Neem contact met ons op",
+    "backHome": "Terug naar de startpagina",
+    "sendRequest": "Verzoek verzenden",
+    "whatsapp": "WhatsApp"
+  },
+  "hero": {
+    "title": "Meridian Plumbers.\nGebouwd voor Londen.",
+    "text": "Verwarming, loodgieterswerk, elektriciteit, afvoer, timmerwerk, dakbedekking en meer.",
+    "image": "/repair/hero-desktop.webp",
+    "mobileImage": "/reparatie/hero-mobile.webp",
+    "formLabel": "Ik heb hulp nodig bij",
+    "formValue": "airconditioning",
+    "formCta": "Vraag een boeking aan",
+    "features": [
+      {
+        "label": "1 uur responstijd*"
+      },
+      {
+        "label": "24/7 beschikbaarheid"
+      },
+      {
+        "label": "Meer dan 45 jaar ervaring"
+      },
+      {
+        "label": "Alle beroepen, onder één dak"
+      }
+    ]
+  },
+  "services": {
+    "label": "ONZE HANDEL",
+    "title": "Lokale experts voor elke thuisservice",
+    "intro": "Eén team voor de klussen die een huis u te wachten staat, van een druppelende kraan tot een volledige nieuwe bedrading.",
+    "explore": "Ontdek",
+    "empty": "Kunt u de dienst die u zoekt niet vinden?",
+    "emptyCta": "Bekijk al onze diensten",
+    "badge": "Dienst",
+    "whatWeDo": "Wat wij doen",
+    "whatToExpect": "Wat te verwachten",
+    "bookTitle": "Boek een bezoek",
+    "bookText": "Vertel ons wat er aan de hand is en wij bevestigen een monteur, meestal binnen een uur."
+  },
+  "emergency": {
+    "title": "Heeft u een noodgeval? Wij zijn beschikbaar\n24/7",
+    "text": "Bij spoed streven wij ernaar om binnen 1 uur aanwezig te zijn. Bel nu naar",
+    "textStrong": "boek binnen enkele minuten.",
+    "image": "/repair/cta-van.webp",
+    "imageAlt": "Een Meridian-busje in een straat in Londen 's nachts"
+  },
+  "testimonials": {
+    "label": "BEOORDELINGEN",
+    "title": "Wat onze klanten zeggen...",
+    "intro": "Echte mensen, echte recensies. Wij zijn er trots op",
+    "introStrong": "beoordeeld als uitstekend",
+    "introAfter": "door onze klanten op Trustpilot.",
+    "items": [
+      {
+        "name": "Dan",
+        "role": "Huiseigenaar",
+        "project": "Snelle diagnose",
+        "quote": "Op basis van ervaring kon hij direct de oorzaak van de trillingen op de leidingen achterhalen. Bewees ook dat het onwaarschijnlijk was dat er nog andere problemen zouden zijn om aan te pakken, en liet mij achter met de volgende stappen en een tijdelijke oplossing.",
+        "rating": 5
+      },
+      {
+        "name": "Nm",
+        "role": "Huiseigenaar",
+        "project": "Goede responstijd",
+        "quote": "Goede responstijd, geduld, alles goed uitgelegd, opgeruimd. Perfect werk, bedankt.",
+        "rating": 5
+      },
+      {
+        "name": "Linda Waterhuis",
+        "role": "Huiseigenaar",
+        "project": "Schitterende timmerman",
+        "quote": "Hoewel ik geen spoedgeval had, arriveerde de monteur binnen 2 uur. Hij was een uiterst bekwame timmerman en kon een keukenkast aanpassen om er een nieuwe magnetron in te plaatsen. Deskundig, efficiënt, netjes en persoonlijk.",
+        "rating": 5
+      },
+      {
+        "name": "Graham",
+        "role": "Verhuurder",
+        "project": "Uitstekende service",
+        "quote": "Gaf me een tijdslot en hield me daaraan. De monteur legde de storing in gewoon Engels uit, liet me het onderdeel zien dat hij had vervangen en liet de flat schoner achter dan hij hem aantrof.",
+        "rating": 5
+      },
+      {
+        "name": "Priya",
+        "role": "Huiseigenaar",
+        "project": "Ketel weer aan",
+        "quote": "Onze verwarming viel uit tijdens het koudste weekend van het jaar. Geboekt om 8 uur 's ochtends, vastgesteld tegen lunchtijd, en de prijs was precies wat we aan de telefoon hadden opgegeven.",
+        "rating": 5
+      }
+    ]
+  },
+  "stats": {
+    "title": "Onze cijfers spreken voor zich...",
+    "items": [
+      {
+        "value": "85%",
+        "text": "Tarief voor eerste fix. Wij streven ernaar om alle reparaties dezelfde dag af te handelen.",
+        "image": "/repair/stats-tools.webp"
+      },
+      {
+        "value": "100K+",
+        "text": "Elk jaar worden er in Londen banen voltooid.",
+        "image": "/repair/stats-van.webp"
+      },
+      {
+        "value": "230+",
+        "text": "Handelaars gestationeerd in alle 32 stadsdelen van Londen.",
+        "image": "/repair/stats-engineer.webp"
+      }
+    ],
+    "accreditations": [
+      {
+        "name": "NICEIC",
+        "note": "Goedgekeurd\nAannemer"
+      },
+      {
+        "name": "Gas veilig",
+        "note": "Geregistreerd"
+      },
+      {
+        "name": "Veilige Aannemer",
+        "note": "Goedgekeurd"
+      },
+      {
+        "name": "CHAS",
+        "note": "Geaccrediteerd"
+      },
+      {
+        "name": "NFRC",
+        "note": "Toonaangevende uitmuntendheid op het gebied van dakbedekking"
+      },
+      {
+        "name": "FMB",
+        "note": "Meesterbouwers"
+      }
+    ]
+  },
+  "locations": {
+    "wordmark": "Gebouwd voor\nLonden",
+    "title": "Gebieden die wij bedienen",
+    "text": "Klaar om aan de slag te gaan? Vul uw postcode in of",
+    "linkLabel": "bekijk alle locaties",
+    "linkHref": "/locaties/",
+    "placeholder": "Vul uw postcode in",
+    "cta": "Zoeken",
+    "image": "/repair/london-van.webp",
+    "imageAlt": "Meridian busje en skyline van Londen",
+    "badge": "Servicegebieden",
+    "intro": "We bestrijken elk stadsdeel van Londen, met ingenieurs verspreid over de stad. Kies uw regio voor lokale responstijden, routebeschrijvingen en de reparaties die we daar het meest uitvoeren.",
+    "areas": "Servicegebieden",
+    "servicesIn": "Diensten die wij aanbieden in {place}",
+    "whereWeOffer": "Waar wij {service} aanbieden",
+    "faq": "Veelgestelde vragen",
+    "directions": "Routebeschrijving en lokale details",
+    "all": "Bekijk alle gebieden",
+    "postcode": "Vul uw postcode in",
+    "search": "Zoeken",
+    "bandTitle": "Bedient alle 32 stadsdelen van Londen"
+  },
+  "why": {
+    "eyebrow": "WAAROM LONDEN VOOR ONS KIES",
+    "title": "Wij zijn er voor u wanneer u ons nodig heeft",
+    "items": [
+      {
+        "title": "24/7 beschikbaarheid",
+        "text": "Wij zijn hier, op elk moment, dag en nacht, klaar om uw oproep te beantwoorden.",
+        "image": "/repair/why-247.webp"
+      },
+      {
+        "title": "Reactie van 1 uur",
+        "text": "Met meer dan 230 bestelwagens in Londen handelen we snel wanneer het er het meest toe doet.",
+        "image": "/repair/why-response.webp"
+      },
+      {
+        "title": "Meer dan 45 jaar ervaring",
+        "text": "Al meer dan 45 jaar helpen we klanten door diensten te leveren waarop ze kunnen vertrouwen.",
+        "image": "/repair/why-experience.webp"
+      },
+      {
+        "title": "Dezelfde prijzen, 7 dagen per week",
+        "text": "Tarieven die passen bij uw schema. Geen verborgen kosten of toeslagen.",
+        "image": "/repair/why-prices.webp"
+      }
+    ]
+  },
+  "offer": {
+    "title": "10% korting op badkamerinstallaties",
+    "text": "Laat uw droombadkamer vóór het einde van de maand installeren met 10% korting op installaties. Slechts beperkte tijd.",
+    "note": "Algemene voorwaarden zijn van toepassing.",
+    "cta": "LEES MEER",
+    "badgeTop": "KRIJG",
+    "badgeBig": "10%",
+    "badgeBottom": "UIT",
+    "image": "/repair/offer-bathroom.webp",
+    "imageAlt": "Een nieuw geïnstalleerde badkamer met een vrijstaand bad"
+  },
+  "blog": {
+    "title": "Laatste nieuws en updates",
+    "text": "Op zoek naar advies? Lees onze nuttige hints en tips voor vastgoedonderhoud en blijf op de hoogte via Meridian Plumbers.",
+    "cta": "Bekijk alle artikelen",
+    "read": "Lees artikel",
+    "readTime": "min gelezen",
+    "empty": "Nog geen artikelen."
+  },
+  "finalCta": {
+    "title": "Wij zijn hier om u te helpen, 24/7",
+    "text": "Met ruim 45 jaar ervaring kunt u erop vertrouwen dat wij de klus klaren. Bel nu naar",
+    "textStrong": "boek binnen enkele minuten een dienst.",
+    "image": "/repair/cta-help.webp",
+    "imageAlt": "Een medewerker van de klantenservice van Meridian belt"
+  },
+  "contact": {
+    "label": "CONTACT",
+    "title": "Boek een ingenieur",
+    "intro": "Vertel ons wat er aan de hand is. Wij nemen 24 uur per dag de telefoon op en bevestigen een bezoek doorgaans binnen het uur.",
+    "form": {
+      "name": "Jouw naam",
+      "phone": "Phone number",
+      "email": "Email address",
+      "postcode": "Postcode",
+      "service": "Waar heb je hulp bij nodig?",
+      "message": "Vertel ons iets meer",
+      "submit": "Verzoek verzenden",
+      "note": "Deze gegevens gebruiken wij alleen om uw bezoek te regelen."
+    },
+    "details": [
+      {
+        "label": "Telefoon",
+        "value": "020 7946 0958"
+      },
+      {
+        "label": "E-mail",
+        "value": "hallo@meridianplumbers.co.uk"
+      },
+      {
+        "label": "Kantoor",
+        "value": "12 Vauxhall Bridge Road, Londen SW1V 1AA"
+      },
+      {
+        "label": "Uur",
+        "value": "24 uur per dag, 7 dagen per week"
+      }
+    ]
+  },
+  "about": {
+    "label": "OVER ONS",
+    "title": "Vier decennia Londen op orde brengen",
+    "intro": "We zijn begonnen met een busje en een telefoonboek. Tegenwoordig bestrijken meer dan 230 ingenieurs elke gemeente, en de belofte is niet veranderd: komen langs als we zeggen dat we dat zullen doen, repareren het goed en laten de plek schoon achter.",
+    "image": "/repair/why-247.webp",
+    "imageAlt": "Een Meridian-ingenieur arriveert voor een oproep",
+    "values": [
+      {
+        "title": "Eén team, elke transactie",
+        "text": "Loodgieterswerk, verwarming, elektra, riolering, timmerwerk, dakbedekking en bouwen onder één dak, zodat niemand achter drie bedrijven aan zit voor één klus."
+      },
+      {
+        "title": "Geciteerd voordat we beginnen",
+        "text": "U krijgt de prijs aan de telefoon en dezelfde prijs op de factuur. Geen voorrijverrassingen, geen weekendtoeslag."
+      },
+      {
+        "title": "Schoon, netjes, respectvol",
+        "text": "Stoflakens naar beneden, schoenen uit, afval meegenomen. Onze monteurs werken elke dag in huizen met kinderen, huisdieren en ploegenarbeiders."
+      }
+    ],
+    "numbers": [
+      {
+        "value": "1979",
+        "text": "Het jaar waarin het eerste busje op de weg verscheen"
+      },
+      {
+        "value": "230+",
+        "text": "Ingenieurs in 32 stadsdelen"
+      },
+      {
+        "value": "100K+",
+        "text": "Jaarlijks voltooide klussen"
+      },
+      {
+        "value": "4.9",
+        "text": "Gemiddelde beoordeling van onze klanten"
+      }
+    ]
+  },
+  "pages": {
+    "services": {
+      "label": "ONZE DIENSTEN",
+      "title": "Alle ambachten, onder één dak",
+      "intro": "Elke dienst wordt geleverd door onze eigen ingenieurs, niet door onderaannemers. Kies een transactie om te zien wat er gedekt is, wat het kost en hoe snel we bij u kunnen zijn."
+    },
+    "blog": {
+      "label": "NIEUWS",
+      "title": "Nieuws en updates",
+      "intro": "Vastgoedonderhoudsadvies van de mensen die het werk doen."
+    },
+    "about": {
+      "label": "OVER ONS",
+      "title": "Over Meridian Plumbers",
+      "intro": "Een Londens reparatiebedrijf dat erop is gebouwd om op tijd te komen."
+    },
+    "contact": {
+      "label": "CONTACT",
+      "title": "Neem contact met ons op",
+      "intro": "Bel, mail of verstuur het formulier en wij nemen binnen een uur contact met u op."
+    },
+    "search": {
+      "label": "ZOEKEN",
+      "title": "Zoeken",
+      "intro": "Zoek een dienst, een gids of een pagina."
+    },
+    "locations": {
+      "label": "SERVICEGEBIEDEN",
+      "title": "Gebieden die wij bedienen",
+      "intro": "Lokale ingenieurs, lokale kennis."
+    }
+  },
+  "footer": {
+    "newsletterTitle": "Meld u aan om het laatste nieuws, updates en speciale aanbiedingen te ontvangen",
+    "emailPlaceholder": "E-mailadres",
+    "subscribe": "Abonneer je",
+    "address": "Meridian Plumbers Limited\nMeridian House\n1 Sail Street\nLondon",
+    "columns": [
+      {
+        "title": "Noodreparaties",
+        "links": [
+          {
+            "label": "Spoed Loodgieter Service",
+            "href": "/services/plumbing/"
+          },
+          {
+            "label": "Rioolhulpdiensten",
+            "href": "/services/drains/"
+          },
+          {
+            "label": "Noodreparaties aan uw cv-ketel",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "Noodverwarmingsingenieurs",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "Noodreparaties aan dakbedekking",
+            "href": "/services/roofing/"
+          },
+          {
+            "label": "Hulpdiensten",
+            "href": "/services/"
+          }
+        ]
+      },
+      {
+        "title": "Onze diensten",
+        "links": [
+          {
+            "label": "Loodgieter",
+            "href": "/services/plumbing/"
+          },
+          {
+            "label": "Verwarming",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "Elektriciteit",
+            "href": "/services/electrics/"
+          },
+          {
+            "label": "Afwatering",
+            "href": "/services/drains/"
+          },
+          {
+            "label": "Timmerwerk",
+            "href": "/services/carpentry/"
+          },
+          {
+            "label": "Dakbedekking",
+            "href": "/services/roofing/"
+          },
+          {
+            "label": "Apparaten",
+            "href": "/services/appliances/"
+          },
+          {
+            "label": "Airconditioning",
+            "href": "/services/air-conditioning/"
+          },
+          {
+            "label": "Gebouw",
+            "href": "/services/building/"
+          },
+          {
+            "label": "Klusjesman",
+            "href": "/services/handyman/"
+          },
+          {
+            "label": "Ongediertebestrijding",
+            "href": "/services/pest-control/"
+          }
+        ]
+      },
+      {
+        "title": "Nuttige koppelingen",
+        "links": [
+          {
+            "label": "Neem contact met ons op",
+            "href": "/contact/"
+          },
+          {
+            "label": "Over ons",
+            "href": "/about/"
+          },
+          {
+            "label": "Nieuws en updates",
+            "href": "/blog/"
+          },
+          {
+            "label": "Carrières",
+            "href": "/about/"
+          },
+          {
+            "label": "Tarieven",
+            "href": "/contact/"
+          },
+          {
+            "label": "Klantenservice",
+            "href": "/contact/"
+          },
+          {
+            "label": "Locaties",
+            "href": "/contact/"
+          },
+          {
+            "label": "Verhuurder Diensten",
+            "href": "/services/"
+          }
+        ]
+      }
+    ],
+    "rights": "Alle rechten voorbehouden.",
+    "company": "Bedrijfsnummer: 01234567 | BTW-nummer: 000 0000 00",
+    "network": "Onderdeel van"
+  },
+  "notFound": {
+    "title": "Er is een lek ontstaan op deze pagina",
+    "text": "De pagina die u zocht, is er niet. Mogelijk is deze verplaatst of is de link verouderd.",
+    "home": "Terug naar de startpagina"
+  },
+  "mega": {
+    "emergency": {
+      "title": "Spoedgeval thuis?",
+      "text": "Bel nu om verdere schade te voorkomen. Met alle transacties onder één dak streven wij ernaar om binnen het uur bij u te zijn om uw noodgeval op te lossen.",
+      "callLabel": "Voor noodgevallen kunt u ons 24/7 bellen",
+      "image": "/repair/cta-help.webp",
+      "imageAlt": "Een Meridian-adviseur neemt een noodoproep aan",
+      "items": [
+        {
+          "label": "Loodgieter noodgeval",
+          "href": "/services/plumbing/",
+          "icon": "lucide:droplets"
+        },
+        {
+          "label": "Verwarming noodgeval",
+          "href": "/services/heating/",
+          "icon": "lucide:flame"
+        },
+        {
+          "label": "Ketel noodgeval",
+          "href": "/services/heating/",
+          "icon": "lucide:thermometer"
+        },
+        {
+          "label": "Elektrisch noodgeval",
+          "href": "/services/electrics/",
+          "icon": "lucide:zap"
+        },
+        {
+          "label": "Riolering noodgeval",
+          "href": "/services/drains/",
+          "icon": "lucide:waves"
+        },
+        {
+          "label": "Dakbedekking noodgeval",
+          "href": "/services/roofing/",
+          "icon": "lucide:home"
+        },
+        {
+          "label": "Ongedierte noodgeval",
+          "href": "/services/pest-control/",
+          "icon": "lucide:bug"
+        }
+      ]
+    },
+    "repairs": {
+      "label": "KERNDIENSTEN",
+      "cta": "Praat met een ingenieur",
+      "services": [
+        {
+          "title": "Loodgieter",
+          "href": "/services/plumbing/",
+          "image": "/repair/service-plumbing.webp",
+          "subs": [
+            {
+              "label": "Vocht- en lekdetectie",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Badkamer lekdetectie",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Geblokkeerde douches",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Geblokkeerde wastafels",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Verstopte toiletten",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Loodgieters installaties",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Loodgietersonderzoek vóór aankoop",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Reparaties aan loodgieterswerk",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Reparaties aan kranen",
+              "href": "/services/plumbing/"
+            }
+          ]
+        },
+        {
+          "title": "Verwarming",
+          "href": "/services/heating/",
+          "image": "/repair/service-heating.webp",
+          "subs": [
+            {
+              "label": "Reparaties aan ketels",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Onderhoud aan ketel",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Reparaties aan radiateurs",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Krachtig spoelen",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Thermostaten & regelaars",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Onderhoud warmtepomp",
+              "href": "/services/heating/"
+            }
+          ]
+        },
+        {
+          "title": "Elektrisch",
+          "href": "/services/electrics/",
+          "image": "/repair/service-electrics.webp",
+          "subs": [
+            {
+              "label": "Foutopsporing",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Stopcontacten & schakelaars",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Upgrades van consumenteneenheden",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Installatie van EV-lader",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Verlichting installatie",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "EICR & certificering",
+              "href": "/services/electrics/"
+            }
+          ]
+        },
+        {
+          "title": "Afvoeren",
+          "href": "/services/drains/",
+          "image": "/repair/service-drains.webp",
+          "subs": [
+            {
+              "label": "Verstopte afvoeren",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "CCTV-afvoeronderzoeken",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Hogedrukspuiten",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Wortel verwijderen",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Reparaties aan afvoeren",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Soakaways en septische tanks",
+              "href": "/services/drains/"
+            }
+          ]
+        },
+        {
+          "title": "Timmerwerk",
+          "href": "/services/carpentry/",
+          "image": "/repair/service-carpentry.webp",
+          "subs": [
+            {
+              "label": "Deuren en bekledingen",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Vloeren",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Trap onderdelen",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Inbouwkasten",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Rekken en nissen",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Plinten en bekleding",
+              "href": "/services/carpentry/"
+            }
+          ]
+        },
+        {
+          "title": "Dakbedekking",
+          "href": "/services/roofing/",
+          "image": "/repair/service-roofing.webp",
+          "subs": [
+            {
+              "label": "Reparaties van lekkages",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Vervanging van tegels",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Platte daken",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Schoorsteen knippert",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Reparatie van dakgoten",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Stormschade",
+              "href": "/services/roofing/"
+            }
+          ]
+        },
+        {
+          "title": "Airconditioning",
+          "href": "/services/air-conditioning/",
+          "image": "/repair/service-air-conditioning.webp",
+          "subs": [
+            {
+              "label": "Gesplitste systemen",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Units met meerdere kamers",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Jaarlijks onderhoud",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Reparaties",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Warmte pompen",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Commerciële koeling",
+              "href": "/services/air-conditioning/"
+            }
+          ]
+        },
+        {
+          "title": "Gebouw",
+          "href": "/services/building/",
+          "image": "/repair/service-building.webp",
+          "subs": [
+            {
+              "label": "Stukadoors & renderen",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Schilderen en decoreren",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Tegels",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Extensies",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Ombouw van zolders",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Structurele openingen",
+              "href": "/services/building/"
+            }
+          ]
+        },
+        {
+          "title": "Ongediertebestrijding",
+          "href": "/services/pest-control/",
+          "image": "/repair/service-pest-control.webp",
+          "subs": [
+            {
+              "label": "Ratten & muizen",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Wespen en horzels",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Bedwantsen",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Vlooien",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Eekhoorns en vogels",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Controle en opvolging",
+              "href": "/services/pest-control/"
+            }
+          ]
+        },
+        {
+          "title": "Klusjesman",
+          "href": "/services/handyman/",
+          "image": "/repair/service-handyman.webp",
+          "subs": [
+            {
+              "label": "Planken en spiegels",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Flatpack-montage",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "TV-montage",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Afdichten en breeuwen",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Deuraanpassingen",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Takenlijsten voor een halve dag",
+              "href": "/services/handyman/"
+            }
+          ]
+        },
+        {
+          "title": "Apparaten",
+          "href": "/services/appliances/",
+          "image": "/repair/service-appliances.webp",
+          "subs": [
+            {
+              "label": "Wasmachines",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Vaatwassers",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Ovens en kookplaten",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Koelkast diepvriezers",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Afzuigventilatoren",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Reparaties van apparaten",
+              "href": "/services/appliances/"
+            }
+          ]
+        }
+      ]
+    },
+    "renovations": {
+      "items": [
+        {
+          "title": "Design keukens",
+          "button": "Keuken installaties",
+          "href": "/services/building/",
+          "image": "/repair/mega-kitchen.webp"
+        },
+        {
+          "title": "Badkamers op maat",
+          "button": "Badkamer installaties",
+          "href": "/services/building/",
+          "image": "/repair/mega-bathroom.webp"
+        },
+        {
+          "title": "Renovaties aan huis",
+          "button": "Renovaties aan huis",
+          "href": "/services/building/",
+          "image": "/repair/mega-renovation.webp"
+        }
+      ]
+    },
+    "landlords": {
+      "title": "Verhuurder Diensten",
+      "text": "Voorkom onverwachte storingen, blijf compliant en bescherm uw investering met onze onderhoudsdiensten voor verhuurders.",
+      "quickLabel": "VERHUURDER SNELLINKS",
+      "quicklinks": [
+        {
+          "label": "Ketel service",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Gasveiligheidscertificaat",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "EICR-rapporten",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Branddeuren",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Lekkagedetectie centrale verwarming",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "NICEIC-certificering",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Loodgietersonderzoek vóór aankoop",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Ongediertebestrijding",
+          "href": "/services/pest-control/"
+        }
+      ],
+      "coreLabel": "KERNDIENSTEN",
+      "corelinks": [
+        {
+          "label": "Loodgieter",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Verwarming",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Elektrisch",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Afvoeren",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Timmerwerk",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Dakbedekking",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Airconditioning",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Ongediertebestrijding",
+          "href": "/services/pest-control/"
+        },
+        {
+          "label": "Klusjesman",
+          "href": "/services/handyman/"
+        }
+      ]
+    },
+    "commercial": {
+      "title": "Commerciële diensten",
+      "text": "Gepland onderhoud, compliance en nooddekking voor kantoren, winkels, restaurants en beheerde gebouwen in heel Londen.",
+      "quickLabel": "COMMERCIËLE SNELLINKS",
+      "quicklinks": [
+        {
+          "label": "Geplande onderhoudscontracten",
+          "href": "/contact/"
+        },
+        {
+          "label": "Gasveiligheidscertificaten",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Elektrisch onderhoud",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "EICR- en vaste draadtesten",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Noodoproep",
+          "href": "/contact/"
+        },
+        {
+          "label": "Afvoer- en vetafscheiders",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Airconditioning service",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Brandalarmsystemen",
+          "href": "/services/electrics/"
+        }
+      ],
+      "coreLabel": "KERNDIENSTEN",
+      "corelinks": [
+        {
+          "label": "Loodgieter",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Verwarming",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Elektrisch",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Afvoeren",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Airconditioning",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Gebouw",
+          "href": "/services/building/"
+        },
+        {
+          "label": "Ongediertebestrijding",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    "about": {
+      "title": "Over ons",
+      "text": "We onderhouden al meer dan 45 jaar huizen en bedrijven in Londen. Zie hoe onze toewijding aan onze klanten en ons vakmanschap ons tot een van de meest vertrouwde onderhoudsbedrijven van de stad hebben gemaakt.",
+      "label": "NUTTIGE LINKS",
+      "links": [
+        {
+          "label": "Neem contact met ons op",
+          "href": "/contact/"
+        },
+        {
+          "label": "Locaties",
+          "href": "/contact/"
+        },
+        {
+          "label": "Carrières",
+          "href": "/about/"
+        },
+        {
+          "label": "Franchisenemer worden",
+          "href": "/about/"
+        },
+        {
+          "label": "Over ons",
+          "href": "/about/"
+        },
+        {
+          "label": "Nieuws en updates",
+          "href": "/blog/"
+        },
+        {
+          "label": "Video's",
+          "href": "/about/"
+        }
+      ],
+      "image": "/repair/cta-help.webp",
+      "imageAlt": "Een Meridian-adviseur bij het contactcenter"
+    },
+    "allTrades": {
+      "title": "Alle ambachten, onder één dak",
+      "text": "Elf transacties, één team. Kies de dienst die u nodig heeft.",
+      "cta": "Bekijk al onze diensten",
+      "items": [
+        {
+          "label": "Loodgieter",
+          "href": "/services/plumbing/",
+          "icon": "lucide:droplets"
+        },
+        {
+          "label": "Verwarming",
+          "href": "/services/heating/",
+          "icon": "lucide:flame"
+        },
+        {
+          "label": "Elektrisch",
+          "href": "/services/electrics/",
+          "icon": "lucide:zap"
+        },
+        {
+          "label": "Afvoeren",
+          "href": "/services/drains/",
+          "icon": "lucide:waves"
+        },
+        {
+          "label": "Timmerwerk",
+          "href": "/services/carpentry/",
+          "icon": "lucide:hammer"
+        },
+        {
+          "label": "Dakbedekking",
+          "href": "/services/roofing/",
+          "icon": "lucide:home"
+        },
+        {
+          "label": "Airconditioning",
+          "href": "/services/air-conditioning/",
+          "icon": "lucide:wind"
+        },
+        {
+          "label": "Gebouw",
+          "href": "/services/building/",
+          "icon": "lucide:building-2"
+        },
+        {
+          "label": "Ongediertebestrijding",
+          "href": "/services/pest-control/",
+          "icon": "lucide:bug"
+        },
+        {
+          "label": "Klusjesman",
+          "href": "/services/handyman/",
+          "icon": "lucide:wrench"
+        },
+        {
+          "label": "Apparaten",
+          "href": "/services/appliances/",
+          "icon": "lucide:washing-machine"
+        }
+      ]
+    }
+  },
+  "search": {
+    "title": "Zoeken",
+    "intro": "Zoek een dienst, een gids of een pagina.",
+    "placeholder": "Zoek diensten en artikelen",
+    "label": "Zoek op de site",
+    "cta": "Zoeken",
+    "empty": "Niets kwam overeen met die zoekopdracht. Probeer een handelsnaam, zoals ‘ketel’ of ‘afvoeren’.",
+    "kindService": "Dienst",
+    "kindArticle": "Artikel"
+  },
+  "tagline": "Het vertrouwde reparatie- en onderhoudsteam van Londen."
+}

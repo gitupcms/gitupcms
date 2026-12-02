@@ -1,0 +1,1165 @@
+{
+  "meta": {
+    "title": "Meridian Plumbers | Sửa chữa hệ thống nước, hệ thống sưởi & điện ở London",
+    "description": "Đội ngũ sửa chữa và bảo trì của London về hệ thống sưởi, hệ thống ống nước, điện, cống rãnh, nghề mộc, mái nhà và nhiều lĩnh vực khác. Đáp ứng khẩn cấp một giờ, 24/7, tất cả các giao dịch dưới một mái nhà.",
+    "locale": "en_GB"
+  },
+  "topbar": {
+    "notice": "24 giờ và trường hợp khẩn cấp",
+    "hours": "Mở cửa 24 giờ, 7 ngày một tuần"
+  },
+  "nav": {
+    "emergency": "Sửa chữa khẩn cấp",
+    "repairs": "Sửa chữa & lắp đặt",
+    "renovations": "cải tạo",
+    "landlords": "chủ nhà",
+    "commercial": "thương mại",
+    "about": "Về chúng tôi",
+    "allTrades": "Tất cả giao dịch",
+    "openMenu": "Mở trình đơn",
+    "primary": "Chính"
+  },
+  "promo": {
+    "strong": "Giảm giá 10% khi lắp đặt phòng tắm.",
+    "text": "Đặt lịch tân trang lại phòng tắm của bạn trước cuối tháng"
+  },
+  "actions": {
+    "call": "Gọi cho chúng tôi",
+    "booking": "Yêu cầu đặt chỗ",
+    "viewServices": "Xem tất cả các dịch vụ của chúng tôi",
+    "readArticle": "Đọc bài viết",
+    "viewAllArticles": "Xem tất cả bài viết",
+    "subscribe": "Đăng ký",
+    "contact": "Liên hệ với chúng tôi",
+    "backHome": "Quay lại trang chủ",
+    "sendRequest": "Gửi yêu cầu",
+    "whatsapp": "WhatsApp"
+  },
+  "hero": {
+    "title": "Meridian Plumbers.\nĐược xây dựng cho Luân Đôn.",
+    "text": "Hệ thống sưởi, hệ thống ống nước, điện, hệ thống thoát nước, nghề mộc, tấm lợp và nhiều hơn nữa.",
+    "image": "/repair/hero-desktop.webp",
+    "mobileImage": "/repair/hero-mobile.webp",
+    "formLabel": "Tôi cần giúp đỡ với",
+    "formValue": "điều hòa không khí",
+    "formCta": "Yêu cầu đặt chỗ",
+    "features": [
+      {
+        "label": "Thời gian phản hồi 1 giờ*"
+      },
+      {
+        "label": "Sẵn sàng 24/7"
+      },
+      {
+        "label": "Hơn 45 năm kinh nghiệm"
+      },
+      {
+        "label": "Tất cả các giao dịch, dưới một mái nhà"
+      }
+    ]
+  },
+  "services": {
+    "label": "GIAO DỊCH CỦA CHÚNG TÔI",
+    "title": "Các chuyên gia địa phương cho mọi dịch vụ tại nhà",
+    "intro": "Một nhóm đảm nhận các công việc mà gia đình giao cho bạn, từ vòi nước nhỏ giọt đến lắp lại dây điện đầy đủ.",
+    "explore": "Khám phá",
+    "empty": "Không thể thấy dịch vụ bạn đang tìm kiếm?",
+    "emptyCta": "Xem tất cả các dịch vụ của chúng tôi",
+    "badge": "Dịch vụ",
+    "whatWeDo": "Chúng tôi làm gì",
+    "whatToExpect": "Những gì mong đợi",
+    "bookTitle": "Đặt chuyến thăm",
+    "bookText": "Hãy cho chúng tôi biết chuyện gì đang xảy ra và chúng tôi sẽ xác nhận với kỹ sư, thường trong vòng một giờ."
+  },
+  "emergency": {
+    "title": "Có trường hợp khẩn cấp? Chúng tôi sẵn sàng\n24/7",
+    "text": "Chúng tôi mong muốn có mặt trong vòng 1 giờ trong trường hợp khẩn cấp. Gọi ngay để",
+    "textStrong": "đặt phòng trong vài phút.",
+    "image": "/repair/cta-van.webp",
+    "imageAlt": "Một chiếc xe tải Meridian trên đường phố London vào ban đêm"
+  },
+  "testimonials": {
+    "label": "ĐÁNH GIÁ",
+    "title": "Khách hàng của chúng tôi nói gì...",
+    "intro": "Người thật, đánh giá thật. Chúng tôi tự hào được",
+    "introStrong": "được xếp hạng Xuất sắc",
+    "introAfter": "bởi khách hàng của chúng tôi trên Trustpilot.",
+    "items": [
+      {
+        "name": "Dân",
+        "role": "chủ nhà",
+        "project": "Chẩn đoán nhanh",
+        "quote": "Anh đã vận dụng kinh nghiệm để xác định ngay nguyên nhân gây ra hiện tượng rung lắc trên đường ống. Cũng chứng minh rằng khó có thể có bất kỳ vấn đề nào khác cần giải quyết và để lại cho tôi các bước tiếp theo cũng như cách giải quyết tạm thời.",
+        "rating": 5
+      },
+      {
+        "name": "Nm",
+        "role": "chủ nhà",
+        "project": "Thời gian phản hồi tốt",
+        "quote": "Thời gian phản hồi tốt, kiên nhẫn, giải thích mọi thứ rõ ràng, dọn dẹp. Công việc hoàn hảo, cảm ơn bạn.",
+        "rating": 5
+      },
+      {
+        "name": "Nhà máy nước Linda",
+        "role": "chủ nhà",
+        "project": "Thợ mộc tuyệt vời",
+        "quote": "Dù tôi không gặp trường hợp khẩn cấp nhưng kỹ thuật viên đã có mặt trong vòng 2 tiếng. Anh ấy là một thợ mộc cực kỳ lành nghề và có thể sửa đổi một chiếc tủ bếp để chứa một chiếc lò vi sóng mới. Có kiến ​​thức, hiệu quả, gọn gàng và cá tính.",
+        "rating": 5
+      },
+      {
+        "name": "Graham",
+        "role": "chủ nhà",
+        "project": "Dịch vụ xuất sắc",
+        "quote": "Đã cho tôi một khoảng thời gian và bị mắc kẹt với nó. Người kỹ sư giải thích lỗi bằng tiếng Anh đơn giản, chỉ cho tôi bộ phận anh ta đã thay thế và để lại chiếc máy dọn dẹp căn hộ hơn những gì anh ta tìm thấy.",
+        "rating": 5
+      },
+      {
+        "name": "Priya",
+        "role": "chủ nhà",
+        "project": "Nồi hơi hoạt động trở lại",
+        "quote": "Hệ thống sưởi của chúng tôi đã ngừng hoạt động vào cuối tuần lạnh nhất trong năm. Đặt trước lúc 8 giờ sáng, cố định vào giờ ăn trưa và giá chính xác như những gì chúng tôi đã báo trên điện thoại.",
+        "rating": 5
+      }
+    ]
+  },
+  "stats": {
+    "title": "Những con số của chúng tôi tự nói lên điều đó...",
+    "items": [
+      {
+        "value": "85%",
+        "text": "Tỷ lệ cố định lần đầu. Chúng tôi mong muốn giải quyết tất cả các sửa chữa trong cùng một ngày.",
+        "image": "/repair/stats-tools.webp"
+      },
+      {
+        "value": "100K+",
+        "text": "Việc làm được hoàn thành trên khắp London mỗi năm.",
+        "image": "/repair/stats-van.webp"
+      },
+      {
+        "value": "230+",
+        "text": "Những người buôn bán đóng quân trên khắp 32 quận của London.",
+        "image": "/repair/stats-engineer.webp"
+      }
+    ],
+    "accreditations": [
+      {
+        "name": "NICEIC",
+        "note": "Đã được phê duyệt\nNhà thầu"
+      },
+      {
+        "name": "An toàn gas",
+        "note": "Đã đăng ký"
+      },
+      {
+        "name": "Nhà thầu an toàn",
+        "note": "Đã được phê duyệt"
+      },
+      {
+        "name": "CHAS",
+        "note": "được công nhận"
+      },
+      {
+        "name": "NFRC",
+        "note": "Tấm lợp xuất sắc hàng đầu"
+      },
+      {
+        "name": "FMB",
+        "note": "Bậc thầy xây dựng"
+      }
+    ]
+  },
+  "locations": {
+    "wordmark": "Được xây dựng cho\nLuân Đôn",
+    "title": "Khu vực chúng tôi phục vụ",
+    "text": "Sẵn sàng để bắt đầu? Nhập mã bưu điện của bạn hoặc",
+    "linkLabel": "xem tất cả các địa điểm",
+    "linkHref": "/địa điểm/",
+    "placeholder": "Nhập mã bưu điện của bạn",
+    "cta": "Tìm kiếm",
+    "image": "/repair/london-van.webp",
+    "imageAlt": "Meridian van và đường chân trời London",
+    "badge": "Khu vực dịch vụ",
+    "intro": "Chúng tôi có mặt ở mọi quận của Luân Đôn, với các kỹ sư đóng quân khắp thành phố. Chọn khu vực của bạn để biết thời gian phản hồi, chỉ đường và công việc sửa chữa tại địa phương mà chúng tôi thực hiện nhiều nhất ở đó.",
+    "areas": "Khu vực dịch vụ",
+    "servicesIn": "Dịch vụ chúng tôi cung cấp tại {place}",
+    "whereWeOffer": "Nơi chúng tôi cung cấp {service}",
+    "faq": "Câu hỏi thường gặp",
+    "directions": "Chỉ đường & chi tiết địa phương",
+    "all": "Xem tất cả các khu vực",
+    "postcode": "Nhập mã bưu điện của bạn",
+    "search": "Tìm kiếm",
+    "bandTitle": "Phục vụ tất cả 32 quận của London"
+  },
+  "why": {
+    "eyebrow": "TẠI SAO LONDON CHỌN CHÚNG TÔI",
+    "title": "Chúng tôi ở đây vì bạn khi bạn cần chúng tôi",
+    "items": [
+      {
+        "title": "Sẵn sàng 24/7",
+        "text": "Chúng tôi ở đây, bất cứ lúc nào, ngày hay đêm, sẵn sàng trả lời cuộc gọi của bạn.",
+        "image": "/repair/why-247.webp"
+      },
+      {
+        "title": "Phản hồi 1 giờ",
+        "text": "Với hơn 230 xe tải khắp London, chúng tôi hành động nhanh chóng khi có vấn đề quan trọng nhất.",
+        "image": "/repair/why-response.webp"
+      },
+      {
+        "title": "Hơn 45 năm kinh nghiệm",
+        "text": "Trong hơn 45 năm, chúng tôi đã giúp đỡ khách hàng, cung cấp các dịch vụ mà họ có thể tin cậy.",
+        "image": "/repair/why-experience.webp"
+      },
+      {
+        "title": "Cùng mức giá, 7 ngày một tuần",
+        "text": "Giá cả phù hợp với lịch trình của bạn. Không có chi phí ẩn hoặc phụ phí.",
+        "image": "/repair/why-prices.webp"
+      }
+    ]
+  },
+  "offer": {
+    "title": "Giảm 10% thiết bị phòng tắm",
+    "text": "Lắp đặt phòng tắm mơ ước của bạn trước cuối tháng với mức giảm giá 10% cho công lắp đặt. Chỉ có thời gian giới hạn.",
+    "note": "Áp dụng T&C.",
+    "cta": "TÌM HIỂU THÊM",
+    "badgeTop": "NHẬN",
+    "badgeBig": "10%",
+    "badgeBottom": "TẮT",
+    "image": "/repair/offer-bathroom.webp",
+    "imageAlt": "Phòng tắm mới được lắp đặt với bồn tắm độc lập"
+  },
+  "blog": {
+    "title": "Tin tức và cập nhật mới nhất",
+    "text": "Bạn đang tìm kiếm lời khuyên? Đọc các gợi ý và mẹo bảo trì tài sản hữu ích của chúng tôi và luôn cập nhật với Meridian Plumbers.",
+    "cta": "Xem tất cả bài viết",
+    "read": "Đọc bài viết",
+    "readTime": "đọc tối thiểu",
+    "empty": "Chưa có bài viết nào"
+  },
+  "finalCta": {
+    "title": "Chúng tôi ở đây để trợ giúp, 24/7",
+    "text": "Với hơn 45 năm kinh nghiệm, bạn có thể tin tưởng chúng tôi sẽ hoàn thành công việc. Gọi ngay để",
+    "textStrong": "đặt dịch vụ trong vài phút.",
+    "image": "/repair/cta-help.webp",
+    "imageAlt": "Một cố vấn dịch vụ khách hàng của Meridian đang nhận cuộc gọi"
+  },
+  "contact": {
+    "label": "LIÊN HỆ",
+    "title": "Đặt một kỹ sư",
+    "intro": "Hãy cho chúng tôi biết chuyện gì đang xảy ra. Chúng tôi trả lời điện thoại 24 giờ một ngày và thường xác nhận chuyến thăm trong vòng một giờ.",
+    "form": {
+      "name": "Tên của bạn",
+      "phone": "Phone number",
+      "email": "Email address",
+      "postcode": "Mã bưu điện",
+      "service": "Bạn cần giúp đỡ điều gì?",
+      "message": "Hãy cho chúng tôi biết thêm một chút",
+      "submit": "Gửi yêu cầu",
+      "note": "Chúng tôi chỉ sử dụng những chi tiết này để sắp xếp chuyến thăm của bạn."
+    },
+    "details": [
+      {
+        "label": "Điện thoại",
+        "value": "020 7946 0958"
+      },
+      {
+        "label": "Email",
+        "value": "xin chào@meridianplumbers.co.uk"
+      },
+      {
+        "label": "văn phòng",
+        "value": "12 Đường cầu Vauxhall, Luân Đôn SW1V 1AA"
+      },
+      {
+        "label": "Giờ",
+        "value": "24 giờ một ngày, 7 ngày một tuần"
+      }
+    ]
+  },
+  "about": {
+    "label": "GIỚI THIỆU",
+    "title": "Bốn thập kỷ sửa chữa London",
+    "intro": "Chúng tôi bắt đầu với một chiếc xe tải và một cuốn danh bạ điện thoại. Ngày nay, hơn 230 kỹ sư có mặt ở mọi quận và lời hứa vẫn không thay đổi: có mặt khi chúng tôi nói rằng chúng tôi sẽ làm, sửa chữa đúng cách và giữ cho nơi đó sạch sẽ.",
+    "image": "/repair/why-247.webp",
+    "imageAlt": "Một kỹ sư Meridian đến nhận lệnh triệu tập",
+    "values": [
+      {
+        "title": "Một đội, mọi giao dịch",
+        "text": "Hệ thống nước, sưởi ấm, điện, thoát nước, mộc, lợp mái và xây dựng dưới một mái nhà, vì vậy không ai có thể theo đuổi ba công ty cho một công việc."
+      },
+      {
+        "title": "Trích dẫn trước khi chúng ta bắt đầu",
+        "text": "Bạn nhận được giá trên điện thoại và giá tương tự trên hóa đơn. Không có cuộc gọi bất ngờ, không có phụ phí cuối tuần."
+      },
+      {
+        "title": "Sạch sẽ, ngăn nắp, tôn trọng",
+        "text": "Trải khăn trải giường xuống, cởi giày, vứt rác đi. Các kỹ sư của chúng tôi làm việc tại nhà có trẻ em, vật nuôi và người làm việc theo ca hàng ngày."
+      }
+    ],
+    "numbers": [
+      {
+        "value": "1979",
+        "text": "Năm chiếc xe tải đầu tiên lên đường"
+      },
+      {
+        "value": "230+",
+        "text": "Kỹ sư trên 32 quận"
+      },
+      {
+        "value": "100K+",
+        "text": "Công việc hoàn thành hàng năm"
+      },
+      {
+        "value": "4.9",
+        "text": "Đánh giá trung bình từ khách hàng của chúng tôi"
+      }
+    ]
+  },
+  "pages": {
+    "services": {
+      "label": "DỊCH VỤ CỦA CHÚNG TÔI",
+      "title": "Tất cả các ngành nghề, dưới một mái nhà",
+      "intro": "Mọi dịch vụ đều được cung cấp bởi các kỹ sư của chúng tôi chứ không phải nhà thầu phụ. Chọn một giao dịch để xem những gì được bảo hiểm, chi phí là bao nhiêu và chúng tôi có thể liên hệ với bạn nhanh như thế nào."
+    },
+    "blog": {
+      "label": "TIN TỨC",
+      "title": "Tin tức và cập nhật",
+      "intro": "Lời khuyên bảo trì tài sản từ những người thực hiện công việc."
+    },
+    "about": {
+      "label": "GIỚI THIỆU",
+      "title": "Giới thiệu về Meridian Plumbers",
+      "intro": "Một công ty sửa chữa ở London được xây dựng dựa trên việc có mặt đúng giờ."
+    },
+    "contact": {
+      "label": "LIÊN HỆ",
+      "title": "Liên hệ với chúng tôi",
+      "intro": "Gọi điện, gửi email hoặc gửi biểu mẫu và chúng tôi sẽ liên hệ lại với bạn trong vòng một giờ."
+    },
+    "search": {
+      "label": "TÌM KIẾM",
+      "title": "Tìm kiếm",
+      "intro": "Tìm một dịch vụ, một hướng dẫn hoặc một trang."
+    },
+    "locations": {
+      "label": "KHU VỰC DỊCH VỤ",
+      "title": "Khu vực chúng tôi phục vụ",
+      "intro": "Kỹ sư địa phương, kiến thức địa phương."
+    }
+  },
+  "footer": {
+    "newsletterTitle": "Đăng ký để nhận tin tức, cập nhật mới nhất và ưu đãi đặc biệt",
+    "emailPlaceholder": "Địa chỉ email",
+    "subscribe": "Đăng ký",
+    "address": "Meridian Plumbers Limited\nMeridian House\n1 Sail Street\nLondon",
+    "columns": [
+      {
+        "title": "Sửa chữa khẩn cấp",
+        "links": [
+          {
+            "label": "Dịch vụ sửa ống nước khẩn cấp",
+            "href": "/services/plumbing/"
+          },
+          {
+            "label": "Dịch vụ thoát nước khẩn cấp",
+            "href": "/services/drains/"
+          },
+          {
+            "label": "Sửa chữa nồi hơi khẩn cấp",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "Kỹ sư sưởi ấm khẩn cấp",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "Sửa chữa mái nhà khẩn cấp",
+            "href": "/services/roofing/"
+          },
+          {
+            "label": "Dịch vụ khẩn cấp",
+            "href": "/services/"
+          }
+        ]
+      },
+      {
+        "title": "Dịch vụ của chúng tôi",
+        "links": [
+          {
+            "label": "Hệ thống nước",
+            "href": "/services/plumbing/"
+          },
+          {
+            "label": "sưởi ấm",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "Điện",
+            "href": "/services/electrics/"
+          },
+          {
+            "label": "Thoát nước",
+            "href": "/services/drains/"
+          },
+          {
+            "label": "Nghề mộc",
+            "href": "/services/carpentry/"
+          },
+          {
+            "label": "Tấm lợp",
+            "href": "/services/roofing/"
+          },
+          {
+            "label": "Thiết bị gia dụng",
+            "href": "/services/appliances/"
+          },
+          {
+            "label": "Điều hòa không khí",
+            "href": "/services/air-conditioning/"
+          },
+          {
+            "label": "tòa nhà",
+            "href": "/services/building/"
+          },
+          {
+            "label": "Người giúp việc",
+            "href": "/services/handyman/"
+          },
+          {
+            "label": "Kiểm soát dịch hại",
+            "href": "/services/pest-control/"
+          }
+        ]
+      },
+      {
+        "title": "Liên kết hữu ích",
+        "links": [
+          {
+            "label": "Liên hệ với chúng tôi",
+            "href": "/contact/"
+          },
+          {
+            "label": "Về chúng tôi",
+            "href": "/about/"
+          },
+          {
+            "label": "Tin tức và cập nhật",
+            "href": "/blog/"
+          },
+          {
+            "label": "Nghề nghiệp",
+            "href": "/about/"
+          },
+          {
+            "label": "Giá",
+            "href": "/contact/"
+          },
+          {
+            "label": "Dịch vụ khách hàng",
+            "href": "/contact/"
+          },
+          {
+            "label": "Địa điểm",
+            "href": "/contact/"
+          },
+          {
+            "label": "Dịch vụ chủ nhà",
+            "href": "/services/"
+          }
+        ]
+      }
+    ],
+    "rights": "Mọi quyền được bảo lưu.",
+    "company": "Mã số công ty: 01234567 | Mã số thuế GTGT: 000 0000 00",
+    "network": "Một phần của"
+  },
+  "notFound": {
+    "title": "Trang này đã bị rò rỉ",
+    "text": "Trang bạn đang tìm kiếm không có ở đây. Nó có thể đã được di chuyển hoặc liên kết có thể đã lỗi thời.",
+    "home": "Quay lại trang chủ"
+  },
+  "mega": {
+    "emergency": {
+      "title": "Trường hợp khẩn cấp ở nhà?",
+      "text": "Hãy gọi ngay để tránh thiệt hại thêm. Với tất cả các giao dịch dưới một mái nhà, chúng tôi mong muốn có mặt cùng bạn trong vòng một giờ để giải quyết trường hợp khẩn cấp của bạn.",
+      "callLabel": "Trong trường hợp khẩn cấp Hãy gọi cho chúng tôi 24/7",
+      "image": "/repair/cta-help.webp",
+      "imageAlt": "Cố vấn của Meridian đang nhận cuộc gọi khẩn cấp",
+      "items": [
+        {
+          "label": "Hệ thống nước khẩn cấp",
+          "href": "/services/plumbing/",
+          "icon": "lucide:droplets"
+        },
+        {
+          "label": "Sưởi ấm khẩn cấp",
+          "href": "/services/heating/",
+          "icon": "lucide:flame"
+        },
+        {
+          "label": "Nồi hơi khẩn cấp",
+          "href": "/services/heating/",
+          "icon": "lucide:thermometer"
+        },
+        {
+          "label": "Khẩn cấp về điện",
+          "href": "/services/electrics/",
+          "icon": "lucide:zap"
+        },
+        {
+          "label": "Thoát nước khẩn cấp",
+          "href": "/services/drains/",
+          "icon": "lucide:waves"
+        },
+        {
+          "label": "Lợp khẩn cấp",
+          "href": "/services/roofing/",
+          "icon": "lucide:home"
+        },
+        {
+          "label": "Dịch hại khẩn cấp",
+          "href": "/services/pest-control/",
+          "icon": "lucide:bug"
+        }
+      ]
+    },
+    "repairs": {
+      "label": "DỊCH VỤ CỐT LÕI",
+      "cta": "Nói chuyện với một kỹ sư",
+      "services": [
+        {
+          "title": "Hệ thống nước",
+          "href": "/services/plumbing/",
+          "image": "/repair/service-plumbing.webp",
+          "subs": [
+            {
+              "label": "Phát hiện ẩm ướt & rò rỉ",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Phát hiện rò rỉ phòng tắm",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Mưa rào bị chặn",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Bồn rửa bị tắc",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Nhà vệ sinh bị tắc",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Lắp đặt hệ thống nước",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Khảo sát hệ thống ống nước trước khi mua",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Sửa chữa hệ thống ống nước",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Nhấn vào sửa chữa",
+              "href": "/services/plumbing/"
+            }
+          ]
+        },
+        {
+          "title": "sưởi ấm",
+          "href": "/services/heating/",
+          "image": "/repair/service-heating.webp",
+          "subs": [
+            {
+              "label": "Sửa chữa nồi hơi",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Bảo trì nồi hơi",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Sửa chữa tản nhiệt",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Xả điện",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Bộ điều nhiệt & điều khiển",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Bảo trì máy bơm nhiệt",
+              "href": "/services/heating/"
+            }
+          ]
+        },
+        {
+          "title": "Điện",
+          "href": "/services/electrics/",
+          "image": "/repair/service-electrics.webp",
+          "subs": [
+            {
+              "label": "Tìm lỗi",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Ổ cắm & công tắc",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Nâng cấp đơn vị tiêu dùng",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Lắp đặt bộ sạc EV",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Lắp đặt ánh sáng",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "EICR & chứng nhận",
+              "href": "/services/electrics/"
+            }
+          ]
+        },
+        {
+          "title": "Cống thoát nước",
+          "href": "/services/drains/",
+          "image": "/repair/service-drains.webp",
+          "subs": [
+            {
+              "label": "Cống bị tắc",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Khảo sát cống CCTV",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Phun áp suất cao",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Loại bỏ gốc",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Sửa chữa cống",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Bể ngâm và bể tự hoại",
+              "href": "/services/drains/"
+            }
+          ]
+        },
+        {
+          "title": "Nghề mộc",
+          "href": "/services/carpentry/",
+          "image": "/repair/service-carpentry.webp",
+          "subs": [
+            {
+              "label": "Cửa & lớp lót",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "sàn nhà",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Bộ phận cầu thang",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Tủ quần áo lắp ghép",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Kệ & hốc tường",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Váy & trang trí",
+              "href": "/services/carpentry/"
+            }
+          ]
+        },
+        {
+          "title": "Tấm lợp",
+          "href": "/services/roofing/",
+          "image": "/repair/service-roofing.webp",
+          "subs": [
+            {
+              "label": "Sửa chữa rò rỉ",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Thay gạch",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Mái bằng",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "ống khói nhấp nháy",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Sửa chữa máng xối",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Thiệt hại do bão",
+              "href": "/services/roofing/"
+            }
+          ]
+        },
+        {
+          "title": "Điều hòa không khí",
+          "href": "/services/air-conditioning/",
+          "image": "/repair/service-air-conditioning.webp",
+          "subs": [
+            {
+              "label": "Hệ thống phân chia",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Đơn vị nhiều phòng",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Dịch vụ hàng năm",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "sửa chữa",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Máy bơm nhiệt",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "làm mát thương mại",
+              "href": "/services/air-conditioning/"
+            }
+          ]
+        },
+        {
+          "title": "tòa nhà",
+          "href": "/services/building/",
+          "image": "/repair/service-building.webp",
+          "subs": [
+            {
+              "label": "Trát và trát",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Vẽ tranh và trang trí",
+              "href": "/services/building/"
+            },
+            {
+              "label": "ốp lát",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Tiện ích mở rộng",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Chuyển đổi gác xép",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Kết cấu mở",
+              "href": "/services/building/"
+            }
+          ]
+        },
+        {
+          "title": "Kiểm soát dịch hại",
+          "href": "/services/pest-control/",
+          "image": "/repair/service-pest-control.webp",
+          "subs": [
+            {
+              "label": "Chuột và chuột",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Ong bắp cày",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Rệp",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Bọ chét",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Sóc và chim",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Kiểm chứng và theo dõi",
+              "href": "/services/pest-control/"
+            }
+          ]
+        },
+        {
+          "title": "Người giúp việc",
+          "href": "/services/handyman/",
+          "image": "/repair/service-handyman.webp",
+          "subs": [
+            {
+              "label": "Kệ & gương",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Lắp ráp gói phẳng",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "gắn tivi",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Niêm phong & hàn kín",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Điều chỉnh cửa",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Danh sách công việc nửa ngày",
+              "href": "/services/handyman/"
+            }
+          ]
+        },
+        {
+          "title": "Thiết bị gia dụng",
+          "href": "/services/appliances/",
+          "image": "/repair/service-appliances.webp",
+          "subs": [
+            {
+              "label": "Máy giặt",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Máy rửa chén",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Lò nướng & bếp nấu ăn",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "tủ lạnh đông lạnh",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Quạt hút",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Sửa chữa thiết bị",
+              "href": "/services/appliances/"
+            }
+          ]
+        }
+      ]
+    },
+    "renovations": {
+      "items": [
+        {
+          "title": "Nhà bếp thiết kế",
+          "button": "Lắp đặt nhà bếp",
+          "href": "/services/building/",
+          "image": "/repair/mega-kitchen.webp"
+        },
+        {
+          "title": "Phòng tắm riêng",
+          "button": "Lắp đặt phòng tắm",
+          "href": "/services/building/",
+          "image": "/repair/mega-bathroom.webp"
+        },
+        {
+          "title": "Cải tạo nhà cửa",
+          "button": "Cải tạo nhà cửa",
+          "href": "/services/building/",
+          "image": "/repair/mega-renovation.webp"
+        }
+      ]
+    },
+    "landlords": {
+      "title": "Dịch vụ chủ nhà",
+      "text": "Tránh những sự cố không mong muốn, luôn tuân thủ và bảo vệ khoản đầu tư của bạn với các dịch vụ bảo trì của chúng tôi dành cho chủ nhà.",
+      "quickLabel": "LIÊN KẾT NHANH CỦA CHỦ NHÀ",
+      "quicklinks": [
+        {
+          "label": "Dịch vụ nồi hơi",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Giấy chứng nhận an toàn khí đốt",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "báo cáo EICR",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Cửa chống cháy",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Phát hiện rò rỉ hệ thống sưởi trung tâm",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Chứng nhận NICEIC",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Khảo sát hệ thống ống nước trước khi mua",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Kiểm soát dịch hại",
+          "href": "/services/pest-control/"
+        }
+      ],
+      "coreLabel": "DỊCH VỤ CỐT LÕI",
+      "corelinks": [
+        {
+          "label": "Hệ thống nước",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "sưởi ấm",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Điện",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Cống thoát nước",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Nghề mộc",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Tấm lợp",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Điều hòa không khí",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Kiểm soát dịch hại",
+          "href": "/services/pest-control/"
+        },
+        {
+          "label": "Người giúp việc",
+          "href": "/services/handyman/"
+        }
+      ]
+    },
+    "commercial": {
+      "title": "Dịch vụ thương mại",
+      "text": "Lập kế hoạch bảo trì, tuân thủ và bảo hiểm khẩn cấp cho các văn phòng, cửa hàng, nhà hàng và các tòa nhà được quản lý trên khắp Luân Đôn.",
+      "quickLabel": "LIÊN KẾT NHANH THƯƠNG MẠI",
+      "quicklinks": [
+        {
+          "label": "Hợp đồng bảo trì theo kế hoạch",
+          "href": "/contact/"
+        },
+        {
+          "label": "Giấy chứng nhận an toàn khí",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Bảo trì điện",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "EICR & kiểm tra dây cố định",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Cuộc gọi khẩn cấp",
+          "href": "/contact/"
+        },
+        {
+          "label": "Bẫy thoát nước và mỡ",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Dịch vụ điều hòa không khí",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Hệ thống báo cháy",
+          "href": "/services/electrics/"
+        }
+      ],
+      "coreLabel": "DỊCH VỤ CỐT LÕI",
+      "corelinks": [
+        {
+          "label": "Hệ thống nước",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "sưởi ấm",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Điện",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Cống thoát nước",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Điều hòa không khí",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "tòa nhà",
+          "href": "/services/building/"
+        },
+        {
+          "label": "Kiểm soát dịch hại",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    "about": {
+      "title": "Về chúng tôi",
+      "text": "Chúng tôi đã phục vụ các gia đình và doanh nghiệp ở London trong hơn 45 năm. Hãy xem sự cống hiến của chúng tôi đối với khách hàng và tay nghề của chúng tôi đã giúp chúng tôi trở thành một trong những công ty bảo trì đáng tin cậy nhất của thành phố như thế nào.",
+      "label": "LIÊN KẾT HỮU ÍCH",
+      "links": [
+        {
+          "label": "Liên hệ với chúng tôi",
+          "href": "/contact/"
+        },
+        {
+          "label": "Địa điểm",
+          "href": "/contact/"
+        },
+        {
+          "label": "Nghề nghiệp",
+          "href": "/about/"
+        },
+        {
+          "label": "Trở thành bên nhận quyền",
+          "href": "/about/"
+        },
+        {
+          "label": "Về chúng tôi",
+          "href": "/about/"
+        },
+        {
+          "label": "Tin tức & Cập nhật",
+          "href": "/blog/"
+        },
+        {
+          "label": "Video",
+          "href": "/about/"
+        }
+      ],
+      "image": "/repair/cta-help.webp",
+      "imageAlt": "Cố vấn Meridian tại contact center"
+    },
+    "allTrades": {
+      "title": "Tất cả các ngành nghề, dưới một mái nhà",
+      "text": "Mười một giao dịch, một đội. Chọn dịch vụ bạn cần.",
+      "cta": "Xem tất cả các dịch vụ của chúng tôi",
+      "items": [
+        {
+          "label": "Hệ thống nước",
+          "href": "/services/plumbing/",
+          "icon": "lucide:droplets"
+        },
+        {
+          "label": "sưởi ấm",
+          "href": "/services/heating/",
+          "icon": "lucide:flame"
+        },
+        {
+          "label": "Điện",
+          "href": "/services/electrics/",
+          "icon": "lucide:zap"
+        },
+        {
+          "label": "Cống thoát nước",
+          "href": "/services/drains/",
+          "icon": "lucide:waves"
+        },
+        {
+          "label": "Nghề mộc",
+          "href": "/services/carpentry/",
+          "icon": "lucide:hammer"
+        },
+        {
+          "label": "Tấm lợp",
+          "href": "/services/roofing/",
+          "icon": "lucide:home"
+        },
+        {
+          "label": "Điều hòa không khí",
+          "href": "/services/air-conditioning/",
+          "icon": "lucide:wind"
+        },
+        {
+          "label": "tòa nhà",
+          "href": "/services/building/",
+          "icon": "lucide:building-2"
+        },
+        {
+          "label": "Kiểm soát dịch hại",
+          "href": "/services/pest-control/",
+          "icon": "lucide:bug"
+        },
+        {
+          "label": "Người giúp việc",
+          "href": "/services/handyman/",
+          "icon": "lucide:wrench"
+        },
+        {
+          "label": "Thiết bị gia dụng",
+          "href": "/services/appliances/",
+          "icon": "lucide:washing-machine"
+        }
+      ]
+    }
+  },
+  "search": {
+    "title": "Tìm kiếm",
+    "intro": "Tìm một dịch vụ, một hướng dẫn hoặc một trang.",
+    "placeholder": "Tìm kiếm dịch vụ và bài viết",
+    "label": "Tìm kiếm trang web",
+    "cta": "Tìm kiếm",
+    "empty": "Không có gì phù hợp với tìm kiếm đó. Hãy thử tên thương mại, chẳng hạn như “nồi hơi” hoặc “cống thoát nước”.",
+    "kindService": "Dịch vụ",
+    "kindArticle": "Bài viết"
+  },
+  "tagline": "Đội ngũ sửa chữa và bảo trì đáng tin cậy của London."
+}

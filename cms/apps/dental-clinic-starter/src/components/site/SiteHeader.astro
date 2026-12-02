@@ -4,6 +4,7 @@ import { HamburgerMenu, HamburgerMenuGroup, HamburgerMenuItem } from "@/ui/hambu
 import { Button } from "@/ui/button";
 import { Icon } from "astro-icon/components";
 import Brand from "@/components/site/Brand.astro";
+import LanguageSwitcher from "@/components/i18n/LanguageSwitcher.astro";
 import DentalMegaMenu from "@/components/site/DentalMegaMenu.astro";
 import { href, menu, menuHref, phoneHref, settings, siteText } from "@/lib/i18n";
 
@@ -40,7 +41,7 @@ const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComp
     </span>
     <a href={phoneHref(s.phone)} class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-medium text-white hover:text-[#7dd3fc]">
       <Icon name="lucide:phone" class="size-3.5 text-[#7dd3fc]" aria-hidden="true" />
-      {s.phone}
+      <bdi dir="ltr">{s.phone}</bdi>
     </a>
   </div>
 </div>
@@ -92,6 +93,7 @@ const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComp
       </NavigationMenuList>
     </NavigationMenu>
     <div class="ml-auto flex items-center gap-2.5">
+      <LanguageSwitcher class="mr-2 hidden text-[13px] font-semibold text-[#12224f] lg:inline-flex" />
       <Button as="a" href={aiHref} variant="secondary" class="h-10 rounded-xl bg-[#e3f4fc] px-4 text-[13px] font-semibold text-[#12224f] hover:bg-[#bae6fd]">
         <Icon name="lucide:bot" class="size-4" aria-hidden="true" />
         {nav.askAi}
@@ -132,6 +134,9 @@ const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComp
         ),
       )
     }
+    <div class="mt-4 border-t border-[#eef6fa] pt-3">
+      <LanguageSwitcher class="text-[14px] font-semibold text-[#12224f]" />
+    </div>
     <Button as="a" href={aiHref} variant="secondary" class="mt-4 w-full rounded-xl bg-[#e3f4fc] text-[#12224f]">
       <Icon name="lucide:bot" class="size-4" aria-hidden="true" />
       {nav.askAi}

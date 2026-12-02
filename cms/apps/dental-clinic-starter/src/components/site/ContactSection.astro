@@ -24,7 +24,7 @@ const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComp
         <div class="space-y-4 text-[13px]">
           <a href={`tel:${s.phone.replace(/[^+\d]/g, "")}`} class="flex items-start gap-3 text-[#4f6070] hover:text-[#12224f]">
             <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-[#e3f4fc] text-[#12224f]"><Icon name="lucide:phone" class="size-4" /></span>
-            <span><span class="block text-[11px] text-[#8a97a3]">{data.phoneLabel}</span><span class="font-medium">{s.phone}</span></span>
+            <span><span class="block text-[11px] text-[#8a97a3]">{data.phoneLabel}</span><span class="font-medium"><bdi dir="ltr">{s.phone}</bdi></span></span>
           </a>
           <a href={`mailto:${s.email}`} class="flex items-start gap-3 text-[#4f6070] hover:text-[#12224f]">
             <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-[#e3f4fc] text-[#12224f]"><Icon name="lucide:mail" class="size-4" /></span>

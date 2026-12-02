@@ -10,6 +10,6 @@ const page = t.pages!.contact;
 const data = { ...t.home!.contact, label: page.label, title: page.title, text: page.intro };
 ---
 
-<Layout locale={locale} title={page.title} description={page.intro} translated={[locale]}>
+<Layout locale={locale} title={page.title} description={page.intro}>
   <ContactSection data={data} />
 </Layout>

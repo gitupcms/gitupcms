@@ -1,0 +1,92 @@
+{
+  "header": [
+    {
+      "label": "про",
+      "href": "/about/",
+      "type": "мега",
+      "children": [
+        {
+          "label": "Про нас",
+          "href": "/about/"
+        },
+        {
+          "label": "Ознайомтеся з клінікою",
+          "href": "/about/#gallery"
+        },
+        {
+          "label": "Світ вартий усмішки",
+          "href": "/#before-after"
+        },
+        {
+          "label": "Зустрічайте наших стоматологів",
+          "href": "/about/#team"
+        },
+        {
+          "label": "Лікування та технології",
+          "href": "/treatments/"
+        }
+      ]
+    },
+    {
+      "label": "Лікування",
+      "href": "/treatments/",
+      "type": "мега",
+      "children": [
+        {
+          "label": "Імплантологія",
+          "href": "/treatments/implantology/"
+        },
+        {
+          "label": "Все на чотирьох",
+          "href": "/treatments/all-on-four/"
+        },
+        {
+          "label": "Незнімне та знімне протезування",
+          "href": "/treatments/prosthetics/"
+        },
+        {
+          "label": "Дизайн посмішки",
+          "href": "/treatments/smile-design/"
+        },
+        {
+          "label": "Ортодонтія",
+          "href": "/treatments/orthodontics/"
+        },
+        {
+          "label": "Лікування кореневих каналів",
+          "href": "/treatments/root-canal/"
+        }
+      ]
+    },
+    {
+      "label": "Чому Стамбул",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "Відео",
+      "href": "/videos/"
+    },
+    {
+      "label": "Блог",
+      "href": "/blog/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "про",
+      "href": "/about/"
+    },
+    {
+      "label": "Лікування",
+      "href": "/treatments/"
+    },
+    {
+      "label": "Міжнародні пацієнти",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "контакт",
+      "href": "/contact/"
+    }
+  ]
+}

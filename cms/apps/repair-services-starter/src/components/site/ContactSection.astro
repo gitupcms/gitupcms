@@ -130,7 +130,7 @@ const label = "text-[13px] font-medium text-muted";
         class="mt-8 flex h-14 items-center justify-center gap-3 rounded-full bg-brand px-6 text-[16px] font-semibold text-white transition-colors hover:bg-brand-dark"
       >
         <Icon name="lucide:phone" class="size-5" aria-hidden="true" />
-        {t.actions?.call} {s.phone}
+        {t.actions?.call} <bdi dir="ltr">{s.phone}</bdi>
       </a>
       <a
         href={href(locale, "/services/")}

@@ -4,7 +4,7 @@ import Layout from "@/layouts/Layout.astro";
 import DetailPage from "@/components/site/DetailPage.astro";
 import GitupcmsComments from "@/components/GitupcmsComments.astro";
 import { entryPaths } from "@/lib/collections";
-import { href, settings, siteText } from "@/lib/i18n";
+import { href, settings, siteText, translations } from '@/lib/i18n';
 import { imageUrl, ldJson } from "@/lib/schema";
 
 export const getStaticPaths = () => entryPaths("posts");
@@ -20,7 +20,7 @@ const url = new URL(Astro.url.pathname, site).href;
 const organization = { "@type": "Organization", name: s.brand, url: new URL(href(locale), site).href };
 ---
 
-<Layout locale={locale} translated={[locale]}>
+<Layout locale={locale} translated={await translations('posts', entry.slug)}>
 <DetailPage
   locale={locale}
   title={entry.data.title}

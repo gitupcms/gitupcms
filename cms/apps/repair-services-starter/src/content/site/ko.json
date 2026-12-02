@@ -1,0 +1,1165 @@
+{
+  "meta": {
+    "title": "Meridian Plumbers | 런던의 배관, 난방 및 전기 수리",
+    "description": "난방, 배관, 전기, 배수, 목공, 지붕 등을 담당하는 런던의 수리 및 유지 관리 팀입니다. 1시간 비상 대응, 연중무휴, 모든 거래가 한 지붕 아래에서 이루어집니다.",
+    "locale": "en_GB"
+  },
+  "topbar": {
+    "notice": "24시간 및 긴급 상황",
+    "hours": "연중무휴 24시간 영업"
+  },
+  "nav": {
+    "emergency": "긴급 수리",
+    "repairs": "수리 및 설치",
+    "renovations": "개조",
+    "landlords": "집주인",
+    "commercial": "상업용",
+    "about": "회사 소개",
+    "allTrades": "모든 거래",
+    "openMenu": "메뉴 열기",
+    "primary": "기본"
+  },
+  "promo": {
+    "strong": "욕실 설치 10% 할인.",
+    "text": "월말 전에 욕실 수리 예약하기"
+  },
+  "actions": {
+    "call": "전화주세요",
+    "booking": "예약 요청",
+    "viewServices": "모든 서비스 보기",
+    "readArticle": "기사 읽기",
+    "viewAllArticles": "모든 기사 보기",
+    "subscribe": "구독",
+    "contact": "문의하기",
+    "backHome": "홈 페이지로 돌아가기",
+    "sendRequest": "요청 보내기",
+    "whatsapp": "WhatsApp"
+  },
+  "hero": {
+    "title": "Meridian Plumbers.\n런던을 위해 제작되었습니다.",
+    "text": "난방, 배관, 전기, 배수, 목공, 지붕 공사 등.",
+    "image": "/repair/hero-desktop.webp",
+    "mobileImage": "/수리/hero-mobile.webp",
+    "formLabel": "도움이 필요해요",
+    "formValue": "에어컨",
+    "formCta": "예약 요청",
+    "features": [
+      {
+        "label": "응답 시간 1시간*"
+      },
+      {
+        "label": "연중무휴 24시간 이용 가능"
+      },
+      {
+        "label": "45년 이상의 경험"
+      },
+      {
+        "label": "모든 거래, 한 지붕 아래"
+      }
+    ]
+  },
+  "services": {
+    "label": "우리의 무역",
+    "title": "모든 홈 서비스를 위한 현지 전문가",
+    "intro": "물이 떨어지는 수도꼭지부터 전체 배선까지 집에서 해야하는 작업을 하나의 팀으로 수행합니다.",
+    "explore": "탐색",
+    "empty": "찾고 있는 서비스를 찾을 수 없나요?",
+    "emptyCta": "모든 서비스 보기",
+    "badge": "서비스",
+    "whatWeDo": "우리가 하는 일",
+    "whatToExpect": "무엇을 기대해야 할까요?",
+    "bookTitle": "방문 예약",
+    "bookText": "무슨 일이 일어나고 있는지 알려주시면 일반적으로 한 시간 내에 엔지니어를 확인해 드리겠습니다."
+  },
+  "emergency": {
+    "title": "긴급 상황이 생겼나요? 우리는 사용할 수 있습니다\n연중무휴",
+    "text": "긴급상황 발생 시 1시간 이내 도착을 목표로 하고 있습니다. 지금 전화하세요",
+    "textStrong": "몇 분 안에 예약하세요.",
+    "image": "/repair/cta-van.webp",
+    "imageAlt": "밤 런던 거리의 자오선 밴"
+  },
+  "testimonials": {
+    "label": "리뷰",
+    "title": "우리 고객이 말하는 것 ...",
+    "intro": "실제 사람들, 실제 리뷰. 우리는 자랑스럽습니다",
+    "introStrong": "우수 등급",
+    "introAfter": "Trustpilot의 고객이 제공합니다.",
+    "items": [
+      {
+        "name": "댄",
+        "role": "주택 소유자",
+        "project": "빠른 진단",
+        "quote": "그는 경험을 바탕으로 배관에 진동이 발생하는 원인을 바로 알아냈습니다. 또한 해결해야 할 다른 문제가 없을 가능성이 있음이 입증되었으며 다음 단계와 임시 해결 방법을 알려 주었습니다.",
+        "rating": 5
+      },
+      {
+        "name": "Nm",
+        "role": "주택 소유자",
+        "project": "좋은 응답 시간",
+        "quote": "좋은 응답 시간, 인내심, 모든 것을 잘 설명하고 정리했습니다. 완벽해요. 감사합니다.",
+        "rating": 5
+      },
+      {
+        "name": "린다 워터하우스",
+        "role": "주택 소유자",
+        "project": "뛰어난 목수",
+        "quote": "긴급 상황은 아니었는데도 2시간 만에 기술자가 도착했습니다. 그는 매우 숙련된 목수였으며 새로운 전자레인지를 수용할 수 있도록 부엌 캐비닛을 개조할 수 있었습니다. 지식이 풍부하고 효율적이며 깔끔하고 개성이 좋습니다.",
+        "rating": 5
+      },
+      {
+        "name": "그레이엄",
+        "role": "집주인",
+        "project": "훌륭한 서비스",
+        "quote": "나에게 시간을 주고 거기에 충실했다. 엔지니어는 쉬운 영어로 결함을 설명하고 교체한 부품을 보여주며 플랫을 발견한 것보다 더 깨끗하게 두고 떠났습니다.",
+        "rating": 5
+      },
+      {
+        "name": "프리야",
+        "role": "주택 소유자",
+        "project": "보일러 다시 켜기",
+        "quote": "일년 중 가장 추운 주말에 난방이 중단되었습니다. 오전 8시에 예약했고 점심 시간으로 고정되었으며 가격은 전화로 견적한 가격과 정확히 같았습니다.",
+        "rating": 5
+      }
+    ]
+  },
+  "stats": {
+    "title": "우리의 숫자는 스스로를 말해줍니다...",
+    "items": [
+      {
+        "value": "85%",
+        "text": "최초 수정률. 모든 수리를 당일에 해결하는 것을 목표로 하고 있습니다.",
+        "image": "/repair/stats-tools.webp"
+      },
+      {
+        "value": "10만+",
+        "text": "매년 런던 전역에서 작업이 완료됩니다.",
+        "image": "/repair/stats-van.webp"
+      },
+      {
+        "value": "230+",
+        "text": "런던의 32개 자치구 전체에 상인이 주둔하고 있습니다.",
+        "image": "/repair/stats-engineer.webp"
+      }
+    ],
+    "accreditations": [
+      {
+        "name": "니시익",
+        "note": "승인됨\n계약자"
+      },
+      {
+        "name": "가스 안전",
+        "note": "등록됨"
+      },
+      {
+        "name": "SafeContractor",
+        "note": "승인됨"
+      },
+      {
+        "name": "차스",
+        "note": "공인"
+      },
+      {
+        "name": "NFRC",
+        "note": "최고의 지붕 우수성"
+      },
+      {
+        "name": "FMB",
+        "note": "마스터 빌더"
+      }
+    ]
+  },
+  "locations": {
+    "wordmark": "다음을 위해 제작됨\n런던",
+    "title": "우리가 봉사하는 지역",
+    "text": "시작할 준비가 되셨나요? 우편번호를 입력하시거나",
+    "linkLabel": "모든 위치 보기",
+    "linkHref": "/위치/",
+    "placeholder": "우편번호를 입력하세요",
+    "cta": "검색",
+    "image": "/repair/london-van.webp",
+    "imageAlt": "자오선 밴과 런던 스카이라인",
+    "badge": "서비스 지역",
+    "intro": "우리는 도시 전역에 엔지니어를 배치하여 런던의 모든 자치구를 담당합니다. 현지 응답 시간, 길 안내 및 우리가 그곳에서 가장 많이 수행하는 수리를 보려면 해당 지역을 선택하십시오.",
+    "areas": "서비스 지역",
+    "servicesIn": "{place}에서 제공하는 서비스",
+    "whereWeOffer": "우리가 제공하는 곳 {service}",
+    "faq": "자주 묻는 질문",
+    "directions": "길찾기 및 지역 세부정보",
+    "all": "모든 지역 보기",
+    "postcode": "우편번호를 입력하세요",
+    "search": "검색",
+    "bandTitle": "런던 32개 자치구 모두에 서비스 제공"
+  },
+  "why": {
+    "eyebrow": "런던이 우리를 선택한 이유",
+    "title": "당신이 필요로 할 때 우리는 당신을 위해 여기 있습니다",
+    "items": [
+      {
+        "title": "연중무휴 24시간 이용 가능",
+        "text": "우리는 밤낮으로 언제든지 귀하의 전화에 응답할 준비가 되어 있습니다.",
+        "image": "/repair/why-247.webp"
+      },
+      {
+        "title": "1시간 응답",
+        "text": "런던 전역에 230대 이상의 밴을 보유하고 있어 가장 중요한 순간에 신속하게 조치를 취합니다.",
+        "image": "/repair/why-response.webp"
+      },
+      {
+        "title": "45년 이상의 경험",
+        "text": "45년 넘게 우리는 고객이 신뢰할 수 있는 서비스를 제공하면서 고객을 도왔습니다.",
+        "image": "/repair/why-experience.webp"
+      },
+      {
+        "title": "주 7일 동일한 가격",
+        "text": "귀하의 일정에 맞는 요금. 숨겨진 비용이나 추가 요금이 없습니다.",
+        "image": "/repair/why-prices.webp"
+      }
+    ]
+  },
+  "offer": {
+    "title": "욕실 설치 10% 할인",
+    "text": "월말이 되기 전에 설치 10% 할인을 받아 꿈에 그리던 욕실을 설치해 보세요. 제한된 시간만 가능합니다.",
+    "note": "T&C가 적용됩니다.",
+    "cta": "더 알아보기",
+    "badgeTop": "받기",
+    "badgeBig": "10%",
+    "badgeBottom": "꺼짐",
+    "image": "/repair/offer-bathroom.webp",
+    "imageAlt": "독립형 욕조를 갖춘 새로 설치된 욕실"
+  },
+  "blog": {
+    "title": "최신 뉴스 및 업데이트",
+    "text": "조언을 찾고 계십니까? 유용한 자산 유지 관리 힌트 및 팁을 읽고 Meridian Plumbers으로 최신 소식을 받아보세요.",
+    "cta": "모든 기사 보기",
+    "read": "기사 읽기",
+    "readTime": "분 읽음",
+    "empty": "아직 기사가 없습니다."
+  },
+  "finalCta": {
+    "title": "연중무휴로 도와드리겠습니다.",
+    "text": "45년 이상의 경험을 바탕으로 귀하는 당사가 업무를 완수할 수 있도록 신뢰할 수 있습니다. 지금 전화하세요",
+    "textStrong": "몇 분 안에 서비스를 예약하세요.",
+    "image": "/repair/cta-help.webp",
+    "imageAlt": "전화를 받고 있는 Meridian 고객 서비스 상담원"
+  },
+  "contact": {
+    "label": "연락처",
+    "title": "엔지니어 예약",
+    "intro": "무슨 일이 일어나고 있는지 알려주세요. 우리는 하루 24시간 전화를 받고 대개 1시간 이내에 방문을 확인합니다.",
+    "form": {
+      "name": "당신의 이름",
+      "phone": "Phone number",
+      "email": "Email address",
+      "postcode": "우편번호",
+      "service": "무엇에 도움이 필요합니까?",
+      "message": "좀 더 자세히 알려주세요.",
+      "submit": "요청 보내기",
+      "note": "우리는 귀하의 방문을 준비하기 위해서만 이러한 세부 정보를 사용합니다."
+    },
+    "details": [
+      {
+        "label": "전화",
+        "value": "020 7946 0958"
+      },
+      {
+        "label": "이메일",
+        "value": "hello@meridianplumumbers.co.uk"
+      },
+      {
+        "label": "사무실",
+        "value": "12 Vauxhall Bridge Road, 런던 SW1V 1AA"
+      },
+      {
+        "label": "시간",
+        "value": "하루 24시간, 연중무휴"
+      }
+    ]
+  },
+  "about": {
+    "label": "회사 소개",
+    "title": "런던을 수리한 40년",
+    "intro": "우리는 밴 한 대와 전화번호부 하나로 시작했습니다. 현재 230명 이상의 엔지니어가 모든 자치구를 담당하고 있으며 약속은 변하지 않았습니다. 우리가 약속할 때 나타나서 적절하게 수리하고 장소를 깨끗하게 유지하십시오.",
+    "image": "/repair/why-247.webp",
+    "imageAlt": "출동을 위해 도착한 Meridian 엔지니어",
+    "values": [
+      {
+        "title": "하나의 팀, 모든 거래",
+        "text": "배관, 난방, 전기, 배수, 목공, 지붕 공사 및 건물이 한 지붕 아래 있으므로 아무도 한 직업을 위해 세 회사를 쫓을 필요가 없습니다."
+      },
+      {
+        "title": "시작하기 전에 인용",
+        "text": "전화로 가격을 확인하고 송장에서도 동일한 가격을 확인합니다. 예상치 못한 전화나 주말 추가 요금이 없습니다."
+      },
+      {
+        "title": "깨끗하고 깔끔하며 존중합니다",
+        "text": "먼지 시트를 깔고, 신발을 벗고, 쓰레기를 치워 버립니다. 우리 엔지니어들은 매일 어린이, 애완동물, 교대근무자가 있는 집에서 일합니다."
+      }
+    ],
+    "numbers": [
+      {
+        "value": "1979",
+        "text": "첫 번째 밴이 도로에 나섰던 해"
+      },
+      {
+        "value": "230+",
+        "text": "32개 자치구의 엔지니어"
+      },
+      {
+        "value": "10만+",
+        "text": "매년 완료되는 작업"
+      },
+      {
+        "value": "4.9",
+        "text": "고객의 평균 평가"
+      }
+    ]
+  },
+  "pages": {
+    "services": {
+      "label": "우리의 서비스",
+      "title": "모든 거래가 한 지붕 아래에서 이루어집니다.",
+      "intro": "모든 서비스는 하청업체가 아닌 자체 엔지니어가 제공합니다. 어떤 거래가 보장되는지, 비용은 얼마인지, 얼마나 빨리 연락할 수 있는지 확인하려면 거래를 선택하세요."
+    },
+    "blog": {
+      "label": "뉴스",
+      "title": "뉴스 및 업데이트",
+      "intro": "해당 작업을 수행하는 사람들의 자산 유지 관리 조언."
+    },
+    "about": {
+      "label": "회사 소개",
+      "title": "Meridian Plumbers 소개",
+      "intro": "정시에 도착하는 것을 목표로 설립된 런던 수리 회사입니다."
+    },
+    "contact": {
+      "label": "연락처",
+      "title": "문의하기",
+      "intro": "전화, 이메일 또는 양식을 보내주시면 1시간 이내에 연락드리겠습니다."
+    },
+    "search": {
+      "label": "검색",
+      "title": "검색",
+      "intro": "서비스, 가이드 또는 페이지를 찾아보세요."
+    },
+    "locations": {
+      "label": "서비스 지역",
+      "title": "우리가 봉사하는 지역",
+      "intro": "현지 엔지니어, 현지 지식."
+    }
+  },
+  "footer": {
+    "newsletterTitle": "최신 뉴스, 업데이트 및 특별 혜택을 받으려면 등록하세요.",
+    "emailPlaceholder": "이메일 주소",
+    "subscribe": "구독",
+    "address": "Meridian Plumbers Limited\nMeridian House\n1 Sail Street\nLondon",
+    "columns": [
+      {
+        "title": "긴급 수리",
+        "links": [
+          {
+            "label": "응급 배관공 서비스",
+            "href": "/services/plumbing/"
+          },
+          {
+            "label": "배수 응급 서비스",
+            "href": "/services/drains/"
+          },
+          {
+            "label": "비상 보일러 수리",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "비상 난방 엔지니어",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "긴급 지붕 수리",
+            "href": "/services/roofing/"
+          },
+          {
+            "label": "응급 서비스",
+            "href": "/services/"
+          }
+        ]
+      },
+      {
+        "title": "우리의 서비스",
+        "links": [
+          {
+            "label": "배관",
+            "href": "/services/plumbing/"
+          },
+          {
+            "label": "난방",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "전기",
+            "href": "/services/electrics/"
+          },
+          {
+            "label": "배수",
+            "href": "/services/drains/"
+          },
+          {
+            "label": "목공",
+            "href": "/services/carpentry/"
+          },
+          {
+            "label": "루핑",
+            "href": "/services/roofing/"
+          },
+          {
+            "label": "가전제품",
+            "href": "/services/appliances/"
+          },
+          {
+            "label": "에어컨",
+            "href": "/services/air-conditioning/"
+          },
+          {
+            "label": "건물",
+            "href": "/services/building/"
+          },
+          {
+            "label": "잡역부",
+            "href": "/services/handyman/"
+          },
+          {
+            "label": "해충 방제",
+            "href": "/services/pest-control/"
+          }
+        ]
+      },
+      {
+        "title": "유용한 링크",
+        "links": [
+          {
+            "label": "문의하기",
+            "href": "/contact/"
+          },
+          {
+            "label": "회사 소개",
+            "href": "/about/"
+          },
+          {
+            "label": "뉴스 및 업데이트",
+            "href": "/blog/"
+          },
+          {
+            "label": "채용",
+            "href": "/about/"
+          },
+          {
+            "label": "요금",
+            "href": "/contact/"
+          },
+          {
+            "label": "고객 서비스",
+            "href": "/contact/"
+          },
+          {
+            "label": "위치",
+            "href": "/contact/"
+          },
+          {
+            "label": "집주인 서비스",
+            "href": "/services/"
+          }
+        ]
+      }
+    ],
+    "rights": "모든 권리 보유.",
+    "company": "회사번호: 01234567 | VAT 번호: 000 0000 00",
+    "network": "일부"
+  },
+  "notFound": {
+    "title": "이 페이지에서 유출이 발생했습니다.",
+    "text": "당신이 찾고 있는 페이지는 여기에 없습니다. 이동되었거나 링크가 오래되었을 수 있습니다.",
+    "home": "홈 페이지로 돌아가기"
+  },
+  "mega": {
+    "emergency": {
+      "title": "집에 비상이 걸렸나요?",
+      "text": "더 이상의 피해를 예방하려면 지금 전화하세요. 모든 거래가 한 지붕 아래 있기 때문에 우리는 귀하의 긴급 상황을 해결하기 위해 한 시간 내에 귀하와 함께 있는 것을 목표로 합니다.",
+      "callLabel": "긴급 상황의 경우 연중무휴 24시간 전화하세요.",
+      "image": "/repair/cta-help.webp",
+      "imageAlt": "긴급 전화를 받는 Meridian 자문가",
+      "items": [
+        {
+          "label": "배관 비상",
+          "href": "/services/plumbing/",
+          "icon": "lucide:droplets"
+        },
+        {
+          "label": "난방 비상",
+          "href": "/services/heating/",
+          "icon": "lucide:flame"
+        },
+        {
+          "label": "보일러 비상",
+          "href": "/services/heating/",
+          "icon": "lucide:thermometer"
+        },
+        {
+          "label": "전기 비상사태",
+          "href": "/services/electrics/",
+          "icon": "lucide:zap"
+        },
+        {
+          "label": "배수 비상",
+          "href": "/services/drains/",
+          "icon": "lucide:waves"
+        },
+        {
+          "label": "지붕 비상",
+          "href": "/services/roofing/",
+          "icon": "lucide:home"
+        },
+        {
+          "label": "해충 비상",
+          "href": "/services/pest-control/",
+          "icon": "lucide:bug"
+        }
+      ]
+    },
+    "repairs": {
+      "label": "핵심 서비스",
+      "cta": "엔지니어에게 문의하세요",
+      "services": [
+        {
+          "title": "배관",
+          "href": "/services/plumbing/",
+          "image": "/repair/service-plumbing.webp",
+          "subs": [
+            {
+              "label": "습기 및 누출 감지",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "욕실 누수 감지",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "막힌 샤워기",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "차단된 싱크",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "막힌 화장실",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "배관 설비",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "구매 전 배관 조사",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "배관 수리",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "탭 수리",
+              "href": "/services/plumbing/"
+            }
+          ]
+        },
+        {
+          "title": "난방",
+          "href": "/services/heating/",
+          "image": "/repair/service-heating.webp",
+          "subs": [
+            {
+              "label": "보일러 수리",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "보일러 정비",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "라디에이터 수리",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "파워 플러싱",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "온도 조절기 및 제어장치",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "히트펌프 서비스",
+              "href": "/services/heating/"
+            }
+          ]
+        },
+        {
+          "title": "전기",
+          "href": "/services/electrics/",
+          "image": "/repair/service-electrics.webp",
+          "subs": [
+            {
+              "label": "결함 발견",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "소켓 및 스위치",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "소비자 단위 업그레이드",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "EV 충전기 설치",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "조명 설치",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "EICR 및 인증",
+              "href": "/services/electrics/"
+            }
+          ]
+        },
+        {
+          "title": "배수구",
+          "href": "/services/drains/",
+          "image": "/repair/service-drains.webp",
+          "subs": [
+            {
+              "label": "막힌 배수구",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "CCTV 배수 조사",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "고압 분사",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "뿌리 제거",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "배수구 수리",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Soakaways 및 정화조",
+              "href": "/services/drains/"
+            }
+          ]
+        },
+        {
+          "title": "목공",
+          "href": "/services/carpentry/",
+          "image": "/repair/service-carpentry.webp",
+          "subs": [
+            {
+              "label": "도어 및 라이닝",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "바닥재",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "계단 부품",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "붙박이 옷장",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "선반 및 벽감",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "스커트 & 트림",
+              "href": "/services/carpentry/"
+            }
+          ]
+        },
+        {
+          "title": "루핑",
+          "href": "/services/roofing/",
+          "image": "/repair/service-roofing.webp",
+          "subs": [
+            {
+              "label": "누출 수리",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "타일 교체",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "평평한 지붕",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "굴뚝 깜박임",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "홈통 수리",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "폭풍 피해",
+              "href": "/services/roofing/"
+            }
+          ]
+        },
+        {
+          "title": "에어컨",
+          "href": "/services/air-conditioning/",
+          "image": "/repair/service-air-conditioning.webp",
+          "subs": [
+            {
+              "label": "분할 시스템",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "멀티룸 유닛",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "연간 서비스",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "수리",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "히트펌프",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "상업용 냉각",
+              "href": "/services/air-conditioning/"
+            }
+          ]
+        },
+        {
+          "title": "건물",
+          "href": "/services/building/",
+          "image": "/repair/service-building.webp",
+          "subs": [
+            {
+              "label": "미장 및 렌더링",
+              "href": "/services/building/"
+            },
+            {
+              "label": "페인팅 및 장식",
+              "href": "/services/building/"
+            },
+            {
+              "label": "타일링",
+              "href": "/services/building/"
+            },
+            {
+              "label": "확장",
+              "href": "/services/building/"
+            },
+            {
+              "label": "로프트 변환",
+              "href": "/services/building/"
+            },
+            {
+              "label": "구조적 개구부",
+              "href": "/services/building/"
+            }
+          ]
+        },
+        {
+          "title": "해충 방제",
+          "href": "/services/pest-control/",
+          "image": "/repair/service-pest-control.webp",
+          "subs": [
+            {
+              "label": "쥐 및 생쥐",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "말벌과 말벌",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "빈대",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "벼룩",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "다람쥐와 새",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "교정 및 후속 조치",
+              "href": "/services/pest-control/"
+            }
+          ]
+        },
+        {
+          "title": "잡역부",
+          "href": "/services/handyman/",
+          "image": "/repair/service-handyman.webp",
+          "subs": [
+            {
+              "label": "선반 및 거울",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "플랫팩 조립",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "TV 장착",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "씰링 및 코킹",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "문 조정",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "반나절 작업 목록",
+              "href": "/services/handyman/"
+            }
+          ]
+        },
+        {
+          "title": "가전제품",
+          "href": "/services/appliances/",
+          "image": "/repair/service-appliances.webp",
+          "subs": [
+            {
+              "label": "세탁기",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "식기세척기",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "오븐 및 호브",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "냉장고 냉동고",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "추출기 팬",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "가전제품 수리",
+              "href": "/services/appliances/"
+            }
+          ]
+        }
+      ]
+    },
+    "renovations": {
+      "items": [
+        {
+          "title": "디자이너 주방",
+          "button": "주방 설치",
+          "href": "/services/building/",
+          "image": "/repair/mega-kitchen.webp"
+        },
+        {
+          "title": "맞춤형 욕실",
+          "button": "욕실 설치",
+          "href": "/services/building/",
+          "image": "/repair/mega-bathroom.webp"
+        },
+        {
+          "title": "주택 개조",
+          "button": "주택 개조",
+          "href": "/services/building/",
+          "image": "/repair/mega-renovation.webp"
+        }
+      ]
+    },
+    "landlords": {
+      "title": "집주인 서비스",
+      "text": "집주인을 위한 유지 관리 서비스를 통해 예상치 못한 고장을 방지하고 규정을 준수하며 투자를 보호하세요.",
+      "quickLabel": "집주인 퀵링크",
+      "quicklinks": [
+        {
+          "label": "보일러 서비스",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "가스안전인증서",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "EICR 보고서",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "방화문",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "중앙 난방 누출 감지",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "NICEIC 인증",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "구매 전 배관 조사",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "해충 구제",
+          "href": "/services/pest-control/"
+        }
+      ],
+      "coreLabel": "핵심 서비스",
+      "corelinks": [
+        {
+          "label": "배관",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "난방",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "전기",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "배수구",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "목공",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "루핑",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "에어컨",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "해충 방제",
+          "href": "/services/pest-control/"
+        },
+        {
+          "label": "잡역부",
+          "href": "/services/handyman/"
+        }
+      ]
+    },
+    "commercial": {
+      "title": "상업 서비스",
+      "text": "런던 전역의 사무실, 상점, 레스토랑 및 관리 건물에 대한 유지 관리, 규정 준수 및 비상 보장을 계획합니다.",
+      "quickLabel": "상업용 퀵링크",
+      "quicklinks": [
+        {
+          "label": "계획된 유지 보수 계약",
+          "href": "/contact/"
+        },
+        {
+          "label": "가스 안전 인증서",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "전기 유지 보수",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "EICR 및 고정 와이어 테스트",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "긴급출동",
+          "href": "/contact/"
+        },
+        {
+          "label": "배수 및 그리스 트랩",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "에어컨 서비스",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "화재 경보 시스템",
+          "href": "/services/electrics/"
+        }
+      ],
+      "coreLabel": "핵심 서비스",
+      "corelinks": [
+        {
+          "label": "배관",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "난방",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "전기",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "배수구",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "에어컨",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "건물",
+          "href": "/services/building/"
+        },
+        {
+          "label": "해충 방제",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    "about": {
+      "title": "회사 소개",
+      "text": "우리는 45년 넘게 런던 가정과 기업에 서비스를 제공해 왔습니다. 고객에 대한 헌신과 숙련된 기술로 인해 어떻게 우리가 도시에서 가장 신뢰받는 유지보수 회사가 되었는지 알아보세요.",
+      "label": "유용한 링크",
+      "links": [
+        {
+          "label": "문의하기",
+          "href": "/contact/"
+        },
+        {
+          "label": "위치",
+          "href": "/contact/"
+        },
+        {
+          "label": "채용",
+          "href": "/about/"
+        },
+        {
+          "label": "프랜차이즈가 되세요",
+          "href": "/about/"
+        },
+        {
+          "label": "회사 소개",
+          "href": "/about/"
+        },
+        {
+          "label": "뉴스 및 업데이트",
+          "href": "/blog/"
+        },
+        {
+          "label": "비디오",
+          "href": "/about/"
+        }
+      ],
+      "image": "/repair/cta-help.webp",
+      "imageAlt": "컨택센터의 Meridian 자문가"
+    },
+    "allTrades": {
+      "title": "모든 거래가 한 지붕 아래에서 이루어집니다.",
+      "text": "11개의 거래, 하나의 팀. 필요한 서비스를 선택하세요.",
+      "cta": "모든 서비스 보기",
+      "items": [
+        {
+          "label": "배관",
+          "href": "/services/plumbing/",
+          "icon": "lucide:droplets"
+        },
+        {
+          "label": "난방",
+          "href": "/services/heating/",
+          "icon": "lucide:flame"
+        },
+        {
+          "label": "전기",
+          "href": "/services/electrics/",
+          "icon": "lucide:zap"
+        },
+        {
+          "label": "배수구",
+          "href": "/services/drains/",
+          "icon": "lucide:waves"
+        },
+        {
+          "label": "목공",
+          "href": "/services/carpentry/",
+          "icon": "lucide:hammer"
+        },
+        {
+          "label": "루핑",
+          "href": "/services/roofing/",
+          "icon": "lucide:home"
+        },
+        {
+          "label": "에어컨",
+          "href": "/services/air-conditioning/",
+          "icon": "lucide:wind"
+        },
+        {
+          "label": "건물",
+          "href": "/services/building/",
+          "icon": "lucide:building-2"
+        },
+        {
+          "label": "해충 방제",
+          "href": "/services/pest-control/",
+          "icon": "lucide:bug"
+        },
+        {
+          "label": "잡역부",
+          "href": "/services/handyman/",
+          "icon": "lucide:wrench"
+        },
+        {
+          "label": "가전제품",
+          "href": "/services/appliances/",
+          "icon": "lucide:washing-machine"
+        }
+      ]
+    }
+  },
+  "search": {
+    "title": "검색",
+    "intro": "서비스, 가이드 또는 페이지를 찾아보세요.",
+    "placeholder": "서비스 및 기사 검색",
+    "label": "사이트 검색",
+    "cta": "검색",
+    "empty": "검색어와 일치하는 항목이 없습니다. \"보일러\" 또는 \"배수구\"와 같은 상품명을 사용해 보세요.",
+    "kindService": "서비스",
+    "kindArticle": "기사"
+  },
+  "tagline": "런던의 신뢰할 수 있는 수리 및 유지 관리 팀."
+}

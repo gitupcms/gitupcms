@@ -1,0 +1,873 @@
+{
+  "meta": {
+    "title": "伊斯坦布尔牙科中心 — 种植学、微笑设计和国际牙科护理",
+    "description": "来自 Sandallı 家族的三位教授在伊斯坦布尔 Nişantaşı 一起计划您的牙科治疗。种植学、微笑设计以及对国际患者的支持。",
+    "locale": "en"
+  },
+  "nav": {
+    "home": "首页",
+    "about": "关于",
+    "treatments": "治疗方法",
+    "why": "为什么选择伊斯坦布尔",
+    "videos": "视频",
+    "blog": "博客",
+    "contact": "联系方式",
+    "appointment": "预约",
+    "askAi": "询问人工智能",
+    "menu": "菜单",
+    "openMenu": "打开菜单",
+    "closeMenu": "关闭菜单",
+    "primary": "小学"
+  },
+  "actions": {
+    "whatsapp": "Chat on WhatsApp",
+    "askAi": "询问人工智能",
+    "appointment": "预约",
+    "call": "致电诊所",
+    "explore": "探索治疗方法",
+    "readMore": "了解更多",
+    "allTreatments": "所有治疗",
+    "allVideos": "所有视频",
+    "directions": "获取路线",
+    "send": "发送请求",
+    "viewProfile": "查看个人资料",
+    "watch": "手表"
+  },
+  "topbar": {
+    "address": "Rumeli Caddesi No: 71 Kat: 4, Şişli, 伊斯坦布尔",
+    "hours": "平日 10:00–18:00 · 周六 11:00–15:00",
+    "phone": "+90 531 916 77 91"
+  },
+  "home": {
+    "hero": {
+      "label": "微笑建筑师 · Nişantaşı，伊斯坦布尔",
+      "title": "Sandallı 签名",
+      "titleAccent": "在你的微笑中",
+      "text": "从种植学到微笑设计，从儿科牙科到外科手术。 Sandallı 家族的三位教授以 60 年的学术和临床经验为后盾，共同规划您的治疗方案。",
+      "whatsappLabel": "在 WhatsApp 上聊天",
+      "aiLabel": "询问人工智能",
+      "ratingValue": "4.9",
+      "ratingText": "1,300 多条真实的 Google 评论",
+      "image": "/dental/team.webp",
+      "imageAlt": "伊斯坦布尔牙科中心由教授、牙医和助理组成的团队"
+    },
+    "stats": {
+      "items": [
+        {
+          "value": "ISO认证",
+          "label": "来自英国的证书"
+        },
+        {
+          "value": "4名教授",
+          "label": "3名专业牙医，30人团队"
+        },
+        {
+          "value": "60年",
+          "label": "临床和学术经验"
+        },
+        {
+          "value": "68 个国家",
+          "label": "来自世界各地的患者接受治疗"
+        }
+      ],
+      "awards": [
+        {
+          "title": "白宫嘉奖",
+          "text": "1990 年 9 月 7 日的信函"
+        },
+        {
+          "title": "GHP 全球卓越奖",
+          "text": "伊斯坦布尔值得信赖的诊所，2020-2022 年"
+        }
+      ]
+    },
+    "appointment": {
+      "badge": "预约",
+      "title": "让我们分三步计划您的访问",
+      "steps": [
+        "治疗",
+        "时间",
+        "联系方式"
+      ],
+      "note": "我们的患者协调员将在一个工作日内给您打电话。",
+      "question": "您对哪种治疗感兴趣？",
+      "options": [
+        {
+          "label": "种植牙和牙齿缺失",
+          "icon": "lucide:stethoscope"
+        },
+        {
+          "label": "微笑与美学",
+          "icon": "lucide:sparkles"
+        },
+        {
+          "label": "牙齿和牙龈健康",
+          "icon": "lucide:shield-check"
+        },
+        {
+          "label": "手术和特殊护理",
+          "icon": "lucide:heart-pulse"
+        },
+        {
+          "label": "还不确定",
+          "icon": "lucide:message-circle"
+        }
+      ],
+      "nameLabel": "全名",
+      "namePlaceholder": "你的名字",
+      "phoneLabel": "电话",
+      "phonePlaceholder": "+90 5xx xxx xx xx",
+      "submitLabel": "请求致电"
+    },
+    "partners": {
+      "label": "我们的国际合作和合作伙伴",
+      "items": [
+        {
+          "name": "舒适达",
+          "image": "/dental/partners/sensodyne.webp"
+        },
+        {
+          "name": "欧乐-B",
+          "image": "/dental/partners/oral-b.webp"
+        },
+        {
+          "name": "土耳其航空",
+          "image": "/dental/partners/turkish-airlines.webp"
+        },
+        {
+          "name": "飞利浦",
+          "image": "/dental/partners/philips.webp"
+        },
+        {
+          "name": "3M",
+          "image": "/dental/partners/3m.webp"
+        },
+        {
+          "name": "隐适美",
+          "image": "/dental/partners/invisalign.webp"
+        },
+        {
+          "name": "施特劳曼",
+          "image": "/dental/partners/straumann.webp"
+        }
+      ]
+    },
+    "treatments": {
+      "label": "我们的治疗",
+      "title": "牙科的每个分支都在同一个屋檐下",
+      "intro": "教授们一起规划每个病例，因此手术、美容和预防护理作为一个明确的治疗计划而出现。",
+      "items": [
+        {
+          "number": "01",
+          "title": "种植学",
+          "description": "钛种植体可替代缺失的牙根并恢复功能、舒适度和外观。",
+          "image": "/dental/treatments/implants.webp",
+          "href": "/treatments/implantology/"
+        },
+        {
+          "number": "02",
+          "title": "All-on-Four 种植体",
+          "description": "带有四个种植体的固定全牙弓修复体，适用于牙齿缺失或骨量低的患者。",
+          "image": "/dental/treatments/all-on-four.webp",
+          "href": "/treatments/all-on-four/"
+        },
+        {
+          "number": "03",
+          "title": "固定和可拆卸假肢",
+          "description": "用于填补缺失牙齿留下的间隙的牙冠、牙桥和假牙。",
+          "image": "/dental/treatments/prosthesis.webp",
+          "href": "/treatments/prosthetics/"
+        },
+        {
+          "number": "04",
+          "title": "微笑设计",
+          "description": "结合贴面、美白和面部牙龈轮廓的美容规划。",
+          "image": "/dental/treatments/smile-design.webp",
+          "href": "/treatments/smile-design/"
+        },
+        {
+          "number": "05",
+          "title": "正畸学",
+          "description": "由正畸医生设计的适用于儿童和成人的透明矫正器和牙套。",
+          "image": "/dental/treatments/orthodontics.webp",
+          "href": "/treatments/orthodontics/"
+        },
+        {
+          "number": "06",
+          "title": "根管治疗",
+          "description": "显微镜辅助牙髓治疗可以挽救天然牙齿并结束疼痛。",
+          "image": "/dental/treatments/root-canal.webp",
+          "href": "/treatments/root-canal/"
+        }
+      ]
+    },
+    "ai": {
+      "label": "IDC助理·24/7",
+      "title": "询问任何事情。立即得到答案。",
+      "text": "我们的助理根据我们的牙医在本网站上所写的内容，日以继夜地用您的语言进行解答。它解释了治疗方法以及伊斯坦布尔就诊的流程，然后将您交给患者协调员。",
+      "questions": [
+        "我适合种植牙吗？",
+        "全对四种植体还是单种植体？",
+        "咨询如何进行？"
+      ],
+      "ctaLabel": "询问助理",
+      "disclaimer": "人工智能答案仅供参考，不能代替考试。",
+      "languages": [
+        "CN",
+        "德",
+        "鲁",
+        "FR",
+        "TR"
+      ],
+      "greeting": "你好。告诉我们是什么困扰着您，或者在下面选择一个问题。",
+      "inputPlaceholder": "输入您的问题"
+    },
+    "beforeAfter": {
+      "label": "从我们的诊所",
+      "title": "世界值得微笑",
+      "intro": "真实的患者，真实的结果。每个病例都在伊斯坦布尔牙科中心进行规划和治疗。",
+      "beforeLabel": "之前",
+      "afterLabel": "之后",
+      "items": [
+        {
+          "title": "微笑设计",
+          "image": "/dental/cases/case-01.webp"
+        },
+        {
+          "title": "植入物",
+          "image": "/dental/cases/case-02.webp"
+        },
+        {
+          "title": "正畸学",
+          "image": "/dental/cases/case-03.webp"
+        },
+        {
+          "title": "全口康复",
+          "image": "/dental/cases/case-04.webp"
+        }
+      ]
+    },
+    "team": {
+      "label": "教授和专业牙医",
+      "title": "Sandallı 教授和我们的团队",
+      "intro": "每天早上，我们的教授都会一起审查您的照片和 X 光片，并就一项计划达成一致。",
+      "note": "4位教授·3位专业牙医·30人团队",
+      "items": [
+        {
+          "name": "Peker Sandallı 教授、博士",
+          "role": "种植学、牙周病学和牙髓病学",
+          "note": "世界上第一例牙龈移植 · 1975",
+          "image": "/dental/doctors/peker.webp"
+        },
+        {
+          "name": "Türker Sandallı 教授、博士",
+          "role": "美容牙科、牙齿矫正和微笑设计",
+          "note": "现代土耳其牙科的先驱",
+          "image": "/dental/doctors/turker.webp"
+        },
+        {
+          "name": "Nüket Sandallı 教授、博士",
+          "role": "预防和儿童牙科",
+          "note": "为每一代人提供预防保健",
+          "image": "/dental/doctors/nuket.webp"
+        },
+        {
+          "name": "Arzu Arı Demirkaya 教授、博士",
+          "role": "正畸和微笑设计",
+          "note": "儿童和成人正畸",
+          "image": "/dental/doctors/arzu.webp"
+        }
+      ]
+    },
+    "why": {
+      "label": "为什么选择我们？",
+      "title": "以学术医学为基础的诊所",
+      "items": [
+        {
+          "title": "世界上第一例牙龈移植手术",
+          "text": "由 Peker Sandallı 教授、博士于 1975 年表演。",
+          "icon": "lucide:award"
+        },
+        {
+          "title": "ISO认证",
+          "text": "来自英国的质量证书。",
+          "icon": "lucide:shield-check"
+        },
+        {
+          "title": "国际经验",
+          "text": "在纽约大学及其他地方任教的教授。",
+          "icon": "lucide:globe"
+        },
+        {
+          "title": "来自68个国家的患者",
+          "text": "每次国际访问的专职协调员。",
+          "icon": "lucide:users"
+        },
+        {
+          "title": "位于伊斯坦布尔市中心",
+          "text": "Nişantaşı，距离地铁站三分钟路程。",
+          "icon": "lucide:map-pin"
+        },
+        {
+          "title": "多学科规划",
+          "text": "每个计划都由教授们共同审查。",
+          "icon": "lucide:heart-pulse"
+        }
+      ]
+    },
+    "journey": {
+      "label": "您的治疗旅程",
+      "title": "一步一步，从第一条消息到后续消息",
+      "steps": [
+        {
+          "number": "1",
+          "title": "咨询及记录",
+          "text": "发送您的照片和全景 X 光片，或者访问尼尚塔西的我们。"
+        },
+        {
+          "number": "2",
+          "title": "治疗计划",
+          "text": "教授们讨论您的案例并详细解释每个选项。"
+        },
+        {
+          "number": "3",
+          "title": "治疗",
+          "text": "在仔细的麻醉下，在尽可能短的时间内获得舒适的治疗。"
+        },
+        {
+          "number": "4",
+          "title": "Lifetime follow-up",
+          "text": "我们保持联系并处理检查预防护理需求。"
+        }
+      ]
+    },
+    "international": {
+      "label": "International patients",
+      "title": "68 个国家，1 名协调员",
+      "text": "从您离开家的那一刻起直到治疗结束，一名患者协调员将一直陪伴您。我们在机场迎接您，帮助安排诊所附近的酒店，并解释每一步。",
+      "statValue": "68",
+      "statLabel": "我们的患者来自哪些国家",
+      "countries": [
+        {
+          "name": "英国",
+          "flag": "/flags/gb.svg"
+        },
+        {
+          "name": "德国",
+          "flag": "/flags/de.svg"
+        },
+        {
+          "name": "法国",
+          "flag": "/flags/fr.svg"
+        },
+        {
+          "name": "俄罗斯",
+          "flag": "/flags/ru.svg"
+        },
+        {
+          "name": "美国",
+          "flag": "/flags/us.svg"
+        },
+        {
+          "name": "加拿大",
+          "flag": "/flags/ca.svg"
+        },
+        {
+          "name": "西班牙",
+          "flag": "/flags/es.svg"
+        },
+        {
+          "name": "丹麦",
+          "flag": "/flags/dk.svg"
+        },
+        {
+          "name": "日本",
+          "flag": "/flags/jp.svg"
+        },
+        {
+          "name": "香港特别行政区",
+          "flag": "/flags/hk.svg"
+        }
+      ],
+      "support": [
+        {
+          "title": "Airport pickup",
+          "text": "发送您的航班详细信息，我们的团队将在机场与您会面。",
+          "icon": "lucide:plane"
+        },
+        {
+          "title": "Hotel near the clinic",
+          "text": "我们帮助您找到距离 Nişantaşı 步行范围内的酒店。",
+          "icon": "lucide:hotel"
+        },
+        {
+          "title": "Insurance guidance",
+          "text": "我们解释您的承保范围和报销流程。",
+          "icon": "lucide:shield-check"
+        },
+        {
+          "title": "Transparent pricing",
+          "text": "治疗开始前制定明确的费用计划。 No hidden fees.",
+          "icon": "lucide:file-text"
+        }
+      ],
+      "ctaLabel": "Chat with a coordinator"
+    },
+    "gallery": {
+      "label": "From the clinic",
+      "title": "探索诊所",
+      "images": [
+        {
+          "image": "/dental/clinic/clinic-room-1.webp",
+          "alt": "伊斯坦布尔牙科中心的治疗室"
+        },
+        {
+          "image": "/dental/clinic/clinic-room-2.webp",
+          "alt": "第二间治疗室"
+        },
+        {
+          "image": "/dental/clinic/clinic-tech.webp",
+          "alt": "诊所的数字牙科技术"
+        },
+        {
+          "image": "/dental/clinic/clinic-care.webp",
+          "alt": "牙医正在治疗病人"
+        },
+        {
+          "image": "/dental/clinic/clinic-04.webp",
+          "alt": "诊所接待处"
+        },
+        {
+          "image": "/dental/clinic/clinic-05.webp",
+          "alt": "诊所走廊"
+        }
+      ]
+    },
+    "faq": {
+      "label": "常见问题解答",
+      "title": "访问前的问题",
+      "items": [
+        {
+          "question": "我应该在伊斯坦布尔停留多长时间进行种植？",
+          "answer": "大多数种植治疗需要两次就诊。第一次就诊需要 3-5 天的时间进行计划和手术；第二个是愈合后，需要 5-7 天才能完成最终的假肢。在您预订航班之前，您的协调员会为您提供个人时间表。"
+        },
+        {
+          "question": "你会说英语吗？",
+          "answer": "是的。我们的患者协调员会讲英语、德语、俄语和法语，我们的教授在国际上出版和教学。"
+        },
+        {
+          "question": "诊所是否经过 ISO 认证？",
+          "answer": "是的。伊斯坦布尔牙科中心拥有英国 ISO 9001 质量证书和土耳其健康旅游授权。"
+        },
+        {
+          "question": "我可以在旅行前获得治疗计划吗？",
+          "answer": "通过 WhatsApp 发送您的照片和全景 X 光片。教授会对其进行审核，我们的协调员会在您做出决定之前向您发送选项和大致费用。"
+        },
+        {
+          "question": "你们提供机场接送和酒店支持吗？",
+          "answer": "是的。分享您的航班详细信息，我们将在机场与您会面。我们还帮助您选择位于尼桑塔西 (Nişantaşı) 诊所步行范围内的酒店。"
+        }
+      ]
+    },
+    "contact": {
+      "label": "直接联系我们",
+      "title": "请求回电",
+      "text": "填写评估表和大致费用。我们用英语、德语、俄语或法语回复。",
+      "nameLabel": "名字",
+      "surnameLabel": "姓氏",
+      "phoneLabel": "电话",
+      "emailLabel": "电子邮件",
+      "treatmentLabel": "治疗",
+      "messageLabel": "告诉我们您的案例",
+      "submitLabel": "发送请求",
+      "note": "我们的患者协调员将在一个工作日内给您打电话。",
+      "surnamePlaceholder": "你的姓氏",
+      "emailPlaceholder": "你@example.com",
+      "treatmentPlaceholder": "种植学、微笑设计……",
+      "messagePlaceholder": "告诉我们您的案例",
+      "addressLabel": "地址",
+      "whatsappLabel": "在 WhatsApp 上聊天"
+    }
+  },
+  "testimonials": {
+    "label": "患者故事",
+    "title": "不要只相信我们的话",
+    "intro": "来自 68 个国家的患者以微笑信任 Sandallı 教授。",
+    "items": [
+      {
+        "name": "莎拉·M。",
+        "role": "植入患者·英国",
+        "quote": "我来是为了做两次种植牙，离开时却为我的整个笑容制定了计划。团队解释了每一步，后续工作也非常出色。",
+        "rating": 5
+      },
+      {
+        "name": "艾哈迈德·K.",
+        "role": "四合一患者·德国",
+        "quote": "教授们一起检查了我的 X 光片，并给了我以前没有人解释过的选项。我又可以正常吃饭了。",
+        "rating": 5
+      },
+      {
+        "name": "埃琳娜·R。",
+        "role": "微笑设计病人·法国",
+        "quote": "诊所很漂亮，协调员会说法语，结果看起来很自然。我会毫不犹豫地回来。",
+        "rating": 5
+      },
+      {
+        "name": "詹姆斯·T。",
+        "role": "正畸患者·美国",
+        "quote": "从机场接机到最后检查，一切都安排妥当。感觉就像一家诊所已经做过很多次这样的事情了。",
+        "rating": 5
+      }
+    ]
+  },
+  "footer": {
+    "tagline": "伊斯坦布尔牙科中心位于伊斯坦布尔尼尚塔西，汇集了四名教授、三名专业牙医和一个 30 人的团队。学术医学、国际患者护理和值得信赖的微笑。",
+    "rights": "版权所有。",
+    "columns": [
+      {
+        "title": "治疗方法",
+        "links": [
+          {
+            "label": "种植学",
+            "href": "/treatments/implantology/"
+          },
+          {
+            "label": "四人对战",
+            "href": "/treatments/all-on-four/"
+          },
+          {
+            "label": "微笑设计",
+            "href": "/treatments/smile-design/"
+          },
+          {
+            "label": "正畸学",
+            "href": "/treatments/orthodontics/"
+          },
+          {
+            "label": "根管治疗",
+            "href": "/treatments/root-canal/"
+          }
+        ]
+      },
+      {
+        "title": "诊所",
+        "links": [
+          {
+            "label": "关于我们",
+            "href": "/about/"
+          },
+          {
+            "label": "我们的教授",
+            "href": "/about/#team"
+          },
+          {
+            "label": "视频",
+            "href": "/videos/"
+          },
+          {
+            "label": "之前和之后",
+            "href": "/#before-after"
+          },
+          {
+            "label": "博客",
+            "href": "/blog/"
+          }
+        ]
+      },
+      {
+        "title": "国际",
+        "links": [
+          {
+            "label": "对于国际患者",
+            "href": "/international-patients/"
+          },
+          {
+            "label": "为什么选择伊斯坦布尔",
+            "href": "/international-patients/"
+          },
+          {
+            "label": "机场接机",
+            "href": "/international-patients/#support"
+          },
+          {
+            "label": "保险",
+            "href": "/international-patients/#support"
+          }
+        ]
+      },
+      {
+        "title": "法律",
+        "links": [
+          {
+            "label": "隐私政策",
+            "href": "/privacy/"
+          },
+          {
+            "label": "使用条款",
+            "href": "/terms/"
+          }
+        ]
+      }
+    ],
+    "legal": [
+      {
+        "label": "隐私",
+        "href": "/privacy/"
+      },
+      {
+        "label": "条款",
+        "href": "/terms/"
+      }
+    ]
+  },
+  "pages": {
+    "about": {
+      "label": "关于诊所",
+      "title": "Sandallı 教授和我们的团队",
+      "intro": "四名教授、三名专业牙医和一个 30 人的团队在尼桑塔西共同规划每个病例。"
+    },
+    "treatments": {
+      "label": "治疗方法",
+      "title": "牙科的每个分支都在同一个屋檐下",
+      "intro": "种植牙、微笑设计、正畸和预防保健，由教授这些内容的教授计划。"
+    },
+    "contact": {
+      "label": "预约",
+      "title": "让我们计划您的访问",
+      "intro": "告诉我们您的需求，我们的患者协调员将在一个工作日内回复您。"
+    },
+    "international": {
+      "label": "国际患者",
+      "title": "伊斯坦布尔的牙科护理，无需猜测",
+      "intro": "机场接机、诊所附近的酒店、保险指导以及从第一条消息到后续行动的一名协调员。"
+    },
+    "blog": {
+      "label": "博客",
+      "title": "牙齿健康，解释",
+      "intro": "伊斯坦布尔牙科中心团队的实用指南。"
+    },
+    "videos": {
+      "label": "视频",
+      "title": "认识诊所",
+      "intro": "与我们的牙医一起度过一天，了解治疗说明并参观伊斯坦布尔牙科中心内部。"
+    },
+    "terms": {
+      "label": "条款",
+      "title": "使用条款",
+      "intro": "使用本网站的规则。此入门版附带占位符合法副本；用你自己的替换它。",
+      "updated": "2026 年 10 月",
+      "paragraphs": [
+        "该网站提供有关牙科治疗和诊所的信息。它不能替代检查或专业建议。",
+        "治疗计划和价格在咨询后确定，并且可能因每位患者而异。",
+        "该占位符不是法律建议。在启动之前先审查您自己的条款。"
+      ]
+    },
+    "privacy": {
+      "label": "隐私",
+      "title": "隐私政策",
+      "intro": "该启动器如何处理数据。将此占位符替换为您自己的策略。",
+      "updated": "2026 年 10 月",
+      "paragraphs": [
+        "此启动器不包括分析或数据库。在您连接提供商之前，联系表单是演示性的。",
+        "当您连接表格或预订提供商时，系统会处理患者数据以回答您的请求并协调治疗。",
+        "该占位符不是法律建议。在启动之前先审查您自己的政策。"
+      ]
+    }
+  },
+  "notFound": {
+    "title": "找不到页面",
+    "text": "您要查找的页面不存在或已移动。",
+    "home": "回到家"
+  },
+  "videos": {
+    "items": [
+      {
+        "title": "伊斯坦布尔牙科中心的一天",
+        "image": "/dental/clinic/clinic-care.webp"
+      },
+      {
+        "title": "在我们位于 Nişantaşı 的诊所内",
+        "image": "/dental/clinic/clinic-room-1.webp"
+      },
+      {
+        "title": "数字化规划与微笑设计",
+        "image": "/dental/clinic/clinic-tech.webp"
+      }
+    ]
+  },
+  "navMenus": {
+    "about": {
+      "columns": [
+        {
+          "items": [
+            {
+              "label": "关于我们",
+              "description": "教授们为何创办诊所",
+              "icon": "lucide:building-2",
+              "href": "/about/"
+            },
+            {
+              "label": "探索诊所",
+              "description": "Nişantaşı，距塔克西姆一站地铁",
+              "icon": "lucide:map-pin",
+              "href": "/about/#gallery"
+            },
+            {
+              "label": "世界值得微笑",
+              "description": "来自同一个世界 68 个国家的微笑",
+              "icon": "lucide:globe",
+              "href": "/#before-after"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "label": "认识我们的牙医",
+              "description": "七名牙医，每名都是专家",
+              "icon": "lucide:stethoscope",
+              "href": "/about/#team"
+            },
+            {
+              "label": "治疗方法和技术",
+              "description": "我们如何计划您的治疗",
+              "icon": "lucide:monitor",
+              "href": "/treatments/"
+            }
+          ]
+        }
+      ],
+      "rating": {
+        "value": "4.9",
+        "text": "1,300 多条真实的 Google 评论"
+      },
+      "featured": {
+        "eyebrow": "60年",
+        "text": "临床和学术经验",
+        "image": "/dental/about-professors.webp",
+        "awardTitle": "白宫嘉奖",
+        "awardImage": "/牙科/奖项/white-house.webp"
+      }
+    },
+    "treatments": {
+      "columns": [
+        {
+          "title": "种植牙和牙齿缺失",
+          "icon": "lucide:stethoscope",
+          "items": [
+            {
+              "label": "种植治疗",
+              "href": "/treatments/implantology/",
+              "image": "/dental/treatments/implants.webp"
+            },
+            {
+              "label": "四人对战",
+              "href": "/treatments/all-on-four/",
+              "image": "/dental/treatments/all-on-four.webp"
+            },
+            {
+              "label": "固定和可拆卸假肢",
+              "href": "/treatments/prosthetics/",
+              "image": "/dental/treatments/prosthesis.webp"
+            },
+            {
+              "label": "假牙",
+              "href": "/treatments/prosthetics/",
+              "image": "/dental/treatments/dentures.webp"
+            }
+          ]
+        },
+        {
+          "title": "微笑与美学",
+          "icon": "lucide:sparkles",
+          "items": [
+            {
+              "label": "数字微笑设计",
+              "href": "/treatments/smile-design/",
+              "image": "/dental/treatments/smile-design.webp"
+            },
+            {
+              "label": "好莱坞微笑",
+              "href": "/treatments/smile-design/",
+              "image": "/dental/treatments/cosmetic-treatment.webp"
+            },
+            {
+              "label": "美容牙科",
+              "href": "/treatments/smile-design/",
+              "image": "/dental/treatments/cosmetic-treatment.webp"
+            },
+            {
+              "label": "正畸学",
+              "href": "/treatments/orthodontics/",
+              "image": "/dental/treatments/orthodontics.webp"
+            },
+            {
+              "label": "当日治疗",
+              "href": "/treatments/prosthetics/",
+              "image": "/dental/treatments/same-day.webp"
+            }
+          ]
+        },
+        {
+          "title": "牙齿和牙龈健康",
+          "icon": "lucide:shield-check",
+          "items": [
+            {
+              "label": "牙周病学",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-care.webp"
+            },
+            {
+              "label": "根管治疗",
+              "href": "/treatments/root-canal/",
+              "image": "/dental/treatments/root-canal.webp"
+            },
+            {
+              "label": "预防牙科",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-care.webp"
+            },
+            {
+              "label": "口腔诊断和放射学",
+              "href": "/treatments/",
+              "image": "/dental/treatments/radiology.webp"
+            }
+          ]
+        },
+        {
+          "title": "手术和特殊护理",
+          "icon": "lucide:heart-pulse",
+          "items": [
+            {
+              "label": "口腔颌面外科",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-tech.webp"
+            },
+            {
+              "label": "下颌关节疾病和面部疼痛",
+              "href": "/treatments/",
+              "image": "/dental/treatments/radiology.webp"
+            },
+            {
+              "label": "儿童牙科",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-care.webp"
+            },
+            {
+              "label": "老年牙科",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-room-1.webp"
+            }
+          ]
+        }
+      ],
+      "featured": {
+        "image": "/dental/treatments/implants.webp",
+        "title": "不知道从哪里开始？",
+        "text": "发送您的照片和全景 X 光片。我们的教授将为您准备计划。",
+        "cta": "所有治疗",
+        "href": "/treatments/"
+      }
+    }
+  }
+}

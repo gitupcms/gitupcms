@@ -2,16 +2,18 @@
 import { render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import DetailPage from "@/components/site/DetailPage.astro";
-import { entryPaths } from "@/lib/collections";
-import { href, settings, siteText } from "@/lib/i18n";
+import { entries, entryPaths } from "@/lib/collections";
+import { Icon } from "astro-icon/components";
+import { href, settings, siteText, translations } from '@/lib/i18n';
 import { imageUrl, ldJson } from "@/lib/schema";
 
 export const getStaticPaths = () => entryPaths("services");
 const { locale, entry } = Astro.props;
 const t = await siteText(locale);
+const places = (await entries("locations", locale)).sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
 const { Content } = await render(entry);
 const ctas = [
-  { label: t.actions!.booking, href: href(locale, "/contact/"), primary: true },
+  { label: t.actions!.booking, href: href(locale, "/contact/"), primary: false },
 ];
 const s = await settings();
 const site = Astro.site ?? Astro.url.origin;
@@ -25,7 +27,7 @@ const provider = {
 };
 ---
 
-<Layout locale={locale} translated={[locale]}>
+<Layout locale={locale} translated={await translations('services', entry.slug)}>
 <DetailPage
   locale={locale}
   title={entry.data.heroTitle}
@@ -53,5 +55,26 @@ const provider = {
     })}
   />
   <Content />
+
+  {
+    places.length > 0 && (
+      <div class="mt-12">
+        <h2>{t.locations!.whereWeOffer.replace("{service}", entry.data.title)}</h2>
+        <ul class="!mt-5 !grid !list-none gap-3 !pl-0 sm:grid-cols-2">
+          {places.map((place) => (
+            <li class="!m-0">
+              <a
+                href={href(locale, `/locations/${place.slug}/`)}
+                class="flex items-center justify-between gap-3 rounded-[12px] border border-hairline bg-white px-4 py-3.5 text-[15px] font-semibold text-ink !no-underline transition-colors hover:border-navy"
+              >
+                {entry.data.title} in {place.data.place}
+                <Icon name="lucide:arrow-up-right" class="size-4 shrink-0 text-navy" aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
 </DetailPage>
 </Layout>

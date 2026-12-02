@@ -1,0 +1,133 @@
+{
+  "header": [
+    {
+      "label": "إصلاحات الطوارئ",
+      "href": "/services/",
+      "type": "الطوارئ",
+      "children": [
+        {
+          "label": "سباك الطوارئ",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "التدفئة في حالات الطوارئ",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "كهرباء الطوارئ",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "المصارف المسدودة",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "تسقيف الطوارئ",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "مكافحة الآفات",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "الإصلاحات والتركيبات",
+      "href": "/services/",
+      "type": "إصلاحات",
+      "children": [
+        {
+          "label": "السباكة",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "التدفئة",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "كهرباء",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "الصرف الصحي",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "نجارة",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "تسقيف",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "بناء",
+          "href": "/services/building/"
+        },
+        {
+          "label": "تكييف الهواء",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "الأجهزة",
+          "href": "/services/appliances/"
+        },
+        {
+          "label": "بارع",
+          "href": "/services/handyman/"
+        },
+        {
+          "label": "مكافحة الآفات",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "التجديدات",
+      "href": "/services/building/",
+      "type": "التجديدات"
+    },
+    {
+      "label": "الملاك",
+      "href": "/contact/",
+      "type": "الملاك"
+    },
+    {
+      "label": "تجاري",
+      "href": "/contact/",
+      "type": "تجاري"
+    },
+    {
+      "label": "عنا",
+      "href": "/about/",
+      "type": "حول"
+    },
+    {
+      "label": "جميع الصفقات",
+      "href": "/services/",
+      "type": "allTrades"
+    }
+  ],
+  "footer": [
+    {
+      "label": "إصلاحات الطوارئ",
+      "href": "/services/"
+    },
+    {
+      "label": "خدماتنا",
+      "href": "/services/"
+    },
+    {
+      "label": "معلومات عنا",
+      "href": "/about/"
+    },
+    {
+      "label": "أخبار",
+      "href": "/blog/"
+    },
+    {
+      "label": "اتصل بنا",
+      "href": "/contact/"
+    }
+  ]
+}

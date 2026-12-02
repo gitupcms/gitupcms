@@ -1,0 +1,92 @@
+{
+  "header": [
+    {
+      "label": "Über",
+      "href": "/about/",
+      "type": "Mega",
+      "children": [
+        {
+          "label": "Über uns",
+          "href": "/about/"
+        },
+        {
+          "label": "Erkunden Sie die Klinik",
+          "href": "/about/#gallery"
+        },
+        {
+          "label": "Es lohnt sich, über die Welt zu lächeln",
+          "href": "/#before-after"
+        },
+        {
+          "label": "Lernen Sie unsere Zahnärzte kennen",
+          "href": "/about/#team"
+        },
+        {
+          "label": "Behandlungen und Technologien",
+          "href": "/treatments/"
+        }
+      ]
+    },
+    {
+      "label": "Behandlungen",
+      "href": "/treatments/",
+      "type": "Mega",
+      "children": [
+        {
+          "label": "Implantologie",
+          "href": "/treatments/implantology/"
+        },
+        {
+          "label": "All-on-Four",
+          "href": "/treatments/all-on-four/"
+        },
+        {
+          "label": "Festsitzende und herausnehmbare Prothetik",
+          "href": "/treatments/prosthetics/"
+        },
+        {
+          "label": "Lächeln-Design",
+          "href": "/treatments/smile-design/"
+        },
+        {
+          "label": "Kieferorthopädie",
+          "href": "/treatments/orthodontics/"
+        },
+        {
+          "label": "Wurzelkanalbehandlung",
+          "href": "/treatments/root-canal/"
+        }
+      ]
+    },
+    {
+      "label": "Warum Istanbul",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "Videos",
+      "href": "/videos/"
+    },
+    {
+      "label": "Blog",
+      "href": "/blog/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Über",
+      "href": "/about/"
+    },
+    {
+      "label": "Behandlungen",
+      "href": "/treatments/"
+    },
+    {
+      "label": "Internationale Patienten",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "Kontakt",
+      "href": "/contact/"
+    }
+  ]
+}

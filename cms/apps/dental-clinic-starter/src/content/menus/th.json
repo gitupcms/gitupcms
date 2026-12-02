@@ -1,0 +1,92 @@
+{
+  "header": [
+    {
+      "label": "เกี่ยวกับ",
+      "href": "/about/",
+      "type": "เมกะ",
+      "children": [
+        {
+          "label": "เกี่ยวกับเรา",
+          "href": "/about/"
+        },
+        {
+          "label": "สำรวจคลินิก",
+          "href": "/about/#gallery"
+        },
+        {
+          "label": "โลกก็น่ายิ้มให้",
+          "href": "/#before-after"
+        },
+        {
+          "label": "พบทันตแพทย์ของเรา",
+          "href": "/about/#team"
+        },
+        {
+          "label": "การรักษาและเทคโนโลยี",
+          "href": "/treatments/"
+        }
+      ]
+    },
+    {
+      "label": "การรักษา",
+      "href": "/treatments/",
+      "type": "เมกะ",
+      "children": [
+        {
+          "label": "วิทยาการปลูกถ่าย",
+          "href": "/treatments/implantology/"
+        },
+        {
+          "label": "ออลออนโฟร์",
+          "href": "/treatments/all-on-four/"
+        },
+        {
+          "label": "ขาเทียมติดแน่นและถอดได้",
+          "href": "/treatments/prosthetics/"
+        },
+        {
+          "label": "การออกแบบรอยยิ้ม",
+          "href": "/treatments/smile-design/"
+        },
+        {
+          "label": "ทันตกรรมจัดฟัน",
+          "href": "/treatments/orthodontics/"
+        },
+        {
+          "label": "การรักษาคลองรากฟัน",
+          "href": "/treatments/root-canal/"
+        }
+      ]
+    },
+    {
+      "label": "ทำไมต้องอิสตันบูล",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "วิดีโอ",
+      "href": "/videos/"
+    },
+    {
+      "label": "บล็อก",
+      "href": "/blog/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "เกี่ยวกับ",
+      "href": "/about/"
+    },
+    {
+      "label": "การรักษา",
+      "href": "/treatments/"
+    },
+    {
+      "label": "คนไข้ต่างชาติ",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "ติดต่อ",
+      "href": "/contact/"
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "header": [
+    {
+      "label": "Reparaciones de emergencia",
+      "href": "/services/",
+      "type": "emergencia",
+      "children": [
+        {
+          "label": "fontanero de emergencia",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Calefacción de emergencia",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Electricidad de emergencia",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Drenajes bloqueados",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Techado de emergencia",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "control de plagas",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Reparaciones e instalaciones",
+      "href": "/services/",
+      "type": "reparaciones",
+      "children": [
+        {
+          "label": "Plomería",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Calefacción",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Electricidad",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Drenaje",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "carpintería",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "techado",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "edificio",
+          "href": "/services/building/"
+        },
+        {
+          "label": "Aire acondicionado",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Electrodomésticos",
+          "href": "/services/appliances/"
+        },
+        {
+          "label": "manitas",
+          "href": "/services/handyman/"
+        },
+        {
+          "label": "control de plagas",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Renovaciones",
+      "href": "/services/building/",
+      "type": "renovaciones"
+    },
+    {
+      "label": "Propietarios",
+      "href": "/contact/",
+      "type": "propietarios"
+    },
+    {
+      "label": "Comercial",
+      "href": "/contact/",
+      "type": "comercial"
+    },
+    {
+      "label": "Sobre nosotros",
+      "href": "/about/",
+      "type": "acerca de"
+    },
+    {
+      "label": "Todos los oficios",
+      "href": "/services/",
+      "type": "todos los intercambios"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Reparaciones de emergencia",
+      "href": "/services/"
+    },
+    {
+      "label": "Nuestros Servicios",
+      "href": "/services/"
+    },
+    {
+      "label": "Sobre nosotros",
+      "href": "/about/"
+    },
+    {
+      "label": "Noticias",
+      "href": "/blog/"
+    },
+    {
+      "label": "Contáctenos",
+      "href": "/contact/"
+    }
+  ]
+}

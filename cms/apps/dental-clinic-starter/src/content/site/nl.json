@@ -1,0 +1,873 @@
+{
+  "meta": {
+    "title": "Istanbul Dental Center - Implantologie, Smile Design en internationale tandheelkundige zorg",
+    "description": "Drie professoren uit de familie Sandallı plannen samen uw tandheelkundige behandeling in Nişantaşı, Istanbul. Implantologie, smile design en ondersteuning voor internationale patiënten.",
+    "locale": "en"
+  },
+  "nav": {
+    "home": "Thuis",
+    "about": "Over",
+    "treatments": "Behandelingen",
+    "why": "Waarom Istanboel",
+    "videos": "Video's",
+    "blog": "Bloggen",
+    "contact": "Contacteer",
+    "appointment": "Boek een afspraak",
+    "askAi": "Vraag het AI",
+    "menu": "Menukaart",
+    "openMenu": "Menu openen",
+    "closeMenu": "Menu sluiten",
+    "primary": "Primair"
+  },
+  "actions": {
+    "whatsapp": "Chat on WhatsApp",
+    "askAi": "Vraag het AI",
+    "appointment": "Boek een afspraak",
+    "call": "Bel de kliniek",
+    "explore": "Ontdek behandelingen",
+    "readMore": "Lees meer",
+    "allTreatments": "Alle behandelingen",
+    "allVideos": "Alle video's",
+    "directions": "Routebeschrijving opvragen",
+    "send": "Verzoek verzenden",
+    "viewProfile": "Bekijk profiel",
+    "watch": "Kijk"
+  },
+  "topbar": {
+    "address": "Rumeli Caddesi nr.: 71 Kat: 4, Şişli, Istanbul",
+    "hours": "Weekdagen 10:00–18:00 · Zaterdag 11:00–15:00",
+    "phone": "+90 531 916 77 91"
+  },
+  "home": {
+    "hero": {
+      "label": "The Smile Architects · Nişantaşı, Istanboel",
+      "title": "Een Sandallı-handtekening",
+      "titleAccent": "in je glimlach",
+      "text": "Van implantologie tot smile-design, van kindertandheelkunde tot chirurgie. Drie professoren uit de Sandallı-familie plannen samen uw behandeling, ondersteund door 60 jaar academische en klinische ervaring.",
+      "whatsappLabel": "Chatten op WhatsApp",
+      "aiLabel": "Vraag het AI",
+      "ratingValue": "4.9",
+      "ratingText": "Meer dan 1.300 echte Google-recensies",
+      "image": "/dental/team.webp",
+      "imageAlt": "Het Istanbul Dental Center-team van professoren, tandartsen en assistenten"
+    },
+    "stats": {
+      "items": [
+        {
+          "value": "ISO-gecertificeerd",
+          "label": "Certificaat uit Groot-Brittannië"
+        },
+        {
+          "value": "4 professoren",
+          "label": "3 gespecialiseerde tandartsen, een team van 30 personen"
+        },
+        {
+          "value": "60 jaar",
+          "label": "Klinische en academische ervaring"
+        },
+        {
+          "value": "68 landen",
+          "label": "Behandelde patiënten van over de hele wereld"
+        }
+      ],
+      "awards": [
+        {
+          "title": "Complimenten voor het Witte Huis",
+          "text": "Brief gedateerd 7 september 1990"
+        },
+        {
+          "title": "GHP Global Excellence-prijzen",
+          "text": "De vertrouwde kliniek van Istanbul, 2020–2022"
+        }
+      ]
+    },
+    "appointment": {
+      "badge": "Afspraak",
+      "title": "Laten we uw bezoek in drie stappen plannen",
+      "steps": [
+        "Behandeling",
+        "Tijd",
+        "Contacteer"
+      ],
+      "note": "Onze patiëntcoördinator belt u binnen één werkdag.",
+      "question": "In welke behandeling bent u geïnteresseerd?",
+      "options": [
+        {
+          "label": "Implantaten en tandverlies",
+          "icon": "lucide:stethoscope"
+        },
+        {
+          "label": "Glimlach en esthetiek",
+          "icon": "lucide:sparkles"
+        },
+        {
+          "label": "Tand- en tandvleesgezondheid",
+          "icon": "lucide:shield-check"
+        },
+        {
+          "label": "Chirurgie en speciale zorg",
+          "icon": "lucide:heart-pulse"
+        },
+        {
+          "label": "Nog niet zeker",
+          "icon": "lucide:message-circle"
+        }
+      ],
+      "nameLabel": "Volledige naam",
+      "namePlaceholder": "Jouw naam",
+      "phoneLabel": "Telefoon",
+      "phonePlaceholder": "+90 5xx xxx xx xx",
+      "submitLabel": "Vraag een gesprek aan"
+    },
+    "partners": {
+      "label": "Onze internationale samenwerkingen en partners",
+      "items": [
+        {
+          "name": "Sensodyne",
+          "image": "/dental/partners/sensodyne.webp"
+        },
+        {
+          "name": "Oraal-B",
+          "image": "/dental/partners/oral-b.webp"
+        },
+        {
+          "name": "Turkse luchtvaartmaatschappijen",
+          "image": "/dental/partners/turkish-airlines.webp"
+        },
+        {
+          "name": "Philips",
+          "image": "/dental/partners/philips.webp"
+        },
+        {
+          "name": "3M",
+          "image": "/dental/partners/3m.webp"
+        },
+        {
+          "name": "Invisalign",
+          "image": "/dental/partners/invisalign.webp"
+        },
+        {
+          "name": "Straumann",
+          "image": "/dental/partners/straumann.webp"
+        }
+      ]
+    },
+    "treatments": {
+      "label": "Onze behandelingen",
+      "title": "Elke tak van de tandheelkunde onder één dak",
+      "intro": "De professoren plannen elke casus samen, zodat chirurgische, esthetische en preventieve zorg één duidelijk behandelplan vormt.",
+      "items": [
+        {
+          "number": "01",
+          "title": "Implantologie",
+          "description": "Titaniumimplantaten vervangen ontbrekende tandwortels en herstellen de functie, het comfort en het uiterlijk.",
+          "image": "/dental/treatments/implants.webp",
+          "href": "/treatments/implantology/"
+        },
+        {
+          "number": "02",
+          "title": "All-on-Four-implantaten",
+          "description": "Een vaste volledige boogprothese op vier implantaten voor patiënten met ontbrekende tanden of een laag botvolume.",
+          "image": "/dental/treatments/all-on-four.webp",
+          "href": "/treatments/all-on-four/"
+        },
+        {
+          "number": "03",
+          "title": "Vaste en uitneembare protheses",
+          "description": "Kronen, bruggen en kunstgebitten die de gaten dichten die ontstaan door ontbrekende tanden.",
+          "image": "/dental/treatments/prosthesis.webp",
+          "href": "/treatments/prosthetics/"
+        },
+        {
+          "number": "04",
+          "title": "Glimlach ontwerp",
+          "description": "Esthetische planning die fineer, bleken en tandvleescontouren rond uw gezicht combineert.",
+          "image": "/dental/treatments/smile-design.webp",
+          "href": "/treatments/smile-design/"
+        },
+        {
+          "number": "05",
+          "title": "Orthodontie",
+          "description": "Duidelijke aligners en beugels voor kinderen en volwassenen, gepland door orthodontisten.",
+          "image": "/dental/treatments/orthodontics.webp",
+          "href": "/treatments/orthodontics/"
+        },
+        {
+          "number": "06",
+          "title": "Wortelkanaalbehandeling",
+          "description": "Microscoopondersteunde endodontie die de natuurlijke tand redt en de pijn beëindigt.",
+          "image": "/dental/treatments/root-canal.webp",
+          "href": "/treatments/root-canal/"
+        }
+      ]
+    },
+    "ai": {
+      "label": "IDC-assistent · 24/7",
+      "title": "Vraag alles. Krijg meteen antwoord.",
+      "text": "Onze assistente antwoordt dag en nacht, in uw taal, op basis van wat onze tandartsen op deze site hebben geschreven. Het legt behandelingen uit en hoe een bezoek aan Istanbul werkt, en geeft u vervolgens door aan een patiëntencoördinator.",
+      "questions": [
+        "Ben ik geschikt voor implantaten?",
+        "All-on-Four of enkele implantaten?",
+        "Hoe werkt het consult?"
+      ],
+      "ctaLabel": "Vraag het aan de assistent",
+      "disclaimer": "AI-antwoorden zijn uitsluitend ter informatie en vervangen geen examen.",
+      "languages": [
+        "NL",
+        "DE",
+        "RU",
+        "FR",
+        "TR"
+      ],
+      "greeting": "Hallo. Vertel ons waar u last van heeft, of kies hieronder een vraag.",
+      "inputPlaceholder": "Typ uw vraag"
+    },
+    "beforeAfter": {
+      "label": "Van onze kliniek",
+      "title": "De wereld is het waard om naar te glimlachen",
+      "intro": "Echte patiënten, echte resultaten. Elk geval werd gepland en behandeld in het Istanbul Dental Center.",
+      "beforeLabel": "Voor",
+      "afterLabel": "Na",
+      "items": [
+        {
+          "title": "Glimlach ontwerp",
+          "image": "/dental/cases/case-01.webp"
+        },
+        {
+          "title": "Implantaten",
+          "image": "/dental/cases/case-02.webp"
+        },
+        {
+          "title": "Orthodontie",
+          "image": "/dental/cases/case-03.webp"
+        },
+        {
+          "title": "Rehabilitatie van de volledige mond",
+          "image": "/dental/cases/case-04.webp"
+        }
+      ]
+    },
+    "team": {
+      "label": "Hoogleraren en gespecialiseerde tandartsen",
+      "title": "De Sandallı-professoren en ons team",
+      "intro": "Elke ochtend bekijken onze professoren samen uw foto's en röntgenfoto's en komen ze tot één plan.",
+      "note": "4 professoren · 3 gespecialiseerde tandartsen · een team van 30 personen",
+      "items": [
+        {
+          "name": "Prof. Dr. Peker Sandallı",
+          "role": "Implantologie, Parodontologie en Endodontologie",
+          "note": "'s Werelds eerste tandvleestransplantatie · 1975",
+          "image": "/dental/doctors/peker.webp"
+        },
+        {
+          "name": "Prof. Dr. Türker Sandallı",
+          "role": "Esthetische tandheelkunde, orthodontie en glimlachontwerp",
+          "note": "Pionier van de moderne Turkse tandheelkunde",
+          "image": "/dental/doctors/turker.webp"
+        },
+        {
+          "name": "Prof. Dr. Nüket Sandallı",
+          "role": "Preventieve en kindertandheelkunde",
+          "note": "Preventieve zorg voor elke generatie",
+          "image": "/dental/doctors/nuket.webp"
+        },
+        {
+          "name": "Prof. Dr. Arzu Ari Demirkaya",
+          "role": "Orthodontie en glimlachontwerp",
+          "note": "Orthodontie voor kinderen en volwassenen",
+          "image": "/dental/doctors/arzu.webp"
+        }
+      ]
+    },
+    "why": {
+      "label": "Waarom voor ons kiezen?",
+      "title": "Een kliniek gebouwd op academische geneeskunde",
+      "items": [
+        {
+          "title": "'s Werelds eerste tandvleestransplantatie",
+          "text": "Uitgevoerd door Prof. Dr. Peker Sandallı in 1975.",
+          "icon": "lucide:award"
+        },
+        {
+          "title": "ISO-gecertificeerd",
+          "text": "Een kwaliteitscertificaat uit Groot-Brittannië.",
+          "icon": "lucide:shield-check"
+        },
+        {
+          "title": "Internationale ervaring",
+          "text": "Hoogleraren die lesgeven aan NYU en daarbuiten.",
+          "icon": "lucide:globe"
+        },
+        {
+          "title": "Patiënten uit 68 landen",
+          "text": "Een toegewijde coördinator voor elk internationaal bezoek.",
+          "icon": "lucide:users"
+        },
+        {
+          "title": "In het hart van Istanboel",
+          "text": "Nişantaşı, drie minuten van de metro.",
+          "icon": "lucide:map-pin"
+        },
+        {
+          "title": "Multidisciplinaire planning",
+          "text": "Elk plan wordt door de hoogleraren samen beoordeeld.",
+          "icon": "lucide:heart-pulse"
+        }
+      ]
+    },
+    "journey": {
+      "label": "Jouw behandeltraject",
+      "title": "Stap voor stap, van eerste bericht tot vervolg",
+      "steps": [
+        {
+          "number": "1",
+          "title": "Overleg en registratie",
+          "text": "Stuur uw foto's en een panoramische röntgenfoto, of bezoek ons in Nişantaşı."
+        },
+        {
+          "number": "2",
+          "title": "Behandelingsplanning",
+          "text": "De professoren bespreken uw casus en leggen elke optie gedetailleerd uit."
+        },
+        {
+          "number": "3",
+          "title": "Behandeling",
+          "text": "Comfortabele behandeling in de kortst mogelijke tijd, onder zorgvuldige verdoving."
+        },
+        {
+          "number": "4",
+          "title": "Levenslange opvolging",
+          "text": "We houden contact en verzorgen de controles en preventieve zorgbehoeften."
+        }
+      ]
+    },
+    "international": {
+      "label": "Internationale patiënten",
+      "title": "68 landen, één coördinator",
+      "text": "Vanaf het moment dat u het huis verlaat tot het einde van uw behandeling, blijft er één patiëntcoördinator bij u. We ontmoeten je op de luchthaven, helpen met een hotel in de buurt van de kliniek en leggen elke stap uit.",
+      "statValue": "68",
+      "statLabel": "landen waar onze patiënten vandaan komen",
+      "countries": [
+        {
+          "name": "Verenigd Koninkrijk",
+          "flag": "/flags/gb.svg"
+        },
+        {
+          "name": "Duitsland",
+          "flag": "/flags/de.svg"
+        },
+        {
+          "name": "Frankrijk",
+          "flag": "/flags/fr.svg"
+        },
+        {
+          "name": "Rusland",
+          "flag": "/flags/ru.svg"
+        },
+        {
+          "name": "Verenigde Staten",
+          "flag": "/flags/us.svg"
+        },
+        {
+          "name": "Canada",
+          "flag": "/vlaggen/ca.svg"
+        },
+        {
+          "name": "Spanje",
+          "flag": "/flags/es.svg"
+        },
+        {
+          "name": "Denemarken",
+          "flag": "/flags/dk.svg"
+        },
+        {
+          "name": "Japan",
+          "flag": "/flags/jp.svg"
+        },
+        {
+          "name": "SAR Hongkong",
+          "flag": "/flags/hk.svg"
+        }
+      ],
+      "support": [
+        {
+          "title": "Ophaalservice vanaf de luchthaven",
+          "text": "Stuur uw vluchtgegevens en ons team ontmoet u op de luchthaven.",
+          "icon": "lucide:plane"
+        },
+        {
+          "title": "Hotel vlakbij de kliniek",
+          "text": "Wij helpen u een hotel te vinden op loopafstand van Nişantaşı.",
+          "icon": "lucide:hotel"
+        },
+        {
+          "title": "Begeleiding verzekeringen",
+          "text": "Wij leggen uw dekkings- en terugbetalingsproces uit.",
+          "icon": "lucide:shield-check"
+        },
+        {
+          "title": "Transparante prijzen",
+          "text": "Een duidelijk kostenplan voordat de behandeling begint. Geen verborgen kosten.",
+          "icon": "lucide:file-text"
+        }
+      ],
+      "ctaLabel": "Chat met een coördinator"
+    },
+    "gallery": {
+      "label": "Van de kliniek",
+      "title": "Verken de kliniek",
+      "images": [
+        {
+          "image": "/dental/clinic/clinic-room-1.webp",
+          "alt": "Een behandelkamer in het Istanbul Dental Center"
+        },
+        {
+          "image": "/dental/clinic/clinic-room-2.webp",
+          "alt": "Een tweede behandelkamer"
+        },
+        {
+          "image": "/dental/clinic/clinic-tech.webp",
+          "alt": "Digitale tandtechnologie in de kliniek"
+        },
+        {
+          "image": "/dental/clinic/clinic-care.webp",
+          "alt": "Een tandarts die een patiënt behandelt"
+        },
+        {
+          "image": "/dental/clinic/clinic-04.webp",
+          "alt": "De receptie van de kliniek"
+        },
+        {
+          "image": "/dental/clinic/clinic-05.webp",
+          "alt": "De kliniekgang"
+        }
+      ]
+    },
+    "faq": {
+      "label": "Veelgestelde vragen",
+      "title": "Vragen voordat u langskomt",
+      "items": [
+        {
+          "question": "Hoe lang moet ik in Istanbul blijven voor implantaten?",
+          "answer": "Bij de meeste implantaatbehandelingen zijn twee bezoeken nodig. Het eerste bezoek duurt 3 tot 5 dagen voor planning en operatie; de tweede, na genezing, duurt 5-7 dagen voor de definitieve prothese. Uw coördinator geeft u een persoonlijk schema voordat u vluchten boekt."
+        },
+        {
+          "question": "Spreek jij Engels?",
+          "answer": "Ja. Onze patiëntcoördinatoren spreken Engels, Duits, Russisch en Frans, en onze professoren publiceren en geven internationaal les."
+        },
+        {
+          "question": "Is de kliniek ISO gecertificeerd?",
+          "answer": "Ja. Istanbul Dental Center beschikt over een ISO 9001-kwaliteitscertificaat uit het Verenigd Koninkrijk en een Turkse vergunning voor gezondheidstoerisme."
+        },
+        {
+          "question": "Kan ik een behandelplan krijgen voordat ik op reis ga?",
+          "answer": "Stuur uw foto's en een panoramische röntgenfoto via WhatsApp. De professoren beoordelen ze en onze coördinator stuurt u de opties en een geschatte prijs voordat u beslist."
+        },
+        {
+          "question": "Biedt u vervoer vanaf de luchthaven en hotelondersteuning?",
+          "answer": "Ja. Deel uw vluchtgegevens en wij ontmoeten u op de luchthaven. We helpen u ook bij het kiezen van een hotel op loopafstand van de kliniek in Nişantaşı."
+        }
+      ]
+    },
+    "contact": {
+      "label": "Neem direct contact met ons op",
+      "title": "Vraag een terugbelverzoek aan",
+      "text": "Vul het formulier in voor een taxatie en een geschatte kostprijs. Wij antwoorden in het Engels, Duits, Russisch of Frans.",
+      "nameLabel": "Voornaam",
+      "surnameLabel": "Achternaam",
+      "phoneLabel": "Telefoon",
+      "emailLabel": "E-mail",
+      "treatmentLabel": "Behandeling",
+      "messageLabel": "Vertel ons over uw zaak",
+      "submitLabel": "Verzoek verzenden",
+      "note": "Onze patiëntcoördinator belt u binnen één werkdag.",
+      "surnamePlaceholder": "Jouw achternaam",
+      "emailPlaceholder": "jij@voorbeeld.com",
+      "treatmentPlaceholder": "Implantologie, smile-design…",
+      "messagePlaceholder": "Vertel ons over uw zaak",
+      "addressLabel": "Adres",
+      "whatsappLabel": "Chatten op WhatsApp"
+    }
+  },
+  "testimonials": {
+    "label": "Patiëntenverhalen",
+    "title": "Geloof ons niet zomaar op ons woord",
+    "intro": "Patiënten uit 68 landen hebben de Sandallı-professoren hun glimlach toevertrouwd.",
+    "items": [
+      {
+        "name": "Sara M.",
+        "role": "Implantaatpatiënt · Verenigd Koninkrijk",
+        "quote": "Ik kwam voor twee implantaten en vertrok met een plan voor mijn hele glimlach. Het team legde elke stap uit en de opvolging was uitstekend.",
+        "rating": 5
+      },
+      {
+        "name": "Ahmed K.",
+        "role": "All-on-Four-patiënt · Duitsland",
+        "quote": "De professoren bekeken samen mijn röntgenfoto's en gaven me opties die niemand eerder had uitgelegd. Ik kon weer normaal eten.",
+        "rating": 5
+      },
+      {
+        "name": "Elena R.",
+        "role": "Smile design patiënt · Frankrijk",
+        "quote": "De clinic is prachtig, de coördinatoren spreken Frans en het resultaat ziet er natuurlijk uit. Ik zou zonder aarzeling terugkomen.",
+        "rating": 5
+      },
+      {
+        "name": "James T.",
+        "role": "Orthodontiepatiënt · Verenigde Staten",
+        "quote": "Van het ophalen van de luchthaven tot de laatste controle, alles was georganiseerd. Het voelde als een kliniek die dit al vele malen heeft gedaan.",
+        "rating": 5
+      }
+    ]
+  },
+  "footer": {
+    "tagline": "Istanbul Dental Center brengt vier professoren, drie gespecialiseerde tandartsen en een team van 30 personen samen in Nişantaşı, Istanbul. Academische geneeskunde, internationale patiëntenzorg en een glimlach waarop u kunt vertrouwen.",
+    "rights": "Alle rechten voorbehouden.",
+    "columns": [
+      {
+        "title": "Behandelingen",
+        "links": [
+          {
+            "label": "Implantologie",
+            "href": "/treatments/implantology/"
+          },
+          {
+            "label": "Alles-op-Vier",
+            "href": "/treatments/all-on-four/"
+          },
+          {
+            "label": "Glimlach ontwerp",
+            "href": "/treatments/smile-design/"
+          },
+          {
+            "label": "Orthodontie",
+            "href": "/treatments/orthodontics/"
+          },
+          {
+            "label": "Wortelkanaalbehandeling",
+            "href": "/treatments/root-canal/"
+          }
+        ]
+      },
+      {
+        "title": "Kliniek",
+        "links": [
+          {
+            "label": "Over ons",
+            "href": "/about/"
+          },
+          {
+            "label": "Onze professoren",
+            "href": "/about/#team"
+          },
+          {
+            "label": "Video's",
+            "href": "/videos/"
+          },
+          {
+            "label": "Voor & na",
+            "href": "/#before-after"
+          },
+          {
+            "label": "Bloggen",
+            "href": "/blog/"
+          }
+        ]
+      },
+      {
+        "title": "Internationaal",
+        "links": [
+          {
+            "label": "Voor internationale patiënten",
+            "href": "/international-patients/"
+          },
+          {
+            "label": "Waarom Istanboel",
+            "href": "/international-patients/"
+          },
+          {
+            "label": "Ophaalservice vanaf de luchthaven",
+            "href": "/international-patients/#support"
+          },
+          {
+            "label": "Verzekering",
+            "href": "/international-patients/#support"
+          }
+        ]
+      },
+      {
+        "title": "Legaal",
+        "links": [
+          {
+            "label": "Privacybeleid",
+            "href": "/privacy/"
+          },
+          {
+            "label": "Gebruiksvoorwaarden",
+            "href": "/terms/"
+          }
+        ]
+      }
+    ],
+    "legal": [
+      {
+        "label": "Privacy",
+        "href": "/privacy/"
+      },
+      {
+        "label": "Voorwaarden",
+        "href": "/terms/"
+      }
+    ]
+  },
+  "pages": {
+    "about": {
+      "label": "Over de kliniek",
+      "title": "De Sandallı-professoren en ons team",
+      "intro": "Vier professoren, drie gespecialiseerde tandartsen en een team van 30 personen plannen samen elke zaak in Nişantaşı."
+    },
+    "treatments": {
+      "label": "Behandelingen",
+      "title": "Elke tak van de tandheelkunde onder één dak",
+      "intro": "Implantaten, glimlachontwerp, orthodontie en preventieve zorg, gepland door de professoren die ze lesgeven."
+    },
+    "contact": {
+      "label": "Boek een afspraak",
+      "title": "Laten we uw bezoek plannen",
+      "intro": "Vertel ons wat u nodig heeft en onze patiëntcoördinator neemt binnen één werkdag contact met u op."
+    },
+    "international": {
+      "label": "Internationale patiënten",
+      "title": "Tandheelkundige zorg in Istanbul, zonder giswerk",
+      "intro": "Ophaalservice vanaf de luchthaven, een hotel vlakbij de kliniek, verzekeringsbegeleiding en één coördinator vanaf het eerste bericht tot de follow-up."
+    },
+    "blog": {
+      "label": "Bloggen",
+      "title": "Tandheelkundige gezondheid, uitgelegd",
+      "intro": "Praktische handleidingen van het team van het Istanbul Dental Center."
+    },
+    "videos": {
+      "label": "Video's",
+      "title": "Maak kennis met de kliniek",
+      "intro": "Een dag met onze tandartsen, uitleg over de behandeling en een kijkje in het Istanbul Dental Center."
+    },
+    "terms": {
+      "label": "Voorwaarden",
+      "title": "Gebruiksvoorwaarden",
+      "intro": "De regels voor het gebruik van deze website. Deze starter wordt geleverd met een tijdelijke juridische kopie; vervang het door uw eigen.",
+      "updated": "Oktober 2026",
+      "paragraphs": [
+        "Op deze website vindt u informatie over tandheelkundige behandelingen en de kliniek. Het is geen vervanging voor een onderzoek of professioneel advies.",
+        "Behandelplannen en prijzen worden na een consultatie bevestigd en kunnen per patiënt variëren.",
+        "Deze tijdelijke aanduiding is geen juridisch advies. Laat uw eigen voorwaarden beoordelen voordat u start."
+      ]
+    },
+    "privacy": {
+      "label": "Privacy",
+      "title": "Privacybeleid",
+      "intro": "Hoe deze starter omgaat met gegevens. Vervang deze tijdelijke aanduiding door uw eigen beleid.",
+      "updated": "Oktober 2026",
+      "paragraphs": [
+        "Deze starter bevat geen analyses of een database. Het contactformulier is presentatief totdat u een provider aansluit.",
+        "Wanneer u een formulier- of boekingsaanbieder koppelt, worden patiëntgegevens verwerkt om uw verzoek te beantwoorden en de behandeling te coördineren.",
+        "Deze tijdelijke aanduiding is geen juridisch advies. Laat uw eigen beleid beoordelen voordat u start."
+      ]
+    }
+  },
+  "notFound": {
+    "title": "Pagina niet gevonden",
+    "text": "De pagina die u zoekt bestaat niet of is verplaatst.",
+    "home": "Terug naar huis"
+  },
+  "videos": {
+    "items": [
+      {
+        "title": "Een dag in het Istanbul Dental Center",
+        "image": "/dental/clinic/clinic-care.webp"
+      },
+      {
+        "title": "Binnen in onze kliniek in Nişantaşı",
+        "image": "/dental/clinic/clinic-room-1.webp"
+      },
+      {
+        "title": "Digitale planning en glimlachontwerp",
+        "image": "/dental/clinic/clinic-tech.webp"
+      }
+    ]
+  },
+  "navMenus": {
+    "about": {
+      "columns": [
+        {
+          "items": [
+            {
+              "label": "Over ons",
+              "description": "Waarom de professoren de kliniek hebben opgericht",
+              "icon": "lucide:building-2",
+              "href": "/about/"
+            },
+            {
+              "label": "Verken de kliniek",
+              "description": "Nişantaşı, één metrohalte van Taksim",
+              "icon": "lucide:map-pin",
+              "href": "/about/#gallery"
+            },
+            {
+              "label": "De wereld is het waard om naar te glimlachen",
+              "description": "Glimlach uit 68 landen, één wereld",
+              "icon": "lucide:globe",
+              "href": "/#before-after"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "label": "Maak kennis met onze tandartsen",
+              "description": "Zeven tandartsen, ieder specialist",
+              "icon": "lucide:stethoscope",
+              "href": "/about/#team"
+            },
+            {
+              "label": "Behandelingen en technologieën",
+              "description": "Hoe wij uw behandeling plannen",
+              "icon": "lucide:monitor",
+              "href": "/treatments/"
+            }
+          ]
+        }
+      ],
+      "rating": {
+        "value": "4.9",
+        "text": "Meer dan 1.300 echte Google-recensies"
+      },
+      "featured": {
+        "eyebrow": "60 jaar",
+        "text": "klinische en academische ervaring",
+        "image": "/dental/about-professors.webp",
+        "awardTitle": "Complimenten voor het Witte Huis",
+        "awardImage": "/dental/awards/white-house.webp"
+      }
+    },
+    "treatments": {
+      "columns": [
+        {
+          "title": "Implantaten en tandverlies",
+          "icon": "lucide:stethoscope",
+          "items": [
+            {
+              "label": "Behandeling van implantaten",
+              "href": "/treatments/implantology/",
+              "image": "/dental/treatments/implants.webp"
+            },
+            {
+              "label": "Alles-op-Vier",
+              "href": "/treatments/all-on-four/",
+              "image": "/dental/treatments/all-on-four.webp"
+            },
+            {
+              "label": "Vaste en uitneembare protheses",
+              "href": "/treatments/prosthetics/",
+              "image": "/dental/treatments/prosthesis.webp"
+            },
+            {
+              "label": "Kunstgebit",
+              "href": "/treatments/prosthetics/",
+              "image": "/dental/treatments/dentures.webp"
+            }
+          ]
+        },
+        {
+          "title": "Glimlach en esthetiek",
+          "icon": "lucide:sparkles",
+          "items": [
+            {
+              "label": "Digitaal glimlachontwerp",
+              "href": "/treatments/smile-design/",
+              "image": "/dental/treatments/smile-design.webp"
+            },
+            {
+              "label": "Hollywood-glimlach",
+              "href": "/treatments/smile-design/",
+              "image": "/dental/treatments/cosmetic-treatment.webp"
+            },
+            {
+              "label": "Cosmetische tandheelkunde",
+              "href": "/treatments/smile-design/",
+              "image": "/dental/treatments/cosmetic-treatment.webp"
+            },
+            {
+              "label": "Orthodontie",
+              "href": "/treatments/orthodontics/",
+              "image": "/dental/treatments/orthodontics.webp"
+            },
+            {
+              "label": "Behandelingen op dezelfde dag",
+              "href": "/treatments/prosthetics/",
+              "image": "/dental/treatments/same-day.webp"
+            }
+          ]
+        },
+        {
+          "title": "Tand- en tandvleesgezondheid",
+          "icon": "lucide:shield-check",
+          "items": [
+            {
+              "label": "Parodontologie",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-care.webp"
+            },
+            {
+              "label": "Wortelkanaalbehandeling",
+              "href": "/treatments/root-canal/",
+              "image": "/dental/treatments/root-canal.webp"
+            },
+            {
+              "label": "Preventieve tandheelkunde",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-care.webp"
+            },
+            {
+              "label": "Mondelinge diagnose en radiologie",
+              "href": "/treatments/",
+              "image": "/dental/treatments/radiology.webp"
+            }
+          ]
+        },
+        {
+          "title": "Chirurgie en speciale zorg",
+          "icon": "lucide:heart-pulse",
+          "items": [
+            {
+              "label": "Mond- en kaakchirurgie",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-tech.webp"
+            },
+            {
+              "label": "Kaakgewrichtsaandoeningen en aangezichtspijn",
+              "href": "/treatments/",
+              "image": "/dental/treatments/radiology.webp"
+            },
+            {
+              "label": "Kindertandheelkunde",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-care.webp"
+            },
+            {
+              "label": "Geriatrische tandheelkunde",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-room-1.webp"
+            }
+          ]
+        }
+      ],
+      "featured": {
+        "image": "/dental/treatments/implants.webp",
+        "title": "Weet u niet zeker waar u moet beginnen?",
+        "text": "Stuur uw foto's en panoramische röntgenfoto's. Onze professoren bereiden uw plan voor.",
+        "cta": "Alle behandelingen",
+        "href": "/treatments/"
+      }
+    }
+  }
+}

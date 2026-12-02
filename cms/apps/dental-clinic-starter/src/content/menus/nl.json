@@ -1,0 +1,92 @@
+{
+  "header": [
+    {
+      "label": "Over",
+      "href": "/about/",
+      "type": "mega",
+      "children": [
+        {
+          "label": "Over ons",
+          "href": "/about/"
+        },
+        {
+          "label": "Verken de kliniek",
+          "href": "/about/#gallery"
+        },
+        {
+          "label": "De wereld is het waard om naar te glimlachen",
+          "href": "/#before-after"
+        },
+        {
+          "label": "Maak kennis met onze tandartsen",
+          "href": "/about/#team"
+        },
+        {
+          "label": "Behandelingen en technologieën",
+          "href": "/treatments/"
+        }
+      ]
+    },
+    {
+      "label": "Behandelingen",
+      "href": "/treatments/",
+      "type": "mega",
+      "children": [
+        {
+          "label": "Implantologie",
+          "href": "/treatments/implantology/"
+        },
+        {
+          "label": "Alles-op-Vier",
+          "href": "/treatments/all-on-four/"
+        },
+        {
+          "label": "Vaste en uitneembare protheses",
+          "href": "/treatments/prosthetics/"
+        },
+        {
+          "label": "Glimlach ontwerp",
+          "href": "/treatments/smile-design/"
+        },
+        {
+          "label": "Orthodontie",
+          "href": "/treatments/orthodontics/"
+        },
+        {
+          "label": "Wortelkanaalbehandeling",
+          "href": "/treatments/root-canal/"
+        }
+      ]
+    },
+    {
+      "label": "Waarom Istanboel",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "Video's",
+      "href": "/videos/"
+    },
+    {
+      "label": "Bloggen",
+      "href": "/blog/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Over",
+      "href": "/about/"
+    },
+    {
+      "label": "Behandelingen",
+      "href": "/treatments/"
+    },
+    {
+      "label": "Internationale patiënten",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "Contacteer",
+      "href": "/contact/"
+    }
+  ]
+}

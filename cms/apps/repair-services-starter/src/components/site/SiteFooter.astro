@@ -3,6 +3,7 @@ import { Icon } from "astro-icon/components";
 import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
 import { href, menuHref, phoneHref, settings, siteText } from "@/lib/i18n";
+import { entries } from "@/lib/collections";
 
 interface Props {
   locale: string;
@@ -11,6 +12,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = await siteText(locale);
 const s = await settings();
+const places = (await entries("locations", locale)).sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
 const footer = t.footer!;
 const columns = (footer.columns ?? []).map((column: any) => ({
   ...column,
@@ -23,7 +25,7 @@ const contactHref = href(locale, "/contact/");
 
 <footer class="mt-16 w-full rounded-t-[32px] bg-navy-deep text-white lg:mt-[120px]">
   <div class="shell pb-10 pt-14 lg:pb-12 lg:pt-20">
-    <div class="grid gap-12 lg:grid-cols-[1.15fr_repeat(3,0.85fr)] lg:gap-10">
+    <div class={`grid gap-12 lg:gap-10 ${places.length ? "lg:grid-cols-[1.1fr_repeat(4,0.75fr)]" : "lg:grid-cols-[1.15fr_repeat(3,0.85fr)]"}`}>
       <div>
         <p class="max-w-[30ch] text-[19px] font-semibold leading-[1.35] lg:text-[20px]">{footer.newsletterTitle}</p>
         <form action={href(locale, "/contact/")} method="get" class="mt-6 flex items-center rounded-full border border-white/25 p-1.5">
@@ -47,7 +49,7 @@ const contactHref = href(locale, "/contact/");
           <span class="grid size-10 place-items-center rounded-full bg-white">
             <Icon name="lucide:phone" class="size-4 text-navy" aria-hidden="true" />
           </span>
-          {s.phone}
+          <bdi dir="ltr">{s.phone}</bdi>
         </a>
 
         <address class="mt-5 not-italic text-[15px] leading-[1.65] text-white/65">
@@ -91,6 +93,34 @@ const contactHref = href(locale, "/contact/");
           {t.actions?.contact}
         </a>
       </div>
+
+      {
+        places.length > 0 && (
+          <nav aria-label={t.locations!.areas}>
+            <p class="text-[16px] font-bold text-white">{t.locations!.areas}</p>
+            <ul class="mt-5 flex flex-col gap-3">
+              {places.map((place) => (
+                <li>
+                  <a
+                    href={href(locale, `/locations/${place.slug}/`)}
+                    class="text-[14px] leading-[1.4] text-white/60 transition-colors hover:text-white"
+                  >
+                    {place.data.place}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a
+                  href={href(locale, "/locations/")}
+                  class="text-[14px] font-semibold leading-[1.4] text-white transition-colors hover:text-brand"
+                >
+                  {t.locations!.all}
+                </a>
+              </li>
+            </ul>
+          </nav>
+        )
+      }
 
       {
         columns.map((column: any) => (

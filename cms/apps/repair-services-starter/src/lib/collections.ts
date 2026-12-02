@@ -1,6 +1,6 @@
 import { getCollection } from "astro:content";
 
-export type LocalizedCollection = "services" | "posts";
+export type LocalizedCollection = "services" | "locations" | "posts";
 
 export const entries = async (collection: LocalizedCollection, locale: string): Promise<any[]> =>
   (await getCollection(collection, (entry) => entry.id.startsWith(`${locale}/`))).map((entry) => ({

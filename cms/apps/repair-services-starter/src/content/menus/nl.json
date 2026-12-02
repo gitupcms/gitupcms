@@ -1,0 +1,133 @@
+{
+  "header": [
+    {
+      "label": "Noodreparaties",
+      "href": "/services/",
+      "type": "noodgeval",
+      "children": [
+        {
+          "label": "Nood loodgieter",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Noodverwarming",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Nood-elektriciteit",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Verstopte afvoeren",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Nood dakbedekking",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Ongediertebestrijding",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Reparaties & Installaties",
+      "href": "/services/",
+      "type": "reparaties",
+      "children": [
+        {
+          "label": "Loodgieter",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Verwarming",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Elektriciteit",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Afwatering",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Timmerwerk",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Dakbedekking",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Gebouw",
+          "href": "/services/building/"
+        },
+        {
+          "label": "Airconditioning",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Apparaten",
+          "href": "/services/appliances/"
+        },
+        {
+          "label": "Klusjesman",
+          "href": "/services/handyman/"
+        },
+        {
+          "label": "Ongediertebestrijding",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Renovaties",
+      "href": "/services/building/",
+      "type": "renovaties"
+    },
+    {
+      "label": "Verhuurders",
+      "href": "/contact/",
+      "type": "verhuurders"
+    },
+    {
+      "label": "Commercieel",
+      "href": "/contact/",
+      "type": "commercieel"
+    },
+    {
+      "label": "Over ons",
+      "href": "/about/",
+      "type": "over"
+    },
+    {
+      "label": "Alle transacties",
+      "href": "/services/",
+      "type": "alleTrades"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Noodreparaties",
+      "href": "/services/"
+    },
+    {
+      "label": "Onze diensten",
+      "href": "/services/"
+    },
+    {
+      "label": "Over ons",
+      "href": "/about/"
+    },
+    {
+      "label": "Nieuws",
+      "href": "/blog/"
+    },
+    {
+      "label": "Neem contact met ons op",
+      "href": "/contact/"
+    }
+  ]
+}

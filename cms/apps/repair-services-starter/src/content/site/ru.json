@@ -1,0 +1,1165 @@
+{
+  "meta": {
+    "title": "Meridian Plumbers | Ремонт сантехники, отопления и электрики в Лондоне",
+    "description": "Лондонская команда по ремонту и обслуживанию систем отопления, водопровода, электрики, канализации, столярных работ, кровли и многого другого. Экстренное реагирование в течение часа, 24 часа в сутки, 7 дней в неделю, все операции под одной крышей.",
+    "locale": "en_GB"
+  },
+  "topbar": {
+    "notice": "24 часа и чрезвычайные ситуации",
+    "hours": "Открыто 24 часа, 7 дней в неделю"
+  },
+  "nav": {
+    "emergency": "Аварийный ремонт",
+    "repairs": "Ремонт и установка",
+    "renovations": "Ремонт",
+    "landlords": "Арендодатели",
+    "commercial": "Коммерческий",
+    "about": "О нас",
+    "allTrades": "Все сделки",
+    "openMenu": "Открыть меню",
+    "primary": "Первичный"
+  },
+  "promo": {
+    "strong": "Скидка 10% на сантехнику.",
+    "text": "Закажите ремонт ванной комнаты до конца месяца"
+  },
+  "actions": {
+    "call": "Позвоните нам",
+    "booking": "Запросить бронирование",
+    "viewServices": "Посмотреть все наши услуги",
+    "readArticle": "Читать статью",
+    "viewAllArticles": "Посмотреть все статьи",
+    "subscribe": "Подписаться",
+    "contact": "Свяжитесь с нами",
+    "backHome": "Вернуться на главную страницу",
+    "sendRequest": "Отправить запрос",
+    "whatsapp": "WhatsApp"
+  },
+  "hero": {
+    "title": "Meridian Plumbers.\nПостроен для Лондона.",
+    "text": "Отопление, сантехника, электрика, канализация, столярные работы, кровля и многое другое.",
+    "image": "/repair/hero-desktop.webp",
+    "mobileImage": "/ремонт/hero-mobile.webp",
+    "formLabel": "мне нужна помощь с",
+    "formValue": "кондиционер",
+    "formCta": "Запросить бронирование",
+    "features": [
+      {
+        "label": "Время ответа 1 час*"
+      },
+      {
+        "label": "Доступность 24/7"
+      },
+      {
+        "label": "Более 45 лет опыта"
+      },
+      {
+        "label": "Все профессии под одной крышей"
+      }
+    ]
+  },
+  "services": {
+    "label": "НАШИ ТОРГОВЛИ",
+    "title": "Местные специалисты для любого домашнего обслуживания",
+    "intro": "Одна команда для выполнения работ, которые вам предлагает дом, от капающего крана до полной замены проводки.",
+    "explore": "Исследуйте",
+    "empty": "Не можете найти услугу, которую ищете?",
+    "emptyCta": "Посмотреть все наши услуги",
+    "badge": "Сервис",
+    "whatWeDo": "Что мы делаем",
+    "whatToExpect": "Чего ожидать",
+    "bookTitle": "Забронировать посещение",
+    "bookText": "Сообщите нам, что происходит, и мы подтвердим инженера, обычно в течение часа."
+  },
+  "emergency": {
+    "title": "Есть чрезвычайная ситуация? Мы доступны\n24/7",
+    "text": "В случае чрезвычайной ситуации мы стремимся прибыть в течение 1 часа. Позвоните сейчас, чтобы",
+    "textStrong": "забронировать за считанные минуты.",
+    "image": "/repair/cta-van.webp",
+    "imageAlt": "Фургон Meridian на улице Лондона ночью"
+  },
+  "testimonials": {
+    "label": "ОТЗЫВЫ",
+    "title": "Что говорят наши клиенты...",
+    "intro": "Реальные люди, реальные отзывы. Мы гордимся тем, что",
+    "introStrong": "рейтинг Отлично",
+    "introAfter": "нашими клиентами на Trustpilot.",
+    "items": [
+      {
+        "name": "Дэн",
+        "role": "домовладелец",
+        "project": "Быстрая диагностика",
+        "quote": "Используя свой опыт, он сразу определил причину вибрации труб. Также доказал, что вряд ли возникнут какие-либо другие проблемы, требующие решения, и оставил мне следующие шаги и временный обходной путь.",
+        "rating": 5
+      },
+      {
+        "name": "Нм",
+        "role": "домовладелец",
+        "project": "Хорошее время отклика",
+        "quote": "Хорошее время отклика, терпение, все хорошо объяснили, убрали. Идеальная работа, спасибо.",
+        "rating": 5
+      },
+      {
+        "name": "Линда Уотерхаус",
+        "role": "домовладелец",
+        "project": "Превосходный плотник",
+        "quote": "Хотя у меня не было чрезвычайной ситуации, техник прибыл в течение 2 часов. Он был чрезвычайно опытным плотником и смог переделать кухонный шкаф под новую микроволновую печь. Знающий, исполнительный, аккуратный и приятный.",
+        "rating": 5
+      },
+      {
+        "name": "Грэм",
+        "role": "Арендодатель",
+        "project": "Отличный сервис",
+        "quote": "Дал мне временной интервал и придерживался его. Инженер объяснил неисправность на простом английском языке, показал мне деталь, которую заменил, и оставил квартиру чище, чем нашел.",
+        "rating": 5
+      },
+      {
+        "name": "Прия",
+        "role": "домовладелец",
+        "project": "Котел снова включен",
+        "quote": "У нас отключилось отопление в самые холодные выходные года. Забронировали в 8 утра, зафиксировали к обеду, и цена была именно той, что нам назвали по телефону.",
+        "rating": 5
+      }
+    ]
+  },
+  "stats": {
+    "title": "Наши цифры говорят сами за себя...",
+    "items": [
+      {
+        "value": "85%",
+        "text": "Ставка исправления с первого раза. Мы стремимся решить все ремонтные работы в один и тот же день.",
+        "image": "/repair/stats-tools.webp"
+      },
+      {
+        "value": "100 тыс.+",
+        "text": "Работы выполняются по всему Лондону каждый год.",
+        "image": "/repair/stats-van.webp"
+      },
+      {
+        "value": "230+",
+        "text": "Торговцы разместились во всех 32 районах Лондона.",
+        "image": "/repair/stats-engineer.webp"
+      }
+    ],
+    "accreditations": [
+      {
+        "name": "НИЦЕЙК",
+        "note": "Утверждено\nПодрядчик"
+      },
+      {
+        "name": "Газовый сейф",
+        "note": "Зарегистрирован"
+      },
+      {
+        "name": "СейфКонтрактор",
+        "note": "Утверждено"
+      },
+      {
+        "name": "ЧАС",
+        "note": "Аккредитованный"
+      },
+      {
+        "name": "НФРК",
+        "note": "Ведущее совершенство в области кровельных работ"
+      },
+      {
+        "name": "ФМБ",
+        "note": "Мастера-строители"
+      }
+    ]
+  },
+  "locations": {
+    "wordmark": "Создан для\nЛондон",
+    "title": "Области, которые мы обслуживаем",
+    "text": "Готовы начать? Введите свой почтовый индекс или",
+    "linkLabel": "просмотреть все места",
+    "linkHref": "/места/",
+    "placeholder": "Введите свой почтовый индекс",
+    "cta": "Поиск",
+    "image": "/repair/london-van.webp",
+    "imageAlt": "Меридианный фургон и горизонт Лондона",
+    "badge": "Зоны обслуживания",
+    "intro": "Мы обслуживаем каждый район Лондона, а инженеры работают по всему городу. Выберите свой регион, чтобы узнать время отклика в местном масштабе, направления и ремонт, который мы чаще всего делаем там.",
+    "areas": "Зоны обслуживания",
+    "servicesIn": "Услуги, которые мы предлагаем в {place}",
+    "whereWeOffer": "Где мы предлагаем {service}",
+    "faq": "Часто задаваемые вопросы",
+    "directions": "Направления и местные подробности",
+    "all": "Посмотреть все области",
+    "postcode": "Введите свой почтовый индекс",
+    "search": "Поиск",
+    "bandTitle": "Обслуживание всех 32 районов Лондона"
+  },
+  "why": {
+    "eyebrow": "ПОЧЕМУ ЛОНДОН ВЫБИРАЕТ НАС",
+    "title": "Мы здесь для вас, когда мы вам нужны",
+    "items": [
+      {
+        "title": "Доступность 24/7",
+        "text": "Мы здесь в любое время дня и ночи и готовы ответить на ваш звонок.",
+        "image": "/repair/why-247.webp"
+      },
+      {
+        "title": "Ответ в течение 1 часа",
+        "text": "Имея более 230 фургонов по всему Лондону, мы действуем быстро, когда это важнее всего.",
+        "image": "/repair/why-response.webp"
+      },
+      {
+        "title": "Более 45 лет опыта",
+        "text": "Более 45 лет мы помогаем клиентам, предоставляя услуги, на которые они могут положиться.",
+        "image": "/repair/why-experience.webp"
+      },
+      {
+        "title": "Те же цены, 7 дней в неделю",
+        "text": "Цены в соответствии с вашим графиком. Никаких скрытых затрат и доплат.",
+        "image": "/repair/why-prices.webp"
+      }
+    ]
+  },
+  "offer": {
+    "title": "Скидка 10% на установку ванной комнаты.",
+    "text": "Установите ванную своей мечты до конца месяца со скидкой 10%. Только ограниченное время.",
+    "note": "Условия и положения применяются.",
+    "cta": "УЗНАТЬ БОЛЬШЕ",
+    "badgeTop": "ПОЛУЧИТЬ",
+    "badgeBig": "10%",
+    "badgeBottom": "ВЫКЛ.",
+    "image": "/repair/offer-bathroom.webp",
+    "imageAlt": "Недавно установленная ванная комната с отдельно стоящей ванной."
+  },
+  "blog": {
+    "title": "Последние новости и обновления",
+    "text": "Ищете совет? Прочтите наши полезные советы и рекомендации по уходу за недвижимостью и будьте в курсе событий, подписав Meridian Plumbers.",
+    "cta": "Посмотреть все статьи",
+    "read": "Читать статью",
+    "readTime": "минута чтения",
+    "empty": "Пока нет статей."
+  },
+  "finalCta": {
+    "title": "Мы здесь, чтобы помочь, 24/7",
+    "text": "Имея более чем 45-летний опыт работы, вы можете доверить нам выполнение своей работы. Позвоните сейчас, чтобы",
+    "textStrong": "заказать услугу за считанные минуты.",
+    "image": "/repair/cta-help.webp",
+    "imageAlt": "Консультант по обслуживанию клиентов Meridian принимает звонок"
+  },
+  "contact": {
+    "label": "КОНТАКТЫ",
+    "title": "Закажите инженера",
+    "intro": "Расскажите нам, что происходит. Мы отвечаем на звонки 24 часа в сутки и обычно подтверждаем визит в течение часа.",
+    "form": {
+      "name": "Ваше имя",
+      "phone": "Phone number",
+      "email": "Email address",
+      "postcode": "Почтовый индекс",
+      "service": "В чем вам нужна помощь?",
+      "message": "Расскажите нам немного больше",
+      "submit": "Отправить запрос",
+      "note": "Мы используем эти данные только для организации вашего визита."
+    },
+    "details": [
+      {
+        "label": "Телефон",
+        "value": "020 7946 0958"
+      },
+      {
+        "label": "электронная почта",
+        "value": "hello@meridianplumbers.co.uk"
+      },
+      {
+        "label": "Офис",
+        "value": "12 Воксхолл Бридж Роуд, Лондон SW1V 1AA"
+      },
+      {
+        "label": "Часы",
+        "value": "24 часа в сутки, 7 дней в неделю"
+      }
+    ]
+  },
+  "about": {
+    "label": "О НАС",
+    "title": "Четыре десятилетия исправления Лондона",
+    "intro": "Мы начали с одного фургона и телефонной книги. Сегодня более 230 инженеров работают в каждом районе, и обещание не изменилось: придти, когда мы скажем, отремонтировать как следует и оставить место чистым.",
+    "image": "/repair/why-247.webp",
+    "imageAlt": "Инженер «Меридиан» прибыл на вызов",
+    "values": [
+      {
+        "title": "Одна команда, каждая сделка",
+        "text": "Сантехника, отопление, электрика, канализация, столярные работы, кровля и строительство под одной крышей, поэтому никому не придется гоняться за тремя компаниями за одну работу."
+      },
+      {
+        "title": "Цитируется перед тем, как мы начнем",
+        "text": "Вы получаете цену по телефону и ту же цену в счете. Никаких сюрпризов при вызове и никаких дополнительных сборов в выходные дни."
+      },
+      {
+        "title": "Чисто, аккуратно, достойно уважения",
+        "text": "Пыль сброшена, обувь снята, мусор вынесен. Наши инженеры каждый день работают в домах, где есть дети, домашние животные и посменные работники."
+      }
+    ],
+    "numbers": [
+      {
+        "value": "1979",
+        "text": "Год, когда первый фургон отправился в путь"
+      },
+      {
+        "value": "230+",
+        "text": "Инженеры в 32 районах"
+      },
+      {
+        "value": "100 тыс.+",
+        "text": "Работы выполняются каждый год"
+      },
+      {
+        "value": "4.9",
+        "text": "Средняя оценка от наших клиентов"
+      }
+    ]
+  },
+  "pages": {
+    "services": {
+      "label": "НАШИ УСЛУГИ",
+      "title": "Все профессии под одной крышей",
+      "intro": "Каждая услуга предоставляется нашими собственными инженерами, а не субподрядчиками. Выберите сделку, чтобы узнать, на что она распространяется, сколько она стоит и как быстро мы сможем с вами связаться."
+    },
+    "blog": {
+      "label": "НОВОСТИ",
+      "title": "Новости и обновления",
+      "intro": "Консультации по уходу за недвижимостью от людей, которые выполняют работу."
+    },
+    "about": {
+      "label": "О НАС",
+      "title": "О Meridian Plumbers",
+      "intro": "Лондонская ремонтная компания, работающая вовремя."
+    },
+    "contact": {
+      "label": "КОНТАКТЫ",
+      "title": "Свяжитесь с нами",
+      "intro": "Позвоните, напишите по электронной почте или отправьте форму, и мы свяжемся с вами в течение часа."
+    },
+    "search": {
+      "label": "ПОИСК",
+      "title": "Поиск",
+      "intro": "Найдите услугу, руководство или страницу."
+    },
+    "locations": {
+      "label": "ОБЛАСТИ ОБСЛУЖИВАНИЯ",
+      "title": "Области, которые мы обслуживаем",
+      "intro": "Местные инженеры, местные знания."
+    }
+  },
+  "footer": {
+    "newsletterTitle": "Подпишитесь, чтобы получать последние новости, обновления и специальные предложения",
+    "emailPlaceholder": "Адрес электронной почты",
+    "subscribe": "Подписаться",
+    "address": "Meridian Plumbers Limited\nMeridian House\n1 Sail Street\nLondon",
+    "columns": [
+      {
+        "title": "Аварийный ремонт",
+        "links": [
+          {
+            "label": "Служба аварийного сантехника",
+            "href": "/services/plumbing/"
+          },
+          {
+            "label": "Аварийные службы дренажа",
+            "href": "/services/drains/"
+          },
+          {
+            "label": "Аварийный ремонт котлов",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "Инженеры по аварийному отоплению",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "Аварийный ремонт кровли",
+            "href": "/services/roofing/"
+          },
+          {
+            "label": "Аварийные службы",
+            "href": "/services/"
+          }
+        ]
+      },
+      {
+        "title": "Наши услуги",
+        "links": [
+          {
+            "label": "Сантехника",
+            "href": "/services/plumbing/"
+          },
+          {
+            "label": "Отопление",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "Электрика",
+            "href": "/services/electrics/"
+          },
+          {
+            "label": "Дренаж",
+            "href": "/services/drains/"
+          },
+          {
+            "label": "Плотницкие работы",
+            "href": "/services/carpentry/"
+          },
+          {
+            "label": "Кровельные работы",
+            "href": "/services/roofing/"
+          },
+          {
+            "label": "Бытовая техника",
+            "href": "/services/appliances/"
+          },
+          {
+            "label": "Кондиционер",
+            "href": "/services/air-conditioning/"
+          },
+          {
+            "label": "Здание",
+            "href": "/services/building/"
+          },
+          {
+            "label": "Разнорабочий",
+            "href": "/services/handyman/"
+          },
+          {
+            "label": "Борьба с вредителями",
+            "href": "/services/pest-control/"
+          }
+        ]
+      },
+      {
+        "title": "Полезные ссылки",
+        "links": [
+          {
+            "label": "Свяжитесь с нами",
+            "href": "/contact/"
+          },
+          {
+            "label": "О нас",
+            "href": "/about/"
+          },
+          {
+            "label": "Новости и обновления",
+            "href": "/blog/"
+          },
+          {
+            "label": "Карьера",
+            "href": "/about/"
+          },
+          {
+            "label": "Цены",
+            "href": "/contact/"
+          },
+          {
+            "label": "Обслуживание клиентов",
+            "href": "/contact/"
+          },
+          {
+            "label": "Локации",
+            "href": "/contact/"
+          },
+          {
+            "label": "Услуги арендодателя",
+            "href": "/services/"
+          }
+        ]
+      }
+    ],
+    "rights": "Все права защищены.",
+    "company": "Номер компании: 01234567 | Номер НДС: 000 0000 00",
+    "network": "Часть"
+  },
+  "notFound": {
+    "title": "На этой странице произошла утечка",
+    "text": "Страницы, которую вы искали, здесь нет. Возможно, он был перемещен или ссылка устарела.",
+    "home": "Вернуться на главную страницу"
+  },
+  "mega": {
+    "emergency": {
+      "title": "ЧП дома?",
+      "text": "Позвоните сейчас, чтобы предотвратить дальнейший ущерб. Поскольку все сделки находятся под одной крышей, мы стремимся быть с вами в течение часа, чтобы решить вашу чрезвычайную ситуацию.",
+      "callLabel": "В экстренных случаях звоните нам 24/7",
+      "image": "/repair/cta-help.webp",
+      "imageAlt": "Консультант Меридиана принимает вызов службы экстренной помощи",
+      "items": [
+        {
+          "label": "Аварийная сантехника",
+          "href": "/services/plumbing/",
+          "icon": "lucide:droplets"
+        },
+        {
+          "label": "Аварийное отопление",
+          "href": "/services/heating/",
+          "icon": "lucide:flame"
+        },
+        {
+          "label": "Аварийный котел",
+          "href": "/services/heating/",
+          "icon": "lucide:thermometer"
+        },
+        {
+          "label": "Электрическая аварийная ситуация",
+          "href": "/services/electrics/",
+          "icon": "lucide:zap"
+        },
+        {
+          "label": "Аварийный дренаж",
+          "href": "/services/drains/",
+          "icon": "lucide:waves"
+        },
+        {
+          "label": "Аварийная кровля",
+          "href": "/services/roofing/",
+          "icon": "lucide:home"
+        },
+        {
+          "label": "Чрезвычайная ситуация с вредителями",
+          "href": "/services/pest-control/",
+          "icon": "lucide:bug"
+        }
+      ]
+    },
+    "repairs": {
+      "label": "ОСНОВНЫЕ УСЛУГИ",
+      "cta": "Поговорите с инженером",
+      "services": [
+        {
+          "title": "Сантехника",
+          "href": "/services/plumbing/",
+          "image": "/repair/service-plumbing.webp",
+          "subs": [
+            {
+              "label": "Обнаружение сырости и утечек",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Обнаружение протечек в ванной",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Заблокированные душевые",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Заблокированные раковины",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Заблокированные туалеты",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Сантехнические установки",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Обследование сантехники перед покупкой",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Ремонт сантехники",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Ремонт кранов",
+              "href": "/services/plumbing/"
+            }
+          ]
+        },
+        {
+          "title": "Отопление",
+          "href": "/services/heating/",
+          "image": "/repair/service-heating.webp",
+          "subs": [
+            {
+              "label": "Ремонт котлов",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Сервисное обслуживание котлов",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Ремонт радиаторов",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Энергетическая промывка",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Термостаты и элементы управления",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Сервисное обслуживание тепловых насосов",
+              "href": "/services/heating/"
+            }
+          ]
+        },
+        {
+          "title": "Электрический",
+          "href": "/services/electrics/",
+          "image": "/repair/service-electrics.webp",
+          "subs": [
+            {
+              "label": "Поиск неисправностей",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Розетки и выключатели",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Модернизация потребительского блока",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Установка зарядного устройства для электромобиля",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Монтаж освещения",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "EICR и сертификация",
+              "href": "/services/electrics/"
+            }
+          ]
+        },
+        {
+          "title": "Дренажи",
+          "href": "/services/drains/",
+          "image": "/repair/service-drains.webp",
+          "subs": [
+            {
+              "label": "Заблокированные стоки",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Обследование канализации с помощью видеонаблюдения",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Струйная очистка под высоким давлением",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Удаление корня",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Ремонт канализации",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Сока и септики",
+              "href": "/services/drains/"
+            }
+          ]
+        },
+        {
+          "title": "Плотницкие работы",
+          "href": "/services/carpentry/",
+          "image": "/repair/service-carpentry.webp",
+          "subs": [
+            {
+              "label": "Двери и накладки",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Полы",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Детали лестницы",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Встроенные шкафы",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Стеллажи и ниши",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Плинтус и отделка",
+              "href": "/services/carpentry/"
+            }
+          ]
+        },
+        {
+          "title": "Кровельные работы",
+          "href": "/services/roofing/",
+          "image": "/repair/service-roofing.webp",
+          "subs": [
+            {
+              "label": "Ремонт утечек",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Замена плитки",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Плоские крыши",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Обшивка дымохода",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Ремонт водостоков",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Урон от шторма",
+              "href": "/services/roofing/"
+            }
+          ]
+        },
+        {
+          "title": "Кондиционер",
+          "href": "/services/air-conditioning/",
+          "image": "/repair/service-air-conditioning.webp",
+          "subs": [
+            {
+              "label": "Сплит-системы",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Многокомнатные агрегаты",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Ежегодное обслуживание",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Ремонт",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Тепловые насосы",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Коммерческое охлаждение",
+              "href": "/services/air-conditioning/"
+            }
+          ]
+        },
+        {
+          "title": "Здание",
+          "href": "/services/building/",
+          "image": "/repair/service-building.webp",
+          "subs": [
+            {
+              "label": "Штукатурка и штукатурка",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Живопись и декорирование",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Укладка плитки",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Расширения",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Переоборудование лофта",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Структурные проемы",
+              "href": "/services/building/"
+            }
+          ]
+        },
+        {
+          "title": "Борьба с вредителями",
+          "href": "/services/pest-control/",
+          "image": "/repair/service-pest-control.webp",
+          "subs": [
+            {
+              "label": "Крысы и мыши",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Осы и шершни",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Постельные клопы",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Блохи",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Белки и птицы",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Проверка и последующие действия",
+              "href": "/services/pest-control/"
+            }
+          ]
+        },
+        {
+          "title": "Разнорабочий",
+          "href": "/services/handyman/",
+          "image": "/repair/service-handyman.webp",
+          "subs": [
+            {
+              "label": "Полки и зеркала",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Плоская сборка",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "монтаж телевизора",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Герметизация и герметизация",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Регулировка дверей",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Списки вакансий на полдня",
+              "href": "/services/handyman/"
+            }
+          ]
+        },
+        {
+          "title": "Бытовая техника",
+          "href": "/services/appliances/",
+          "image": "/repair/service-appliances.webp",
+          "subs": [
+            {
+              "label": "Стиральные машины",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Посудомоечные машины",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Духовки и варочные панели",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Холодильник с морозильной камерой",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Вытяжные вентиляторы",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Ремонт бытовой техники",
+              "href": "/services/appliances/"
+            }
+          ]
+        }
+      ]
+    },
+    "renovations": {
+      "items": [
+        {
+          "title": "Дизайнерские кухни",
+          "button": "Кухонные установки",
+          "href": "/services/building/",
+          "image": "/repair/mega-kitchen.webp"
+        },
+        {
+          "title": "Ванные комнаты на заказ",
+          "button": "Установки в ванной",
+          "href": "/services/building/",
+          "image": "/repair/mega-bathroom.webp"
+        },
+        {
+          "title": "Ремонт дома",
+          "button": "Ремонт дома",
+          "href": "/services/building/",
+          "image": "/repair/mega-renovation.webp"
+        }
+      ]
+    },
+    "landlords": {
+      "title": "Услуги арендодателя",
+      "text": "Избегайте неожиданных поломок, соблюдайте требования и защитите свои инвестиции с помощью наших услуг по техническому обслуживанию для арендодателей.",
+      "quickLabel": "БЫСТРЫЕ ССЫЛКИ ДЛЯ АРЕНДОДАТЕЛЕЙ",
+      "quicklinks": [
+        {
+          "label": "Сервис котлов",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Сертификат газовой безопасности",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Отчеты EICR",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Противопожарные двери",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Обнаружение утечек в центральном отоплении",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Сертификация NICEIC",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Обследование сантехники перед покупкой",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Борьба с вредителями",
+          "href": "/services/pest-control/"
+        }
+      ],
+      "coreLabel": "ОСНОВНЫЕ УСЛУГИ",
+      "corelinks": [
+        {
+          "label": "Сантехника",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Отопление",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Электрический",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Дренажи",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Плотницкие работы",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Кровельные работы",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Кондиционер",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Борьба с вредителями",
+          "href": "/services/pest-control/"
+        },
+        {
+          "label": "Разнорабочий",
+          "href": "/services/handyman/"
+        }
+      ]
+    },
+    "commercial": {
+      "title": "Коммерческие услуги",
+      "text": "Плановое техническое обслуживание, соблюдение требований и аварийное покрытие для офисов, магазинов, ресторанов и управляемых зданий по всему Лондону.",
+      "quickLabel": "КОММЕРЧЕСКИЕ БЫСТРЫЕ ССЫЛКИ",
+      "quicklinks": [
+        {
+          "label": "Договоры на плановое техническое обслуживание",
+          "href": "/contact/"
+        },
+        {
+          "label": "Сертификаты газовой безопасности",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Электрическое обслуживание",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "EICR и тестирование фиксированного провода",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Экстренный вызов",
+          "href": "/contact/"
+        },
+        {
+          "label": "Дренажные и жироуловители",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Сервис кондиционирования воздуха",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Системы пожарной сигнализации",
+          "href": "/services/electrics/"
+        }
+      ],
+      "coreLabel": "ОСНОВНЫЕ УСЛУГИ",
+      "corelinks": [
+        {
+          "label": "Сантехника",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Отопление",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Электрический",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Дренажи",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Кондиционер",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Здание",
+          "href": "/services/building/"
+        },
+        {
+          "label": "Борьба с вредителями",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    "about": {
+      "title": "О нас",
+      "text": "Мы обслуживаем дома и предприятия в Лондоне более 45 лет. Посмотрите, как наша преданность клиентам и качество изготовления сделали нас одной из самых надежных компаний по техническому обслуживанию в городе.",
+      "label": "ПОЛЕЗНЫЕ ССЫЛКИ",
+      "links": [
+        {
+          "label": "Свяжитесь с нами",
+          "href": "/contact/"
+        },
+        {
+          "label": "Локации",
+          "href": "/contact/"
+        },
+        {
+          "label": "Карьера",
+          "href": "/about/"
+        },
+        {
+          "label": "Стать франчайзи",
+          "href": "/about/"
+        },
+        {
+          "label": "О нас",
+          "href": "/about/"
+        },
+        {
+          "label": "Новости и обновления",
+          "href": "/blog/"
+        },
+        {
+          "label": "Видео",
+          "href": "/about/"
+        }
+      ],
+      "image": "/repair/cta-help.webp",
+      "imageAlt": "Консультант Меридиан в контакт-центре"
+    },
+    "allTrades": {
+      "title": "Все профессии под одной крышей",
+      "text": "Одиннадцать сделок, одна команда. Выберите услугу, которая вам нужна.",
+      "cta": "Посмотреть все наши услуги",
+      "items": [
+        {
+          "label": "Сантехника",
+          "href": "/services/plumbing/",
+          "icon": "lucide:droplets"
+        },
+        {
+          "label": "Отопление",
+          "href": "/services/heating/",
+          "icon": "lucide:flame"
+        },
+        {
+          "label": "Электрический",
+          "href": "/services/electrics/",
+          "icon": "lucide:zap"
+        },
+        {
+          "label": "Дренажи",
+          "href": "/services/drains/",
+          "icon": "lucide:waves"
+        },
+        {
+          "label": "Плотницкие работы",
+          "href": "/services/carpentry/",
+          "icon": "lucide:hammer"
+        },
+        {
+          "label": "Кровельные работы",
+          "href": "/services/roofing/",
+          "icon": "lucide:home"
+        },
+        {
+          "label": "Кондиционер",
+          "href": "/services/air-conditioning/",
+          "icon": "lucide:wind"
+        },
+        {
+          "label": "Здание",
+          "href": "/services/building/",
+          "icon": "lucide:building-2"
+        },
+        {
+          "label": "Борьба с вредителями",
+          "href": "/services/pest-control/",
+          "icon": "lucide:bug"
+        },
+        {
+          "label": "Разнорабочий",
+          "href": "/services/handyman/",
+          "icon": "lucide:wrench"
+        },
+        {
+          "label": "Бытовая техника",
+          "href": "/services/appliances/",
+          "icon": "lucide:washing-machine"
+        }
+      ]
+    }
+  },
+  "search": {
+    "title": "Поиск",
+    "intro": "Найдите услугу, руководство или страницу.",
+    "placeholder": "Поисковые сервисы и статьи",
+    "label": "Поиск по сайту",
+    "cta": "Поиск",
+    "empty": "Ничего не соответствовало этому запросу. Попробуйте торговое название, например «котел» или «дренаж».",
+    "kindService": "Сервис",
+    "kindArticle": "Статья"
+  },
+  "tagline": "Надежная команда Лондона по ремонту и техническому обслуживанию."
+}

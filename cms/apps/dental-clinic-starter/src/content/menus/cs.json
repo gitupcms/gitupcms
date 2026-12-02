@@ -1,0 +1,92 @@
+{
+  "header": [
+    {
+      "label": "O",
+      "href": "/about/",
+      "type": "mega",
+      "children": [
+        {
+          "label": "O nás",
+          "href": "/about/"
+        },
+        {
+          "label": "Prozkoumejte kliniku",
+          "href": "/about/#gallery"
+        },
+        {
+          "label": "Svět stojí za úsměv",
+          "href": "/#before-after"
+        },
+        {
+          "label": "Seznamte se s našimi zubními lékaři",
+          "href": "/about/#team"
+        },
+        {
+          "label": "Léčba a technologie",
+          "href": "/treatments/"
+        }
+      ]
+    },
+    {
+      "label": "Léčba",
+      "href": "/treatments/",
+      "type": "mega",
+      "children": [
+        {
+          "label": "Implantologie",
+          "href": "/treatments/implantology/"
+        },
+        {
+          "label": "Všichni na čtyři",
+          "href": "/treatments/all-on-four/"
+        },
+        {
+          "label": "Pevná a snímatelná protetika",
+          "href": "/treatments/prosthetics/"
+        },
+        {
+          "label": "Design úsměvu",
+          "href": "/treatments/smile-design/"
+        },
+        {
+          "label": "Ortodoncie",
+          "href": "/treatments/orthodontics/"
+        },
+        {
+          "label": "Léčba kořenových kanálků",
+          "href": "/treatments/root-canal/"
+        }
+      ]
+    },
+    {
+      "label": "Proč Istanbul",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "videa",
+      "href": "/videos/"
+    },
+    {
+      "label": "Blog",
+      "href": "/blog/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "O",
+      "href": "/about/"
+    },
+    {
+      "label": "Léčba",
+      "href": "/treatments/"
+    },
+    {
+      "label": "Mezinárodní pacienti",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "Kontakt",
+      "href": "/contact/"
+    }
+  ]
+}

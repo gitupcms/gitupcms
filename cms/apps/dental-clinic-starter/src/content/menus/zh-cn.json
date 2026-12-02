@@ -1,0 +1,92 @@
+{
+  "header": [
+    {
+      "label": "关于",
+      "href": "/about/",
+      "type": "巨型",
+      "children": [
+        {
+          "label": "关于我们",
+          "href": "/about/"
+        },
+        {
+          "label": "探索诊所",
+          "href": "/about/#gallery"
+        },
+        {
+          "label": "世界值得微笑",
+          "href": "/#before-after"
+        },
+        {
+          "label": "认识我们的牙医",
+          "href": "/about/#team"
+        },
+        {
+          "label": "治疗方法和技术",
+          "href": "/treatments/"
+        }
+      ]
+    },
+    {
+      "label": "治疗方法",
+      "href": "/treatments/",
+      "type": "巨型",
+      "children": [
+        {
+          "label": "种植学",
+          "href": "/treatments/implantology/"
+        },
+        {
+          "label": "四人对战",
+          "href": "/treatments/all-on-four/"
+        },
+        {
+          "label": "固定和可拆卸假肢",
+          "href": "/treatments/prosthetics/"
+        },
+        {
+          "label": "微笑设计",
+          "href": "/treatments/smile-design/"
+        },
+        {
+          "label": "正畸学",
+          "href": "/treatments/orthodontics/"
+        },
+        {
+          "label": "根管治疗",
+          "href": "/treatments/root-canal/"
+        }
+      ]
+    },
+    {
+      "label": "为什么选择伊斯坦布尔",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "视频",
+      "href": "/videos/"
+    },
+    {
+      "label": "博客",
+      "href": "/blog/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "关于",
+      "href": "/about/"
+    },
+    {
+      "label": "治疗方法",
+      "href": "/treatments/"
+    },
+    {
+      "label": "国际患者",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "联系方式",
+      "href": "/contact/"
+    }
+  ]
+}

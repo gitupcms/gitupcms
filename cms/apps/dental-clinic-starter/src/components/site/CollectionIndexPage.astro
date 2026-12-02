@@ -23,7 +23,7 @@ interface Props {
 const { locale, page, items } = Astro.props;
 ---
 
-<Layout locale={locale} title={page.title} description={page.intro} translated={[locale]}>
+<Layout locale={locale} title={page.title} description={page.intro}>
   <section class="px-4 py-16 md:py-24">
     <div class="mx-auto max-w-[1320px]">
       <SectionIntro label={page.label} title={page.title} intro={page.intro} />

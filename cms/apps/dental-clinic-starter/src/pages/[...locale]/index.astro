@@ -23,7 +23,7 @@ const t = await siteText(locale);
 const home = t.home!;
 ---
 
-<Layout locale={locale} translated={[locale]}>
+<Layout locale={locale}>
   <Hero locale={locale} data={home.hero} />
   <StatsBar data={home.stats} />
   <AppointmentCard data={home.appointment} />

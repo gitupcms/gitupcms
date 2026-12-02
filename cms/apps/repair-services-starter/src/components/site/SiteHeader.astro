@@ -3,6 +3,7 @@ import { Icon } from "astro-icon/components";
 import { Button } from "@/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/popover";
 import { Input } from "@/ui/input";
+import LanguageSwitcher from "@/components/i18n/LanguageSwitcher.astro";
 import Brand from "@/components/site/Brand.astro";
 import EmergencyMega from "@/components/site/mega/EmergencyMega.astro";
 import RepairsMega from "@/components/site/mega/RepairsMega.astro";
@@ -42,7 +43,7 @@ const searchHref = href(locale, "/search/");
       class="flex items-center gap-2 bg-brand px-4 text-[14px] font-semibold tracking-[0.02em]"
     >
       <Icon name="lucide:phone" class="size-4" aria-hidden="true" />
-      {s.phone}
+      <bdi dir="ltr">{s.phone}</bdi>
     </a>
   </div>
 </div>
@@ -51,9 +52,10 @@ const searchHref = href(locale, "/search/");
   <!-- Row 1: brand, tagline, emergency pills -->
   <div class="shell flex h-[72px] items-center gap-5 xl:h-[90px] xl:gap-7">
     <Brand locale={locale} class="xl:mr-1" />
-    <p class="hidden text-[15px] text-muted xl:block">{s.tagline}</p>
+    <p class="hidden text-[15px] text-muted xl:block">{t.tagline ?? s.tagline}</p>
 
     <div class="ml-auto hidden items-center xl:flex">
+      <LanguageSwitcher class="mr-6 text-[14px] font-semibold text-ink" />
       <a
         href={contactHref}
         class="flex h-12 items-center rounded-full bg-navy px-6 text-[15px] font-semibold text-white transition-colors hover:bg-navy-deep"
@@ -67,7 +69,7 @@ const searchHref = href(locale, "/search/");
         <span class="grid size-9 place-items-center rounded-full bg-white">
           <Icon name="lucide:phone" class="size-4 text-brand" aria-hidden="true" />
         </span>
-        {s.phone}
+        <bdi dir="ltr">{s.phone}</bdi>
       </a>
     </div>
 
@@ -82,7 +84,7 @@ const searchHref = href(locale, "/search/");
       </a>
       <a
         href={phoneHref(s.phone)}
-        aria-label={`${t.actions?.call ?? "Call us"} ${s.phone}`}
+        aria-label={`${t.actions?.call ?? "Call us"} $<bdi dir="ltr">{s.phone}</bdi>`}
         class="grid size-11 place-items-center rounded-full bg-brand text-white"
       >
         <Icon name="lucide:phone" class="size-5" aria-hidden="true" />
@@ -150,6 +152,9 @@ const searchHref = href(locale, "/search/");
               }
             </ul>
           </nav>
+          <div class="mt-2 border-t border-hairline pt-3">
+            <LanguageSwitcher class="text-[15px] font-semibold text-ink" />
+          </div>
           <a
             href={contactHref}
             class="mt-2 flex h-11 items-center justify-center rounded-full bg-brand text-[15px] font-semibold text-white"

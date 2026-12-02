@@ -1,0 +1,133 @@
+{
+  "header": [
+    {
+      "label": "Perbaikan Darurat",
+      "href": "/services/",
+      "type": "darurat",
+      "children": [
+        {
+          "label": "Tukang ledeng darurat",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Pemanasan darurat",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Listrik darurat",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Saluran air tersumbat",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Atap darurat",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Pengendalian hama",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Perbaikan & Instalasi",
+      "href": "/services/",
+      "type": "perbaikan",
+      "children": [
+        {
+          "label": "pipa ledeng",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Pemanasan",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Listrik",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Drainase",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "pertukangan",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Atap",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Bangunan",
+          "href": "/services/building/"
+        },
+        {
+          "label": "AC",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Peralatan",
+          "href": "/services/appliances/"
+        },
+        {
+          "label": "Tukang",
+          "href": "/services/handyman/"
+        },
+        {
+          "label": "Pengendalian hama",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Renovasi",
+      "href": "/services/building/",
+      "type": "renovasi"
+    },
+    {
+      "label": "Tuan tanah",
+      "href": "/contact/",
+      "type": "tuan tanah"
+    },
+    {
+      "label": "Komersial",
+      "href": "/contact/",
+      "type": "komersial"
+    },
+    {
+      "label": "Tentang kami",
+      "href": "/about/",
+      "type": "tentang"
+    },
+    {
+      "label": "Semua Perdagangan",
+      "href": "/services/",
+      "type": "semuaPerdagangan"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Perbaikan Darurat",
+      "href": "/services/"
+    },
+    {
+      "label": "Layanan kami",
+      "href": "/services/"
+    },
+    {
+      "label": "Tentang Kami",
+      "href": "/about/"
+    },
+    {
+      "label": "Berita",
+      "href": "/blog/"
+    },
+    {
+      "label": "Hubungi Kami",
+      "href": "/contact/"
+    }
+  ]
+}

@@ -12,7 +12,7 @@ const t = await siteText(locale);
 const page = t.pages!.international;
 ---
 
-<Layout locale={locale} title={page.title} description={page.intro} translated={[locale]}>
+<Layout locale={locale} title={page.title} description={page.intro}>
   <section class="px-4 pb-4 pt-16 md:pt-24">
     <div class="mx-auto max-w-[1320px]">
       <SectionIntro label={page.label} title={page.title} intro={page.intro} />

@@ -1,0 +1,92 @@
+{
+  "header": [
+    {
+      "label": "Acerca de",
+      "href": "/about/",
+      "type": "mega",
+      "children": [
+        {
+          "label": "Sobre nosotros",
+          "href": "/about/"
+        },
+        {
+          "label": "Explora la clínica",
+          "href": "/about/#gallery"
+        },
+        {
+          "label": "Vale la pena sonreírle al mundo",
+          "href": "/#before-after"
+        },
+        {
+          "label": "Conoce a nuestros dentistas",
+          "href": "/about/#team"
+        },
+        {
+          "label": "Tratamientos y tecnologías",
+          "href": "/treatments/"
+        }
+      ]
+    },
+    {
+      "label": "Tratamientos",
+      "href": "/treatments/",
+      "type": "mega",
+      "children": [
+        {
+          "label": "Implantología",
+          "href": "/treatments/implantology/"
+        },
+        {
+          "label": "Todo en cuatro",
+          "href": "/treatments/all-on-four/"
+        },
+        {
+          "label": "Prótesis fijas y removibles",
+          "href": "/treatments/prosthetics/"
+        },
+        {
+          "label": "Diseño de sonrisa",
+          "href": "/treatments/smile-design/"
+        },
+        {
+          "label": "Ortodoncia",
+          "href": "/treatments/orthodontics/"
+        },
+        {
+          "label": "Tratamiento de conducto",
+          "href": "/treatments/root-canal/"
+        }
+      ]
+    },
+    {
+      "label": "Por qué Estambul",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "Vídeos",
+      "href": "/videos/"
+    },
+    {
+      "label": "Blog",
+      "href": "/blog/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Acerca de",
+      "href": "/about/"
+    },
+    {
+      "label": "Tratamientos",
+      "href": "/treatments/"
+    },
+    {
+      "label": "Pacientes internacionales",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "Contacto",
+      "href": "/contact/"
+    }
+  ]
+}

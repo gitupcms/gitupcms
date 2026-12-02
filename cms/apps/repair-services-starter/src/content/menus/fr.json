@@ -1,0 +1,133 @@
+{
+  "header": [
+    {
+      "label": "Réparations d'urgence",
+      "href": "/services/",
+      "type": "urgence",
+      "children": [
+        {
+          "label": "Plombier d'urgence",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Chauffage d'urgence",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Électricité de secours",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Canalisations bouchées",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Toiture d'urgence",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Lutte antiparasitaire",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Réparations et installations",
+      "href": "/services/",
+      "type": "réparations",
+      "children": [
+        {
+          "label": "Plomberie",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Chauffage",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Électricité",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Drainage",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Menuiserie",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Toiture",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Bâtiment",
+          "href": "/services/building/"
+        },
+        {
+          "label": "Climatisation",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Appareils électroménagers",
+          "href": "/services/appliances/"
+        },
+        {
+          "label": "Bricoleur",
+          "href": "/services/handyman/"
+        },
+        {
+          "label": "Lutte antiparasitaire",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Rénovations",
+      "href": "/services/building/",
+      "type": "rénovations"
+    },
+    {
+      "label": "Propriétaires",
+      "href": "/contact/",
+      "type": "propriétaires"
+    },
+    {
+      "label": "Commercial",
+      "href": "/contact/",
+      "type": "commerciale"
+    },
+    {
+      "label": "À propos de nous",
+      "href": "/about/",
+      "type": "à propos"
+    },
+    {
+      "label": "Tous les métiers",
+      "href": "/services/",
+      "type": "tous les métiers"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Réparations d'urgence",
+      "href": "/services/"
+    },
+    {
+      "label": "Nos prestations",
+      "href": "/services/"
+    },
+    {
+      "label": "À propos de nous",
+      "href": "/about/"
+    },
+    {
+      "label": "Actualités",
+      "href": "/blog/"
+    },
+    {
+      "label": "Contactez-nous",
+      "href": "/contact/"
+    }
+  ]
+}

@@ -1,0 +1,873 @@
+{
+  "meta": {
+    "title": "Istanbul Dental Center — Implantologie, Smile Design a mezinárodní zubní péče",
+    "description": "Tři profesoři z rodiny Sandallı společně plánují vaše zubní ošetření v Nişantaşı v Istanbulu. Implantologie, design úsměvu a podpora pro mezinárodní pacienty.",
+    "locale": "en"
+  },
+  "nav": {
+    "home": "Domů",
+    "about": "O",
+    "treatments": "Léčba",
+    "why": "Proč Istanbul",
+    "videos": "videa",
+    "blog": "Blog",
+    "contact": "Kontakt",
+    "appointment": "Zarezervujte si schůzku",
+    "askAi": "Zeptejte se AI",
+    "menu": "Menu",
+    "openMenu": "Otevřít nabídku",
+    "closeMenu": "Zavřít nabídku",
+    "primary": "Primární"
+  },
+  "actions": {
+    "whatsapp": "Chat on WhatsApp",
+    "askAi": "Zeptejte se AI",
+    "appointment": "Zarezervujte si schůzku",
+    "call": "Zavolejte na kliniku",
+    "explore": "Prozkoumejte způsoby léčby",
+    "readMore": "Přečtěte si více",
+    "allTreatments": "Všechna ošetření",
+    "allVideos": "Všechna videa",
+    "directions": "Získejte trasu",
+    "send": "Odeslat žádost",
+    "viewProfile": "Zobrazit profil",
+    "watch": "Sledujte"
+  },
+  "topbar": {
+    "address": "Rumeli Caddesi č.: 71 Kat: 4, Şişli, Istanbul",
+    "hours": "Pracovní dny 10:00–18:00 · Sobota 11:00–15:00",
+    "phone": "+90 531 916 77 91"
+  },
+  "home": {
+    "hero": {
+      "label": "The Smile Architects · Nişantaşı, Istanbul",
+      "title": "Sandallı podpis",
+      "titleAccent": "ve tvém úsměvu",
+      "text": "Od implantologie po design úsměvu, od dětské stomatologie po chirurgii. Tři profesoři z rodiny Sandallı plánují vaši léčbu společně, s podporou 60 let akademických a klinických zkušeností.",
+      "whatsappLabel": "Chatujte na WhatsApp",
+      "aiLabel": "Zeptejte se AI",
+      "ratingValue": "4.9",
+      "ratingText": "Více než 1 300 skutečných recenzí Google",
+      "image": "/dental/team.webp",
+      "imageAlt": "Tým istanbulského zubního centra složený z profesorů, zubařů a asistentů"
+    },
+    "stats": {
+      "items": [
+        {
+          "value": "certifikováno ISO",
+          "label": "Certifikát z Velké Británie"
+        },
+        {
+          "value": "4 profesoři",
+          "label": "3 specializovaní zubní lékaři, tým 30 lidí"
+        },
+        {
+          "value": "60 let",
+          "label": "Klinické a akademické zkušenosti"
+        },
+        {
+          "value": "68 zemí",
+          "label": "Léčení pacienti z celého světa"
+        }
+      ],
+      "awards": [
+        {
+          "title": "Pochvala Bílého domu",
+          "text": "Dopis ze dne 7. září 1990"
+        },
+        {
+          "title": "GHP Global Excellence Awards",
+          "text": "Istanbulská důvěryhodná klinika, 2020–2022"
+        }
+      ]
+    },
+    "appointment": {
+      "badge": "Jmenování",
+      "title": "Naplánujte si návštěvu ve třech krocích",
+      "steps": [
+        "Léčba",
+        "Čas",
+        "Kontakt"
+      ],
+      "note": "Náš pacientský koordinátor vám zavolá do jednoho pracovního dne.",
+      "question": "O jakou léčbu máte zájem?",
+      "options": [
+        {
+          "label": "Implantáty a ztráta zubů",
+          "icon": "lucide:stethoscope"
+        },
+        {
+          "label": "Úsměv a estetika",
+          "icon": "lucide:sparkles"
+        },
+        {
+          "label": "Zdraví zubů a dásní",
+          "icon": "lucide:shield-check"
+        },
+        {
+          "label": "Chirurgie a speciální péče",
+          "icon": "lucide:heart-pulse"
+        },
+        {
+          "label": "Ještě nevím",
+          "icon": "lucide:message-circle"
+        }
+      ],
+      "nameLabel": "Celé jméno",
+      "namePlaceholder": "Vaše jméno",
+      "phoneLabel": "Telefon",
+      "phonePlaceholder": "+90 5xx xxx xx xx",
+      "submitLabel": "Požádejte o zavolání"
+    },
+    "partners": {
+      "label": "Naše mezinárodní spolupráce a partneři",
+      "items": [
+        {
+          "name": "Sensodyne",
+          "image": "/dental/partners/sensodyne.webp"
+        },
+        {
+          "name": "Oral-B",
+          "image": "/dental/partners/oral-b.webp"
+        },
+        {
+          "name": "Turkish Airlines",
+          "image": "/dental/partners/turkish-airlines.webp"
+        },
+        {
+          "name": "Philips",
+          "image": "/dental/partners/philips.webp"
+        },
+        {
+          "name": "3M",
+          "image": "/dental/partners/3m.webp"
+        },
+        {
+          "name": "Invisalign",
+          "image": "/dental/partners/invisalign.webp"
+        },
+        {
+          "name": "Straumann",
+          "image": "/dental/partners/straumann.webp"
+        }
+      ]
+    },
+    "treatments": {
+      "label": "Naše ošetření",
+      "title": "Každý obor stomatologie pod jednou střechou",
+      "intro": "Profesoři plánují každý případ společně, takže chirurgická, estetická a preventivní péče přichází jako jeden jasný léčebný plán.",
+      "items": [
+        {
+          "number": "01",
+          "title": "Implantologie",
+          "description": "Titanové implantáty nahrazují chybějící zubní kořeny a obnovují funkci, pohodlí a vzhled.",
+          "image": "/dental/treatments/implants.webp",
+          "href": "/treatments/implantology/"
+        },
+        {
+          "number": "02",
+          "title": "Implantáty All-on-Four",
+          "description": "Fixní celooblouková protéza na čtyřech implantátech pro pacienty s chybějícími zuby nebo malým objemem kosti.",
+          "image": "/dental/treatments/all-on-four.webp",
+          "href": "/treatments/all-on-four/"
+        },
+        {
+          "number": "03",
+          "title": "Pevná a snímatelná protetika",
+          "description": "Korunky, můstky a zubní protézy, které uzavírají mezery po chybějících zubech.",
+          "image": "/dental/treatments/prosthesis.webp",
+          "href": "/treatments/prosthetics/"
+        },
+        {
+          "number": "04",
+          "title": "Design úsměvu",
+          "description": "Estetické plánování, které kombinuje fazety, bělení a konturování dásní kolem obličeje.",
+          "image": "/dental/treatments/smile-design.webp",
+          "href": "/treatments/smile-design/"
+        },
+        {
+          "number": "05",
+          "title": "Ortodoncie",
+          "description": "Čiré vyrovnávače a rovnátka pro děti a dospělé, plánované ortodontisty.",
+          "image": "/dental/treatments/orthodontics.webp",
+          "href": "/treatments/orthodontics/"
+        },
+        {
+          "number": "06",
+          "title": "Léčba kořenových kanálků",
+          "description": "Mikroskopická endodoncie, která šetří přirozený zub a ukončuje bolest.",
+          "image": "/dental/treatments/root-canal.webp",
+          "href": "/treatments/root-canal/"
+        }
+      ]
+    },
+    "ai": {
+      "label": "Asistent IDC · 24/7",
+      "title": "Zeptejte se na cokoliv. Získejte odpověď hned.",
+      "text": "Náš asistent odpovídá dnem i nocí ve vašem jazyce na základě toho, co naši zubaři napsali na tuto stránku. Vysvětlí vám léčbu a jak funguje návštěva v Istanbulu, poté vás předá koordinátorovi pacientů.",
+      "questions": [
+        "Jsem vhodný pro implantáty?",
+        "All-on-Four nebo jednotlivé implantáty?",
+        "Jak konzultace probíhá?"
+      ],
+      "ctaLabel": "Zeptejte se asistenta",
+      "disclaimer": "Odpovědi AI jsou pouze informativní a nenahrazují vyšetření.",
+      "languages": [
+        "EN",
+        "DE",
+        "RU",
+        "FR",
+        "TR"
+      ],
+      "greeting": "Dobrý den. Řekněte nám, co vás trápí, nebo vyberte otázku níže.",
+      "inputPlaceholder": "Napište svou otázku"
+    },
+    "beforeAfter": {
+      "label": "Z naší kliniky",
+      "title": "Svět stojí za úsměv",
+      "intro": "Skuteční pacienti, skutečné výsledky. Každý případ byl naplánován a ošetřen v istanbulském zubním centru.",
+      "beforeLabel": "Předtím",
+      "afterLabel": "Po",
+      "items": [
+        {
+          "title": "Design úsměvu",
+          "image": "/dental/cases/case-01.webp"
+        },
+        {
+          "title": "Implantáty",
+          "image": "/dental/cases/case-02.webp"
+        },
+        {
+          "title": "Ortodoncie",
+          "image": "/dental/cases/case-03.webp"
+        },
+        {
+          "title": "Plnoústní rehabilitace",
+          "image": "/dental/cases/case-04.webp"
+        }
+      ]
+    },
+    "team": {
+      "label": "Profesoři a specialisté zubní lékaři",
+      "title": "Profesoři Sandallı a náš tým",
+      "intro": "Každé ráno si naši profesoři společně prohlédnou vaše fotografie a rentgenové snímky a dohodnou se na jednom plánu.",
+      "note": "4 profesoři · 3 specializovaní zubní lékaři · tým o 30 lidech",
+      "items": [
+        {
+          "name": "Prof. Dr. Peker Sandallı",
+          "role": "Implantologie, parodontologie a endodoncie",
+          "note": "První transplantace dásní na světě · 1975",
+          "image": "/dental/doctors/peker.webp"
+        },
+        {
+          "name": "Prof. Dr. Türker Sandallı",
+          "role": "Estetická stomatologie, ortodoncie a Smile Design",
+          "note": "Průkopník moderní turecké stomatologie",
+          "image": "/dental/doctors/turker.webp"
+        },
+        {
+          "name": "Prof. Dr. Nüket Sandallı",
+          "role": "Preventivní a dětská stomatologie",
+          "note": "Preventivní péče pro každou generaci",
+          "image": "/dental/doctors/nuket.webp"
+        },
+        {
+          "name": "Prof. Dr. Arzu Arı Demirkaya",
+          "role": "Ortodoncie a Smile Design",
+          "note": "Ortodoncie pro děti i dospělé",
+          "image": "/dental/doctors/arzu.webp"
+        }
+      ]
+    },
+    "why": {
+      "label": "Proč si vybrat nás?",
+      "title": "Klinika postavená na akademické medicíně",
+      "items": [
+        {
+          "title": "První transplantace dásní na světě",
+          "text": "Provedl Prof. Dr. Peker Sandallı v roce 1975.",
+          "icon": "lucide:award"
+        },
+        {
+          "title": "certifikováno ISO",
+          "text": "Certifikát kvality ze Spojeného království.",
+          "icon": "lucide:shield-check"
+        },
+        {
+          "title": "Mezinárodní zkušenosti",
+          "text": "Profesoři, kteří učí na NYU i mimo ni.",
+          "icon": "lucide:globe"
+        },
+        {
+          "title": "Pacienti z 68 zemí",
+          "text": "Specializovaný koordinátor pro každou mezinárodní návštěvu.",
+          "icon": "lucide:users"
+        },
+        {
+          "title": "V srdci Istanbulu",
+          "text": "Nişantaşı, tři minuty od metra.",
+          "icon": "lucide:map-pin"
+        },
+        {
+          "title": "Multidisciplinární plánování",
+          "text": "Každý plán společně posuzují profesoři.",
+          "icon": "lucide:heart-pulse"
+        }
+      ]
+    },
+    "journey": {
+      "label": "Vaše léčebná cesta",
+      "title": "Krok za krokem, od první zprávy po následnou",
+      "steps": [
+        {
+          "number": "1",
+          "title": "Konzultace a záznamy",
+          "text": "Pošlete své fotografie a panoramatický rentgenový snímek nebo nás navštivte v Nişantaşı."
+        },
+        {
+          "number": "2",
+          "title": "Plánování léčby",
+          "text": "Profesoři prodiskutují váš případ a podrobně vysvětlí každou možnost."
+        },
+        {
+          "number": "3",
+          "title": "Léčba",
+          "text": "Pohodlné ošetření v co nejkratším čase, s pečlivou anestezií."
+        },
+        {
+          "number": "4",
+          "title": "Celoživotní sledování",
+          "text": "Zůstáváme v kontaktu a řešíme potřeby preventivní péče."
+        }
+      ]
+    },
+    "international": {
+      "label": "Mezinárodní pacienti",
+      "title": "68 zemí, jeden koordinátor",
+      "text": "Od chvíle, kdy opustíte domov, až do konce léčby s vámi zůstává jeden koordinátor pacientů. Setkáme se s vámi na letišti, pomůžeme s hotelem poblíž kliniky a vysvětlíme vám každý krok.",
+      "statValue": "68",
+      "statLabel": "zemí, ze kterých naši pacienti pocházejí",
+      "countries": [
+        {
+          "name": "Spojené království",
+          "flag": "/flags/gb.svg"
+        },
+        {
+          "name": "Německo",
+          "flag": "/flags/de.svg"
+        },
+        {
+          "name": "Francie",
+          "flag": "/flags/fr.svg"
+        },
+        {
+          "name": "Rusko",
+          "flag": "/flags/ru.svg"
+        },
+        {
+          "name": "Spojené státy americké",
+          "flag": "/flags/us.svg"
+        },
+        {
+          "name": "Kanada",
+          "flag": "/flags/ca.svg"
+        },
+        {
+          "name": "Španělsko",
+          "flag": "/flags/es.svg"
+        },
+        {
+          "name": "Dánsko",
+          "flag": "/flags/dk.svg"
+        },
+        {
+          "name": "Japonsko",
+          "flag": "/flags/jp.svg"
+        },
+        {
+          "name": "SAR Hong Kong",
+          "flag": "/flags/hk.svg"
+        }
+      ],
+      "support": [
+        {
+          "title": "Vyzvednutí na letišti",
+          "text": "Pošlete podrobnosti o svém letu a náš tým se s vámi setká na letišti.",
+          "icon": "lucide:plane"
+        },
+        {
+          "title": "Hotel v blízkosti polikliniky",
+          "text": "Pomůžeme vám najít hotel v pěší vzdálenosti od Nişantaşı.",
+          "icon": "lucide:hotel"
+        },
+        {
+          "title": "Poradenství v oblasti pojištění",
+          "text": "Vysvětlíme vaše pokrytí a proces proplácení.",
+          "icon": "lucide:shield-check"
+        },
+        {
+          "title": "Transparentní ceny",
+          "text": "Jasný plán nákladů před zahájením léčby. Žádné skryté poplatky.",
+          "icon": "lucide:file-text"
+        }
+      ],
+      "ctaLabel": "Chatujte s koordinátorem"
+    },
+    "gallery": {
+      "label": "Z kliniky",
+      "title": "Prozkoumejte kliniku",
+      "images": [
+        {
+          "image": "/dental/clinic/clinic-room-1.webp",
+          "alt": "Ošetřovací místnost v Istanbul Dental Center"
+        },
+        {
+          "image": "/dental/clinic/clinic-room-2.webp",
+          "alt": "Druhá léčebna"
+        },
+        {
+          "image": "/dental/clinic/clinic-tech.webp",
+          "alt": "Digitální stomatologická technika na klinice"
+        },
+        {
+          "image": "/dental/clinic/clinic-care.webp",
+          "alt": "Zubař ošetřující pacienta"
+        },
+        {
+          "image": "/dental/clinic/clinic-04.webp",
+          "alt": "Recepce kliniky"
+        },
+        {
+          "image": "/dental/clinic/clinic-05.webp",
+          "alt": "Chodba kliniky"
+        }
+      ]
+    },
+    "faq": {
+      "label": "FAQ",
+      "title": "Otázky před návštěvou",
+      "items": [
+        {
+          "question": "Jak dlouho bych měl zůstat v Istanbulu kvůli implantátům?",
+          "answer": "Většina ošetření implantáty vyžaduje dvě návštěvy. První návštěva trvá 3–5 dní na plánování a operaci; druhá, po zhojení, trvá 5–7 dní na finální protézu. Než si zarezervujete lety, váš koordinátor vám poskytne osobní plán."
+        },
+        {
+          "question": "mluvíte anglicky?",
+          "answer": "Ano. Naši koordinátoři pacientů mluví anglicky, německy, rusky a francouzsky a naši profesoři publikují a vyučují mezinárodně."
+        },
+        {
+          "question": "Je klinika certifikována ISO?",
+          "answer": "Ano. Istanbul Dental Center je držitelem certifikátu kvality ISO 9001 ze Spojeného království a turecké autorizace zdravotní turistiky."
+        },
+        {
+          "question": "Mohu získat plán léčby před cestou?",
+          "answer": "Pošlete své fotografie a panoramatický rentgen přes WhatsApp. Profesoři je zkontrolují a náš koordinátor vám pošle možnosti a přibližnou cenu, než se rozhodnete."
+        },
+        {
+          "question": "Nabízíte vyzvednutí na letišti a hotelovou podporu?",
+          "answer": "Ano. Podělte se o své údaje o letu a setkáme se s vámi na letišti. Pomůžeme vám také vybrat hotel v docházkové vzdálenosti od kliniky v Nişantaşı."
+        }
+      ]
+    },
+    "contact": {
+      "label": "Kontaktujte nás přímo",
+      "title": "Požádejte o zpětné zavolání",
+      "text": "Vyplňte formulář pro posouzení a přibližnou cenu. Odpovídáme v angličtině, němčině, ruštině nebo francouzštině.",
+      "nameLabel": "Křestní jméno",
+      "surnameLabel": "příjmení",
+      "phoneLabel": "Telefon",
+      "emailLabel": "Email",
+      "treatmentLabel": "Léčba",
+      "messageLabel": "Řekněte nám o svém případu",
+      "submitLabel": "Odeslat žádost",
+      "note": "Náš pacientský koordinátor vám zavolá do jednoho pracovního dne.",
+      "surnamePlaceholder": "Vaše příjmení",
+      "emailPlaceholder": "vy@example.com",
+      "treatmentPlaceholder": "Implantologie, design úsměvu…",
+      "messagePlaceholder": "Řekněte nám o svém případu",
+      "addressLabel": "Adresa",
+      "whatsappLabel": "Chatujte na WhatsApp"
+    }
+  },
+  "testimonials": {
+    "label": "Příběhy pacientů",
+    "title": "Neberte nás jen za slovo",
+    "intro": "Pacienti z 68 zemí důvěřují profesorům Sandallı s jejich úsměvy.",
+    "items": [
+      {
+        "name": "Sarah M.",
+        "role": "Pacient s implantátem · Spojené království",
+        "quote": "Přišel jsem si pro dva implantáty a odešel s plánem celého mého úsměvu. Tým vysvětlil každý krok a následná kontrola byla vynikající.",
+        "rating": 5
+      },
+      {
+        "name": "Ahmed K.",
+        "role": "Pacient All-on-Four · Německo",
+        "quote": "Profesoři společně zkontrolovali mé rentgenové snímky a dali mi možnosti, které mi předtím nikdo nevysvětlil. Mohl jsem zase normálně jíst.",
+        "rating": 5
+      },
+      {
+        "name": "Elena R.",
+        "role": "Smile design pacient · Francie",
+        "quote": "Klinika je krásná, koordinátoři mluví francouzsky a výsledek vypadá přirozeně. Vrátil bych se bez váhání.",
+        "rating": 5
+      },
+      {
+        "name": "James T.",
+        "role": "Ortodoncie pacient · Spojené státy americké",
+        "quote": "Od vyzvednutí na letišti až po závěrečnou kontrolu bylo vše organizováno. Připadalo mi to jako na klinice, která to dělala mnohokrát.",
+        "rating": 5
+      }
+    ]
+  },
+  "footer": {
+    "tagline": "Istanbul Dental Center sdružuje čtyři profesory, tři specializované zubní lékaře a tým 30 lidí v Nişantaşı v Istanbulu. Akademická medicína, mezinárodní péče o pacienty a úsměv, kterému můžete věřit.",
+    "rights": "Všechna práva vyhrazena.",
+    "columns": [
+      {
+        "title": "Léčba",
+        "links": [
+          {
+            "label": "Implantologie",
+            "href": "/treatments/implantology/"
+          },
+          {
+            "label": "Všichni na čtyři",
+            "href": "/treatments/all-on-four/"
+          },
+          {
+            "label": "Design úsměvu",
+            "href": "/treatments/smile-design/"
+          },
+          {
+            "label": "Ortodoncie",
+            "href": "/treatments/orthodontics/"
+          },
+          {
+            "label": "Léčba kořenových kanálků",
+            "href": "/treatments/root-canal/"
+          }
+        ]
+      },
+      {
+        "title": "Klinika",
+        "links": [
+          {
+            "label": "O nás",
+            "href": "/about/"
+          },
+          {
+            "label": "Naši profesoři",
+            "href": "/about/#team"
+          },
+          {
+            "label": "videa",
+            "href": "/videos/"
+          },
+          {
+            "label": "Před a po",
+            "href": "/#before-after"
+          },
+          {
+            "label": "Blog",
+            "href": "/blog/"
+          }
+        ]
+      },
+      {
+        "title": "mezinárodní",
+        "links": [
+          {
+            "label": "Pro mezinárodní pacienty",
+            "href": "/international-patients/"
+          },
+          {
+            "label": "Proč Istanbul",
+            "href": "/international-patients/"
+          },
+          {
+            "label": "Vyzvednutí na letišti",
+            "href": "/international-patients/#support"
+          },
+          {
+            "label": "Pojištění",
+            "href": "/international-patients/#support"
+          }
+        ]
+      },
+      {
+        "title": "Právní",
+        "links": [
+          {
+            "label": "Zásady ochrany osobních údajů",
+            "href": "/privacy/"
+          },
+          {
+            "label": "Podmínky použití",
+            "href": "/terms/"
+          }
+        ]
+      }
+    ],
+    "legal": [
+      {
+        "label": "soukromí",
+        "href": "/privacy/"
+      },
+      {
+        "label": "Podmínky",
+        "href": "/terms/"
+      }
+    ]
+  },
+  "pages": {
+    "about": {
+      "label": "O klinice",
+      "title": "Profesoři Sandallı a náš tým",
+      "intro": "Čtyři profesoři, tři specialisté zubaři a 30členný tým společně plánují každý případ v Nişantaşı."
+    },
+    "treatments": {
+      "label": "Léčba",
+      "title": "Každý obor stomatologie pod jednou střechou",
+      "intro": "Implantáty, design úsměvu, ortodoncie a preventivní péče, plánované profesory, kteří je vyučují."
+    },
+    "contact": {
+      "label": "Zarezervujte si schůzku",
+      "title": "Pojďme si naplánovat návštěvu",
+      "intro": "Řekněte nám, co potřebujete, a náš pacientský koordinátor se vám do jednoho pracovního dne ozve."
+    },
+    "international": {
+      "label": "Mezinárodní pacienti",
+      "title": "Zubní péče v Istanbulu bez dohadů",
+      "intro": "Vyzvednutí na letišti, hotel v blízkosti kliniky, poradenství v oblasti pojištění a jeden koordinátor od první zprávy po následnou."
+    },
+    "blog": {
+      "label": "Blog",
+      "title": "Zubní zdraví, vysvětleno",
+      "intro": "Praktické příručky od týmu Istanbul Dental Center."
+    },
+    "videos": {
+      "label": "videa",
+      "title": "Seznamte se s klinikou",
+      "intro": "Den s našimi zubními lékaři, vysvětlení léčby a nahlédnutí do istanbulského zubního centra."
+    },
+    "terms": {
+      "label": "Podmínky",
+      "title": "Podmínky použití",
+      "intro": "Pravidla pro používání tohoto webu. Tento startér se dodává se zástupnou právní kopií; nahraďte ho svým vlastním.",
+      "updated": "října 2026",
+      "paragraphs": [
+        "Tato webová stránka poskytuje informace o zubním ošetření a klinice. Nenahrazuje vyšetření nebo odbornou radu.",
+        "Léčebné plány a ceny jsou potvrzeny po konzultaci a mohou se u každého pacienta lišit.",
+        "Tento zástupný symbol není právní rada. Před spuštěním si nechte zkontrolovat své vlastní podmínky."
+      ]
+    },
+    "privacy": {
+      "label": "soukromí",
+      "title": "Zásady ochrany osobních údajů",
+      "intro": "Jak tento startér nakládá s daty. Nahraďte tento zástupný symbol vlastní zásadou.",
+      "updated": "října 2026",
+      "paragraphs": [
+        "Tento startér nezahrnuje analytiku ani databázi. Kontaktní formulář je prezentační, dokud nepřipojíte poskytovatele.",
+        "Když připojíte formulář nebo poskytovatele rezervace, údaje o pacientech se zpracují za účelem zodpovězení vašeho požadavku a koordinace léčby.",
+        "Tento zástupný symbol není právní rada. Před spuštěním nechte zkontrolovat své vlastní zásady."
+      ]
+    }
+  },
+  "notFound": {
+    "title": "Stránka nenalezena",
+    "text": "Stránka, kterou hledáte, neexistuje nebo se přesunula.",
+    "home": "Zpátky domů"
+  },
+  "videos": {
+    "items": [
+      {
+        "title": "Den v istanbulském zubním centru",
+        "image": "/dental/clinic/clinic-care.webp"
+      },
+      {
+        "title": "Uvnitř naší kliniky v Nişantaşı",
+        "image": "/dental/clinic/clinic-room-1.webp"
+      },
+      {
+        "title": "Digitální plánování a design úsměvu",
+        "image": "/dental/clinic/clinic-tech.webp"
+      }
+    ]
+  },
+  "navMenus": {
+    "about": {
+      "columns": [
+        {
+          "items": [
+            {
+              "label": "O nás",
+              "description": "Proč profesoři založili kliniku",
+              "icon": "lucide:building-2",
+              "href": "/about/"
+            },
+            {
+              "label": "Prozkoumejte kliniku",
+              "description": "Nişantaşı, jedna zastávka metrem od Taksimu",
+              "icon": "lucide:map-pin",
+              "href": "/about/#gallery"
+            },
+            {
+              "label": "Svět stojí za úsměv",
+              "description": "Úsměvy z 68 zemí, jeden svět",
+              "icon": "lucide:globe",
+              "href": "/#before-after"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "label": "Seznamte se s našimi zubními lékaři",
+              "description": "Sedm zubařů, každý specialista",
+              "icon": "lucide:stethoscope",
+              "href": "/about/#team"
+            },
+            {
+              "label": "Léčba a technologie",
+              "description": "Jak plánujeme vaši léčbu",
+              "icon": "lucide:monitor",
+              "href": "/treatments/"
+            }
+          ]
+        }
+      ],
+      "rating": {
+        "value": "4.9",
+        "text": "Více než 1 300 skutečných recenzí Google"
+      },
+      "featured": {
+        "eyebrow": "60 let",
+        "text": "klinické a akademické zkušenosti",
+        "image": "/dental/about-professors.webp",
+        "awardTitle": "Pochvala Bílého domu",
+        "awardImage": "/dental/awards/white-house.webp"
+      }
+    },
+    "treatments": {
+      "columns": [
+        {
+          "title": "Implantáty a ztráta zubů",
+          "icon": "lucide:stethoscope",
+          "items": [
+            {
+              "label": "Léčba implantáty",
+              "href": "/treatments/implantology/",
+              "image": "/dental/treatments/implants.webp"
+            },
+            {
+              "label": "Všichni na čtyři",
+              "href": "/treatments/all-on-four/",
+              "image": "/dental/treatments/all-on-four.webp"
+            },
+            {
+              "label": "Pevná a snímatelná protetika",
+              "href": "/treatments/prosthetics/",
+              "image": "/dental/treatments/prosthesis.webp"
+            },
+            {
+              "label": "Zubní protézy",
+              "href": "/treatments/prosthetics/",
+              "image": "/dental/treatments/dentures.webp"
+            }
+          ]
+        },
+        {
+          "title": "Úsměv a estetika",
+          "icon": "lucide:sparkles",
+          "items": [
+            {
+              "label": "Digitální design úsměvu",
+              "href": "/treatments/smile-design/",
+              "image": "/dental/treatments/smile-design.webp"
+            },
+            {
+              "label": "Hollywoodský úsměv",
+              "href": "/treatments/smile-design/",
+              "image": "/dental/treatments/cosmetic-treatment.webp"
+            },
+            {
+              "label": "Kosmetická stomatologie",
+              "href": "/treatments/smile-design/",
+              "image": "/dental/treatments/cosmetic-treatment.webp"
+            },
+            {
+              "label": "Ortodoncie",
+              "href": "/treatments/orthodontics/",
+              "image": "/dental/treatments/orthodontics.webp"
+            },
+            {
+              "label": "Ošetření ve stejný den",
+              "href": "/treatments/prosthetics/",
+              "image": "/dental/treatments/same-day.webp"
+            }
+          ]
+        },
+        {
+          "title": "Zdraví zubů a dásní",
+          "icon": "lucide:shield-check",
+          "items": [
+            {
+              "label": "Parodontologie",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-care.webp"
+            },
+            {
+              "label": "Léčba kořenových kanálků",
+              "href": "/treatments/root-canal/",
+              "image": "/dental/treatments/root-canal.webp"
+            },
+            {
+              "label": "Preventivní stomatologie",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-care.webp"
+            },
+            {
+              "label": "Orální diagnostika a radiologie",
+              "href": "/treatments/",
+              "image": "/dental/treatments/radiology.webp"
+            }
+          ]
+        },
+        {
+          "title": "Chirurgie a speciální péče",
+          "icon": "lucide:heart-pulse",
+          "items": [
+            {
+              "label": "Orální a maxilofaciální chirurgie",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-tech.webp"
+            },
+            {
+              "label": "Poruchy čelistního kloubu a bolest obličeje",
+              "href": "/treatments/",
+              "image": "/dental/treatments/radiology.webp"
+            },
+            {
+              "label": "Dětská stomatologie",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-care.webp"
+            },
+            {
+              "label": "Geriatrická stomatologie",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-room-1.webp"
+            }
+          ]
+        }
+      ],
+      "featured": {
+        "image": "/dental/treatments/implants.webp",
+        "title": "Nejste si jisti, kde začít?",
+        "text": "Pošlete své fotografie a panoramatický rentgen. Naši profesoři připraví váš plán.",
+        "cta": "Všechna ošetření",
+        "href": "/treatments/"
+      }
+    }
+  }
+}

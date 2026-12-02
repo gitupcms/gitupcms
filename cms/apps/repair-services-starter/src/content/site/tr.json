@@ -1,0 +1,1165 @@
+{
+  "meta": {
+    "title": "Meridian Plumbers | Londra'da Sıhhi Tesisat, Isıtma ve Elektrik Onarımı",
+    "description": "Londra'nın ısıtma, sıhhi tesisat, elektrik, kanalizasyon, marangozluk, çatı kaplama ve daha fazlası için onarım ve bakım ekibi. Bir saatlik acil müdahale, 7/24, tüm işlemler tek çatı altında.",
+    "locale": "en_GB"
+  },
+  "topbar": {
+    "notice": "24 saat ve acil durumlar",
+    "hours": "Haftanın 7 günü 24 saat açık"
+  },
+  "nav": {
+    "emergency": "Acil Durum Onarımları",
+    "repairs": "Onarımlar ve Kurulumlar",
+    "renovations": "Tadilatlar",
+    "landlords": "Ev sahipleri",
+    "commercial": "Ticari",
+    "about": "Hakkımızda",
+    "allTrades": "Tüm İşlemler",
+    "openMenu": "Menüyü aç",
+    "primary": "Birincil"
+  },
+  "promo": {
+    "strong": "Banyo kurulumlarında %10 indirim.",
+    "text": "Ay sonundan önce banyo onarımınızı yaptırın"
+  },
+  "actions": {
+    "call": "Bizi arayın",
+    "booking": "Rezervasyon talep et",
+    "viewServices": "Tüm hizmetlerimizi görüntüleyin",
+    "readArticle": "Makaleyi Oku",
+    "viewAllArticles": "Tüm makaleleri görüntüle",
+    "subscribe": "Abone ol",
+    "contact": "Bize ulaşın",
+    "backHome": "Ana sayfaya geri dön",
+    "sendRequest": "İstek gönder",
+    "whatsapp": "WhatsApp"
+  },
+  "hero": {
+    "title": "Meridian Plumbers.\nLondra için inşa edildi.",
+    "text": "Isıtma, sıhhi tesisat, elektrik, drenaj, marangozluk, çatı kaplama ve daha fazlası.",
+    "image": "/repair/hero-desktop.webp",
+    "mobileImage": "/repair/hero-mobile.webp",
+    "formLabel": "konusunda yardıma ihtiyacım var",
+    "formValue": "klima",
+    "formCta": "Rezervasyon talep et",
+    "features": [
+      {
+        "label": "1 saat Yanıt Süresi*"
+      },
+      {
+        "label": "7/24 Ulaşılabilirlik"
+      },
+      {
+        "label": "45 Yılı Aşkın Deneyim"
+      },
+      {
+        "label": "Tüm İşlemler Tek Çatı Altında"
+      }
+    ]
+  },
+  "services": {
+    "label": "İŞLERİMİZ",
+    "title": "Her ev hizmeti için yerel uzmanlar",
+    "intro": "Damlayan bir musluktan tamamen yeniden kablolamaya kadar, bir evin size sunduğu işler için tek bir ekip.",
+    "explore": "Keşfet",
+    "empty": "Aradığınız hizmeti göremiyor musunuz?",
+    "emptyCta": "Tüm hizmetlerimizi görüntüleyin",
+    "badge": "Hizmet",
+    "whatWeDo": "ne yapıyoruz",
+    "whatToExpect": "Ne beklenebilir?",
+    "bookTitle": "Ziyaret rezervasyonu yapın",
+    "bookText": "Bize neler olduğunu anlatın; biz de genellikle bir saat içinde bir mühendisi onaylayacağız."
+  },
+  "emergency": {
+    "title": "Acil bir durum mu var? biz müsaitiz\n7/24",
+    "text": "Acil bir durumda 1 saat içinde varmayı hedefliyoruz. Şimdi arayın",
+    "textStrong": "dakikalar içinde rezervasyon yapın.",
+    "image": "/repair/cta-van.webp",
+    "imageAlt": "Geceleri Londra caddesinde bir Meridian minibüsü"
+  },
+  "testimonials": {
+    "label": "YORUMLAR",
+    "title": "Müşterilerimizin söyledikleri...",
+    "intro": "Gerçek insanlar, gerçek yorumlar. olmaktan gurur duyuyoruz",
+    "introStrong": "Mükemmel olarak değerlendirildi",
+    "introAfter": "Trustpilot'taki müşterilerimiz tarafından.",
+    "items": [
+      {
+        "name": "Dan",
+        "role": "Ev sahibi",
+        "project": "Hızlı teşhis",
+        "quote": "Borulardaki titreşimin nedenini hemen belirlemek için deneyiminden yararlandı. Ayrıca ele alınması gereken başka sorunların olma ihtimalinin düşük olduğunu kanıtladı ve bana sonraki adımları ve geçici bir çözümü bıraktı.",
+        "rating": 5
+      },
+      {
+        "name": "nm",
+        "role": "Ev sahibi",
+        "project": "İyi yanıt süresi",
+        "quote": "İyi yanıt süresi, sabır, her şeyi iyi açıkladı, temizlendi. Mükemmel iş, teşekkürler.",
+        "rating": 5
+      },
+      {
+        "name": "Linda Su Evi",
+        "role": "Ev sahibi",
+        "project": "Mükemmel marangoz",
+        "quote": "Acil bir durumum olmamasına rağmen 2 saat içinde teknisyen geldi. Son derece yetenekli bir marangozdu ve mutfak dolabını yeni bir mikrodalga fırına uyacak şekilde değiştirmeyi başardı. Bilgili, verimli, düzenli ve yakışıklı.",
+        "rating": 5
+      },
+      {
+        "name": "Graham",
+        "role": "Ev sahibi",
+        "project": "Mükemmel hizmet",
+        "quote": "Bana bir zaman dilimi verdi ve ona sadık kaldım. Mühendis arızayı sade bir İngilizceyle anlattı, değiştirdiği parçayı bana gösterdi ve daireyi bulduğundan daha temiz bıraktı.",
+        "rating": 5
+      },
+      {
+        "name": "Priya",
+        "role": "Ev sahibi",
+        "project": "Kazan tekrar çalıştırıldı",
+        "quote": "Yılın en soğuk haftasonunda ısıtma sistemimiz öldü. Sabah 8'de rezervasyon yaptırıldı, öğle yemeğine kadar sabitlendi ve fiyat tam olarak telefonda bize söylenen fiyatla aynıydı.",
+        "rating": 5
+      }
+    ]
+  },
+  "stats": {
+    "title": "Rakamlarımız kendi adına konuşuyor...",
+    "items": [
+      {
+        "value": "85%",
+        "text": "İlk seferde düzeltme oranı. Tüm onarımları aynı gün içinde çözmeyi hedefliyoruz.",
+        "image": "/repair/stats-tools.webp"
+      },
+      {
+        "value": "100.000+",
+        "text": "Her yıl Londra genelinde tamamlanan işler.",
+        "image": "/repair/stats-van.webp"
+      },
+      {
+        "value": "230+",
+        "text": "Esnaf Londra'nın 32 ilçesinin tamamında görev yaptı.",
+        "image": "/repair/stats-engineer.webp"
+      }
+    ],
+    "accreditations": [
+      {
+        "name": "GÜZEL",
+        "note": "Onaylandı\nYüklenici"
+      },
+      {
+        "name": "Gaz Kasası",
+        "note": "Kayıtlı"
+      },
+      {
+        "name": "Güvenli Yüklenici",
+        "note": "Onaylandı"
+      },
+      {
+        "name": "ŞAS",
+        "note": "Akredite"
+      },
+      {
+        "name": "NFRC",
+        "note": "Çatı kaplama mükemmelliğinde lider"
+      },
+      {
+        "name": "FMB",
+        "note": "Usta İnşaatçılar"
+      }
+    ]
+  },
+  "locations": {
+    "wordmark": "İçin tasarlandı\nLondra",
+    "title": "Hizmet verdiğimiz alanlar",
+    "text": "Başlamaya hazır mısınız? Posta kodunuzu girin veya",
+    "linkLabel": "tüm konumları görüntüle",
+    "linkHref": "/konumlar/",
+    "placeholder": "Posta kodunuzu girin",
+    "cta": "Ara",
+    "image": "/repair/london-van.webp",
+    "imageAlt": "Meridian minibüsü ve Londra silueti",
+    "badge": "Hizmet alanları",
+    "intro": "Şehrin dört bir yanına konuşlanmış mühendislerimizle Londra'nın her ilçesini kapsıyoruz. Yerel müdahale süreleri, yol tarifleri ve orada en çok yaptığımız onarımlar için bölgenizi seçin.",
+    "areas": "Hizmet alanları",
+    "servicesIn": "{place}'da sunduğumuz hizmetler",
+    "whereWeOffer": "{service}'yi nerede sunuyoruz?",
+    "faq": "Sık sorulan sorular",
+    "directions": "Yol tarifleri ve yerel ayrıntılar",
+    "all": "Tüm alanları görüntüle",
+    "postcode": "Posta kodunuzu girin",
+    "search": "Ara",
+    "bandTitle": "Londra'nın 32 ilçesinin tamamına hizmet veriyor"
+  },
+  "why": {
+    "eyebrow": "LONDRA NEDEN BİZİ SEÇTİ?",
+    "title": "Bize ihtiyacınız olduğunda yanınızdayız",
+    "items": [
+      {
+        "title": "7/24 Ulaşılabilirlik",
+        "text": "Gece veya gündüz her zaman buradayız ve çağrınıza cevap vermeye hazırız.",
+        "image": "/repair/why-247.webp"
+      },
+      {
+        "title": "1 Saatlik Yanıt",
+        "text": "Londra genelinde 230'dan fazla minibüsle en önemli anlarda hızlı hareket ediyoruz.",
+        "image": "/repair/why-response.webp"
+      },
+      {
+        "title": "45 Yılı Aşkın Deneyim",
+        "text": "45 yılı aşkın süredir müşterilerimize güvenebilecekleri hizmetler sunarak yardımcı oluyoruz.",
+        "image": "/repair/why-experience.webp"
+      },
+      {
+        "title": "Haftanın 7 Günü Aynı Fiyatlar",
+        "text": "Programınıza uygun fiyatlar. Hiçbir gizli maliyet veya ek ücret yoktur.",
+        "image": "/repair/why-prices.webp"
+      }
+    ]
+  },
+  "offer": {
+    "title": "Banyo kurulumlarında %10 indirim",
+    "text": "Ay sonundan önce %10 indirimli kurulumlarla hayalinizdeki banyonun kurulumunu yaptırın. Yalnızca sınırlı süre.",
+    "note": "Şartlar ve Koşullar geçerlidir.",
+    "cta": "DAHA FAZLA BİLGİ EDİNİN",
+    "badgeTop": "AL",
+    "badgeBig": "10%",
+    "badgeBottom": "KAPALI",
+    "image": "/repair/offer-bathroom.webp",
+    "imageAlt": "Bağımsız küvetli yeni kurulmuş bir banyo"
+  },
+  "blog": {
+    "title": "En son haberler ve güncellemeler",
+    "text": "Tavsiye mi arıyorsunuz? Yararlı mülk bakımı ipuçlarımızı ve ipuçlarımızı okuyun ve Meridian Plumbers ile güncel kalın.",
+    "cta": "Tüm makaleleri görüntüle",
+    "read": "Makaleyi Oku",
+    "readTime": "dk okuma",
+    "empty": "Henüz makale yok."
+  },
+  "finalCta": {
+    "title": "7/24 yardım etmek için buradayız",
+    "text": "45 yılı aşkın tecrübemizle işi bitirmek için bize güvenebilirsiniz. Şimdi arayın",
+    "textStrong": "dakikalar içinde servis rezervasyonu yapın.",
+    "image": "/repair/cta-help.webp",
+    "imageAlt": "Bir Meridian müşteri hizmetleri danışmanı aramayı yanıtlıyor"
+  },
+  "contact": {
+    "label": "İLETİŞİM",
+    "title": "Bir mühendise rezervasyon yaptırın",
+    "intro": "Bize neler olduğunu anlat. Telefona günün 24 saati cevap veriyoruz ve genellikle bir saat içinde ziyareti onaylıyoruz.",
+    "form": {
+      "name": "Adınız",
+      "phone": "Phone number",
+      "email": "Email address",
+      "postcode": "Posta kodu",
+      "service": "Hangi konuda yardıma ihtiyacınız var?",
+      "message": "Bize biraz daha fazlasını anlat",
+      "submit": "İstek gönder",
+      "note": "Bu ayrıntıları yalnızca ziyaretinizi düzenlemek için kullanırız."
+    },
+    "details": [
+      {
+        "label": "Telefon",
+        "value": "020 7946 0958"
+      },
+      {
+        "label": "E-posta",
+        "value": "merhaba@meridianplumbers.co.uk"
+      },
+      {
+        "label": "Ofis",
+        "value": "12 Vauxhall Köprüsü Yolu, Londra SW1V 1AA"
+      },
+      {
+        "label": "Saatler",
+        "value": "Haftanın 7 günü, günün 24 saati"
+      }
+    ]
+  },
+  "about": {
+    "label": "HAKKIMIZDA",
+    "title": "Londra'yı tamir etmekle geçen kırk yıl",
+    "intro": "Bir minibüs ve bir telefon rehberiyle başladık. Bugün 230'dan fazla mühendis her ilçede çalışıyor ve söz değişmedi: Yapacağımızı söylediğimizde gelin, gerektiği gibi onarın ve mekanı temiz bırakın.",
+    "image": "/repair/why-247.webp",
+    "imageAlt": "Bir çağrı için gelen Meridian mühendisi",
+    "values": [
+      {
+        "title": "Bir takım, her takas",
+        "text": "Sıhhi tesisat, ısıtma, elektrik, drenaj, marangozluk, çatı kaplama ve inşaat işleri tek çatı altında; böylece kimse tek bir iş için üç şirketi kovalamak zorunda kalmıyor."
+      },
+      {
+        "title": "Başlamadan önce alıntılandı",
+        "text": "Telefonda fiyatı alırsınız ve faturada da aynı fiyatı alırsınız. Çağrı sürprizleri yok, hafta sonu ek ücreti yok."
+      },
+      {
+        "title": "Temiz, düzenli, saygılı",
+        "text": "Toz çarşafları indirildi, ayakkabılar çıkarıldı, çöpler götürüldü. Mühendislerimiz her gün çocukların, evcil hayvanların ve vardiyalı çalışanların bulunduğu evlerde çalışıyor."
+      }
+    ],
+    "numbers": [
+      {
+        "value": "1979",
+        "text": "İlk minibüsün yola çıktığı yıl"
+      },
+      {
+        "value": "230+",
+        "text": "32 ilçedeki mühendisler"
+      },
+      {
+        "value": "100.000+",
+        "text": "Her yıl tamamlanan işler"
+      },
+      {
+        "value": "4.9",
+        "text": "Müşterilerimizden gelen ortalama puan"
+      }
+    ]
+  },
+  "pages": {
+    "services": {
+      "label": "HİZMETLERİMİZ",
+      "title": "Tüm işlemler tek çatı altında",
+      "intro": "Her hizmet taşeronlarımız tarafından değil, kendi mühendislerimiz tarafından verilmektedir. Neyin kapsam dahilinde olduğunu, maliyetinin ne kadar olduğunu ve size ne kadar çabuk ulaşabileceğimizi görmek için bir işlem seçin."
+    },
+    "blog": {
+      "label": "HABER",
+      "title": "Haberler ve güncellemeler",
+      "intro": "İşi yapan kişilerden mülk bakımı tavsiyesi."
+    },
+    "about": {
+      "label": "HAKKIMIZDA",
+      "title": "Meridian Plumbers Hakkında",
+      "intro": "Londra'da zamanında onarım üzerine kurulu bir onarım şirketi."
+    },
+    "contact": {
+      "label": "İLETİŞİM",
+      "title": "Bize ulaşın",
+      "intro": "Arayın, e-posta gönderin veya formu gönderin; bir saat içinde size geri döneceğiz."
+    },
+    "search": {
+      "label": "ARA",
+      "title": "Ara",
+      "intro": "Bir hizmet, bir rehber veya bir sayfa bulun."
+    },
+    "locations": {
+      "label": "HİZMET ALANLARI",
+      "title": "Hizmet verdiğimiz alanlar",
+      "intro": "Yerel mühendisler, yerel bilgi."
+    }
+  },
+  "footer": {
+    "newsletterTitle": "En son haberleri, güncellemeleri ve özel teklifleri almak için kaydolun",
+    "emailPlaceholder": "E-posta adresi",
+    "subscribe": "Abone ol",
+    "address": "Meridian Plumbers Limited\nMeridian House\n1 Sail Street\nLondon",
+    "columns": [
+      {
+        "title": "Acil Durum Onarımları",
+        "links": [
+          {
+            "label": "Acil Tesisatçı Hizmeti",
+            "href": "/services/plumbing/"
+          },
+          {
+            "label": "Drenaj Acil Durum Hizmetleri",
+            "href": "/services/drains/"
+          },
+          {
+            "label": "Acil Kazan Onarımları",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "Acil Durum Isıtma Mühendisleri",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "Acil Çatı Kaplama Onarımları",
+            "href": "/services/roofing/"
+          },
+          {
+            "label": "Acil Servisler",
+            "href": "/services/"
+          }
+        ]
+      },
+      {
+        "title": "Hizmetlerimiz",
+        "links": [
+          {
+            "label": "Sıhhi tesisat",
+            "href": "/services/plumbing/"
+          },
+          {
+            "label": "Isıtma",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "Elektrik",
+            "href": "/services/electrics/"
+          },
+          {
+            "label": "Drenaj",
+            "href": "/services/drains/"
+          },
+          {
+            "label": "Marangozluk",
+            "href": "/services/carpentry/"
+          },
+          {
+            "label": "Çatı kaplama",
+            "href": "/services/roofing/"
+          },
+          {
+            "label": "Aletler",
+            "href": "/services/appliances/"
+          },
+          {
+            "label": "Klima",
+            "href": "/services/air-conditioning/"
+          },
+          {
+            "label": "Bina",
+            "href": "/services/building/"
+          },
+          {
+            "label": "Tamirci",
+            "href": "/services/handyman/"
+          },
+          {
+            "label": "Haşere Kontrolü",
+            "href": "/services/pest-control/"
+          }
+        ]
+      },
+      {
+        "title": "Faydalı Bağlantılar",
+        "links": [
+          {
+            "label": "Bize Ulaşın",
+            "href": "/contact/"
+          },
+          {
+            "label": "Hakkımızda",
+            "href": "/about/"
+          },
+          {
+            "label": "Haberler ve Güncellemeler",
+            "href": "/blog/"
+          },
+          {
+            "label": "Kariyer",
+            "href": "/about/"
+          },
+          {
+            "label": "Oranlar",
+            "href": "/contact/"
+          },
+          {
+            "label": "Müşteri Hizmetleri",
+            "href": "/contact/"
+          },
+          {
+            "label": "Konumlar",
+            "href": "/contact/"
+          },
+          {
+            "label": "Ev Sahibi Hizmetleri",
+            "href": "/services/"
+          }
+        ]
+      }
+    ],
+    "rights": "Tüm Hakları Saklıdır.",
+    "company": "Şirket Numarası: 01234567 | KDV Numarası: 000 0000 00",
+    "network": "Bir kısmı"
+  },
+  "notFound": {
+    "title": "Bu sayfa sızıntıya neden oldu",
+    "text": "Aradığınız sayfa burada değil. Taşınmış olabilir veya bağlantı güncelliğini kaybetmiş olabilir.",
+    "home": "Ana sayfaya geri dön"
+  },
+  "mega": {
+    "emergency": {
+      "title": "Evde acil durum mu var?",
+      "text": "Daha fazla hasarı önlemek için hemen arayın. Tüm işlemleri tek bir çatı altında toplayarak, acil durumunuzu çözmek için bir saat içinde yanınızda olmayı hedefliyoruz.",
+      "callLabel": "Acil Durumlarda Bizi 7/24 Arayın",
+      "image": "/repair/cta-help.webp",
+      "imageAlt": "Bir Meridyen danışmanı acil durum çağrısı alıyor",
+      "items": [
+        {
+          "label": "Sıhhi Tesisat Acil Durum",
+          "href": "/services/plumbing/",
+          "icon": "lucide:droplets"
+        },
+        {
+          "label": "Isıtma Acil Durumu",
+          "href": "/services/heating/",
+          "icon": "lucide:flame"
+        },
+        {
+          "label": "Kazan Acil Durumu",
+          "href": "/services/heating/",
+          "icon": "lucide:thermometer"
+        },
+        {
+          "label": "Elektriksel Acil Durum",
+          "href": "/services/electrics/",
+          "icon": "lucide:zap"
+        },
+        {
+          "label": "Drenaj Acil Durumu",
+          "href": "/services/drains/",
+          "icon": "lucide:waves"
+        },
+        {
+          "label": "Çatı Acil Durum",
+          "href": "/services/roofing/",
+          "icon": "lucide:home"
+        },
+        {
+          "label": "Haşere Acil Durumu",
+          "href": "/services/pest-control/",
+          "icon": "lucide:bug"
+        }
+      ]
+    },
+    "repairs": {
+      "label": "TEMEL HİZMETLER",
+      "cta": "Bir mühendisle konuş",
+      "services": [
+        {
+          "title": "Sıhhi tesisat",
+          "href": "/services/plumbing/",
+          "image": "/repair/service-plumbing.webp",
+          "subs": [
+            {
+              "label": "Nem ve sızıntı tespiti",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Banyo sızıntısı tespiti",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Engellenen duşlar",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Tıkanmış lavabolar",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Engellenen tuvaletler",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Sıhhi tesisat kurulumları",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Satın alma öncesi sıhhi tesisat araştırması",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Sıhhi tesisat onarımı",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Onarımlara dokunun",
+              "href": "/services/plumbing/"
+            }
+          ]
+        },
+        {
+          "title": "Isıtma",
+          "href": "/services/heating/",
+          "image": "/repair/service-heating.webp",
+          "subs": [
+            {
+              "label": "Kazan onarımları",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Kazan servisi",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Radyatör onarımları",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Güçle yıkama",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Termostatlar ve kontroller",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Isı pompası servisi",
+              "href": "/services/heating/"
+            }
+          ]
+        },
+        {
+          "title": "Elektrik",
+          "href": "/services/electrics/",
+          "image": "/repair/service-electrics.webp",
+          "subs": [
+            {
+              "label": "Arıza bulma",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Soketler ve anahtarlar",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Tüketici birimi yükseltmeleri",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "EV şarj cihazı kurulumu",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Aydınlatma kurulumu",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "EICR ve sertifikasyon",
+              "href": "/services/electrics/"
+            }
+          ]
+        },
+        {
+          "title": "Kanalizasyonlar",
+          "href": "/services/drains/",
+          "image": "/repair/service-drains.webp",
+          "subs": [
+            {
+              "label": "Tıkanmış kanalizasyonlar",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "CCTV drenaj araştırmaları",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Yüksek basınçlı püskürtme",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Kök kaldırma",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Drenaj onarımları",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Soğutucular ve septik tanklar",
+              "href": "/services/drains/"
+            }
+          ]
+        },
+        {
+          "title": "Marangozluk",
+          "href": "/services/carpentry/",
+          "image": "/repair/service-carpentry.webp",
+          "subs": [
+            {
+              "label": "Kapılar ve kaplamalar",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Döşeme",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Merdiven parçaları",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Gömme dolaplar",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Raflar ve girintiler",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Süpürgelik ve döşeme",
+              "href": "/services/carpentry/"
+            }
+          ]
+        },
+        {
+          "title": "Çatı kaplama",
+          "href": "/services/roofing/",
+          "image": "/repair/service-roofing.webp",
+          "subs": [
+            {
+              "label": "Sızıntı onarımı",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Fayans değişimi",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Düz çatılar",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Baca yanıp sönüyor",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Oluk onarımları",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Fırtına hasarı",
+              "href": "/services/roofing/"
+            }
+          ]
+        },
+        {
+          "title": "Klima",
+          "href": "/services/air-conditioning/",
+          "image": "/repair/service-air-conditioning.webp",
+          "subs": [
+            {
+              "label": "Bölünmüş sistemler",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Çok odalı üniteler",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Yıllık servis",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Onarımlar",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Isı pompaları",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Ticari soğutma",
+              "href": "/services/air-conditioning/"
+            }
+          ]
+        },
+        {
+          "title": "Bina",
+          "href": "/services/building/",
+          "image": "/repair/service-building.webp",
+          "subs": [
+            {
+              "label": "Sıva ve sıvama",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Boyama ve dekorasyon",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Döşeme",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Uzantılar",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Çatı katı dönüşümleri",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Yapısal açıklıklar",
+              "href": "/services/building/"
+            }
+          ]
+        },
+        {
+          "title": "Haşere Kontrolü",
+          "href": "/services/pest-control/",
+          "image": "/repair/service-pest-control.webp",
+          "subs": [
+            {
+              "label": "Sıçanlar ve fareler",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Yaban arıları ve eşekarısı",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Yatak hataları",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Pireler",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Sincaplar ve kuşlar",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Prova ve takipler",
+              "href": "/services/pest-control/"
+            }
+          ]
+        },
+        {
+          "title": "Tamirci",
+          "href": "/services/handyman/",
+          "image": "/repair/service-handyman.webp",
+          "subs": [
+            {
+              "label": "Raflar ve aynalar",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Düz paket montajı",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "TV montajı",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Sızdırmazlık ve doldurma",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Kapı ayarları",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Yarım günlük iş listeleri",
+              "href": "/services/handyman/"
+            }
+          ]
+        },
+        {
+          "title": "Aletler",
+          "href": "/services/appliances/",
+          "image": "/repair/service-appliances.webp",
+          "subs": [
+            {
+              "label": "Çamaşır makineleri",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Bulaşık makineleri",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Fırınlar ve ocaklar",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Buzdolabı dondurucuları",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Aspiratör fanları",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Cihaz onarımı",
+              "href": "/services/appliances/"
+            }
+          ]
+        }
+      ]
+    },
+    "renovations": {
+      "items": [
+        {
+          "title": "Tasarımcı mutfakları",
+          "button": "Mutfak tesisatları",
+          "href": "/services/building/",
+          "image": "/repair/mega-kitchen.webp"
+        },
+        {
+          "title": "Özel banyolar",
+          "button": "Banyo tesisatları",
+          "href": "/services/building/",
+          "image": "/repair/mega-bathroom.webp"
+        },
+        {
+          "title": "Ev tadilatları",
+          "button": "Ev tadilatları",
+          "href": "/services/building/",
+          "image": "/repair/mega-renovation.webp"
+        }
+      ]
+    },
+    "landlords": {
+      "title": "Ev Sahibi Hizmetleri",
+      "text": "Ev sahiplerine yönelik bakım hizmetlerimizle beklenmedik arızalardan kaçının, uyumluluğu koruyun ve yatırımınızı koruyun.",
+      "quickLabel": "EV SAHİBİ HIZLI BAĞLANTILAR",
+      "quicklinks": [
+        {
+          "label": "Kazan servisi",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Gaz güvenlik sertifikası",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "EICR raporları",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Yangın kapıları",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Merkezi ısıtma kaçak tespiti",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "NICEIC sertifikası",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Satın alma öncesi sıhhi tesisat araştırması",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Haşere kontrolü",
+          "href": "/services/pest-control/"
+        }
+      ],
+      "coreLabel": "TEMEL HİZMETLER",
+      "corelinks": [
+        {
+          "label": "Sıhhi tesisat",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Isıtma",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Elektrik",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Kanalizasyonlar",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Marangozluk",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Çatı kaplama",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Klima",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Haşere Kontrolü",
+          "href": "/services/pest-control/"
+        },
+        {
+          "label": "Tamirci",
+          "href": "/services/handyman/"
+        }
+      ]
+    },
+    "commercial": {
+      "title": "Ticari Hizmetler",
+      "text": "Londra genelindeki ofisler, mağazalar, restoranlar ve yönetimli binalar için planlı bakım, uyumluluk ve acil durum koruması.",
+      "quickLabel": "TİCARİ HIZLI BAĞLANTILAR",
+      "quicklinks": [
+        {
+          "label": "Planlı bakım sözleşmeleri",
+          "href": "/contact/"
+        },
+        {
+          "label": "Gaz güvenliği sertifikaları",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Elektrik bakımı",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "EICR ve sabit tel testi",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Acil durum çağrısı",
+          "href": "/contact/"
+        },
+        {
+          "label": "Drenaj ve yağ tutucular",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Klima servisi",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Yangın alarm sistemleri",
+          "href": "/services/electrics/"
+        }
+      ],
+      "coreLabel": "TEMEL HİZMETLER",
+      "corelinks": [
+        {
+          "label": "Sıhhi tesisat",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Isıtma",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Elektrik",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Kanalizasyonlar",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Klima",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Bina",
+          "href": "/services/building/"
+        },
+        {
+          "label": "Haşere Kontrolü",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    "about": {
+      "title": "Hakkımızda",
+      "text": "45 yılı aşkın süredir Londra'daki ev ve işyerlerine hizmet vermekteyiz. Müşterilerimize olan bağlılığımızın ve işçiliğimizin bizi nasıl şehrin en güvenilir bakım şirketlerinden biri haline getirdiğini görün.",
+      "label": "FAYDALI BAĞLANTILAR",
+      "links": [
+        {
+          "label": "Bize Ulaşın",
+          "href": "/contact/"
+        },
+        {
+          "label": "Konumlar",
+          "href": "/contact/"
+        },
+        {
+          "label": "Kariyer",
+          "href": "/about/"
+        },
+        {
+          "label": "Franchise sahibi olun",
+          "href": "/about/"
+        },
+        {
+          "label": "Hakkımızda",
+          "href": "/about/"
+        },
+        {
+          "label": "Haberler ve Güncellemeler",
+          "href": "/blog/"
+        },
+        {
+          "label": "Videolar",
+          "href": "/about/"
+        }
+      ],
+      "image": "/repair/cta-help.webp",
+      "imageAlt": "İletişim merkezinde bir Meridian danışmanı"
+    },
+    "allTrades": {
+      "title": "Tüm işlemler tek çatı altında",
+      "text": "On bir takas, bir takım. İhtiyacınız olan hizmeti seçin.",
+      "cta": "Tüm hizmetlerimizi görüntüleyin",
+      "items": [
+        {
+          "label": "Sıhhi tesisat",
+          "href": "/services/plumbing/",
+          "icon": "lucide:droplets"
+        },
+        {
+          "label": "Isıtma",
+          "href": "/services/heating/",
+          "icon": "lucide:flame"
+        },
+        {
+          "label": "Elektrik",
+          "href": "/services/electrics/",
+          "icon": "lucide:zap"
+        },
+        {
+          "label": "Kanalizasyonlar",
+          "href": "/services/drains/",
+          "icon": "lucide:waves"
+        },
+        {
+          "label": "Marangozluk",
+          "href": "/services/carpentry/",
+          "icon": "lucide:hammer"
+        },
+        {
+          "label": "Çatı kaplama",
+          "href": "/services/roofing/",
+          "icon": "lucide:home"
+        },
+        {
+          "label": "Klima",
+          "href": "/services/air-conditioning/",
+          "icon": "lucide:wind"
+        },
+        {
+          "label": "Bina",
+          "href": "/services/building/",
+          "icon": "lucide:building-2"
+        },
+        {
+          "label": "Haşere Kontrolü",
+          "href": "/services/pest-control/",
+          "icon": "lucide:bug"
+        },
+        {
+          "label": "Tamirci",
+          "href": "/services/handyman/",
+          "icon": "lucide:wrench"
+        },
+        {
+          "label": "Aletler",
+          "href": "/services/appliances/",
+          "icon": "lucide:washing-machine"
+        }
+      ]
+    }
+  },
+  "search": {
+    "title": "Ara",
+    "intro": "Bir hizmet, bir rehber veya bir sayfa bulun.",
+    "placeholder": "Hizmetleri ve makaleleri arayın",
+    "label": "Sitede arama yapın",
+    "cta": "Ara",
+    "empty": "Bu aramayla eşleşen hiçbir şey yok. \"Kazan\" veya \"drenaj\" gibi bir ticari adı deneyin.",
+    "kindService": "Hizmet",
+    "kindArticle": "Makale"
+  },
+  "tagline": "Londra'nın güvenilir tamir ve bakım ekibi."
+}

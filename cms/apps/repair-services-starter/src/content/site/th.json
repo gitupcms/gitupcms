@@ -1,0 +1,1165 @@
+{
+  "meta": {
+    "title": "Meridian Plumbers | การซ่อมแซมประปา การทำความร้อน และไฟฟ้า ใน ลอนดอน",
+    "description": "ทีมซ่อมแซมและบำรุงรักษาของลอนดอนในด้านระบบทำความร้อน ประปา ไฟฟ้า ท่อระบายน้ำ งานไม้ หลังคา และอื่นๆ การตอบสนองฉุกเฉินหนึ่งชั่วโมงตลอด 24 ชั่วโมงทุกวัน การซื้อขายทั้งหมดอยู่ภายใต้หลังคาเดียวกัน",
+    "locale": "en_GB"
+  },
+  "topbar": {
+    "notice": "ตลอด 24 ชม. และเหตุฉุกเฉิน",
+    "hours": "เปิดตลอด 24 ชั่วโมง 7 วันต่อสัปดาห์"
+  },
+  "nav": {
+    "emergency": "การซ่อมแซมฉุกเฉิน",
+    "repairs": "การซ่อมแซมและการติดตั้ง",
+    "renovations": "การปรับปรุงใหม่",
+    "landlords": "เจ้าของบ้าน",
+    "commercial": "เชิงพาณิชย์",
+    "about": "เกี่ยวกับเรา",
+    "allTrades": "การซื้อขายทั้งหมด",
+    "openMenu": "เปิดเมนู",
+    "primary": "ประถมศึกษา"
+  },
+  "promo": {
+    "strong": "ส่วนลด 10% สำหรับการติดตั้งห้องน้ำ",
+    "text": "จองรีไฟแนนซ์ห้องน้ำก่อนสิ้นเดือน"
+  },
+  "actions": {
+    "call": "โทรหาเรา",
+    "booking": "ขอจอง",
+    "viewServices": "ดูบริการทั้งหมดของเรา",
+    "readArticle": "อ่านบทความ",
+    "viewAllArticles": "ดูบทความทั้งหมด",
+    "subscribe": "สมัครสมาชิก",
+    "contact": "ติดต่อเรา",
+    "backHome": "กลับไปที่หน้าแรก",
+    "sendRequest": "ส่งคำขอ",
+    "whatsapp": "WhatsApp"
+  },
+  "hero": {
+    "title": "Meridian Plumbers.\nสร้างขึ้นเพื่อลอนดอน",
+    "text": "เครื่องทำความร้อน ประปา ไฟฟ้า การระบายน้ำ งานไม้ หลังคา และอื่นๆ",
+    "image": "/repair/hero-desktop.webp",
+    "mobileImage": "/repair/hero-mobile.webp",
+    "formLabel": "ฉันต้องการความช่วยเหลือเกี่ยวกับ",
+    "formValue": "เครื่องปรับอากาศ",
+    "formCta": "ขอจอง",
+    "features": [
+      {
+        "label": "เวลาตอบสนอง 1 ชม.*"
+      },
+      {
+        "label": "พร้อมให้บริการทุกวันตลอด 24 ชั่วโมง"
+      },
+      {
+        "label": "ประสบการณ์กว่า 45 ปี"
+      },
+      {
+        "label": "การค้าขายทั้งหมดภายใต้หลังคาเดียวกัน"
+      }
+    ]
+  },
+  "services": {
+    "label": "การค้าของเรา",
+    "title": "ผู้เชี่ยวชาญในพื้นที่สำหรับบริการบ้านทุกหลัง",
+    "intro": "ทีมเดียวสำหรับงานที่บ้านส่งถึงคุณ ตั้งแต่ก๊อกน้ำหยดไปจนถึงการต่อสายทั้งหมด",
+    "explore": "สำรวจ",
+    "empty": "ไม่เห็นบริการที่คุณกำลังมองหาใช่ไหม?",
+    "emptyCta": "ดูบริการทั้งหมดของเรา",
+    "badge": "บริการ",
+    "whatWeDo": "สิ่งที่เราทำ",
+    "whatToExpect": "สิ่งที่คาดหวัง",
+    "bookTitle": "จองการเยี่ยมชม",
+    "bookText": "บอกเราว่าเกิดอะไรขึ้น แล้วเราจะยืนยันวิศวกร โดยปกติภายในหนึ่งชั่วโมง"
+  },
+  "emergency": {
+    "title": "มีเรื่องฉุกเฉินเหรอ? เราว่าง\n24/7",
+    "text": "เราตั้งเป้าว่าจะมาถึงภายใน 1 ชั่วโมงในกรณีฉุกเฉิน โทรเลยที่",
+    "textStrong": "จองภายในไม่กี่นาที",
+    "image": "/repair/cta-van.webp",
+    "imageAlt": "รถตู้ Meridian บนถนนลอนดอนตอนกลางคืน"
+  },
+  "testimonials": {
+    "label": "ความคิดเห็น",
+    "title": "สิ่งที่ลูกค้าของเราพูด...",
+    "intro": "คนจริง รีวิวจริง เราภูมิใจที่ได้เป็น",
+    "introStrong": "ได้รับการจัดอันดับดีเยี่ยม",
+    "introAfter": "โดยลูกค้าของเราบน Trustpilot",
+    "items": [
+      {
+        "name": "แดน",
+        "role": "เจ้าของบ้าน",
+        "project": "การวินิจฉัยที่รวดเร็ว",
+        "quote": "เขาใช้ประสบการณ์ระบุสาเหตุของการสั่นสะเทือนบนท่อทันที นอกจากนี้ยังพิสูจน์ได้ว่าไม่น่าจะมีปัญหาอื่นๆ ที่ต้องแก้ไข และปล่อยให้ฉันทำตามขั้นตอนต่อไปและแก้ไขชั่วคราว",
+        "rating": 5
+      },
+      {
+        "name": "นิวตันเมตร",
+        "role": "เจ้าของบ้าน",
+        "project": "เวลาตอบสนองที่ดี",
+        "quote": "ตอบสนองดี มีความอดทน อธิบายดีทุกอย่าง ทำความสะอาดเรียบร้อย เป็นงานที่สมบูรณ์แบบ ขอบคุณ",
+        "rating": 5
+      },
+      {
+        "name": "ลินดา วอเตอร์เฮาส์",
+        "role": "เจ้าของบ้าน",
+        "project": "ช่างไม้สุดยอด",
+        "quote": "แม้ว่าฉันจะไม่มีเหตุฉุกเฉิน แต่ช่างก็มาถึงภายใน 2 ชั่วโมง เขาเป็นช่างไม้ที่มีทักษะอย่างมากและสามารถดัดแปลงตู้ครัวเพื่อรองรับไมโครเวฟตัวใหม่ได้ มีความรู้ มีประสิทธิภาพ เป็นระเบียบเรียบร้อย และมีบุคลิกภาพ",
+        "rating": 5
+      },
+      {
+        "name": "เกรแฮม",
+        "role": "เจ้าของบ้าน",
+        "project": "บริการที่เป็นเลิศ",
+        "quote": "ให้ช่วงเวลากับฉันและติดอยู่กับมัน วิศวกรอธิบายข้อผิดพลาดเป็นภาษาอังกฤษธรรมดา และแสดงให้ฉันดูชิ้นส่วนที่เขาเปลี่ยนและทิ้งน้ำยาทำความสะอาดแฟลตไว้มากกว่าที่เขาพบ",
+        "rating": 5
+      },
+      {
+        "name": "ปรียา",
+        "role": "เจ้าของบ้าน",
+        "project": "หม้อไอน้ำกลับมาทำงานอีกครั้ง",
+        "quote": "เครื่องทำความร้อนของเราเสียชีวิตในช่วงสุดสัปดาห์ที่หนาวที่สุดของปี จองเวลา 8.00 น. กำหนดเวลาเที่ยง และราคาตรงกับที่เราแจ้งทางโทรศัพท์",
+        "rating": 5
+      }
+    ]
+  },
+  "stats": {
+    "title": "ตัวเลขของเราพูดเพื่อตัวเอง...",
+    "items": [
+      {
+        "value": "85%",
+        "text": "อัตราการแก้ไขครั้งแรก เรามุ่งมั่นที่จะแก้ไขการซ่อมแซมทั้งหมดภายในวันเดียวกัน",
+        "image": "/repair/stats-tools.webp"
+      },
+      {
+        "value": "100K+",
+        "text": "งานที่เสร็จสมบูรณ์ทั่วลอนดอนในแต่ละปี",
+        "image": "/repair/stats-van.webp"
+      },
+      {
+        "value": "230+",
+        "text": "พ่อค้าประจำการอยู่ทั่ว 32 เมืองลอนดอน",
+        "image": "/repair/stats-engineer.webp"
+      }
+    ],
+    "accreditations": [
+      {
+        "name": "เยี่ยมเลย",
+        "note": "อนุมัติแล้ว\nผู้รับเหมา"
+      },
+      {
+        "name": "แก๊สปลอดภัย",
+        "note": "ลงทะเบียนแล้ว"
+      },
+      {
+        "name": "ผู้รับเหมาที่ปลอดภัย",
+        "note": "อนุมัติแล้ว"
+      },
+      {
+        "name": "ชส",
+        "note": "ได้รับการรับรอง"
+      },
+      {
+        "name": "กฟผ",
+        "note": "ผู้นำความเป็นเลิศด้านหลังคา"
+      },
+      {
+        "name": "เอฟเอ็มบี",
+        "note": "ผู้สร้างหลัก"
+      }
+    ]
+  },
+  "locations": {
+    "wordmark": "สร้างขึ้นเพื่อ\nลอนดอน",
+    "title": "พื้นที่ที่เราให้บริการ",
+    "text": "พร้อมที่จะเริ่มต้นหรือยัง? กรอกรหัสไปรษณีย์ของคุณ หรือ",
+    "linkLabel": "ดูสถานที่ทั้งหมด",
+    "linkHref": "/สถานที่/",
+    "placeholder": "ป้อนรหัสไปรษณีย์ของคุณ",
+    "cta": "ค้นหา",
+    "image": "/repair/london-van.webp",
+    "imageAlt": "รถตู้เมริเดียนและสกายไลน์ลอนดอน",
+    "badge": "พื้นที่ให้บริการ",
+    "intro": "เราครอบคลุมทุกเมืองในลอนดอน โดยมีวิศวกรประจำการอยู่ทั่วเมือง เลือกพื้นที่ของคุณเพื่อดูเวลาตอบกลับในท้องถิ่น เส้นทาง และการซ่อมที่เราทำบ่อยที่สุด",
+    "areas": "พื้นที่ให้บริการ",
+    "servicesIn": "บริการที่เรานำเสนอใน {place}",
+    "whereWeOffer": "ที่เรานำเสนอ {service}",
+    "faq": "คำถามที่พบบ่อย",
+    "directions": "เส้นทางและรายละเอียดท้องถิ่น",
+    "all": "ดูพื้นที่ทั้งหมด",
+    "postcode": "ป้อนรหัสไปรษณีย์ของคุณ",
+    "search": "ค้นหา",
+    "bandTitle": "ให้บริการทั้ง 32 เมืองในลอนดอน"
+  },
+  "why": {
+    "eyebrow": "เหตุใดลอนดอนจึงเลือกเรา",
+    "title": "เราอยู่ที่นี่เพื่อคุณเมื่อคุณต้องการเรา",
+    "items": [
+      {
+        "title": "พร้อมให้บริการทุกวันตลอด 24 ชั่วโมง",
+        "text": "เราอยู่ที่นี่ ทุกเวลา กลางวันหรือกลางคืน พร้อมที่จะรับสายของคุณ",
+        "image": "/repair/why-247.webp"
+      },
+      {
+        "title": "ตอบกลับภายใน 1 ชั่วโมง",
+        "text": "ด้วยรถตู้กว่า 230 คันทั่วลอนดอน เราจึงดำเนินการได้อย่างรวดเร็วในช่วงเวลาที่สำคัญที่สุด",
+        "image": "/repair/why-response.webp"
+      },
+      {
+        "title": "ประสบการณ์กว่า 45 ปี",
+        "text": "เป็นเวลากว่า 45 ปีที่เราช่วยเหลือลูกค้าโดยส่งมอบบริการที่พวกเขาสามารถไว้วางใจได้",
+        "image": "/repair/why-experience.webp"
+      },
+      {
+        "title": "ราคาเดียวกัน 7 วันต่อสัปดาห์",
+        "text": "ราคาที่เหมาะกับตารางเวลาของคุณ ไม่มีค่าใช้จ่ายหรือค่าธรรมเนียมแอบแฝง",
+        "image": "/repair/why-prices.webp"
+      }
+    ]
+  },
+  "offer": {
+    "title": "ส่วนลด 10% สำหรับการติดตั้งห้องน้ำ",
+    "text": "ติดตั้งห้องน้ำในฝันของคุณก่อนสิ้นเดือนพร้อมส่วนลดการติดตั้ง 10% มีเวลาจำกัดเท่านั้น",
+    "note": "เป็นไปตามข้อกำหนดและเงื่อนไข",
+    "cta": "ค้นหาข้อมูลเพิ่มเติม",
+    "badgeTop": "ได้รับ",
+    "badgeBig": "10%",
+    "badgeBottom": "ปิด",
+    "image": "/repair/offer-bathroom.webp",
+    "imageAlt": "ห้องน้ำที่ติดตั้งใหม่พร้อมอ่างอาบน้ำแบบลอยตัว"
+  },
+  "blog": {
+    "title": "ข่าวสารล่าสุดและการปรับปรุง",
+    "text": "กำลังมองหาคำแนะนำ? อ่านคำแนะนำและเคล็ดลับการบำรุงรักษาทรัพย์สินที่เป็นประโยชน์ของเรา และติดตามข้อมูลล่าสุดได้ที่ Meridian Plumbers",
+    "cta": "ดูบทความทั้งหมด",
+    "read": "อ่านบทความ",
+    "readTime": "นาทีอ่าน",
+    "empty": "ยังไม่มีบทความ"
+  },
+  "finalCta": {
+    "title": "เราพร้อมให้ความช่วยเหลือทุกวันตลอด 24 ชั่วโมง",
+    "text": "ด้วยประสบการณ์กว่า 45 ปี คุณสามารถไว้วางใจให้เราทำงานให้สำเร็จได้ โทรเลยที่",
+    "textStrong": "จองบริการในไม่กี่นาที",
+    "image": "/repair/cta-help.webp",
+    "imageAlt": "ที่ปรึกษาฝ่ายบริการลูกค้าของ Meridian รับสาย"
+  },
+  "contact": {
+    "label": "ติดต่อ",
+    "title": "จองวิศวกร",
+    "intro": "บอกเราว่าเกิดอะไรขึ้น เรารับโทรศัพท์ตลอด 24 ชั่วโมง และโดยปกติจะยืนยันการเยี่ยมชมภายในหนึ่งชั่วโมง",
+    "form": {
+      "name": "ชื่อของคุณ",
+      "phone": "Phone number",
+      "email": "Email address",
+      "postcode": "รหัสไปรษณีย์",
+      "service": "คุณต้องการความช่วยเหลือในเรื่องใด?",
+      "message": "เล่าให้เราฟังอีกหน่อย",
+      "submit": "ส่งคำขอ",
+      "note": "เราใช้รายละเอียดเหล่านี้เพื่อจัดเตรียมการเยี่ยมชมของคุณเท่านั้น"
+    },
+    "details": [
+      {
+        "label": "โทรศัพท์",
+        "value": "020 7946 0958"
+      },
+      {
+        "label": "อีเมล",
+        "value": "hello@meridianplumbers.co.uk"
+      },
+      {
+        "label": "สำนักงาน",
+        "value": "12 ถนนวอกซ์ฮอลล์บริดจ์ ลอนดอน SW1V 1AA"
+      },
+      {
+        "label": "ชั่วโมง",
+        "value": "ตลอด 24 ชั่วโมง 7 วันต่อสัปดาห์"
+      }
+    ]
+  },
+  "about": {
+    "label": "เกี่ยวกับเรา",
+    "title": "สี่ทศวรรษแห่งการแก้ไขลอนดอน",
+    "intro": "เราเริ่มต้นด้วยรถตู้หนึ่งคันและสมุดโทรศัพท์ ปัจจุบัน วิศวกรมากกว่า 230 คนครอบคลุมทุกเขต และคำมั่นสัญญาไม่เปลี่ยนแปลง: ปรากฏตัวเมื่อเราบอกว่าเราจะทำ แก้ไขให้ถูกต้อง และปล่อยให้สถานที่นั้นสะอาด",
+    "image": "/repair/why-247.webp",
+    "imageAlt": "วิศวกรของ Meridian มารับสายเรียกเข้า",
+    "values": [
+      {
+        "title": "หนึ่งทีม ทุกการซื้อขาย",
+        "text": "งานประปา ระบบทำความร้อน ไฟฟ้า การระบายน้ำ งานช่างไม้ หลังคา และอาคารใต้หลังคาเดียวกัน ดังนั้นจึงไม่มีใครไล่ตามบริษัทสามแห่งเพื่องานเดียว"
+      },
+      {
+        "title": "ยกมาก่อนที่เราจะเริ่มต้น",
+        "text": "คุณจะได้รับราคาทางโทรศัพท์และราคาเดียวกันในใบแจ้งหนี้ ไม่มีการเรียกเซอร์ไพรส์ใดๆ และไม่มีค่าบริการช่วงสุดสัปดาห์"
+      },
+      {
+        "title": "สะอาด เป็นระเบียบ มีความเคารพ",
+        "text": "ปัดฝุ่น ถอดรองเท้า ขยะออกไป วิศวกรของเราทำงานในบ้านร่วมกับเด็กๆ สัตว์เลี้ยง และคนงานกะทุกวัน"
+      }
+    ],
+    "numbers": [
+      {
+        "value": "1979",
+        "text": "ปีที่รถตู้คันแรกออกสู่ถนน"
+      },
+      {
+        "value": "230+",
+        "text": "วิศวกรทั่ว 32 เมือง"
+      },
+      {
+        "value": "100K+",
+        "text": "งานเสร็จทุกปี"
+      },
+      {
+        "value": "4.9",
+        "text": "คะแนนเฉลี่ยจากลูกค้าของเรา"
+      }
+    ]
+  },
+  "pages": {
+    "services": {
+      "label": "บริการของเรา",
+      "title": "การค้าทั้งหมดภายใต้หลังคาเดียวกัน",
+      "intro": "ทุกบริการจัดส่งโดยวิศวกรของเราเอง ไม่ใช่ผู้รับเหมาช่วง เลือกการซื้อขายเพื่อดูว่าครอบคลุมอะไรบ้าง มีค่าใช้จ่ายเท่าไร และเราจะติดต่อคุณได้เร็วแค่ไหน"
+    },
+    "blog": {
+      "label": "ข่าว",
+      "title": "ข่าวสารและการอัพเดท",
+      "intro": "คำแนะนำในการบำรุงรักษาทรัพย์สินจากผู้ปฏิบัติงาน"
+    },
+    "about": {
+      "label": "เกี่ยวกับเรา",
+      "title": "เกี่ยวกับ Meridian Plumbers",
+      "intro": "บริษัทซ่อมในลอนดอนที่ก่อตั้งมาโดยเปิดเครื่องตรงเวลา"
+    },
+    "contact": {
+      "label": "ติดต่อ",
+      "title": "ติดต่อเรา",
+      "intro": "โทร ส่งอีเมล หรือส่งแบบฟอร์ม แล้วเราจะติดต่อกลับภายในหนึ่งชั่วโมง"
+    },
+    "search": {
+      "label": "ค้นหา",
+      "title": "ค้นหา",
+      "intro": "ค้นหาบริการ คำแนะนำ หรือเพจ"
+    },
+    "locations": {
+      "label": "พื้นที่ให้บริการ",
+      "title": "พื้นที่ที่เราให้บริการ",
+      "intro": "วิศวกรท้องถิ่น ภูมิปัญญาท้องถิ่น"
+    }
+  },
+  "footer": {
+    "newsletterTitle": "ลงทะเบียนเพื่อรับข่าวสารล่าสุด ข้อมูลอัปเดต และข้อเสนอพิเศษ",
+    "emailPlaceholder": "ที่อยู่อีเมล",
+    "subscribe": "สมัครสมาชิก",
+    "address": "Meridian Plumbers Limited\nMeridian House\n1 Sail Street\nLondon",
+    "columns": [
+      {
+        "title": "การซ่อมแซมฉุกเฉิน",
+        "links": [
+          {
+            "label": "บริการช่างประปาฉุกเฉิน",
+            "href": "/services/plumbing/"
+          },
+          {
+            "label": "บริการฉุกเฉินการระบายน้ำ",
+            "href": "/services/drains/"
+          },
+          {
+            "label": "การซ่อมแซมหม้อไอน้ำฉุกเฉิน",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "วิศวกรเครื่องทำความร้อนฉุกเฉิน",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "การซ่อมแซมหลังคาฉุกเฉิน",
+            "href": "/services/roofing/"
+          },
+          {
+            "label": "บริการฉุกเฉิน",
+            "href": "/services/"
+          }
+        ]
+      },
+      {
+        "title": "บริการของเรา",
+        "links": [
+          {
+            "label": "ประปา",
+            "href": "/services/plumbing/"
+          },
+          {
+            "label": "เครื่องทำความร้อน",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "การไฟฟ้า",
+            "href": "/services/electrics/"
+          },
+          {
+            "label": "การระบายน้ำ",
+            "href": "/services/drains/"
+          },
+          {
+            "label": "ช่างไม้",
+            "href": "/services/carpentry/"
+          },
+          {
+            "label": "หลังคา",
+            "href": "/services/roofing/"
+          },
+          {
+            "label": "เครื่องใช้ไฟฟ้า",
+            "href": "/services/appliances/"
+          },
+          {
+            "label": "เครื่องปรับอากาศ",
+            "href": "/services/air-conditioning/"
+          },
+          {
+            "label": "อาคาร",
+            "href": "/services/building/"
+          },
+          {
+            "label": "ช่างซ่อม",
+            "href": "/services/handyman/"
+          },
+          {
+            "label": "การควบคุมสัตว์รบกวน",
+            "href": "/services/pest-control/"
+          }
+        ]
+      },
+      {
+        "title": "ลิงค์ที่เป็นประโยชน์",
+        "links": [
+          {
+            "label": "ติดต่อเรา",
+            "href": "/contact/"
+          },
+          {
+            "label": "เกี่ยวกับเรา",
+            "href": "/about/"
+          },
+          {
+            "label": "ข่าวสารและการอัพเดท",
+            "href": "/blog/"
+          },
+          {
+            "label": "อาชีพ",
+            "href": "/about/"
+          },
+          {
+            "label": "ราคา",
+            "href": "/contact/"
+          },
+          {
+            "label": "บริการลูกค้า",
+            "href": "/contact/"
+          },
+          {
+            "label": "สถานที่",
+            "href": "/contact/"
+          },
+          {
+            "label": "บริการเจ้าของบ้าน",
+            "href": "/services/"
+          }
+        ]
+      }
+    ],
+    "rights": "สงวนลิขสิทธิ์.",
+    "company": "เลขที่บริษัท: 01234567 | หมายเลขภาษีมูลค่าเพิ่ม: 000 0000 00",
+    "network": "ส่วนหนึ่งของ"
+  },
+  "notFound": {
+    "title": "เพจนี้เกิดการรั่วไหล",
+    "text": "หน้าที่คุณกำลังค้นหาไม่อยู่ที่นี่ อาจมีการย้ายหรือลิงก์อาจล้าสมัย",
+    "home": "กลับไปที่หน้าแรก"
+  },
+  "mega": {
+    "emergency": {
+      "title": "ฉุกเฉินที่บ้าน?",
+      "text": "โทรตอนนี้เพื่อป้องกันความเสียหายเพิ่มเติม ด้วยการซื้อขายทั้งหมดภายใต้หลังคาเดียวกัน เรามุ่งมั่นที่จะอยู่กับคุณภายในหนึ่งชั่วโมงเพื่อแก้ไขเหตุฉุกเฉินของคุณ",
+      "callLabel": "สำหรับเหตุฉุกเฉิน โทรหาเราทุกวันตลอด 24 ชั่วโมง",
+      "image": "/repair/cta-help.webp",
+      "imageAlt": "ที่ปรึกษา Meridian รับสายฉุกเฉิน",
+      "items": [
+        {
+          "label": "ฉุกเฉินประปา",
+          "href": "/services/plumbing/",
+          "icon": "lucide:droplets"
+        },
+        {
+          "label": "เครื่องทำความร้อนฉุกเฉิน",
+          "href": "/services/heating/",
+          "icon": "lucide:flame"
+        },
+        {
+          "label": "เหตุฉุกเฉินของหม้อไอน้ำ",
+          "href": "/services/heating/",
+          "icon": "lucide:thermometer"
+        },
+        {
+          "label": "เหตุฉุกเฉินทางไฟฟ้า",
+          "href": "/services/electrics/",
+          "icon": "lucide:zap"
+        },
+        {
+          "label": "ฉุกเฉินการระบายน้ำ",
+          "href": "/services/drains/",
+          "icon": "lucide:waves"
+        },
+        {
+          "label": "เหตุฉุกเฉินเรื่องหลังคา",
+          "href": "/services/roofing/",
+          "icon": "lucide:home"
+        },
+        {
+          "label": "เหตุฉุกเฉินจากสัตว์รบกวน",
+          "href": "/services/pest-control/",
+          "icon": "lucide:bug"
+        }
+      ]
+    },
+    "repairs": {
+      "label": "บริการหลัก",
+      "cta": "พูดคุยกับวิศวกร",
+      "services": [
+        {
+          "title": "ประปา",
+          "href": "/services/plumbing/",
+          "image": "/repair/service-plumbing.webp",
+          "subs": [
+            {
+              "label": "การตรวจจับความชื้นและการรั่วไหล",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "การตรวจจับการรั่วไหลของห้องน้ำ",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "ห้องอาบน้ำฝักบัวถูกบล็อก",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "อ่างล้างจานที่ถูกบล็อก",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "ห้องน้ำที่ถูกบล็อก",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "การติดตั้งระบบประปา",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "สำรวจประปาก่อนซื้อ",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "ซ่อมท่อประปา",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "แตะซ่อมแซม",
+              "href": "/services/plumbing/"
+            }
+          ]
+        },
+        {
+          "title": "เครื่องทำความร้อน",
+          "href": "/services/heating/",
+          "image": "/repair/service-heating.webp",
+          "subs": [
+            {
+              "label": "ซ่อมหม้อต้ม",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "การบริการหม้อต้ม",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "ซ่อมหม้อน้ำ",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "การชะล้างด้วยไฟฟ้า",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "เทอร์โมสตัทและตัวควบคุม",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "การบริการปั๊มความร้อน",
+              "href": "/services/heating/"
+            }
+          ]
+        },
+        {
+          "title": "ไฟฟ้า",
+          "href": "/services/electrics/",
+          "image": "/repair/service-electrics.webp",
+          "subs": [
+            {
+              "label": "การค้นหาข้อผิดพลาด",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "ซ็อกเก็ตและสวิตช์",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "การอัพเกรดหน่วยผู้บริโภค",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "การติดตั้งเครื่องชาร์จ EV",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "การติดตั้งแสงสว่าง",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "EICR และการรับรอง",
+              "href": "/services/electrics/"
+            }
+          ]
+        },
+        {
+          "title": "ท่อระบายน้ำ",
+          "href": "/services/drains/",
+          "image": "/repair/service-drains.webp",
+          "subs": [
+            {
+              "label": "ท่อระบายน้ำที่ถูกบล็อก",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "สำรวจท่อระบายน้ำด้วยกล้องวงจรปิด",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "เครื่องฉีดน้ำแรงดันสูง",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "การกำจัดราก",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "ซ่อมแซมท่อระบายน้ำ",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "บ่อแช่และถังบำบัดน้ำเสีย",
+              "href": "/services/drains/"
+            }
+          ]
+        },
+        {
+          "title": "ช่างไม้",
+          "href": "/services/carpentry/",
+          "image": "/repair/service-carpentry.webp",
+          "subs": [
+            {
+              "label": "ประตูและซับใน",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "พื้น",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "ชิ้นส่วนบันได",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "ตู้เสื้อผ้าติดตั้ง",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "ชั้นวางของและซุ้ม",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "สเกิร์ตและตัดแต่ง",
+              "href": "/services/carpentry/"
+            }
+          ]
+        },
+        {
+          "title": "หลังคา",
+          "href": "/services/roofing/",
+          "image": "/repair/service-roofing.webp",
+          "subs": [
+            {
+              "label": "ซ่อมรอยรั่ว",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "เปลี่ยนกระเบื้อง",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "หลังคาเรียบ",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "ปล่องไฟกระพริบ",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "ซ่อมแซมรางน้ำ",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "ความเสียหายจากพายุ",
+              "href": "/services/roofing/"
+            }
+          ]
+        },
+        {
+          "title": "เครื่องปรับอากาศ",
+          "href": "/services/air-conditioning/",
+          "image": "/repair/service-air-conditioning.webp",
+          "subs": [
+            {
+              "label": "ระบบแยกส่วน",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "หน่วยหลายห้อง",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "บริการรายปี",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "ซ่อมแซม",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "ปั๊มความร้อน",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "การระบายความร้อนเชิงพาณิชย์",
+              "href": "/services/air-conditioning/"
+            }
+          ]
+        },
+        {
+          "title": "อาคาร",
+          "href": "/services/building/",
+          "image": "/repair/service-building.webp",
+          "subs": [
+            {
+              "label": "การฉาบปูนและการเรนเดอร์",
+              "href": "/services/building/"
+            },
+            {
+              "label": "จิตรกรรมและตกแต่ง",
+              "href": "/services/building/"
+            },
+            {
+              "label": "การปูกระเบื้อง",
+              "href": "/services/building/"
+            },
+            {
+              "label": "ส่วนขยาย",
+              "href": "/services/building/"
+            },
+            {
+              "label": "การแปลงห้องใต้หลังคา",
+              "href": "/services/building/"
+            },
+            {
+              "label": "ช่องเปิดโครงสร้าง",
+              "href": "/services/building/"
+            }
+          ]
+        },
+        {
+          "title": "การควบคุมสัตว์รบกวน",
+          "href": "/services/pest-control/",
+          "image": "/repair/service-pest-control.webp",
+          "subs": [
+            {
+              "label": "หนูและหนู",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "ตัวต่อและแตน",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "ตัวเรือด",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "หมัด",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "กระรอกและนก",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "การพิสูจน์อักษรและการติดตามผล",
+              "href": "/services/pest-control/"
+            }
+          ]
+        },
+        {
+          "title": "ช่างซ่อม",
+          "href": "/services/handyman/",
+          "image": "/repair/service-handyman.webp",
+          "subs": [
+            {
+              "label": "ชั้นวางและกระจก",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "การประกอบแพ็คแบน",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "ติดทีวี",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "การปิดผนึกและการอุดรูรั่ว",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "การปรับประตู",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "รายการงานครึ่งวัน",
+              "href": "/services/handyman/"
+            }
+          ]
+        },
+        {
+          "title": "เครื่องใช้ไฟฟ้า",
+          "href": "/services/appliances/",
+          "image": "/repair/service-appliances.webp",
+          "subs": [
+            {
+              "label": "เครื่องซักผ้า",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "เครื่องล้างจาน",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "เตาอบและเตาไฟฟ้า",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "ตู้แช่เย็น",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "พัดลมดูดอากาศ",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "การซ่อมแซมเครื่องใช้ไฟฟ้า",
+              "href": "/services/appliances/"
+            }
+          ]
+        }
+      ]
+    },
+    "renovations": {
+      "items": [
+        {
+          "title": "ห้องครัวดีไซน์เนอร์",
+          "button": "การติดตั้งห้องครัว",
+          "href": "/services/building/",
+          "image": "/repair/mega-kitchen.webp"
+        },
+        {
+          "title": "ห้องน้ำสั่งทำพิเศษ",
+          "button": "การติดตั้งห้องน้ำ",
+          "href": "/services/building/",
+          "image": "/repair/mega-bathroom.webp"
+        },
+        {
+          "title": "การปรับปรุงบ้าน",
+          "button": "การปรับปรุงบ้าน",
+          "href": "/services/building/",
+          "image": "/repair/mega-renovation.webp"
+        }
+      ]
+    },
+    "landlords": {
+      "title": "บริการเจ้าของบ้าน",
+      "text": "หลีกเลี่ยงความเสียหายที่ไม่คาดคิด รักษาการปฏิบัติตามข้อกำหนด และปกป้องการลงทุนของคุณด้วยบริการบำรุงรักษาสำหรับเจ้าของบ้าน",
+      "quickLabel": "ลิงค์ด่วนสำหรับเจ้าของบ้าน",
+      "quicklinks": [
+        {
+          "label": "บริการหม้อต้ม",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "ใบรับรองความปลอดภัยของแก๊ส",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "อีไอซีอาร์รายงาน",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "ประตูหนีไฟ",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "การตรวจจับการรั่วไหลของความร้อนกลาง",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "การรับรอง NICIC",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "สำรวจประปาก่อนซื้อ",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "การควบคุมศัตรูพืช",
+          "href": "/services/pest-control/"
+        }
+      ],
+      "coreLabel": "บริการหลัก",
+      "corelinks": [
+        {
+          "label": "ประปา",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "เครื่องทำความร้อน",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "ไฟฟ้า",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "ท่อระบายน้ำ",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "ช่างไม้",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "หลังคา",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "เครื่องปรับอากาศ",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "การควบคุมสัตว์รบกวน",
+          "href": "/services/pest-control/"
+        },
+        {
+          "label": "ช่างซ่อม",
+          "href": "/services/handyman/"
+        }
+      ]
+    },
+    "commercial": {
+      "title": "บริการเชิงพาณิชย์",
+      "text": "ความคุ้มครองตามแผนการบำรุงรักษา การปฏิบัติตามข้อกำหนด และเหตุฉุกเฉินสำหรับสำนักงาน ร้านค้า ร้านอาหาร และอาคารที่ได้รับการจัดการทั่วลอนดอน",
+      "quickLabel": "ลิงค์ด่วนเชิงพาณิชย์",
+      "quicklinks": [
+        {
+          "label": "สัญญาการบำรุงรักษาตามแผน",
+          "href": "/contact/"
+        },
+        {
+          "label": "ใบรับรองความปลอดภัยของแก๊ส",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "การบำรุงรักษาระบบไฟฟ้า",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "EICR และการทดสอบสายไฟแบบคงที่",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "โทรออกฉุกเฉิน",
+          "href": "/contact/"
+        },
+        {
+          "label": "ท่อระบายน้ำและดักไขมัน",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "บริการเครื่องปรับอากาศ",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "ระบบแจ้งเตือนเหตุเพลิงไหม้",
+          "href": "/services/electrics/"
+        }
+      ],
+      "coreLabel": "บริการหลัก",
+      "corelinks": [
+        {
+          "label": "ประปา",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "เครื่องทำความร้อน",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "ไฟฟ้า",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "ท่อระบายน้ำ",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "เครื่องปรับอากาศ",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "อาคาร",
+          "href": "/services/building/"
+        },
+        {
+          "label": "การควบคุมสัตว์รบกวน",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    "about": {
+      "title": "เกี่ยวกับเรา",
+      "text": "เราให้บริการบ้านและธุรกิจในลอนดอนมานานกว่า 45 ปี ดูว่าความทุ่มเทของเราต่อลูกค้าและฝีมือแรงงานของเราทำให้เราเป็นหนึ่งในบริษัทบำรุงรักษาที่ได้รับความไว้วางใจมากที่สุดในเมืองได้อย่างไร",
+      "label": "ลิงค์ที่มีประโยชน์",
+      "links": [
+        {
+          "label": "ติดต่อเรา",
+          "href": "/contact/"
+        },
+        {
+          "label": "สถานที่",
+          "href": "/contact/"
+        },
+        {
+          "label": "อาชีพ",
+          "href": "/about/"
+        },
+        {
+          "label": "มาเป็นแฟรนไชส์",
+          "href": "/about/"
+        },
+        {
+          "label": "เกี่ยวกับเรา",
+          "href": "/about/"
+        },
+        {
+          "label": "ข่าวสารและอัพเดท",
+          "href": "/blog/"
+        },
+        {
+          "label": "วิดีโอ",
+          "href": "/about/"
+        }
+      ],
+      "image": "/repair/cta-help.webp",
+      "imageAlt": "ที่ปรึกษา Meridian ที่ศูนย์ติดต่อ"
+    },
+    "allTrades": {
+      "title": "การค้าทั้งหมดภายใต้หลังคาเดียวกัน",
+      "text": "สิบเอ็ดเทรด หนึ่งทีม เลือกบริการที่คุณต้องการ",
+      "cta": "ดูบริการทั้งหมดของเรา",
+      "items": [
+        {
+          "label": "ประปา",
+          "href": "/services/plumbing/",
+          "icon": "lucide:droplets"
+        },
+        {
+          "label": "เครื่องทำความร้อน",
+          "href": "/services/heating/",
+          "icon": "lucide:flame"
+        },
+        {
+          "label": "ไฟฟ้า",
+          "href": "/services/electrics/",
+          "icon": "lucide:zap"
+        },
+        {
+          "label": "ท่อระบายน้ำ",
+          "href": "/services/drains/",
+          "icon": "lucide:waves"
+        },
+        {
+          "label": "ช่างไม้",
+          "href": "/services/carpentry/",
+          "icon": "lucide:hammer"
+        },
+        {
+          "label": "หลังคา",
+          "href": "/services/roofing/",
+          "icon": "lucide:home"
+        },
+        {
+          "label": "เครื่องปรับอากาศ",
+          "href": "/services/air-conditioning/",
+          "icon": "lucide:wind"
+        },
+        {
+          "label": "อาคาร",
+          "href": "/services/building/",
+          "icon": "lucide:building-2"
+        },
+        {
+          "label": "การควบคุมสัตว์รบกวน",
+          "href": "/services/pest-control/",
+          "icon": "lucide:bug"
+        },
+        {
+          "label": "ช่างซ่อม",
+          "href": "/services/handyman/",
+          "icon": "lucide:wrench"
+        },
+        {
+          "label": "เครื่องใช้ไฟฟ้า",
+          "href": "/services/appliances/",
+          "icon": "lucide:washing-machine"
+        }
+      ]
+    }
+  },
+  "search": {
+    "title": "ค้นหา",
+    "intro": "ค้นหาบริการ คำแนะนำ หรือเพจ",
+    "placeholder": "บริการค้นหาและบทความ",
+    "label": "ค้นหาไซต์",
+    "cta": "ค้นหา",
+    "empty": "ไม่มีสิ่งใดที่ตรงกับการค้นหานั้น ลองใช้ชื่อทางการค้า เช่น \"boiler\" หรือ \"drains\"",
+    "kindService": "บริการ",
+    "kindArticle": "บทความ"
+  },
+  "tagline": "ทีมซ่อมแซมและบำรุงรักษาที่เชื่อถือได้ของลอนดอน"
+}

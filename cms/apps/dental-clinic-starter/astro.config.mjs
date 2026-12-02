@@ -10,7 +10,7 @@ export default defineConfig({
   site: "https://example.com",
   output: "static",
   i18n: {
-    locales: ["en"],
+    locales: ["en", "de", "fr", "es", "it", "pt-br", "ja", "ko", "zh-cn", "zh-tw", "ar", "hi", "ru", "nl", "sv", "da", "nb", "fi", "pl", "tr", "cs", "uk", "id", "th", "vi"],
     defaultLocale: "en",
     routing: { prefixDefaultLocale: false },
   },

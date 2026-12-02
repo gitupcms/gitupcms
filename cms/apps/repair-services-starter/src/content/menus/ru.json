@@ -1,0 +1,133 @@
+{
+  "header": [
+    {
+      "label": "Аварийный ремонт",
+      "href": "/services/",
+      "type": "чрезвычайная ситуация",
+      "children": [
+        {
+          "label": "Аварийный сантехник",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Аварийное отопление",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Аварийная электрика",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Заблокированные стоки",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Аварийная кровля",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Борьба с вредителями",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Ремонт и установка",
+      "href": "/services/",
+      "type": "ремонт",
+      "children": [
+        {
+          "label": "Сантехника",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Отопление",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Электрика",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Дренаж",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Плотницкие работы",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Кровельные работы",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Здание",
+          "href": "/services/building/"
+        },
+        {
+          "label": "Кондиционер",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Бытовая техника",
+          "href": "/services/appliances/"
+        },
+        {
+          "label": "Разнорабочий",
+          "href": "/services/handyman/"
+        },
+        {
+          "label": "Борьба с вредителями",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Ремонт",
+      "href": "/services/building/",
+      "type": "ремонт"
+    },
+    {
+      "label": "Арендодатели",
+      "href": "/contact/",
+      "type": "домовладельцы"
+    },
+    {
+      "label": "Коммерческий",
+      "href": "/contact/",
+      "type": "коммерческий"
+    },
+    {
+      "label": "О нас",
+      "href": "/about/",
+      "type": "о"
+    },
+    {
+      "label": "Все сделки",
+      "href": "/services/",
+      "type": "всеСделки"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Аварийный ремонт",
+      "href": "/services/"
+    },
+    {
+      "label": "Наши услуги",
+      "href": "/services/"
+    },
+    {
+      "label": "О нас",
+      "href": "/about/"
+    },
+    {
+      "label": "Новости",
+      "href": "/blog/"
+    },
+    {
+      "label": "Свяжитесь с нами",
+      "href": "/contact/"
+    }
+  ]
+}

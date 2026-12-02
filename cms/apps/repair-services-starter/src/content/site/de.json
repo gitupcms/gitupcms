@@ -1,0 +1,1165 @@
+{
+  "meta": {
+    "title": "Meridian Plumbers | Sanitär-, Heizungs- und Elektroreparaturen in London",
+    "description": "Londons Reparatur- und Wartungsteam für Heizung, Sanitär, Elektrik, Kanalisation, Zimmerei, Dachdeckerarbeiten und mehr. Einstündige Notfallreaktion, 24/7, alle Gewerke unter einem Dach.",
+    "locale": "en_GB"
+  },
+  "topbar": {
+    "notice": "24 Stunden und Notfälle",
+    "hours": "24 Stunden, 7 Tage die Woche geöffnet"
+  },
+  "nav": {
+    "emergency": "Notfallreparaturen",
+    "repairs": "Reparaturen und Installationen",
+    "renovations": "Renovierungen",
+    "landlords": "Vermieter",
+    "commercial": "Kommerziell",
+    "about": "Über uns",
+    "allTrades": "Alle Gewerke",
+    "openMenu": "Menü öffnen",
+    "primary": "Primär"
+  },
+  "promo": {
+    "strong": "10 % Rabatt auf Badezimmerinstallationen.",
+    "text": "Buchen Sie Ihre Badezimmersanierung noch vor Monatsende"
+  },
+  "actions": {
+    "call": "Rufen Sie uns an",
+    "booking": "Fordern Sie eine Buchung an",
+    "viewServices": "Sehen Sie sich alle unsere Dienstleistungen an",
+    "readArticle": "Artikel lesen",
+    "viewAllArticles": "Alle Artikel ansehen",
+    "subscribe": "Abonnieren",
+    "contact": "Kontaktieren Sie uns",
+    "backHome": "Zurück zur Startseite",
+    "sendRequest": "Anfrage senden",
+    "whatsapp": "WhatsApp"
+  },
+  "hero": {
+    "title": "Meridian Plumbers.\nGebaut für London.",
+    "text": "Heizung, Sanitär, Elektrik, Entwässerung, Zimmerei, Dachdeckerarbeiten und mehr.",
+    "image": "/repair/hero-desktop.webp",
+    "mobileImage": "/repair/hero-mobile.webp",
+    "formLabel": "Ich brauche Hilfe dabei",
+    "formValue": "Klimaanlage",
+    "formCta": "Fordern Sie eine Buchung an",
+    "features": [
+      {
+        "label": "1 Stunde Reaktionszeit*"
+      },
+      {
+        "label": "Verfügbarkeit rund um die Uhr"
+      },
+      {
+        "label": "Über 45 Jahre Erfahrung"
+      },
+      {
+        "label": "Alle Gewerke unter einem Dach"
+      }
+    ]
+  },
+  "services": {
+    "label": "UNSERE GEWERBE",
+    "title": "Lokale Experten für jeden Hausservice",
+    "intro": "Ein Team für die Aufgaben, die ein Zuhause mit sich bringt, vom tropfenden Wasserhahn bis zur kompletten Neuverkabelung.",
+    "explore": "Entdecken",
+    "empty": "Sie können den von Ihnen gesuchten Service nicht finden?",
+    "emptyCta": "Sehen Sie sich alle unsere Dienstleistungen an",
+    "badge": "Service",
+    "whatWeDo": "Was wir tun",
+    "whatToExpect": "Was Sie erwartet",
+    "bookTitle": "Buchen Sie einen Besuch",
+    "bookText": "Teilen Sie uns mit, was vor sich geht, und wir werden Ihnen in der Regel innerhalb einer Stunde einen Techniker bestätigen."
+  },
+  "emergency": {
+    "title": "Haben Sie einen Notfall? Wir sind verfügbar\n24/7",
+    "text": "Unser Ziel ist es, im Notfall innerhalb einer Stunde vor Ort zu sein. Rufen Sie jetzt an",
+    "textStrong": "Buchen Sie in wenigen Minuten.",
+    "image": "/repair/cta-van.webp",
+    "imageAlt": "Ein Meridian-Van auf einer Londoner Straße bei Nacht"
+  },
+  "testimonials": {
+    "label": "BEWERTUNGEN",
+    "title": "Was unsere Kunden sagen...",
+    "intro": "Echte Menschen, echte Bewertungen. Wir sind stolz darauf",
+    "introStrong": "mit „Ausgezeichnet“ bewertet",
+    "introAfter": "von unseren Kunden auf Trustpilot.",
+    "items": [
+      {
+        "name": "Dan",
+        "role": "Hausbesitzer",
+        "project": "Schnelle Diagnose",
+        "quote": "Durch seine Erfahrung erkannte er sofort die Ursache für die Vibrationen an den Rohren. Es zeigte sich außerdem, dass es wahrscheinlich keine weiteren Probleme gab, die behoben werden mussten, und überließ mir die nächsten Schritte und eine vorübergehende Problemumgehung.",
+        "rating": 5
+      },
+      {
+        "name": "Nm",
+        "role": "Hausbesitzer",
+        "project": "Gute Reaktionszeit",
+        "quote": "Gute Reaktionszeit, Geduld, alles gut erklärt, aufgeräumt. Perfekte Arbeit, danke.",
+        "rating": 5
+      },
+      {
+        "name": "Linda Waterhouse",
+        "role": "Hausbesitzer",
+        "project": "Hervorragender Tischler",
+        "quote": "Obwohl ich keinen Notfall hatte, traf der Techniker innerhalb von 2 Stunden ein. Er war ein äußerst geschickter Tischler und konnte einen Küchenschrank so umbauen, dass er eine neue Mikrowelle einbaute. Kompetent, effizient, ordentlich und sympathisch.",
+        "rating": 5
+      },
+      {
+        "name": "Graham",
+        "role": "Vermieter",
+        "project": "Ausgezeichneter Service",
+        "quote": "Hat mir ein Zeitfenster gegeben und mich daran gehalten. Der Techniker erklärte mir den Fehler in einfachem Englisch, zeigte mir das Teil, das er ausgetauscht hatte, und hinterließ die Wohnung sauberer, als er sie vorgefunden hatte.",
+        "rating": 5
+      },
+      {
+        "name": "Priya",
+        "role": "Hausbesitzer",
+        "project": "Kessel wieder eingeschaltet",
+        "quote": "Unsere Heizung ist am kältesten Wochenende des Jahres ausgefallen. Um 8 Uhr morgens gebucht, zur Mittagszeit fixiert, und der Preis entsprach genau dem, was uns am Telefon genannt wurde.",
+        "rating": 5
+      }
+    ]
+  },
+  "stats": {
+    "title": "Unsere Zahlen sprechen für sich...",
+    "items": [
+      {
+        "value": "85%",
+        "text": "Erstbehebungsrate. Unser Ziel ist es, alle Reparaturen noch am selben Tag zu erledigen.",
+        "image": "/repair/stats-tools.webp"
+      },
+      {
+        "value": "100.000+",
+        "text": "Jährlich werden in ganz London Aufträge erledigt.",
+        "image": "/repair/stats-van.webp"
+      },
+      {
+        "value": "230+",
+        "text": "Handwerker sind in allen 32 Londoner Bezirken stationiert.",
+        "image": "/repair/stats-engineer.webp"
+      }
+    ],
+    "accreditations": [
+      {
+        "name": "SCHÖN",
+        "note": "Genehmigt\nAuftragnehmer"
+      },
+      {
+        "name": "Gassicher",
+        "note": "Registriert"
+      },
+      {
+        "name": "SafeContractor",
+        "note": "Genehmigt"
+      },
+      {
+        "name": "CHAS",
+        "note": "Akkreditiert"
+      },
+      {
+        "name": "NFRC",
+        "note": "Führende Exzellenz im Dachbereich"
+      },
+      {
+        "name": "FMB",
+        "note": "Baumeister"
+      }
+    ]
+  },
+  "locations": {
+    "wordmark": "Gebaut für\nLondon",
+    "title": "Bereiche, die wir bedienen",
+    "text": "Bereit, loszulegen? Geben Sie Ihre Postleitzahl ein bzw",
+    "linkLabel": "Alle Standorte anzeigen",
+    "linkHref": "/Standorte/",
+    "placeholder": "Geben Sie Ihre Postleitzahl ein",
+    "cta": "Suchen",
+    "image": "/repair/london-van.webp",
+    "imageAlt": "Meridian-Van und die Skyline von London",
+    "badge": "Servicebereiche",
+    "intro": "Wir decken jeden Londoner Bezirk ab und verfügen über Ingenieure, die in der ganzen Stadt stationiert sind. Wählen Sie Ihre Region aus, um lokale Reaktionszeiten, Wegbeschreibungen und die Reparaturen zu erfahren, die wir dort am häufigsten durchführen.",
+    "areas": "Servicebereiche",
+    "servicesIn": "Dienstleistungen, die wir in {place} anbieten",
+    "whereWeOffer": "Wo wir {service} anbieten",
+    "faq": "Häufig gestellte Fragen",
+    "directions": "Wegbeschreibung und lokale Details",
+    "all": "Alle Bereiche ansehen",
+    "postcode": "Geben Sie Ihre Postleitzahl ein",
+    "search": "Suchen",
+    "bandTitle": "Wir bedienen alle 32 Londoner Bezirke"
+  },
+  "why": {
+    "eyebrow": "WARUM LONDON UNS WÄHLT",
+    "title": "Wir sind für Sie da, wenn Sie uns brauchen",
+    "items": [
+      {
+        "title": "Verfügbarkeit rund um die Uhr",
+        "text": "Wir sind zu jeder Tages- und Nachtzeit für Sie da, um Ihren Anruf entgegenzunehmen.",
+        "image": "/repair/why-247.webp"
+      },
+      {
+        "title": "1-stündige Antwort",
+        "text": "Mit über 230 Transportern in ganz London können wir schnell reagieren, wenn es darauf ankommt.",
+        "image": "/repair/why-response.webp"
+      },
+      {
+        "title": "Über 45 Jahre Erfahrung",
+        "text": "Seit über 45 Jahren unterstützen wir unsere Kunden mit Dienstleistungen, auf die sie sich verlassen können.",
+        "image": "/repair/why-experience.webp"
+      },
+      {
+        "title": "Gleiche Preise, 7 Tage die Woche",
+        "text": "Tarife passend zu Ihrem Zeitplan. Keine versteckten Kosten oder Zuschläge.",
+        "image": "/repair/why-prices.webp"
+      }
+    ]
+  },
+  "offer": {
+    "title": "10 % Rabatt auf Badezimmerinstallationen",
+    "text": "Lassen Sie Ihr Traumbad noch vor Monatsende installieren und erhalten Sie 10 % Rabatt auf die Installationen. Nur für begrenzte Zeit.",
+    "note": "Es gelten die AGB.",
+    "cta": "Erfahren Sie mehr",
+    "badgeTop": "ERHALTEN",
+    "badgeBig": "10%",
+    "badgeBottom": "AUS",
+    "image": "/repair/offer-bathroom.webp",
+    "imageAlt": "Ein neu installiertes Badezimmer mit freistehender Badewanne"
+  },
+  "blog": {
+    "title": "Aktuelle Nachrichten und Updates",
+    "text": "Suchen Sie Rat? Lesen Sie unsere hilfreichen Hinweise und Tipps zur Immobilieninstandhaltung und bleiben Sie mit Meridian Plumbers auf dem Laufenden.",
+    "cta": "Alle Artikel ansehen",
+    "read": "Artikel lesen",
+    "readTime": "Min. gelesen",
+    "empty": "Noch keine Artikel."
+  },
+  "finalCta": {
+    "title": "Wir sind rund um die Uhr für Sie da",
+    "text": "Mit über 45 Jahren Erfahrung können Sie darauf vertrauen, dass wir die Arbeit erledigen. Rufen Sie jetzt an",
+    "textStrong": "Buchen Sie einen Service in wenigen Minuten.",
+    "image": "/repair/cta-help.webp",
+    "imageAlt": "Ein Kundendienstberater von Meridian nimmt einen Anruf entgegen"
+  },
+  "contact": {
+    "label": "KONTAKT",
+    "title": "Buchen Sie einen Ingenieur",
+    "intro": "Sagen Sie uns, was los ist. Wir beantworten das Telefon 24 Stunden am Tag und bestätigen einen Besuch in der Regel innerhalb einer Stunde.",
+    "form": {
+      "name": "Dein Name",
+      "phone": "Phone number",
+      "email": "Email address",
+      "postcode": "Postleitzahl",
+      "service": "Wobei benötigen Sie Hilfe?",
+      "message": "Erzählen Sie uns etwas mehr",
+      "submit": "Anfrage senden",
+      "note": "Wir verwenden diese Daten ausschließlich zur Organisation Ihres Besuchs."
+    },
+    "details": [
+      {
+        "label": "Telefon",
+        "value": "020 7946 0958"
+      },
+      {
+        "label": "E-Mail",
+        "value": "hello@meridianplumbers.co.uk"
+      },
+      {
+        "label": "Büro",
+        "value": "12 Vauxhall Bridge Road, London SW1V 1AA"
+      },
+      {
+        "label": "Stunden",
+        "value": "24 Stunden am Tag, 7 Tage die Woche"
+      }
+    ]
+  },
+  "about": {
+    "label": "ÜBER UNS",
+    "title": "Vier Jahrzehnte der Reparatur Londons",
+    "intro": "Wir begannen mit einem Transporter und einem Telefonbuch. Heute decken mehr als 230 Ingenieure jeden Bezirk ab, und das Versprechen hat sich nicht geändert: Kommen Sie, wenn wir es sagen, reparieren Sie es ordnungsgemäß und hinterlassen Sie den Ort sauber.",
+    "image": "/repair/why-247.webp",
+    "imageAlt": "Ein Meridian-Ingenieur kommt zu einem Einsatz",
+    "values": [
+      {
+        "title": "Ein Team, jeder Trade",
+        "text": "Sanitär, Heizung, Elektrik, Entwässerung, Zimmerei, Dachdeckerarbeiten und Bauarbeiten unter einem Dach, sodass niemand drei Unternehmen für einen Auftrag hinterherjagen muss."
+      },
+      {
+        "title": "Zitiert, bevor wir beginnen",
+        "text": "Sie erhalten den Preis am Telefon und den gleichen Preis auf der Rechnung. Keine Überraschungen vor Ort, kein Wochenendzuschlag."
+      },
+      {
+        "title": "Sauber, ordentlich, respektvoll",
+        "text": "Staublaken runter, Schuhe ausziehen, Müll wegbringen. Unsere Ingenieure arbeiten täglich in Heimen mit Kindern, Haustieren und Schichtarbeitern."
+      }
+    ],
+    "numbers": [
+      {
+        "value": "1979",
+        "text": "Das Jahr, in dem der erste Van auf die Straße kam"
+      },
+      {
+        "value": "230+",
+        "text": "Ingenieure in 32 Bezirken"
+      },
+      {
+        "value": "100.000+",
+        "text": "Jährlich abgeschlossene Aufträge"
+      },
+      {
+        "value": "4.9",
+        "text": "Durchschnittliche Bewertung unserer Kunden"
+      }
+    ]
+  },
+  "pages": {
+    "services": {
+      "label": "UNSERE LEISTUNGEN",
+      "title": "Alle Gewerke unter einem Dach",
+      "intro": "Jeder Service wird von unseren eigenen Ingenieuren und nicht von Subunternehmern erbracht. Wählen Sie einen Handel aus, um zu sehen, was abgedeckt ist, was es kostet und wie schnell wir bei Ihnen sein können."
+    },
+    "blog": {
+      "label": "NACHRICHTEN",
+      "title": "Neuigkeiten und Updates",
+      "intro": "Beratung zur Grundstückspflege durch die Leute, die die Arbeit erledigen."
+    },
+    "about": {
+      "label": "ÜBER UNS",
+      "title": "Über Meridian Plumbers",
+      "intro": "Ein Londoner Reparaturunternehmen, das auf pünktliches Erscheinen setzt."
+    },
+    "contact": {
+      "label": "KONTAKT",
+      "title": "Kontaktieren Sie uns",
+      "intro": "Rufen Sie an, senden Sie eine E-Mail oder senden Sie das Formular. Wir werden uns innerhalb einer Stunde bei Ihnen melden."
+    },
+    "search": {
+      "label": "SUCHE",
+      "title": "Suchen",
+      "intro": "Suchen Sie einen Dienst, einen Leitfaden oder eine Seite."
+    },
+    "locations": {
+      "label": "SERVICEBEREICHE",
+      "title": "Bereiche, die wir bedienen",
+      "intro": "Lokale Ingenieure, lokales Wissen."
+    }
+  },
+  "footer": {
+    "newsletterTitle": "Melden Sie sich an, um die neuesten Nachrichten, Updates und Sonderangebote zu erhalten",
+    "emailPlaceholder": "E-Mail-Adresse",
+    "subscribe": "Abonnieren",
+    "address": "Meridian Plumbers Limited\nMeridian House\n1 Sail Street\nLondon",
+    "columns": [
+      {
+        "title": "Notfallreparaturen",
+        "links": [
+          {
+            "label": "Klempner-Notdienst",
+            "href": "/services/plumbing/"
+          },
+          {
+            "label": "Entwässerungsnotdienste",
+            "href": "/services/drains/"
+          },
+          {
+            "label": "Notfall-Kesselreparaturen",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "Notfall-Heizungsingenieure",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "Notfall-Dachreparaturen",
+            "href": "/services/roofing/"
+          },
+          {
+            "label": "Notdienste",
+            "href": "/services/"
+          }
+        ]
+      },
+      {
+        "title": "Unsere Leistungen",
+        "links": [
+          {
+            "label": "Sanitär",
+            "href": "/services/plumbing/"
+          },
+          {
+            "label": "Heizung",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "Elektrik",
+            "href": "/services/electrics/"
+          },
+          {
+            "label": "Entwässerung",
+            "href": "/services/drains/"
+          },
+          {
+            "label": "Zimmerei",
+            "href": "/services/carpentry/"
+          },
+          {
+            "label": "Überdachung",
+            "href": "/services/roofing/"
+          },
+          {
+            "label": "Haushaltsgeräte",
+            "href": "/services/appliances/"
+          },
+          {
+            "label": "Klimaanlage",
+            "href": "/services/air-conditioning/"
+          },
+          {
+            "label": "Gebäude",
+            "href": "/services/building/"
+          },
+          {
+            "label": "Handwerker",
+            "href": "/services/handyman/"
+          },
+          {
+            "label": "Schädlingsbekämpfung",
+            "href": "/services/pest-control/"
+          }
+        ]
+      },
+      {
+        "title": "Nützliche Links",
+        "links": [
+          {
+            "label": "Kontaktieren Sie uns",
+            "href": "/contact/"
+          },
+          {
+            "label": "Über uns",
+            "href": "/about/"
+          },
+          {
+            "label": "Neuigkeiten und Updates",
+            "href": "/blog/"
+          },
+          {
+            "label": "Karrieren",
+            "href": "/about/"
+          },
+          {
+            "label": "Preise",
+            "href": "/contact/"
+          },
+          {
+            "label": "Kundendienst",
+            "href": "/contact/"
+          },
+          {
+            "label": "Standorte",
+            "href": "/contact/"
+          },
+          {
+            "label": "Vermieterdienstleistungen",
+            "href": "/services/"
+          }
+        ]
+      }
+    ],
+    "rights": "Alle Rechte vorbehalten.",
+    "company": "Firmennummer: 01234567 | Umsatzsteuer-Identifikationsnummer: 000 0000 00",
+    "network": "Teil von"
+  },
+  "notFound": {
+    "title": "Auf dieser Seite ist ein Leak aufgetreten",
+    "text": "Die von Ihnen gesuchte Seite ist nicht hier. Möglicherweise wurde es verschoben oder der Link ist veraltet.",
+    "home": "Zurück zur Startseite"
+  },
+  "mega": {
+    "emergency": {
+      "title": "Notfall zu Hause?",
+      "text": "Rufen Sie jetzt an, um weiteren Schaden zu verhindern. Da alle Gewerke unter einem Dach sind, ist es unser Ziel, innerhalb einer Stunde bei Ihnen zu sein, um Ihren Notfall zu lösen.",
+      "callLabel": "Für Notfälle rufen Sie uns rund um die Uhr an",
+      "image": "/repair/cta-help.webp",
+      "imageAlt": "Ein Meridian-Berater nimmt einen Notruf entgegen",
+      "items": [
+        {
+          "label": "Sanitär-Notfall",
+          "href": "/services/plumbing/",
+          "icon": "lucide:droplets"
+        },
+        {
+          "label": "Heizungsnotfall",
+          "href": "/services/heating/",
+          "icon": "lucide:flame"
+        },
+        {
+          "label": "Kesselnotfall",
+          "href": "/services/heating/",
+          "icon": "lucide:thermometer"
+        },
+        {
+          "label": "Elektrischer Notfall",
+          "href": "/services/electrics/",
+          "icon": "lucide:zap"
+        },
+        {
+          "label": "Entwässerungsnotfall",
+          "href": "/services/drains/",
+          "icon": "lucide:waves"
+        },
+        {
+          "label": "Dachdecker-Notfall",
+          "href": "/services/roofing/",
+          "icon": "lucide:home"
+        },
+        {
+          "label": "Schädlingsnotfall",
+          "href": "/services/pest-control/",
+          "icon": "lucide:bug"
+        }
+      ]
+    },
+    "repairs": {
+      "label": "KERNDIENSTLEISTUNGEN",
+      "cta": "Sprechen Sie mit einem Ingenieur",
+      "services": [
+        {
+          "title": "Sanitär",
+          "href": "/services/plumbing/",
+          "image": "/repair/service-plumbing.webp",
+          "subs": [
+            {
+              "label": "Erkennung von Feuchtigkeit und Lecks",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Lecksuche im Badezimmer",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Verstopfte Duschen",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Verstopfte Waschbecken",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Verstopfte Toiletten",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Sanitärinstallationen",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Sanitäruntersuchung vor dem Kauf",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Sanitärreparaturen",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Tippen Sie auf Reparaturen",
+              "href": "/services/plumbing/"
+            }
+          ]
+        },
+        {
+          "title": "Heizung",
+          "href": "/services/heating/",
+          "image": "/repair/service-heating.webp",
+          "subs": [
+            {
+              "label": "Kesselreparaturen",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Kesselwartung",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Kühlerreparaturen",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Kraftspülung",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Thermostate und Steuerungen",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Wartung der Wärmepumpe",
+              "href": "/services/heating/"
+            }
+          ]
+        },
+        {
+          "title": "Elektrisch",
+          "href": "/services/electrics/",
+          "image": "/repair/service-electrics.webp",
+          "subs": [
+            {
+              "label": "Fehlersuche",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Steckdosen und Schalter",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Upgrades der Verbrauchereinheit",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Installation eines Elektrofahrzeug-Ladegeräts",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Beleuchtungsinstallation",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "EICR & Zertifizierung",
+              "href": "/services/electrics/"
+            }
+          ]
+        },
+        {
+          "title": "Abflüsse",
+          "href": "/services/drains/",
+          "image": "/repair/service-drains.webp",
+          "subs": [
+            {
+              "label": "Verstopfte Abflüsse",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "CCTV-Abflussuntersuchungen",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Hochdruckstrahlen",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Wurzelentfernung",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Reparaturen von Abflüssen",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Sickergruben und Klärgruben",
+              "href": "/services/drains/"
+            }
+          ]
+        },
+        {
+          "title": "Zimmerei",
+          "href": "/services/carpentry/",
+          "image": "/repair/service-carpentry.webp",
+          "subs": [
+            {
+              "label": "Türen und Verkleidungen",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Bodenbelag",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Treppenteile",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Einbauschränke",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Regale und Nischen",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Sockelleisten und Zierleisten",
+              "href": "/services/carpentry/"
+            }
+          ]
+        },
+        {
+          "title": "Überdachung",
+          "href": "/services/roofing/",
+          "image": "/repair/service-roofing.webp",
+          "subs": [
+            {
+              "label": "Leckreparaturen",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Fliesenaustausch",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Flachdächer",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Schornstein blinkt",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Dachrinnenreparaturen",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Sturmschäden",
+              "href": "/services/roofing/"
+            }
+          ]
+        },
+        {
+          "title": "Klimaanlage",
+          "href": "/services/air-conditioning/",
+          "image": "/repair/service-air-conditioning.webp",
+          "subs": [
+            {
+              "label": "Geteilte Systeme",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Mehrraumeinheiten",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Jährliche Wartung",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Reparaturen",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Wärmepumpen",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Gewerbliche Kühlung",
+              "href": "/services/air-conditioning/"
+            }
+          ]
+        },
+        {
+          "title": "Gebäude",
+          "href": "/services/building/",
+          "image": "/repair/service-building.webp",
+          "subs": [
+            {
+              "label": "Verputzen und Verputzen",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Malen und Dekorieren",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Fliesen",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Erweiterungen",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Loft-Umbauten",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Strukturelle Öffnungen",
+              "href": "/services/building/"
+            }
+          ]
+        },
+        {
+          "title": "Schädlingsbekämpfung",
+          "href": "/services/pest-control/",
+          "image": "/repair/service-pest-control.webp",
+          "subs": [
+            {
+              "label": "Ratten und Mäuse",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Wespen und Hornissen",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Bettwanzen",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Flöhe",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Eichhörnchen und Vögel",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Korrekturen und Nachverfolgungen",
+              "href": "/services/pest-control/"
+            }
+          ]
+        },
+        {
+          "title": "Handwerker",
+          "href": "/services/handyman/",
+          "image": "/repair/service-handyman.webp",
+          "subs": [
+            {
+              "label": "Regale und Spiegel",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Flat-Pack-Montage",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "TV-Montage",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Abdichten und abdichten",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Türanpassungen",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Halbtags-Joblisten",
+              "href": "/services/handyman/"
+            }
+          ]
+        },
+        {
+          "title": "Haushaltsgeräte",
+          "href": "/services/appliances/",
+          "image": "/repair/service-appliances.webp",
+          "subs": [
+            {
+              "label": "Waschmaschinen",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Geschirrspüler",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Öfen und Kochfelder",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Kühl-Gefrierkombinationen",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Abluftventilatoren",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Gerätereparaturen",
+              "href": "/services/appliances/"
+            }
+          ]
+        }
+      ]
+    },
+    "renovations": {
+      "items": [
+        {
+          "title": "Designerküchen",
+          "button": "Kücheninstallationen",
+          "href": "/services/building/",
+          "image": "/repair/mega-kitchen.webp"
+        },
+        {
+          "title": "Maßgeschneiderte Badezimmer",
+          "button": "Badezimmerinstallationen",
+          "href": "/services/building/",
+          "image": "/repair/mega-bathroom.webp"
+        },
+        {
+          "title": "Hausrenovierungen",
+          "button": "Hausrenovierungen",
+          "href": "/services/building/",
+          "image": "/repair/mega-renovation.webp"
+        }
+      ]
+    },
+    "landlords": {
+      "title": "Vermieterdienstleistungen",
+      "text": "Vermeiden Sie unerwartete Ausfälle, bleiben Sie konform und schützen Sie Ihre Investition mit unseren Wartungsdiensten für Vermieter.",
+      "quickLabel": "VERMIETER QUICKLINKS",
+      "quicklinks": [
+        {
+          "label": "Kesselservice",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Gassicherheitszertifikat",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "EICR-Berichte",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Brandschutztüren",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Lecksuche in der Zentralheizung",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "NICEIC-Zertifizierung",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Sanitäruntersuchung vor dem Kauf",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Schädlingsbekämpfung",
+          "href": "/services/pest-control/"
+        }
+      ],
+      "coreLabel": "KERNDIENSTLEISTUNGEN",
+      "corelinks": [
+        {
+          "label": "Sanitär",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Heizung",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Elektrisch",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Abflüsse",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Zimmerei",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Überdachung",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Klimaanlage",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Schädlingsbekämpfung",
+          "href": "/services/pest-control/"
+        },
+        {
+          "label": "Handwerker",
+          "href": "/services/handyman/"
+        }
+      ]
+    },
+    "commercial": {
+      "title": "Kommerzielle Dienstleistungen",
+      "text": "Geplante Wartung, Compliance und Notfallschutz für Büros, Geschäfte, Restaurants und verwaltete Gebäude in ganz London.",
+      "quickLabel": "KOMMERZIELLE QUICKLINKS",
+      "quicklinks": [
+        {
+          "label": "Geplante Wartungsverträge",
+          "href": "/contact/"
+        },
+        {
+          "label": "Gassicherheitszertifikate",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Elektrische Wartung",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "EICR- und Festdrahtprüfung",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Notruf",
+          "href": "/contact/"
+        },
+        {
+          "label": "Entwässerungs- und Fettabscheider",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Klimaanlagenservice",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Feuermeldeanlagen",
+          "href": "/services/electrics/"
+        }
+      ],
+      "coreLabel": "KERNDIENSTLEISTUNGEN",
+      "corelinks": [
+        {
+          "label": "Sanitär",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Heizung",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Elektrisch",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Abflüsse",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Klimaanlage",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Gebäude",
+          "href": "/services/building/"
+        },
+        {
+          "label": "Schädlingsbekämpfung",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    "about": {
+      "title": "Über uns",
+      "text": "Wir betreuen seit über 45 Jahren Privathäuser und Unternehmen in London. Erfahren Sie, wie unser Engagement für unsere Kunden und unsere handwerkliche Qualität uns zu einem der vertrauenswürdigsten Wartungsunternehmen der Stadt gemacht haben.",
+      "label": "NÜTZLICHE LINKS",
+      "links": [
+        {
+          "label": "Kontaktieren Sie uns",
+          "href": "/contact/"
+        },
+        {
+          "label": "Standorte",
+          "href": "/contact/"
+        },
+        {
+          "label": "Karrieren",
+          "href": "/about/"
+        },
+        {
+          "label": "Werden Sie Franchisenehmer",
+          "href": "/about/"
+        },
+        {
+          "label": "Über uns",
+          "href": "/about/"
+        },
+        {
+          "label": "Neuigkeiten und Updates",
+          "href": "/blog/"
+        },
+        {
+          "label": "Videos",
+          "href": "/about/"
+        }
+      ],
+      "image": "/repair/cta-help.webp",
+      "imageAlt": "Ein Meridian-Berater im Contact Center"
+    },
+    "allTrades": {
+      "title": "Alle Gewerke unter einem Dach",
+      "text": "Elf Trades, ein Team. Wählen Sie den Service, den Sie benötigen.",
+      "cta": "Sehen Sie sich alle unsere Dienstleistungen an",
+      "items": [
+        {
+          "label": "Sanitär",
+          "href": "/services/plumbing/",
+          "icon": "lucide:droplets"
+        },
+        {
+          "label": "Heizung",
+          "href": "/services/heating/",
+          "icon": "lucide:flame"
+        },
+        {
+          "label": "Elektrisch",
+          "href": "/services/electrics/",
+          "icon": "lucide:zap"
+        },
+        {
+          "label": "Abflüsse",
+          "href": "/services/drains/",
+          "icon": "lucide:waves"
+        },
+        {
+          "label": "Zimmerei",
+          "href": "/services/carpentry/",
+          "icon": "lucide:hammer"
+        },
+        {
+          "label": "Überdachung",
+          "href": "/services/roofing/",
+          "icon": "lucide:home"
+        },
+        {
+          "label": "Klimaanlage",
+          "href": "/services/air-conditioning/",
+          "icon": "lucide:wind"
+        },
+        {
+          "label": "Gebäude",
+          "href": "/services/building/",
+          "icon": "lucide:building-2"
+        },
+        {
+          "label": "Schädlingsbekämpfung",
+          "href": "/services/pest-control/",
+          "icon": "lucide:bug"
+        },
+        {
+          "label": "Handwerker",
+          "href": "/services/handyman/",
+          "icon": "lucide:wrench"
+        },
+        {
+          "label": "Haushaltsgeräte",
+          "href": "/services/appliances/",
+          "icon": "lucide:washing-machine"
+        }
+      ]
+    }
+  },
+  "search": {
+    "title": "Suchen",
+    "intro": "Suchen Sie einen Dienst, einen Leitfaden oder eine Seite.",
+    "placeholder": "Suchdienste und Artikel",
+    "label": "Durchsuchen Sie die Website",
+    "cta": "Suchen",
+    "empty": "Zu dieser Suche passte nichts. Versuchen Sie es mit einem Handelsnamen wie „Kessel“ oder „Abflüsse“.",
+    "kindService": "Service",
+    "kindArticle": "Artikel"
+  },
+  "tagline": "Londons vertrauenswürdiges Reparatur- und Wartungsteam."
+}

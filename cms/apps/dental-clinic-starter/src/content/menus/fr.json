@@ -1,0 +1,92 @@
+{
+  "header": [
+    {
+      "label": "À propos",
+      "href": "/about/",
+      "type": "méga",
+      "children": [
+        {
+          "label": "À propos de nous",
+          "href": "/about/"
+        },
+        {
+          "label": "Découvrez la clinique",
+          "href": "/about/#gallery"
+        },
+        {
+          "label": "Le monde vaut la peine de sourire",
+          "href": "/#before-after"
+        },
+        {
+          "label": "Rencontrez nos dentistes",
+          "href": "/about/#team"
+        },
+        {
+          "label": "Traitements et technologies",
+          "href": "/treatments/"
+        }
+      ]
+    },
+    {
+      "label": "Traitements",
+      "href": "/treatments/",
+      "type": "méga",
+      "children": [
+        {
+          "label": "Implantologie",
+          "href": "/treatments/implantology/"
+        },
+        {
+          "label": "Tous contre quatre",
+          "href": "/treatments/all-on-four/"
+        },
+        {
+          "label": "Prothèses fixes et amovibles",
+          "href": "/treatments/prosthetics/"
+        },
+        {
+          "label": "Conception de sourire",
+          "href": "/treatments/smile-design/"
+        },
+        {
+          "label": "Orthodontie",
+          "href": "/treatments/orthodontics/"
+        },
+        {
+          "label": "Traitement canalaire",
+          "href": "/treatments/root-canal/"
+        }
+      ]
+    },
+    {
+      "label": "Pourquoi Istanbul",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "Vidéos",
+      "href": "/videos/"
+    },
+    {
+      "label": "Blogue",
+      "href": "/blog/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "À propos",
+      "href": "/about/"
+    },
+    {
+      "label": "Traitements",
+      "href": "/treatments/"
+    },
+    {
+      "label": "Patients internationaux",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "Contacter",
+      "href": "/contact/"
+    }
+  ]
+}

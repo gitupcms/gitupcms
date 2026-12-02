@@ -1,0 +1,92 @@
+{
+  "header": [
+    {
+      "label": "के बारे में",
+      "href": "/about/",
+      "type": "मेगा",
+      "children": [
+        {
+          "label": "हमारे बारे में",
+          "href": "/about/"
+        },
+        {
+          "label": "क्लिनिक का अन्वेषण करें",
+          "href": "/about/#gallery"
+        },
+        {
+          "label": "दुनिया मुस्कुराने लायक है",
+          "href": "/#before-after"
+        },
+        {
+          "label": "हमारे दंत चिकित्सकों से मिलें",
+          "href": "/about/#team"
+        },
+        {
+          "label": "उपचार और प्रौद्योगिकियाँ",
+          "href": "/treatments/"
+        }
+      ]
+    },
+    {
+      "label": "उपचार",
+      "href": "/treatments/",
+      "type": "मेगा",
+      "children": [
+        {
+          "label": "इम्प्लांटोलॉजी",
+          "href": "/treatments/implantology/"
+        },
+        {
+          "label": "ऑल-ऑन-फोर",
+          "href": "/treatments/all-on-four/"
+        },
+        {
+          "label": "स्थिर एवं हटाने योग्य प्रोस्थेटिक्स",
+          "href": "/treatments/prosthetics/"
+        },
+        {
+          "label": "मुस्कान डिज़ाइन",
+          "href": "/treatments/smile-design/"
+        },
+        {
+          "label": "ऑर्थोडॉन्टिक्स",
+          "href": "/treatments/orthodontics/"
+        },
+        {
+          "label": "रूट कैनाल उपचार",
+          "href": "/treatments/root-canal/"
+        }
+      ]
+    },
+    {
+      "label": "इस्तांबुल क्यों",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "वीडियो",
+      "href": "/videos/"
+    },
+    {
+      "label": "ब्लॉग",
+      "href": "/blog/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "के बारे में",
+      "href": "/about/"
+    },
+    {
+      "label": "उपचार",
+      "href": "/treatments/"
+    },
+    {
+      "label": "अंतर्राष्ट्रीय मरीज़",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "संपर्क करें",
+      "href": "/contact/"
+    }
+  ]
+}

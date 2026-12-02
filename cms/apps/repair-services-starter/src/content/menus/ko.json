@@ -1,0 +1,133 @@
+{
+  "header": [
+    {
+      "label": "긴급 수리",
+      "href": "/services/",
+      "type": "비상사태",
+      "children": [
+        {
+          "label": "긴급 배관공",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "비상난방",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "비상전기",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "막힌 배수구",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "비상 지붕",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "해충 구제",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "수리 및 설치",
+      "href": "/services/",
+      "type": "수리",
+      "children": [
+        {
+          "label": "배관",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "난방",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "전기",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "배수",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "목공",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "루핑",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "건물",
+          "href": "/services/building/"
+        },
+        {
+          "label": "에어컨",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "가전제품",
+          "href": "/services/appliances/"
+        },
+        {
+          "label": "잡역부",
+          "href": "/services/handyman/"
+        },
+        {
+          "label": "해충 구제",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "개조",
+      "href": "/services/building/",
+      "type": "개조 공사"
+    },
+    {
+      "label": "집주인",
+      "href": "/contact/",
+      "type": "집주인"
+    },
+    {
+      "label": "상업용",
+      "href": "/contact/",
+      "type": "상업"
+    },
+    {
+      "label": "회사 소개",
+      "href": "/about/",
+      "type": "약"
+    },
+    {
+      "label": "모든 거래",
+      "href": "/services/",
+      "type": "모든 거래"
+    }
+  ],
+  "footer": [
+    {
+      "label": "긴급 수리",
+      "href": "/services/"
+    },
+    {
+      "label": "우리의 서비스",
+      "href": "/services/"
+    },
+    {
+      "label": "회사 소개",
+      "href": "/about/"
+    },
+    {
+      "label": "뉴스",
+      "href": "/blog/"
+    },
+    {
+      "label": "문의하기",
+      "href": "/contact/"
+    }
+  ]
+}

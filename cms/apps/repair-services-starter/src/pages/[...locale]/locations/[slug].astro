@@ -1,0 +1,120 @@
+---
+import { render } from "astro:content";
+import { Icon } from "astro-icon/components";
+import Layout from "@/layouts/Layout.astro";
+import DetailPage from "@/components/site/DetailPage.astro";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/ui/accordion";
+import { entryPaths, entries } from "@/lib/collections";
+import { href, settings, siteText, translations } from '@/lib/i18n';
+import { ldJson } from "@/lib/schema";
+
+export const getStaticPaths = () => entryPaths("locations");
+const { locale, entry } = Astro.props;
+const t = await siteText(locale);
+const s = await settings();
+const { Content } = await render(entry);
+const services = (await entries("services", locale)).sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
+const place = entry.data.place;
+const site = Astro.site ?? Astro.url.origin;
+const pageUrl = new URL(Astro.url.pathname, site).href;
+const provider = {
+  "@type": "Plumber",
+  name: s.brand,
+  url: new URL(href(locale), site).href,
+  telephone: s.phone,
+  address: { "@type": "PostalAddress", streetAddress: s.address, addressCountry: "GB" },
+};
+---
+
+<Layout locale={locale} title={entry.data.title} description={entry.data.description} translated={await translations('locations', entry.slug)}>
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={ldJson({
+      "@graph": [
+        {
+          "@type": "Service",
+          name: entry.data.title,
+          description: entry.data.description,
+          url: pageUrl,
+          areaServed: { "@type": "Place", name: place },
+          provider,
+        },
+        ...(entry.data.faqs.length
+          ? [
+              {
+                "@type": "FAQPage",
+                mainEntity: entry.data.faqs.map((faq: { question: string; answer: string }) => ({
+                  "@type": "Question",
+                  name: faq.question,
+                  acceptedAnswer: { "@type": "Answer", text: faq.answer },
+                })),
+              },
+            ]
+          : []),
+      ],
+    })}
+  />
+
+  <DetailPage
+    locale={locale}
+    title={entry.data.title}
+    description={entry.data.description}
+    label={`${t.locations.badge} · ${place}`}
+    breadcrumb={[
+      { label: "Home", href: href(locale, "/") },
+      { label: t.locations.title, href: href(locale, "/locations/") },
+      { label: place, href: href(locale, `/locations/${entry.slug}/`) },
+    ]}
+    ctas={[{ label: t.actions!.booking, href: href(locale, "/contact/"), primary: false }]}
+  >
+    <div class="mb-8 border-s-4 border-brand bg-mist px-5 py-4">
+      <p class="!mb-0 text-[16px] font-medium leading-[1.65] text-ink">{entry.data.tldr}</p>
+    </div>
+
+    <Content />
+
+    {
+      services.length > 0 && (
+        <div class="mt-12">
+          <h2>{t.locations.servicesIn.replace("{place}", place)}</h2>
+          <ul class="!mt-5 !grid !list-none gap-3 !pl-0 sm:grid-cols-2">
+            {services.map((service) => (
+              <li class="!m-0">
+                <a
+                  href={href(locale, `/services/${service.slug}/`)}
+                  class="flex items-start gap-2.5 rounded-[12px] border border-hairline bg-white px-4 py-3.5 text-[15px] font-semibold text-ink !no-underline transition-colors hover:border-navy"
+                >
+                  <Icon name="lucide:circle-check" class="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+                  <span>
+                    {service.data.title} <span class="font-normal text-muted">in {place}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+
+    {
+      entry.data.faqs.length > 0 && (
+        <div class="mt-12">
+          <h2>{t.locations.faq}</h2>
+          <Accordion type="single" class="mt-5 space-y-3">
+            {entry.data.faqs.map((faq: { question: string; answer: string }) => (
+              <AccordionItem value={faq.question} class="rounded-[12px] border border-hairline bg-mist data-[state=open]:border-l-4 data-[state=open]:border-l-brand data-[state=open]:bg-white">
+                <AccordionTrigger class="px-5 py-4 text-[16px] font-bold text-ink hover:text-navy">
+                  {faq.question}
+                </AccordionTrigger>
+                <AccordionContent>
+                  {faq.answer}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      )
+    }
+  </DetailPage>
+</Layout>

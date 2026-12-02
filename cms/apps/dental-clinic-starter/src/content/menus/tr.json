@@ -1,0 +1,92 @@
+{
+  "header": [
+    {
+      "label": "Hakkında",
+      "href": "/about/",
+      "type": "mega",
+      "children": [
+        {
+          "label": "Hakkımızda",
+          "href": "/about/"
+        },
+        {
+          "label": "Kliniği keşfedin",
+          "href": "/about/#gallery"
+        },
+        {
+          "label": "Dünya gülümsemeye değer",
+          "href": "/#before-after"
+        },
+        {
+          "label": "Diş hekimlerimizle tanışın",
+          "href": "/about/#team"
+        },
+        {
+          "label": "Tedaviler ve teknolojiler",
+          "href": "/treatments/"
+        }
+      ]
+    },
+    {
+      "label": "Tedaviler",
+      "href": "/treatments/",
+      "type": "mega",
+      "children": [
+        {
+          "label": "İmplantoloji",
+          "href": "/treatments/implantology/"
+        },
+        {
+          "label": "Hepsi Dörtte",
+          "href": "/treatments/all-on-four/"
+        },
+        {
+          "label": "Sabit ve çıkarılabilir protezler",
+          "href": "/treatments/prosthetics/"
+        },
+        {
+          "label": "Gülüş tasarımı",
+          "href": "/treatments/smile-design/"
+        },
+        {
+          "label": "Ortodonti",
+          "href": "/treatments/orthodontics/"
+        },
+        {
+          "label": "Kök kanal tedavisi",
+          "href": "/treatments/root-canal/"
+        }
+      ]
+    },
+    {
+      "label": "Neden İstanbul",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "Videolar",
+      "href": "/videos/"
+    },
+    {
+      "label": "Blog",
+      "href": "/blog/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Hakkında",
+      "href": "/about/"
+    },
+    {
+      "label": "Tedaviler",
+      "href": "/treatments/"
+    },
+    {
+      "label": "Uluslararası hastalar",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "İletişim",
+      "href": "/contact/"
+    }
+  ]
+}

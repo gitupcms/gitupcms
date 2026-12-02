@@ -170,14 +170,25 @@
   },
   "locations": {
     "wordmark": "Built for\nLondon",
-    "title": "Serving all 32 London boroughs",
+    "title": "Areas we serve",
     "text": "Ready to get started? Enter your postcode or",
     "linkLabel": "view all locations",
-    "linkHref": "/contact/",
+    "linkHref": "/locations/",
     "placeholder": "Enter your postcode",
     "cta": "Search",
     "image": "/repair/london-van.webp",
-    "imageAlt": "Meridian van and London skyline"
+    "imageAlt": "Meridian van and London skyline",
+    "badge": "Service areas",
+    "intro": "We cover every London borough, with engineers stationed across the city. Pick your area for local response times, directions and the repairs we do most there.",
+    "areas": "Service areas",
+    "servicesIn": "Services we offer in {place}",
+    "whereWeOffer": "Where we offer {service}",
+    "faq": "Frequently asked questions",
+    "directions": "Directions & local details",
+    "all": "View all areas",
+    "postcode": "Enter your postcode",
+    "search": "Search",
+    "bandTitle": "Serving all 32 London boroughs"
   },
   "why": {
     "eyebrow": "WHY LONDON CHOOSES US",
@@ -328,6 +339,11 @@
       "label": "SEARCH",
       "title": "Search",
       "intro": "Find a service, a guide or a page."
+    },
+    "locations": {
+      "label": "SERVICE AREAS",
+      "title": "Areas we serve",
+      "intro": "Local engineers, local knowledge."
     }
   },
   "footer": {
@@ -1144,5 +1160,6 @@
     "empty": "Nothing matched that search. Try a trade name, like “boiler” or “drains”.",
     "kindService": "Service",
     "kindArticle": "Article"
-  }
+  },
+  "tagline": "London's trusted repair and maintenance team."
 }

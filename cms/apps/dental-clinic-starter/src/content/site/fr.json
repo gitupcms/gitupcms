@@ -1,0 +1,873 @@
+{
+  "meta": {
+    "title": "Centre dentaire d'Istanbul — Implantologie, conception de sourire et soins dentaires internationaux",
+    "description": "Trois professeurs de la famille Sandallı planifient ensemble votre traitement dentaire à Nişantaşı, Istanbul. Implantologie, conception de sourire et accompagnement des patients internationaux.",
+    "locale": "en"
+  },
+  "nav": {
+    "home": "Accueil",
+    "about": "À propos",
+    "treatments": "Traitements",
+    "why": "Pourquoi Istanbul",
+    "videos": "Vidéos",
+    "blog": "Blogue",
+    "contact": "Contacter",
+    "appointment": "Prendre rendez-vous",
+    "askAi": "Demandez à l'IA",
+    "menu": "Menus",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "primary": "Primaire"
+  },
+  "actions": {
+    "whatsapp": "Chat on WhatsApp",
+    "askAi": "Demandez à l'IA",
+    "appointment": "Prendre rendez-vous",
+    "call": "Appelez la clinique",
+    "explore": "Explorer les traitements",
+    "readMore": "Lire la suite",
+    "allTreatments": "Tous les traitements",
+    "allVideos": "Toutes les vidéos",
+    "directions": "Obtenir un itinéraire",
+    "send": "Envoyer la demande",
+    "viewProfile": "Voir le profil",
+    "watch": "Regarder"
+  },
+  "topbar": {
+    "address": "Rumeli Caddesi No: 71 Kat: 4, Şişli, Istanbul",
+    "hours": "En semaine de 10h00 à 18h00 · Samedi de 11h00 à 15h00",
+    "phone": "+90 531 916 77 91"
+  },
+  "home": {
+    "hero": {
+      "label": "Les architectes Smile · Nişantaşı, Istanbul",
+      "title": "Une signature Sandalli",
+      "titleAccent": "dans ton sourire",
+      "text": "De l'implantologie à la conception du sourire, de la dentisterie pédiatrique à la chirurgie. Trois professeurs de la famille Sandallı planifient ensemble votre traitement, forts de 60 ans d'expérience académique et clinique.",
+      "whatsappLabel": "Discutez sur WhatsApp",
+      "aiLabel": "Demandez à l'IA",
+      "ratingValue": "4.9",
+      "ratingText": "Plus de 1 300 vrais avis Google",
+      "image": "/dental/team.webp",
+      "imageAlt": "L'équipe du Centre Dentaire d'Istanbul composée de professeurs, dentistes et assistants"
+    },
+    "stats": {
+      "items": [
+        {
+          "value": "Certifié ISO",
+          "label": "Certificat du Royaume-Uni"
+        },
+        {
+          "value": "4 professeurs",
+          "label": "3 dentistes spécialistes, une équipe de 30 personnes"
+        },
+        {
+          "value": "60 ans",
+          "label": "Expérience clinique et académique"
+        },
+        {
+          "value": "68 pays",
+          "label": "Patients traités du monde entier"
+        }
+      ],
+      "awards": [
+        {
+          "title": "Mention élogieuse de la Maison Blanche",
+          "text": "Lettre du 7 septembre 1990"
+        },
+        {
+          "title": "Prix d'excellence mondiale GHP",
+          "text": "La clinique de confiance d'Istanbul, 2020-2022"
+        }
+      ]
+    },
+    "appointment": {
+      "badge": "Rendez-vous",
+      "title": "Planifions votre visite en trois étapes",
+      "steps": [
+        "Traitement",
+        "Temps",
+        "Contacter"
+      ],
+      "note": "Notre coordonnateur des patients vous appellera dans un délai d’un jour ouvrable.",
+      "question": "Quel traitement vous intéresse ?",
+      "options": [
+        {
+          "label": "Implants et perte de dents",
+          "icon": "lucide:stethoscope"
+        },
+        {
+          "label": "Sourire & esthétique",
+          "icon": "lucide:sparkles"
+        },
+        {
+          "label": "Santé des dents et des gencives",
+          "icon": "lucide:shield-check"
+        },
+        {
+          "label": "Chirurgie et soins spéciaux",
+          "icon": "lucide:heart-pulse"
+        },
+        {
+          "label": "Je ne suis pas encore sûr",
+          "icon": "lucide:message-circle"
+        }
+      ],
+      "nameLabel": "Nom complet",
+      "namePlaceholder": "Votre nom",
+      "phoneLabel": "Téléphone",
+      "phonePlaceholder": "+90 5xx xxx xx xx",
+      "submitLabel": "Demander un appel"
+    },
+    "partners": {
+      "label": "Nos collaborations et partenaires internationaux",
+      "items": [
+        {
+          "name": "Sensodyne",
+          "image": "/dental/partners/sensodyne.webp"
+        },
+        {
+          "name": "Oral-B",
+          "image": "/dental/partners/oral-b.webp"
+        },
+        {
+          "name": "Compagnies aériennes turques",
+          "image": "/dental/partners/turkish-airlines.webp"
+        },
+        {
+          "name": "Philips",
+          "image": "/dental/partners/philips.webp"
+        },
+        {
+          "name": "3M",
+          "image": "/dental/partners/3m.webp"
+        },
+        {
+          "name": "Invisalign",
+          "image": "/dental/partners/invisalign.webp"
+        },
+        {
+          "name": "Straumann",
+          "image": "/dental/partners/straumann.webp"
+        }
+      ]
+    },
+    "treatments": {
+      "label": "Nos soins",
+      "title": "Toutes les branches de la dentisterie sous un même toit",
+      "intro": "Les professeurs planifient chaque cas ensemble, de sorte que les soins chirurgicaux, esthétiques et préventifs forment un plan de traitement clair.",
+      "items": [
+        {
+          "number": "01",
+          "title": "Implantologie",
+          "description": "Les implants en titane remplacent les racines dentaires manquantes et restaurent la fonction, le confort et l’apparence.",
+          "image": "/dental/treatments/implants.webp",
+          "href": "/treatments/implantology/"
+        },
+        {
+          "number": "02",
+          "title": "Implants All-on-Four",
+          "description": "Une prothèse fixe d'arcade complète sur quatre implants pour les patients présentant des dents manquantes ou un faible volume osseux.",
+          "image": "/dental/treatments/all-on-four.webp",
+          "href": "/treatments/all-on-four/"
+        },
+        {
+          "number": "03",
+          "title": "Prothèses fixes et amovibles",
+          "description": "Couronnes, ponts et prothèses qui comblent les espaces laissés par les dents manquantes.",
+          "image": "/dental/treatments/prosthesis.webp",
+          "href": "/treatments/prosthetics/"
+        },
+        {
+          "number": "04",
+          "title": "Conception de sourire",
+          "description": "Planification esthétique qui combine facettes, blanchiment et remodelage des gencives autour de votre visage.",
+          "image": "/dental/treatments/smile-design.webp",
+          "href": "/treatments/smile-design/"
+        },
+        {
+          "number": "05",
+          "title": "Orthodontie",
+          "description": "Aligneurs et appareils orthodontiques transparents pour enfants et adultes, planifiés par des orthodontistes.",
+          "image": "/dental/treatments/orthodontics.webp",
+          "href": "/treatments/orthodontics/"
+        },
+        {
+          "number": "06",
+          "title": "Traitement canalaire",
+          "description": "Endodontie assistée par microscope qui sauve la dent naturelle et met fin à la douleur.",
+          "image": "/dental/treatments/root-canal.webp",
+          "href": "/treatments/root-canal/"
+        }
+      ]
+    },
+    "ai": {
+      "label": "Assistant IDC · 24h/24 et 7j/7",
+      "title": "Demandez n'importe quoi. Obtenez une réponse immédiatement.",
+      "text": "Notre assistante vous répond jour et nuit, dans votre langue, en fonction de ce que nos dentistes ont écrit sur ce site. Il explique les traitements et le fonctionnement d'une visite à Istanbul, puis vous remet à un coordinateur de patients.",
+      "questions": [
+        "Suis-je apte aux implants ?",
+        "Implants All-on-Four ou simples ?",
+        "Comment se déroule la consultation ?"
+      ],
+      "ctaLabel": "Demandez à l'assistant",
+      "disclaimer": "Les réponses de l’IA sont fournies à titre informatif uniquement et ne remplacent pas un examen.",
+      "languages": [
+        "FR",
+        "DE",
+        "RU",
+        "FR",
+        "TR"
+      ],
+      "greeting": "Bonjour. Dites-nous ce qui vous dérange ou choisissez une question ci-dessous.",
+      "inputPlaceholder": "Tapez votre question"
+    },
+    "beforeAfter": {
+      "label": "De notre clinique",
+      "title": "Le monde vaut la peine de sourire",
+      "intro": "De vrais patients, de vrais résultats. Chaque cas a été planifié et traité au centre dentaire d'Istanbul.",
+      "beforeLabel": "Avant",
+      "afterLabel": "Après",
+      "items": [
+        {
+          "title": "Conception de sourire",
+          "image": "/dental/cases/case-01.webp"
+        },
+        {
+          "title": "Implants",
+          "image": "/dental/cases/case-02.webp"
+        },
+        {
+          "title": "Orthodontie",
+          "image": "/dental/cases/case-03.webp"
+        },
+        {
+          "title": "Rééducation buccale complète",
+          "image": "/dental/cases/case-04.webp"
+        }
+      ]
+    },
+    "team": {
+      "label": "Professeurs et dentistes spécialisés",
+      "title": "Les professeurs Sandallı et notre équipe",
+      "intro": "Chaque matin, nos professeurs examinent ensemble vos photographies et radiographies et conviennent d'un plan.",
+      "note": "4 professeurs · 3 dentistes spécialistes · une équipe de 30 personnes",
+      "items": [
+        {
+          "name": "Prof. Dr. Peker Sandallı",
+          "role": "Implantologie, Parodontologie et Endodontie",
+          "note": "Première greffe de gencive au monde · 1975",
+          "image": "/dental/doctors/peker.webp"
+        },
+        {
+          "name": "Prof. Dr. Türker Sandallı",
+          "role": "Dentisterie esthétique, orthodontie et conception de sourire",
+          "note": "Pionnier de la dentisterie turque moderne",
+          "image": "/dental/doctors/turker.webp"
+        },
+        {
+          "name": "Prof. Dr. Nüket Sandallı",
+          "role": "Dentisterie préventive et pédiatrique",
+          "note": "Des soins préventifs pour chaque génération",
+          "image": "/dental/doctors/nuket.webp"
+        },
+        {
+          "name": "Prof. Dr. Arzu Arı Demirkaya",
+          "role": "Orthodontie et conception de sourire",
+          "note": "Orthodontie pour enfants et adultes",
+          "image": "/dental/doctors/arzu.webp"
+        }
+      ]
+    },
+    "why": {
+      "label": "Pourquoi nous choisir ?",
+      "title": "Une clinique bâtie sur la médecine académique",
+      "items": [
+        {
+          "title": "La première greffe de gencive au monde",
+          "text": "Interprété par le professeur Peker Sandallı en 1975.",
+          "icon": "lucide:award"
+        },
+        {
+          "title": "Certifié ISO",
+          "text": "Un certificat de qualité du Royaume-Uni.",
+          "icon": "lucide:shield-check"
+        },
+        {
+          "title": "Expérience internationale",
+          "text": "Professeurs qui enseignent à NYU et au-delà.",
+          "icon": "lucide:globe"
+        },
+        {
+          "title": "Des patients de 68 pays",
+          "text": "Un coordinateur dédié pour chaque visite internationale.",
+          "icon": "lucide:users"
+        },
+        {
+          "title": "Au coeur d'Istanbul",
+          "text": "Nişantaşı, à trois minutes du métro.",
+          "icon": "lucide:map-pin"
+        },
+        {
+          "title": "Planification multidisciplinaire",
+          "text": "Chaque plan est examiné ensemble par les professeurs.",
+          "icon": "lucide:heart-pulse"
+        }
+      ]
+    },
+    "journey": {
+      "label": "Votre parcours de traitement",
+      "title": "Étape par étape, du premier message au suivi",
+      "steps": [
+        {
+          "number": "1",
+          "title": "Consultation et dossiers",
+          "text": "Envoyez vos photos et une radiographie panoramique, ou rendez-nous visite à Nişantaşı."
+        },
+        {
+          "number": "2",
+          "title": "Planification du traitement",
+          "text": "Les professeurs discutent de votre cas et expliquent chaque option en détail."
+        },
+        {
+          "number": "3",
+          "title": "Traitement",
+          "text": "Traitement confortable dans les plus brefs délais, avec une anesthésie minutieuse."
+        },
+        {
+          "number": "4",
+          "title": "Suivi à vie",
+          "text": "Nous restons en contact et traitons les besoins en matière de soins préventifs."
+        }
+      ]
+    },
+    "international": {
+      "label": "Patients internationaux",
+      "title": "68 pays, un coordinateur",
+      "text": "À partir du moment où vous quittez la maison jusqu'à la fin de votre traitement, un coordinateur de patients reste avec vous. Nous vous rencontrons à l'aéroport, vous aidons à trouver un hôtel près de la clinique et vous expliquons chaque étape.",
+      "statValue": "68",
+      "statLabel": "pays d'où viennent nos patients",
+      "countries": [
+        {
+          "name": "Royaume-Uni",
+          "flag": "/flags/gb.svg"
+        },
+        {
+          "name": "Allemagne",
+          "flag": "/flags/de.svg"
+        },
+        {
+          "name": "France",
+          "flag": "/flags/fr.svg"
+        },
+        {
+          "name": "Russie",
+          "flag": "/flags/ru.svg"
+        },
+        {
+          "name": "États-Unis",
+          "flag": "/flags/us.svg"
+        },
+        {
+          "name": "Canada",
+          "flag": "/drapeaux/ca.svg"
+        },
+        {
+          "name": "Espagne",
+          "flag": "/flags/es.svg"
+        },
+        {
+          "name": "Danemark",
+          "flag": "/flags/fr.svg"
+        },
+        {
+          "name": "Japon",
+          "flag": "/flags/jp.svg"
+        },
+        {
+          "name": "RAS de Hong Kong",
+          "flag": "/flags/hk.svg"
+        }
+      ],
+      "support": [
+        {
+          "title": "Prise en charge à l'aéroport",
+          "text": "Envoyez les détails de votre vol et notre équipe vous attend à l'aéroport.",
+          "icon": "lucide:plane"
+        },
+        {
+          "title": "Hôtel près de la clinique",
+          "text": "Nous vous aidons à trouver un hôtel à distance de marche de Nişantaşı.",
+          "icon": "lucide:hotel"
+        },
+        {
+          "title": "Conseils en matière d'assurance",
+          "text": "Nous vous expliquons votre couverture et votre processus de remboursement.",
+          "icon": "lucide:shield-check"
+        },
+        {
+          "title": "Tarification transparente",
+          "text": "Un plan de coûts clair avant le début du traitement. Pas de frais cachés.",
+          "icon": "lucide:file-text"
+        }
+      ],
+      "ctaLabel": "Discutez avec un coordinateur"
+    },
+    "gallery": {
+      "label": "De la clinique",
+      "title": "Découvrez la clinique",
+      "images": [
+        {
+          "image": "/dental/clinic/clinic-room-1.webp",
+          "alt": "Une salle de traitement au centre dentaire d'Istanbul"
+        },
+        {
+          "image": "/dental/clinic/clinic-room-2.webp",
+          "alt": "Une deuxième salle de soins"
+        },
+        {
+          "image": "/dental/clinic/clinic-tech.webp",
+          "alt": "Technologie dentaire numérique à la clinique"
+        },
+        {
+          "image": "/dental/clinic/clinic-care.webp",
+          "alt": "Un dentiste traitant un patient"
+        },
+        {
+          "image": "/dental/clinic/clinic-04.webp",
+          "alt": "L'accueil de la clinique"
+        },
+        {
+          "image": "/dental/clinic/clinic-05.webp",
+          "alt": "Le couloir de la clinique"
+        }
+      ]
+    },
+    "faq": {
+      "label": "FAQ",
+      "title": "Questions avant votre visite",
+      "items": [
+        {
+          "question": "Combien de temps dois-je rester à Istanbul pour les implants ?",
+          "answer": "La plupart des traitements implantaires nécessitent deux visites. La première visite prend 3 à 5 jours pour la planification et l'intervention chirurgicale ; la seconde, après cicatrisation, prend 5 à 7 jours pour la prothèse définitive. Votre coordinateur vous donne un horaire personnel avant de réserver vos vols."
+        },
+        {
+          "question": "Parles-tu anglais?",
+          "answer": "Oui. Nos coordinateurs de patients parlent anglais, allemand, russe et français, et nos professeurs publient et enseignent à l'international."
+        },
+        {
+          "question": "La clinique est-elle certifiée ISO ?",
+          "answer": "Oui. Istanbul Dental Center est titulaire d'un certificat de qualité ISO 9001 du Royaume-Uni et d'une autorisation turque de tourisme de santé."
+        },
+        {
+          "question": "Puis-je obtenir un plan de traitement avant de voyager ?",
+          "answer": "Envoyez vos photos et une radiographie panoramique via WhatsApp. Les professeurs les examinent et notre coordonnateur vous envoie les options et un coût approximatif avant que vous vous décidiez."
+        },
+        {
+          "question": "Proposez-vous une prise en charge à l'aéroport et une assistance à l'hôtel ?",
+          "answer": "Oui. Partagez les détails de votre vol et nous vous retrouverons à l'aéroport. Nous vous aidons également à choisir un hôtel à distance de marche de la clinique de Nişantaşı."
+        }
+      ]
+    },
+    "contact": {
+      "label": "Contactez-nous directement",
+      "title": "Demander un rappel",
+      "text": "Remplissez le formulaire pour une évaluation et un coût approximatif. Nous répondons en anglais, allemand, russe ou français.",
+      "nameLabel": "Prénom",
+      "surnameLabel": "Nom de famille",
+      "phoneLabel": "Téléphone",
+      "emailLabel": "Courriel",
+      "treatmentLabel": "Traitement",
+      "messageLabel": "Parlez-nous de votre cas",
+      "submitLabel": "Envoyer la demande",
+      "note": "Notre coordonnateur des patients vous appellera dans un délai d’un jour ouvrable.",
+      "surnamePlaceholder": "Votre nom de famille",
+      "emailPlaceholder": "vous@exemple.com",
+      "treatmentPlaceholder": "Implantologie, conception de sourire…",
+      "messagePlaceholder": "Parlez-nous de votre cas",
+      "addressLabel": "Adresse",
+      "whatsappLabel": "Discutez sur WhatsApp"
+    }
+  },
+  "testimonials": {
+    "label": "Témoignages de patients",
+    "title": "Ne nous croyez pas sur parole",
+    "intro": "Des patients de 68 pays ont fait confiance aux professeurs Sandallı pour leurs sourires.",
+    "items": [
+      {
+        "name": "Sarah M.",
+        "role": "Patient implanté · Royaume-Uni",
+        "quote": "Je suis venue pour deux implants et je suis repartie avec un plan pour tout mon sourire. L'équipe a expliqué chaque étape et le suivi a été excellent.",
+        "rating": 5
+      },
+      {
+        "name": "Ahmed K.",
+        "role": "Patient All-on-Four · Allemagne",
+        "quote": "Les professeurs ont examiné mes radiographies ensemble et m'ont proposé des options que personne n'avait expliquées auparavant. Je pouvais à nouveau manger normalement.",
+        "rating": 5
+      },
+      {
+        "name": "Elena R.",
+        "role": "Patient en conception de sourire · France",
+        "quote": "La clinique est magnifique, les animatrices parlent français et le résultat semble naturel. Je reviendrais sans hésitation.",
+        "rating": 5
+      },
+      {
+        "name": "James T.",
+        "role": "Patient en orthodontie · États-Unis",
+        "quote": "De la prise en charge à l'aéroport jusqu'au contrôle final, tout a été organisé. C'était comme une clinique qui avait fait cela plusieurs fois.",
+        "rating": 5
+      }
+    ]
+  },
+  "footer": {
+    "tagline": "Le Centre Dentaire d'Istanbul rassemble quatre professeurs, trois dentistes spécialistes et une équipe de 30 personnes à Nişantaşı, Istanbul. Médecine universitaire, soins aux patients internationaux et un sourire de confiance.",
+    "rights": "Tous droits réservés.",
+    "columns": [
+      {
+        "title": "Traitements",
+        "links": [
+          {
+            "label": "Implantologie",
+            "href": "/treatments/implantology/"
+          },
+          {
+            "label": "Tous contre quatre",
+            "href": "/treatments/all-on-four/"
+          },
+          {
+            "label": "Conception de sourire",
+            "href": "/treatments/smile-design/"
+          },
+          {
+            "label": "Orthodontie",
+            "href": "/treatments/orthodontics/"
+          },
+          {
+            "label": "Traitement canalaire",
+            "href": "/treatments/root-canal/"
+          }
+        ]
+      },
+      {
+        "title": "Clinique",
+        "links": [
+          {
+            "label": "À propos de nous",
+            "href": "/about/"
+          },
+          {
+            "label": "Nos professeurs",
+            "href": "/about/#team"
+          },
+          {
+            "label": "Vidéos",
+            "href": "/videos/"
+          },
+          {
+            "label": "Avant et après",
+            "href": "/#before-after"
+          },
+          {
+            "label": "Blogue",
+            "href": "/blog/"
+          }
+        ]
+      },
+      {
+        "title": "Internationale",
+        "links": [
+          {
+            "label": "Pour les patients internationaux",
+            "href": "/international-patients/"
+          },
+          {
+            "label": "Pourquoi Istanbul",
+            "href": "/international-patients/"
+          },
+          {
+            "label": "Prise en charge à l'aéroport",
+            "href": "/international-patients/#support"
+          },
+          {
+            "label": "Assurance",
+            "href": "/international-patients/#support"
+          }
+        ]
+      },
+      {
+        "title": "Juridique",
+        "links": [
+          {
+            "label": "Politique de confidentialité",
+            "href": "/privacy/"
+          },
+          {
+            "label": "Conditions d'utilisation",
+            "href": "/terms/"
+          }
+        ]
+      }
+    ],
+    "legal": [
+      {
+        "label": "Confidentialité",
+        "href": "/privacy/"
+      },
+      {
+        "label": "Conditions",
+        "href": "/terms/"
+      }
+    ]
+  },
+  "pages": {
+    "about": {
+      "label": "À propos de la clinique",
+      "title": "Les professeurs Sandallı et notre équipe",
+      "intro": "Quatre professeurs, trois dentistes spécialisés et une équipe de 30 personnes planifient ensemble chaque cas à Nişantaşı."
+    },
+    "treatments": {
+      "label": "Traitements",
+      "title": "Toutes les branches de la dentisterie sous un même toit",
+      "intro": "Implants, conception de sourire, orthodontie et soins préventifs, planifiés par les professeurs qui les enseignent."
+    },
+    "contact": {
+      "label": "Prendre rendez-vous",
+      "title": "Planifions votre visite",
+      "intro": "Dites-nous ce dont vous avez besoin et notre coordinateur des patients vous répondra dans un délai d'un jour ouvrable."
+    },
+    "international": {
+      "label": "Patients internationaux",
+      "title": "Soins dentaires à Istanbul, sans incertitudes",
+      "intro": "Prise en charge à l'aéroport, un hôtel près de la clinique, des conseils en matière d'assurance et un coordinateur du premier message au suivi."
+    },
+    "blog": {
+      "label": "Blogue",
+      "title": "La santé dentaire, expliquée",
+      "intro": "Guides pratiques de l'équipe du Centre Dentaire d'Istanbul."
+    },
+    "videos": {
+      "label": "Vidéos",
+      "title": "Rencontrez la clinique",
+      "intro": "Une journée avec nos dentistes, des explications sur les traitements et une visite du centre dentaire d'Istanbul."
+    },
+    "terms": {
+      "label": "Conditions",
+      "title": "Conditions d'utilisation",
+      "intro": "Les règles d'utilisation de ce site Internet. Ce démarreur est livré avec une copie légale d'espace réservé ; remplacez-le par le vôtre.",
+      "updated": "octobre 2026",
+      "paragraphs": [
+        "Ce site Web fournit des informations sur les traitements dentaires et la clinique. Cela ne remplace pas un examen ou un avis professionnel.",
+        "Les plans de traitement et les prix sont confirmés après une consultation et peuvent varier en fonction de chaque patient.",
+        "Cet espace réservé ne constitue pas un avis juridique. Faites réviser vos propres conditions avant de vous lancer."
+      ]
+    },
+    "privacy": {
+      "label": "Confidentialité",
+      "title": "Politique de confidentialité",
+      "intro": "Comment ce démarreur gère les données. Remplacez cet espace réservé par votre propre stratégie.",
+      "updated": "octobre 2026",
+      "paragraphs": [
+        "Ce démarreur n'inclut pas d'analyses ni de base de données. Le formulaire de contact est présenté jusqu'à ce que vous connectiez un fournisseur.",
+        "Lorsque vous connectez un formulaire ou un fournisseur de réservation, les données du patient sont traitées pour répondre à votre demande et coordonner le traitement.",
+        "Cet espace réservé ne constitue pas un avis juridique. Faites réviser votre propre politique avant de vous lancer."
+      ]
+    }
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "text": "La page que vous recherchez n'existe pas ou a été déplacée.",
+    "home": "Retour à la maison"
+  },
+  "videos": {
+    "items": [
+      {
+        "title": "Une journée au centre dentaire d'Istanbul",
+        "image": "/dental/clinic/clinic-care.webp"
+      },
+      {
+        "title": "Dans notre clinique à Nişantaşı",
+        "image": "/dental/clinic/clinic-room-1.webp"
+      },
+      {
+        "title": "Planification numérique et conception de sourires",
+        "image": "/dental/clinic/clinic-tech.webp"
+      }
+    ]
+  },
+  "navMenus": {
+    "about": {
+      "columns": [
+        {
+          "items": [
+            {
+              "label": "À propos de nous",
+              "description": "Pourquoi les professeurs ont fondé la clinique",
+              "icon": "lucide:building-2",
+              "href": "/about/"
+            },
+            {
+              "label": "Découvrez la clinique",
+              "description": "Nişantaşı, à une station de métro de Taksim",
+              "icon": "lucide:map-pin",
+              "href": "/about/#gallery"
+            },
+            {
+              "label": "Le monde vaut la peine de sourire",
+              "description": "Des sourires de 68 pays, un seul monde",
+              "icon": "lucide:globe",
+              "href": "/#before-after"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "label": "Rencontrez nos dentistes",
+              "description": "Sept dentistes, chacun un spécialiste",
+              "icon": "lucide:stethoscope",
+              "href": "/about/#team"
+            },
+            {
+              "label": "Traitements et technologies",
+              "description": "Comment nous planifions votre traitement",
+              "icon": "lucide:monitor",
+              "href": "/treatments/"
+            }
+          ]
+        }
+      ],
+      "rating": {
+        "value": "4.9",
+        "text": "Plus de 1 300 vrais avis Google"
+      },
+      "featured": {
+        "eyebrow": "60 ans",
+        "text": "expérience clinique et académique",
+        "image": "/dental/about-professors.webp",
+        "awardTitle": "Mention élogieuse de la Maison Blanche",
+        "awardImage": "/dentaire/prix/white-house.webp"
+      }
+    },
+    "treatments": {
+      "columns": [
+        {
+          "title": "Implants et perte de dents",
+          "icon": "lucide:stethoscope",
+          "items": [
+            {
+              "label": "Traitement implantaire",
+              "href": "/treatments/implantology/",
+              "image": "/dental/treatments/implants.webp"
+            },
+            {
+              "label": "Tous contre quatre",
+              "href": "/treatments/all-on-four/",
+              "image": "/dental/treatments/all-on-four.webp"
+            },
+            {
+              "label": "Prothèses fixes et amovibles",
+              "href": "/treatments/prosthetics/",
+              "image": "/dental/treatments/prosthesis.webp"
+            },
+            {
+              "label": "Prothèses dentaires",
+              "href": "/treatments/prosthetics/",
+              "image": "/dental/treatments/dentures.webp"
+            }
+          ]
+        },
+        {
+          "title": "Sourire & esthétique",
+          "icon": "lucide:sparkles",
+          "items": [
+            {
+              "label": "Conception de sourire numérique",
+              "href": "/treatments/smile-design/",
+              "image": "/dental/treatments/smile-design.webp"
+            },
+            {
+              "label": "Sourire hollywoodien",
+              "href": "/treatments/smile-design/",
+              "image": "/dental/treatments/cosmetic-treatment.webp"
+            },
+            {
+              "label": "Dentisterie esthétique",
+              "href": "/treatments/smile-design/",
+              "image": "/dental/treatments/cosmetic-treatment.webp"
+            },
+            {
+              "label": "Orthodontie",
+              "href": "/treatments/orthodontics/",
+              "image": "/dental/treatments/orthodontics.webp"
+            },
+            {
+              "label": "Traitements le jour même",
+              "href": "/treatments/prosthetics/",
+              "image": "/dental/treatments/same-day.webp"
+            }
+          ]
+        },
+        {
+          "title": "Santé des dents et des gencives",
+          "icon": "lucide:shield-check",
+          "items": [
+            {
+              "label": "Parodontologie",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-care.webp"
+            },
+            {
+              "label": "Traitement canalaire",
+              "href": "/treatments/root-canal/",
+              "image": "/dental/treatments/root-canal.webp"
+            },
+            {
+              "label": "Dentisterie préventive",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-care.webp"
+            },
+            {
+              "label": "Diagnostic buccal et radiologie",
+              "href": "/treatments/",
+              "image": "/dental/treatments/radiology.webp"
+            }
+          ]
+        },
+        {
+          "title": "Chirurgie et soins spéciaux",
+          "icon": "lucide:heart-pulse",
+          "items": [
+            {
+              "label": "Chirurgie buccale et maxillo-faciale",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-tech.webp"
+            },
+            {
+              "label": "Troubles des articulations de la mâchoire et douleurs faciales",
+              "href": "/treatments/",
+              "image": "/dental/treatments/radiology.webp"
+            },
+            {
+              "label": "Dentisterie pédiatrique",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-care.webp"
+            },
+            {
+              "label": "Dentisterie gériatrique",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-room-1.webp"
+            }
+          ]
+        }
+      ],
+      "featured": {
+        "image": "/dental/treatments/implants.webp",
+        "title": "Vous ne savez pas par où commencer ?",
+        "text": "Envoyez vos photos et radiographies panoramiques. Nos professeurs prépareront votre plan.",
+        "cta": "Tous les traitements",
+        "href": "/treatments/"
+      }
+    }
+  }
+}

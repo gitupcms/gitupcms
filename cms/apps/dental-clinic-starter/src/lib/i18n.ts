@@ -36,17 +36,19 @@ export const menuHref = (locale: string, url: string) => (url.startsWith('/') &&
 export const settings = async () => (await getEntry('settings', 'site'))!.data
 
 /** Entries of a per-locale collection (`<locale>/<slug>`) in `locale`, with their slug. */
-export const localized = async <C extends 'posts'>(collection: C, locale: string) =>
+type LocalizedCollection = 'treatments' | 'doctors' | 'posts'
+
+export const localized = async <C extends LocalizedCollection>(collection: C, locale: string) =>
   (await getCollection(collection, (e) => e.id.startsWith(`${locale}/`))).map((e) => ({ ...e, slug: e.id.slice(locale.length + 1) }) as CollectionEntry<C> & { slug: string })
 
 /** Locales this entry (by slug) is translated into, for the language switcher and hreflang. */
-export const translations = async (collection: 'posts', slug: string) => {
+export const translations = async (collection: LocalizedCollection, slug: string) => {
   const ids = new Set((await getCollection(collection)).map((e) => e.id))
   return (await locales()).filter((l) => ids.has(`${l}/${slug}`))
 }
 
 /** getStaticPaths for `[...locale]/<collection>/[slug]` pages. */
-export const entryPaths = async <C extends 'posts'>(collection: C) =>
+export const entryPaths = async <C extends LocalizedCollection>(collection: C) =>
   (await Promise.all((await locales()).map(async (locale) => (await localized(collection, locale)).map((entry) => ({ params: { locale: segment(locale), slug: entry.slug }, props: { locale, entry } }))))).flat()
 
 /** Right-to-left scripts among the supported languages. */

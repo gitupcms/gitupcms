@@ -8,7 +8,7 @@ import SiteFooter from "@/components/site/SiteFooter.astro";
 import WuppycmsBridge from "@/components/WuppycmsBridge.astro";
 import Hreflang from "@/components/i18n/Hreflang.astro";
 import { tag } from "@/components/i18n/languages";
-import { dir, settings, siteText } from "@/lib/i18n";
+import { dir, locales, settings, siteText } from "@/lib/i18n";
 
 interface Props {
   locale: string;
@@ -18,6 +18,8 @@ interface Props {
 }
 
 const { locale, title: pageTitle, description: pageDescription, translated } = Astro.props;
+// Every page of a static route exists in every language that has texts.
+const hreflang = translated ?? (await locales());
 const s = await settings();
 const t = await siteText(locale);
 const rawTitle = pageTitle ?? t.meta.title;
@@ -43,7 +45,7 @@ const searchExcluded = (await pageSettings(Astro.routePattern))?.search?.exclude
       locale={tag(locale).replace("-", "_")}
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <Hreflang translated={translated} />
+    <Hreflang translated={hreflang} />
   </head>
   <body class="min-h-screen bg-[#f7fbfd] font-sans text-[#333a45] antialiased" data-pagefind-ignore={searchExcluded ? "all" : undefined}>
     <SiteHeader locale={locale} />

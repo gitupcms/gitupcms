@@ -16,7 +16,7 @@ const page = t.pages!.about;
 const doctors = (await entries("doctors", locale)).sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
 ---
 
-<Layout locale={locale} title={page.title} description={page.intro} translated={[locale]}>
+<Layout locale={locale} title={page.title} description={page.intro}>
   <section class="px-4 pb-10 pt-16 md:pt-24">
     <div class="mx-auto max-w-[1320px]">
       <SectionIntro label={page.label} title={page.title} intro={page.intro} />

@@ -50,9 +50,8 @@ const [lineOne, lineTwo] = hero.title.split("\n");
 
     <div class="relative px-6 pb-8 pt-8 lg:h-[614px] lg:px-[80px] lg:pb-0 lg:pt-[262px]">
       <h1 class="max-w-[15ch] text-[36px] font-semibold leading-[1.06] text-white lg:text-[64px] lg:leading-[1.1]">
-        {lineOne}
-        {lineTwo && <br />}
-        {lineTwo}
+        <span class="block" dir="auto">{lineOne}</span>
+        {lineTwo && <span class="block" dir="auto">{lineTwo}</span>}
       </h1>
       <p class="mt-4 max-w-[650px] text-[16px] leading-relaxed text-white/80 lg:mt-6 lg:text-[20px]">
         {hero.text}

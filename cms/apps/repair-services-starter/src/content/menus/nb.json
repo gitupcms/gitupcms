@@ -1,0 +1,133 @@
+{
+  "header": [
+    {
+      "label": "Nødreparasjoner",
+      "href": "/services/",
+      "type": "nødstilfelle",
+      "children": [
+        {
+          "label": "Nødrørlegger",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Nødoppvarming",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Nødelektrikk",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Tilstoppede avløp",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Nødtak",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Skadedyrkontroll",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Reparasjoner og installasjoner",
+      "href": "/services/",
+      "type": "reparasjoner",
+      "children": [
+        {
+          "label": "Rørleggerarbeid",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Oppvarming",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Elektrisk",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Drenering",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Tømrerarbeid",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Taktekking",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Bygning",
+          "href": "/services/building/"
+        },
+        {
+          "label": "Air condition",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Hvitevarer",
+          "href": "/services/appliances/"
+        },
+        {
+          "label": "Altmuligmann",
+          "href": "/services/handyman/"
+        },
+        {
+          "label": "Skadedyrkontroll",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Renoveringer",
+      "href": "/services/building/",
+      "type": "renoveringer"
+    },
+    {
+      "label": "Huseiere",
+      "href": "/contact/",
+      "type": "utleiere"
+    },
+    {
+      "label": "Kommersiell",
+      "href": "/contact/",
+      "type": "kommersielle"
+    },
+    {
+      "label": "Om oss",
+      "href": "/about/",
+      "type": "ca"
+    },
+    {
+      "label": "Alle handler",
+      "href": "/services/",
+      "type": "alle handler"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Nødreparasjoner",
+      "href": "/services/"
+    },
+    {
+      "label": "Våre tjenester",
+      "href": "/services/"
+    },
+    {
+      "label": "Om oss",
+      "href": "/about/"
+    },
+    {
+      "label": "Nyheter",
+      "href": "/blog/"
+    },
+    {
+      "label": "Kontakt oss",
+      "href": "/contact/"
+    }
+  ]
+}

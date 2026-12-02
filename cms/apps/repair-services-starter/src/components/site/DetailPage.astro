@@ -3,7 +3,7 @@ import { Icon } from "astro-icon/components";
 import { Button } from "@/ui/button";
 import SiteImage from "@/components/SiteImage.astro";
 import PageHero from "@/components/site/PageHero.astro";
-import { href, phoneHref, settings } from "@/lib/i18n";
+import { href, phoneHref, settings, siteText } from "@/lib/i18n";
 
 interface Props {
   locale: string;
@@ -18,6 +18,7 @@ interface Props {
 
 const { locale, title, description, label, meta, image, breadcrumb, ctas = [] } = Astro.props;
 const s = await settings();
+const t = await siteText(locale);
 ---
 
 <PageHero label={label} title={title} intro={description} breadcrumb={breadcrumb} />
@@ -31,7 +32,7 @@ const s = await settings();
     <aside class="lg:sticky lg:top-6 lg:self-start">
       {
         image && (
-          <div class="overflow-hidden rounded-[16px]">
+          <div class="mb-5 overflow-hidden rounded-[16px]">
             <SiteImage
               src={image}
               alt=""
@@ -42,19 +43,28 @@ const s = await settings();
           </div>
         )
       }
-      <div class="mt-5 rounded-[16px] bg-mist p-6">
-        <p class="text-[12px] font-semibold uppercase tracking-[0.12em] text-muted">Book a visit</p>
-        <p class="mt-3 text-[15px] leading-[1.6] text-ink">
-          Tell us what is going on and we will confirm an engineer, usually within the hour.
-        </p>
+      <div class="rounded-[16px] bg-mist p-6">
+        <p class="eyebrow">{t.services?.bookTitle}</p>
+        <p class="mt-3 text-[15px] leading-[1.6] text-ink">{t.services?.bookText}</p>
         {meta && <p class="mt-3 text-[14px] font-semibold text-navy">{meta}</p>}
+
         <div class="mt-5 flex flex-col gap-3">
+          <a
+            href={phoneHref(s.phone)}
+            class="inline-flex h-13 items-center gap-2.5 rounded-full bg-brand pl-1.5 pr-5 text-[15px] font-semibold text-white transition-colors hover:bg-brand-dark"
+          >
+            <span class="grid size-9 place-items-center rounded-full bg-white">
+              <Icon name="lucide:phone" class="size-4 text-brand" aria-hidden="true" />
+            </span>
+            <bdi dir="ltr">{s.phone}</bdi>
+          </a>
+
           {
             ctas.map((cta) => (
               <Button
                 as="a"
                 href={cta.href}
-                class={`h-12 rounded-full px-6 text-[15px] font-semibold shadow-none ${
+                class={`h-13 rounded-full px-6 text-[15px] font-semibold shadow-none ${
                   cta.primary
                     ? "bg-brand text-white hover:bg-brand-dark"
                     : "border border-navy bg-transparent text-navy hover:bg-navy hover:text-white"
@@ -64,13 +74,7 @@ const s = await settings();
               </Button>
             ))
           }
-          <a
-            href={phoneHref(s.phone)}
-            class="flex items-center justify-center gap-2 text-[15px] font-bold text-navy"
-          >
-            <Icon name="lucide:phone" class="size-4" aria-hidden="true" />
-            {s.phone}
-          </a>
+
           <a
             href={href(locale, "/services/")}
             class="text-center text-[14px] text-muted underline underline-offset-4"

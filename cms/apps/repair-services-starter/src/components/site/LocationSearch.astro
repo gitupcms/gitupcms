@@ -37,7 +37,7 @@ const [lineOne, lineTwo] = String(copy.wordmark ?? "").split("\n");
       </p>
 
       <h2 class="mt-10 text-[26px] leading-[1.2] text-white lg:mt-12 lg:text-[32px] lg:leading-[1.25]">
-        {copy.title}
+        {copy.bandTitle ?? copy.title}
       </h2>
       <p class="mt-5 text-[16px] leading-[1.6] text-white/80">
         {copy.text}
@@ -68,7 +68,7 @@ const [lineOne, lineTwo] = String(copy.wordmark ?? "").split("\n");
 
     <div class="relative">
       <SiteImage
-        src={copy.image}
+        src={copy.image ?? "/repair/london-van.webp"}
         alt={copy.imageAlt}
         widths={[480, 760, 1000]}
         sizes="(min-width: 1024px) 50vw, 100vw"

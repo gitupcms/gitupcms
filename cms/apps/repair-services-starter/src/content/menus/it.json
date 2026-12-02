@@ -1,0 +1,133 @@
+{
+  "header": [
+    {
+      "label": "Riparazioni di emergenza",
+      "href": "/services/",
+      "type": "emergenza",
+      "children": [
+        {
+          "label": "Idraulico di emergenza",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Riscaldamento d'emergenza",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Impianto elettrico di emergenza",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Scarichi ostruiti",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Copertura di emergenza",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Controllo dei parassiti",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Riparazioni e installazioni",
+      "href": "/services/",
+      "type": "riparazioni",
+      "children": [
+        {
+          "label": "Impianto idraulico",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Riscaldamento",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Impianto elettrico",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Drenaggio",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Carpenteria",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Copertura",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Edificio",
+          "href": "/services/building/"
+        },
+        {
+          "label": "Aria condizionata",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Elettrodomestici",
+          "href": "/services/appliances/"
+        },
+        {
+          "label": "Tuttofare",
+          "href": "/services/handyman/"
+        },
+        {
+          "label": "Controllo dei parassiti",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Ristrutturazioni",
+      "href": "/services/building/",
+      "type": "ristrutturazioni"
+    },
+    {
+      "label": "Proprietari",
+      "href": "/contact/",
+      "type": "proprietari"
+    },
+    {
+      "label": "Commerciale",
+      "href": "/contact/",
+      "type": "commerciale"
+    },
+    {
+      "label": "Chi siamo",
+      "href": "/about/",
+      "type": "circa"
+    },
+    {
+      "label": "Tutti i mestieri",
+      "href": "/services/",
+      "type": "allTrades"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Riparazioni di emergenza",
+      "href": "/services/"
+    },
+    {
+      "label": "I nostri servizi",
+      "href": "/services/"
+    },
+    {
+      "label": "Chi siamo",
+      "href": "/about/"
+    },
+    {
+      "label": "Novità",
+      "href": "/blog/"
+    },
+    {
+      "label": "Contattaci",
+      "href": "/contact/"
+    }
+  ]
+}

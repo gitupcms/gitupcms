@@ -1,0 +1,92 @@
+{
+  "header": [
+    {
+      "label": "Sobre",
+      "href": "/about/",
+      "type": "mega",
+      "children": [
+        {
+          "label": "Sobre nós",
+          "href": "/about/"
+        },
+        {
+          "label": "Explorar a clínica",
+          "href": "/about/#gallery"
+        },
+        {
+          "label": "Vale a pena sorrir para o mundo",
+          "href": "/#before-after"
+        },
+        {
+          "label": "Conheça nossos dentistas",
+          "href": "/about/#team"
+        },
+        {
+          "label": "Tratamentos e tecnologias",
+          "href": "/treatments/"
+        }
+      ]
+    },
+    {
+      "label": "Tratamentos",
+      "href": "/treatments/",
+      "type": "mega",
+      "children": [
+        {
+          "label": "Implantologia",
+          "href": "/treatments/implantology/"
+        },
+        {
+          "label": "Tudo contra quatro",
+          "href": "/treatments/all-on-four/"
+        },
+        {
+          "label": "Próteses fixas e removíveis",
+          "href": "/treatments/prosthetics/"
+        },
+        {
+          "label": "Desenho de sorriso",
+          "href": "/treatments/smile-design/"
+        },
+        {
+          "label": "Ortodontia",
+          "href": "/treatments/orthodontics/"
+        },
+        {
+          "label": "Tratamento de canal radicular",
+          "href": "/treatments/root-canal/"
+        }
+      ]
+    },
+    {
+      "label": "Por que Istambul",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "Vídeos",
+      "href": "/videos/"
+    },
+    {
+      "label": "Blogue",
+      "href": "/blog/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Sobre",
+      "href": "/about/"
+    },
+    {
+      "label": "Tratamentos",
+      "href": "/treatments/"
+    },
+    {
+      "label": "Pacientes internacionais",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "Contato",
+      "href": "/contact/"
+    }
+  ]
+}

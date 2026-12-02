@@ -1,0 +1,92 @@
+{
+  "header": [
+    {
+      "label": "حول",
+      "href": "/about/",
+      "type": "ميجا",
+      "children": [
+        {
+          "label": "عنا",
+          "href": "/about/"
+        },
+        {
+          "label": "استكشف العيادة",
+          "href": "/about/#gallery"
+        },
+        {
+          "label": "العالم يستحق أن نبتسم له",
+          "href": "/#before-after"
+        },
+        {
+          "label": "تعرف على أطباء الأسنان لدينا",
+          "href": "/about/#team"
+        },
+        {
+          "label": "العلاجات والتقنيات",
+          "href": "/treatments/"
+        }
+      ]
+    },
+    {
+      "label": "العلاجات",
+      "href": "/treatments/",
+      "type": "ميجا",
+      "children": [
+        {
+          "label": "زراعة الأسنان",
+          "href": "/treatments/implantology/"
+        },
+        {
+          "label": "الكل على أربعة",
+          "href": "/treatments/all-on-four/"
+        },
+        {
+          "label": "الأطراف الصناعية الثابتة والمتحركة",
+          "href": "/treatments/prosthetics/"
+        },
+        {
+          "label": "تصميم الابتسامة",
+          "href": "/treatments/smile-design/"
+        },
+        {
+          "label": "تقويم الأسنان",
+          "href": "/treatments/orthodontics/"
+        },
+        {
+          "label": "علاج قناة الجذر",
+          "href": "/treatments/root-canal/"
+        }
+      ]
+    },
+    {
+      "label": "لماذا اسطنبول",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "فيديوهات",
+      "href": "/videos/"
+    },
+    {
+      "label": "مدونة",
+      "href": "/blog/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "حول",
+      "href": "/about/"
+    },
+    {
+      "label": "العلاجات",
+      "href": "/treatments/"
+    },
+    {
+      "label": "المرضى الدوليين",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "الاتصال",
+      "href": "/contact/"
+    }
+  ]
+}

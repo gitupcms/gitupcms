@@ -1,0 +1,133 @@
+{
+  "header": [
+    {
+      "label": "Reparos de emergência",
+      "href": "/services/",
+      "type": "emergência",
+      "children": [
+        {
+          "label": "Encanador de emergência",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Aquecimento de emergência",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Elétrica de emergência",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Drenos bloqueados",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Cobertura de emergência",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Controle de pragas",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Reparos e instalações",
+      "href": "/services/",
+      "type": "reparos",
+      "children": [
+        {
+          "label": "Encanamento",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Aquecimento",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Elétrica",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Drenagem",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Carpintaria",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Cobertura",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Edifício",
+          "href": "/services/building/"
+        },
+        {
+          "label": "Ar condicionado",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Eletrodomésticos",
+          "href": "/services/appliances/"
+        },
+        {
+          "label": "Faz-tudo",
+          "href": "/services/handyman/"
+        },
+        {
+          "label": "Controle de pragas",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Renovações",
+      "href": "/services/building/",
+      "type": "reformas"
+    },
+    {
+      "label": "Proprietários",
+      "href": "/contact/",
+      "type": "proprietários"
+    },
+    {
+      "label": "Comercial",
+      "href": "/contact/",
+      "type": "comercial"
+    },
+    {
+      "label": "Sobre nós",
+      "href": "/about/",
+      "type": "sobre"
+    },
+    {
+      "label": "Todas as negociações",
+      "href": "/services/",
+      "type": "todas as negociações"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Reparos de emergência",
+      "href": "/services/"
+    },
+    {
+      "label": "Nossos serviços",
+      "href": "/services/"
+    },
+    {
+      "label": "Sobre nós",
+      "href": "/about/"
+    },
+    {
+      "label": "Notícias",
+      "href": "/blog/"
+    },
+    {
+      "label": "Contate-nos",
+      "href": "/contact/"
+    }
+  ]
+}

@@ -135,12 +135,12 @@
     @apply mb-5 text-[17px] leading-[1.75] text-[#3d4351];
   }
 
-  .rich-text > h2 {
+  .rich-text h2 {
     @apply mb-4 mt-10 text-[26px] font-bold leading-[1.2] text-ink lg:text-[30px];
     letter-spacing: -0.02em;
   }
 
-  .rich-text > h3 {
+  .rich-text h3 {
     @apply mb-3 mt-8 text-[21px] font-bold leading-snug text-ink;
   }
 
@@ -167,5 +167,12 @@
 
   .rich-text > *:first-child {
     @apply mt-0;
+  }
+}
+
+@layer components {
+  /* Accordion answers stay collapsed before the component script runs. */
+  [data-slot="accordion-item"][data-state="closed"] [data-slot="accordion-content"] {
+    max-height: 0;
   }
 }

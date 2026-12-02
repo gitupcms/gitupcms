@@ -62,7 +62,28 @@ const site = defineCollection({
           accreditations: z.array(z.object({ name: z.string(), note: z.string().optional() })),
         })
         .optional(),
-      locations: z.record(z.string(), z.any()).optional(),
+      locations: z
+        .object({
+          badge: z.string(),
+          title: z.string(),
+          intro: z.string(),
+          areas: z.string(),
+          servicesIn: z.string(),
+          whereWeOffer: z.string(),
+          faq: z.string(),
+          directions: z.string(),
+          all: z.string().optional(),
+          wordmark: z.string().optional(),
+          bandTitle: z.string().optional(),
+          text: z.string().optional(),
+          linkLabel: z.string().optional(),
+          linkHref: z.string().optional(),
+          placeholder: z.string().optional(),
+          cta: z.string().optional(),
+          image: z.string().optional(),
+          imageAlt: z.string().optional(),
+        })
+        .passthrough(),
       why: z
         .object({
           eyebrow: z.string(),
@@ -131,6 +152,19 @@ const services = defineCollection({
   }),
 });
 
+/** Service-area pages: one per place the business serves. */
+const locations = defineCollection({
+  loader: glob({ base: "./src/content/locations", pattern: "**/*.md" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    place: z.string(),
+    tldr: z.string(),
+    order: z.number().default(0),
+    faqs: z.array(z.object({ question: z.string(), answer: z.string() })).default([]),
+  }),
+});
+
 const posts = defineCollection({
   loader: glob({ base: "./src/content/posts", pattern: "**/*.md" }),
   schema: z.object({
@@ -163,6 +197,7 @@ export const collections = {
   site,
   settings,
   services,
+  locations,
   posts,
   menus,
   menuLocations,

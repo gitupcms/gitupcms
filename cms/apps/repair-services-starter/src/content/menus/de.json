@@ -1,0 +1,133 @@
+{
+  "header": [
+    {
+      "label": "Notfallreparaturen",
+      "href": "/services/",
+      "type": "Notfall",
+      "children": [
+        {
+          "label": "Notfall-Klempner",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Notheizung",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Notstromversorgung",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Verstopfte Abflüsse",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Notdacheindeckung",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Schädlingsbekämpfung",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Reparaturen und Installationen",
+      "href": "/services/",
+      "type": "Reparaturen",
+      "children": [
+        {
+          "label": "Sanitär",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Heizung",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Elektrik",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Entwässerung",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Zimmerei",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Überdachung",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Gebäude",
+          "href": "/services/building/"
+        },
+        {
+          "label": "Klimaanlage",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Haushaltsgeräte",
+          "href": "/services/appliances/"
+        },
+        {
+          "label": "Handwerker",
+          "href": "/services/handyman/"
+        },
+        {
+          "label": "Schädlingsbekämpfung",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Renovierungen",
+      "href": "/services/building/",
+      "type": "Renovierungen"
+    },
+    {
+      "label": "Vermieter",
+      "href": "/contact/",
+      "type": "Vermieter"
+    },
+    {
+      "label": "Kommerziell",
+      "href": "/contact/",
+      "type": "kommerziell"
+    },
+    {
+      "label": "Über uns",
+      "href": "/about/",
+      "type": "ungefähr"
+    },
+    {
+      "label": "Alle Gewerke",
+      "href": "/services/",
+      "type": "allTrades"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Notfallreparaturen",
+      "href": "/services/"
+    },
+    {
+      "label": "Unsere Leistungen",
+      "href": "/services/"
+    },
+    {
+      "label": "Über uns",
+      "href": "/about/"
+    },
+    {
+      "label": "Nachrichten",
+      "href": "/blog/"
+    },
+    {
+      "label": "Kontaktieren Sie uns",
+      "href": "/contact/"
+    }
+  ]
+}

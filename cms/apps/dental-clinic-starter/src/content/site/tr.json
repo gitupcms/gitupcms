@@ -1,0 +1,873 @@
+{
+  "meta": {
+    "title": "İstanbul Dental Center — İmplantoloji, Gülüş Tasarımı ve Uluslararası Diş Bakımı",
+    "description": "Sandallı ailesinden üç profesör, İstanbul Nişantaşı'nda diş tedavinizi birlikte planlıyor. İmplantoloji, gülümseme tasarımı ve uluslararası hastalara destek.",
+    "locale": "en"
+  },
+  "nav": {
+    "home": "Ana sayfa",
+    "about": "Hakkında",
+    "treatments": "Tedaviler",
+    "why": "Neden İstanbul",
+    "videos": "Videolar",
+    "blog": "Blog",
+    "contact": "İletişim",
+    "appointment": "randevu al",
+    "askAi": "Yapay zekaya sor",
+    "menu": "Menü",
+    "openMenu": "Menüyü aç",
+    "closeMenu": "Menüyü kapat",
+    "primary": "Birincil"
+  },
+  "actions": {
+    "whatsapp": "Chat on WhatsApp",
+    "askAi": "Yapay zekaya sor",
+    "appointment": "randevu al",
+    "call": "Kliniği arayın",
+    "explore": "Tedavileri keşfedin",
+    "readMore": "Devamını oku",
+    "allTreatments": "Tüm tedaviler",
+    "allVideos": "Tüm videolar",
+    "directions": "Yol tarifi al",
+    "send": "İstek gönder",
+    "viewProfile": "Profili görüntüle",
+    "watch": "İzle"
+  },
+  "topbar": {
+    "address": "Rumeli Caddesi No: 71 Kat: 4, Şişli, İstanbul",
+    "hours": "Hafta içi 10:00–18:00 · Cumartesi 11:00–15:00",
+    "phone": "+90 531 916 77 91"
+  },
+  "home": {
+    "hero": {
+      "label": "The Smile Architects · Nişantaşı, İstanbul",
+      "title": "Bir Sandallı imzası",
+      "titleAccent": "gülüşünde",
+      "text": "İmplantolojiden gülüş tasarımına, çocuk diş hekimliğinden cerrahiye. Sandallı ailesinden üç profesör, 60 yıllık akademik ve klinik tecrübeyle tedavinizi birlikte planlıyor.",
+      "whatsappLabel": "WhatsApp'ta sohbet edin",
+      "aiLabel": "Yapay zekaya sor",
+      "ratingValue": "4.9",
+      "ratingText": "1.300'den fazla gerçek Google yorumu",
+      "image": "/dental/team.webp",
+      "imageAlt": "İstanbul Dental Center'ın profesör, diş hekimi ve asistanlardan oluşan ekibi"
+    },
+    "stats": {
+      "items": [
+        {
+          "value": "ISO sertifikalı",
+          "label": "İngiltere'den sertifika"
+        },
+        {
+          "value": "4 profesör",
+          "label": "3 uzman diş hekimi, 30 kişilik ekip"
+        },
+        {
+          "value": "60 yıl",
+          "label": "Klinik ve akademik deneyim"
+        },
+        {
+          "value": "68 ülke",
+          "label": "Dünyanın dört bir yanından tedavi gören hastalar"
+        }
+      ],
+      "awards": [
+        {
+          "title": "Beyaz Saray'dan övgü",
+          "text": "7 Eylül 1990 tarihli mektup"
+        },
+        {
+          "title": "GHP Küresel Mükemmellik Ödülleri",
+          "text": "İstanbul'un güvenilir kliniği, 2020–2022"
+        }
+      ]
+    },
+    "appointment": {
+      "badge": "Randevu",
+      "title": "Ziyaretinizi üç adımda planlayalım",
+      "steps": [
+        "Tedavi",
+        "Zaman",
+        "İletişim"
+      ],
+      "note": "Hasta koordinatörümüz sizi bir iş günü içinde arayacaktır.",
+      "question": "Hangi tedaviyle ilgileniyorsunuz?",
+      "options": [
+        {
+          "label": "İmplantlar ve diş kaybı",
+          "icon": "lucide:stethoscope"
+        },
+        {
+          "label": "Gülümseme ve estetik",
+          "icon": "lucide:sparkles"
+        },
+        {
+          "label": "Diş ve diş eti sağlığı",
+          "icon": "lucide:shield-check"
+        },
+        {
+          "label": "Cerrahi ve özel bakım",
+          "icon": "lucide:heart-pulse"
+        },
+        {
+          "label": "Henüz emin değilim",
+          "icon": "lucide:message-circle"
+        }
+      ],
+      "nameLabel": "Tam ad",
+      "namePlaceholder": "Adınız",
+      "phoneLabel": "Telefon",
+      "phonePlaceholder": "+90 5xx xxx xx xx",
+      "submitLabel": "Arama isteğinde bulunun"
+    },
+    "partners": {
+      "label": "Uluslararası işbirliklerimiz ve ortaklarımız",
+      "items": [
+        {
+          "name": "Sensodyne",
+          "image": "/dental/partners/sensodyne.webp"
+        },
+        {
+          "name": "Oral-B",
+          "image": "/dental/partners/oral-b.webp"
+        },
+        {
+          "name": "Türk Hava Yolları",
+          "image": "/dental/partners/turkish-airlines.webp"
+        },
+        {
+          "name": "Philips",
+          "image": "/dental/partners/philips.webp"
+        },
+        {
+          "name": "3 milyon",
+          "image": "/dental/partners/3m.webp"
+        },
+        {
+          "name": "Invisalign",
+          "image": "/dental/partners/invisalign.webp"
+        },
+        {
+          "name": "Straumann",
+          "image": "/dental/partners/straumann.webp"
+        }
+      ]
+    },
+    "treatments": {
+      "label": "Tedavilerimiz",
+      "title": "Diş hekimliğinin her branşı tek çatı altında",
+      "intro": "Profesörler her vakayı birlikte planlar; böylece cerrahi, estetik ve koruyucu bakım tek bir net tedavi planı olarak ortaya çıkar.",
+      "items": [
+        {
+          "number": "01",
+          "title": "İmplantoloji",
+          "description": "Titanyum implantlar eksik diş köklerinin yerini alır ve işlevi, konforu ve görünümü geri kazandırır.",
+          "image": "/dental/treatments/implants.webp",
+          "href": "/treatments/implantology/"
+        },
+        {
+          "number": "02",
+          "title": "All-on-Four implantlar",
+          "description": "Diş eksikliği veya kemik hacmi düşük hastalar için dört implant üzerine sabit tam ark protezi.",
+          "image": "/dental/treatments/all-on-four.webp",
+          "href": "/treatments/all-on-four/"
+        },
+        {
+          "number": "03",
+          "title": "Sabit ve çıkarılabilir protezler",
+          "description": "Eksik dişlerin bıraktığı boşlukları kapatan kuronlar, köprüler ve protezler.",
+          "image": "/dental/treatments/prosthesis.webp",
+          "href": "/treatments/prosthetics/"
+        },
+        {
+          "number": "04",
+          "title": "Gülüş tasarımı",
+          "description": "Yüzünüzün etrafındaki kaplamaları, beyazlatmayı ve diş eti şekillendirmeyi birleştiren estetik planlama.",
+          "image": "/dental/treatments/smile-design.webp",
+          "href": "/treatments/smile-design/"
+        },
+        {
+          "number": "05",
+          "title": "Ortodonti",
+          "description": "Çocuklar ve yetişkinler için ortodontistler tarafından planlanan şeffaf hizalayıcılar ve diş telleri.",
+          "image": "/dental/treatments/orthodontics.webp",
+          "href": "/treatments/orthodontics/"
+        },
+        {
+          "number": "06",
+          "title": "Kök kanal tedavisi",
+          "description": "Doğal dişi kurtaran ve ağrılara son veren mikroskop destekli endodonti.",
+          "image": "/dental/treatments/root-canal.webp",
+          "href": "/treatments/root-canal/"
+        }
+      ]
+    },
+    "ai": {
+      "label": "IDC Asistanı · 7/24",
+      "title": "Herhangi bir şey sor. Hemen bir cevap alın.",
+      "text": "Asistanımız, diş hekimlerimizin bu sitede yazdıklarına göre gece gündüz sizin dilinizde yanıt verir. Tedavileri ve İstanbul ziyaretinin nasıl yürüdüğünü açıklıyor, ardından sizi bir hasta koordinatörüne teslim ediyor.",
+      "questions": [
+        "İmplant yaptırmaya uygun muyum?",
+        "All-on-Four mu yoksa tek implant mı?",
+        "Danışma nasıl çalışır?"
+      ],
+      "ctaLabel": "Asistana sor",
+      "disclaimer": "AI cevapları yalnızca bilgi amaçlıdır ve bir sınavın yerini almaz.",
+      "languages": [
+        "TR",
+        "Almanya",
+        "RU",
+        "FR",
+        "TR"
+      ],
+      "greeting": "Merhaba. Sizi neyin rahatsız ettiğini bize bildirin veya aşağıdan bir soru seçin.",
+      "inputPlaceholder": "Sorunuzu yazın"
+    },
+    "beforeAfter": {
+      "label": "Kliniğimizden",
+      "title": "Dünya gülümsemeye değer",
+      "intro": "Gerçek hastalar, gerçek sonuçlar. Her vaka İstanbul Diş Merkezi'nde planlandı ve tedavi edildi.",
+      "beforeLabel": "önce",
+      "afterLabel": "Sonra",
+      "items": [
+        {
+          "title": "Gülüş tasarımı",
+          "image": "/dental/cases/case-01.webp"
+        },
+        {
+          "title": "İmplantlar",
+          "image": "/dental/cases/case-02.webp"
+        },
+        {
+          "title": "Ortodonti",
+          "image": "/dental/cases/case-03.webp"
+        },
+        {
+          "title": "Tam ağız rehabilitasyonu",
+          "image": "/dental/cases/case-04.webp"
+        }
+      ]
+    },
+    "team": {
+      "label": "Profesörler ve uzman diş hekimleri",
+      "title": "Sandallı hocaları ve ekibimiz",
+      "intro": "Profesörlerimiz her sabah fotoğraflarınızı ve röntgenlerinizi birlikte inceliyor ve bir plan üzerinde anlaşıyorlar.",
+      "note": "4 profesör · 3 uzman diş hekimi · 30 kişilik ekip",
+      "items": [
+        {
+          "name": "Prof. Dr. Peker Sandallı",
+          "role": "İmplantoloji, Periodontoloji ve Endodonti",
+          "note": "Dünyanın ilk diş eti grefti · 1975",
+          "image": "/dental/doctors/peker.webp"
+        },
+        {
+          "name": "Prof. Dr. Türker Sandallı",
+          "role": "Estetik Diş Hekimliği, Ortodonti ve Gülüş Tasarımı",
+          "note": "Modern Türk diş hekimliğinin öncüsü",
+          "image": "/dental/doctors/turker.webp"
+        },
+        {
+          "name": "Prof. Dr. Nüket Sandallı",
+          "role": "Koruyucu ve Pediatrik Diş Hekimliği",
+          "note": "Her nesil için koruyucu bakım",
+          "image": "/dental/doctors/nuket.webp"
+        },
+        {
+          "name": "Prof. Dr. Arzu Arı Demirkaya",
+          "role": "Ortodonti ve Gülüş Tasarımı",
+          "note": "Çocuklar ve yetişkinler için ortodonti",
+          "image": "/dental/doctors/arzu.webp"
+        }
+      ]
+    },
+    "why": {
+      "label": "Neden bizi seçmelisiniz?",
+      "title": "Akademik tıp üzerine kurulmuş bir klinik",
+      "items": [
+        {
+          "title": "Dünyanın ilk diş eti grefti",
+          "text": "1975 yılında Prof. Dr. Peker Sandallı tarafından seslendirildi.",
+          "icon": "lucide:award"
+        },
+        {
+          "title": "ISO sertifikalı",
+          "text": "Birleşik Krallık'tan bir kalite sertifikası.",
+          "icon": "lucide:shield-check"
+        },
+        {
+          "title": "Uluslararası deneyim",
+          "text": "NYU ve ötesinde ders veren profesörler.",
+          "icon": "lucide:globe"
+        },
+        {
+          "title": "68 ülkeden hastalar",
+          "text": "Her uluslararası ziyaret için özel bir koordinatör.",
+          "icon": "lucide:users"
+        },
+        {
+          "title": "İstanbul'un kalbinde",
+          "text": "Nişantaşı, metroya üç dakika uzaklıkta.",
+          "icon": "lucide:map-pin"
+        },
+        {
+          "title": "Multidisipliner planlama",
+          "text": "Her plan profesörler tarafından birlikte incelenir.",
+          "icon": "lucide:heart-pulse"
+        }
+      ]
+    },
+    "journey": {
+      "label": "Tedavi yolculuğunuz",
+      "title": "İlk mesajdan takibe kadar adım adım",
+      "steps": [
+        {
+          "number": "1",
+          "title": "Danışma ve kayıtlar",
+          "text": "Fotoğraflarınızı ve panoramik röntgeninizi gönderin veya Nişantaşı'nda bizi ziyaret edin."
+        },
+        {
+          "number": "2",
+          "title": "Tedavi planlaması",
+          "text": "Profesörler durumunuzu tartışıyor ve her seçeneği ayrıntılı olarak açıklıyor."
+        },
+        {
+          "number": "3",
+          "title": "Tedavi",
+          "text": "Dikkatli anestezi ile mümkün olan en kısa sürede konforlu tedavi."
+        },
+        {
+          "number": "4",
+          "title": "Ömür boyu takip",
+          "text": "İletişim halinde kalıyoruz ve kontrollerin önleyici bakım ihtiyaçlarını karşılıyoruz."
+        }
+      ]
+    },
+    "international": {
+      "label": "Uluslararası hastalar",
+      "title": "68 ülke, tek koordinatör",
+      "text": "Evden çıktığınız andan tedaviniz bitene kadar bir hasta koordinatörü yanınızda kalır. Sizinle havaalanında buluşuyoruz, kliniğin yakınındaki bir otele yardımcı oluyoruz ve her adımı açıklıyoruz.",
+      "statValue": "68",
+      "statLabel": "hastalarımızın geldiği ülkeler",
+      "countries": [
+        {
+          "name": "Birleşik Krallık",
+          "flag": "/flags/gb.svg"
+        },
+        {
+          "name": "Almanya",
+          "flag": "/flags/de.svg"
+        },
+        {
+          "name": "Fransa",
+          "flag": "/flags/fr.svg"
+        },
+        {
+          "name": "Rusya",
+          "flag": "/flags/ru.svg"
+        },
+        {
+          "name": "Amerika Birleşik Devletleri",
+          "flag": "/flags/us.svg"
+        },
+        {
+          "name": "Kanada",
+          "flag": "/flags/ca.svg"
+        },
+        {
+          "name": "İspanya",
+          "flag": "/flags/es.svg"
+        },
+        {
+          "name": "Danimarka",
+          "flag": "/flags/dk.svg"
+        },
+        {
+          "name": "Japonya",
+          "flag": "/flags/jp.svg"
+        },
+        {
+          "name": "Hong Kong ÖİB",
+          "flag": "/flags/hk.svg"
+        }
+      ],
+      "support": [
+        {
+          "title": "Havaalanı karşılama",
+          "text": "Uçuş bilgilerinizi gönderin, ekibimiz sizi havaalanında karşılasın.",
+          "icon": "lucide:plane"
+        },
+        {
+          "title": "Kliniğin yakınındaki otel",
+          "text": "Nişantaşı'na yürüme mesafesinde otel bulmanıza yardımcı oluyoruz.",
+          "icon": "lucide:hotel"
+        },
+        {
+          "title": "Sigorta rehberliği",
+          "text": "Teminat ve geri ödeme sürecinizi açıklıyoruz.",
+          "icon": "lucide:shield-check"
+        },
+        {
+          "title": "Şeffaf fiyatlandırma",
+          "text": "Tedavi başlamadan önce net bir maliyet planı. Gizli ücret yok.",
+          "icon": "lucide:file-text"
+        }
+      ],
+      "ctaLabel": "Bir koordinatörle sohbet edin"
+    },
+    "gallery": {
+      "label": "Klinikten",
+      "title": "Kliniği keşfedin",
+      "images": [
+        {
+          "image": "/dental/clinic/clinic-room-1.webp",
+          "alt": "İstanbul Diş Merkezi'nde tedavi odası"
+        },
+        {
+          "image": "/dental/clinic/clinic-room-2.webp",
+          "alt": "İkinci bir tedavi odası"
+        },
+        {
+          "image": "/dental/clinic/clinic-tech.webp",
+          "alt": "Klinikte dijital diş teknolojisi"
+        },
+        {
+          "image": "/dental/clinic/clinic-care.webp",
+          "alt": "Bir hastayı tedavi eden diş hekimi"
+        },
+        {
+          "image": "/dental/clinic/clinic-04.webp",
+          "alt": "Klinik resepsiyonu"
+        },
+        {
+          "image": "/dental/clinic/clinic-05.webp",
+          "alt": "Klinik koridoru"
+        }
+      ]
+    },
+    "faq": {
+      "label": "SSS",
+      "title": "Ziyaretinizden önce sorular",
+      "items": [
+        {
+          "question": "İmplantlar için İstanbul'da ne kadar kalmalıyım?",
+          "answer": "İmplant tedavilerinin çoğu iki ziyaret gerektirir. Planlama ve ameliyat için ilk ziyaret 3-5 gün sürer; ikincisi, iyileşmeden sonra son protezin yapılması 5-7 gün sürer. Uçuş rezervasyonu yapmadan önce koordinatörünüz size kişisel bir program verir."
+        },
+        {
+          "question": "İngilizce biliyor musunuz?",
+          "answer": "Evet. Hasta koordinatörlerimiz İngilizce, Almanca, Rusça ve Fransızca konuşmaktadır ve profesörlerimiz uluslararası düzeyde yayın ve eğitim vermektedir."
+        },
+        {
+          "question": "Klinik ISO sertifikalı mı?",
+          "answer": "Evet. İstanbul Dental Center, İngiltere'den ISO 9001 kalite belgesine ve Türkiye'den sağlık turizmi iznine sahiptir."
+        },
+        {
+          "question": "Seyahate çıkmadan önce tedavi planı alabilir miyim?",
+          "answer": "Fotoğraflarınızı ve panoramik röntgeninizi WhatsApp üzerinden gönderin. Profesörler bunları inceler ve koordinatörümüz siz karar vermeden önce size seçenekleri ve yaklaşık maliyeti gönderir."
+        },
+        {
+          "question": "Havaalanında karşılama ve otel desteği sunuyor musunuz?",
+          "answer": "Evet. Uçuş bilgilerinizi paylaşın, havaalanında buluşalım. Nişantaşı'nda kliniğe yürüme mesafesinde otel seçmenize de yardımcı oluyoruz."
+        }
+      ]
+    },
+    "contact": {
+      "label": "Doğrudan bizimle iletişime geçin",
+      "title": "Geri arama isteğinde bulunun",
+      "text": "Değerlendirme ve yaklaşık maliyet için formu doldurun. İngilizce, Almanca, Rusça veya Fransızca olarak yanıt veriyoruz.",
+      "nameLabel": "Ad",
+      "surnameLabel": "Soyadı",
+      "phoneLabel": "Telefon",
+      "emailLabel": "E-posta",
+      "treatmentLabel": "Tedavi",
+      "messageLabel": "Bize durumunuzu anlatın",
+      "submitLabel": "İstek gönder",
+      "note": "Hasta koordinatörümüz sizi bir iş günü içinde arayacaktır.",
+      "surnamePlaceholder": "Soyadınız",
+      "emailPlaceholder": "sen@example.com",
+      "treatmentPlaceholder": "İmplantoloji, gülüş tasarımı…",
+      "messagePlaceholder": "Bize durumunuzu anlatın",
+      "addressLabel": "Adres",
+      "whatsappLabel": "WhatsApp'ta sohbet edin"
+    }
+  },
+  "testimonials": {
+    "label": "Hasta hikayeleri",
+    "title": "Sadece bizim sözümüze güvenmeyin",
+    "intro": "68 ülkeden hastalar Sandallı hocalara güler yüzleriyle güvendiler.",
+    "items": [
+      {
+        "name": "Sarah M.",
+        "role": "İmplant hastası · Birleşik Krallık",
+        "quote": "İki implant için geldim ve tüm gülümsemem için bir planla ayrıldım. Ekip her adımı açıkladı ve takip mükemmeldi.",
+        "rating": 5
+      },
+      {
+        "name": "Ahmet K.",
+        "role": "All-on-Four hastası · Almanya",
+        "quote": "Profesörler röntgenlerimi birlikte incelediler ve bana daha önce kimsenin açıklamadığı seçenekler sundular. Tekrar normal bir şekilde yemek yiyebilirim.",
+        "rating": 5
+      },
+      {
+        "name": "Elena R.",
+        "role": "Gülüş tasarımı hastası · Fransa",
+        "quote": "Klinik güzel, koordinatörler Fransızca konuşuyor ve sonuç doğal görünüyor. Tereddüt etmeden geri gelirdim.",
+        "rating": 5
+      },
+      {
+        "name": "James T.",
+        "role": "Ortodonti hastası · Amerika Birleşik Devletleri",
+        "quote": "Havaalanından karşılamadan son kontrole kadar her şey organize edildi. Bunu birçok kez yapmış bir klinik gibi hissettim.",
+        "rating": 5
+      }
+    ]
+  },
+  "footer": {
+    "tagline": "İstanbul Dental Center, dört profesör, üç uzman diş hekimi ve 30 kişilik ekibini İstanbul Nişantaşı'nda bir araya getiriyor. Akademik tıp, uluslararası hasta bakımı ve güvenebileceğiniz bir gülümseme.",
+    "rights": "Her hakkı saklıdır.",
+    "columns": [
+      {
+        "title": "Tedaviler",
+        "links": [
+          {
+            "label": "İmplantoloji",
+            "href": "/treatments/implantology/"
+          },
+          {
+            "label": "Hepsi Dörtte",
+            "href": "/treatments/all-on-four/"
+          },
+          {
+            "label": "Gülüş tasarımı",
+            "href": "/treatments/smile-design/"
+          },
+          {
+            "label": "Ortodonti",
+            "href": "/treatments/orthodontics/"
+          },
+          {
+            "label": "Kök kanal tedavisi",
+            "href": "/treatments/root-canal/"
+          }
+        ]
+      },
+      {
+        "title": "Klinik",
+        "links": [
+          {
+            "label": "Hakkımızda",
+            "href": "/about/"
+          },
+          {
+            "label": "Profesörlerimiz",
+            "href": "/about/#team"
+          },
+          {
+            "label": "Videolar",
+            "href": "/videos/"
+          },
+          {
+            "label": "Öncesi ve sonrası",
+            "href": "/#before-after"
+          },
+          {
+            "label": "Blog",
+            "href": "/blog/"
+          }
+        ]
+      },
+      {
+        "title": "Uluslararası",
+        "links": [
+          {
+            "label": "Uluslararası hastalar için",
+            "href": "/international-patients/"
+          },
+          {
+            "label": "Neden İstanbul",
+            "href": "/international-patients/"
+          },
+          {
+            "label": "Havaalanı karşılama",
+            "href": "/international-patients/#support"
+          },
+          {
+            "label": "Sigorta",
+            "href": "/international-patients/#support"
+          }
+        ]
+      },
+      {
+        "title": "Yasal",
+        "links": [
+          {
+            "label": "Gizlilik politikası",
+            "href": "/privacy/"
+          },
+          {
+            "label": "Kullanım şartları",
+            "href": "/terms/"
+          }
+        ]
+      }
+    ],
+    "legal": [
+      {
+        "label": "Gizlilik",
+        "href": "/privacy/"
+      },
+      {
+        "label": "Şartlar",
+        "href": "/terms/"
+      }
+    ]
+  },
+  "pages": {
+    "about": {
+      "label": "Klinik hakkında",
+      "title": "Sandallı hocaları ve ekibimiz",
+      "intro": "Dört profesör, üç uzman diş hekimi ve 30 kişilik ekip Nişantaşı'nda her vakayı birlikte planlıyor."
+    },
+    "treatments": {
+      "label": "Tedaviler",
+      "title": "Diş hekimliğinin her branşı tek çatı altında",
+      "intro": "İmplantlar, gülüş tasarımı, ortodonti ve koruyucu bakımlar bunları öğreten profesörler tarafından planlanıyor."
+    },
+    "contact": {
+      "label": "randevu al",
+      "title": "Ziyaretinizi planlayalım",
+      "intro": "Bize neye ihtiyacınız olduğunu söyleyin, hasta koordinatörümüz bir iş günü içinde size geri dönüş yapacaktır."
+    },
+    "international": {
+      "label": "Uluslararası hastalar",
+      "title": "Tahmine gerek kalmadan İstanbul'da diş bakımı",
+      "intro": "Havaalanından karşılama, kliniğin yakınında bir otel, sigorta rehberliği ve ilk mesajdan takibe kadar bir koordinatör."
+    },
+    "blog": {
+      "label": "Blog",
+      "title": "Diş sağlığı açıklandı",
+      "intro": "İstanbul Diş Merkezi ekibinden pratik rehberler."
+    },
+    "videos": {
+      "label": "Videolar",
+      "title": "Klinikle tanışın",
+      "intro": "Diş hekimlerimizle bir gün, tedavi açıklamaları ve İstanbul Diş Merkezi'ne bir bakış."
+    },
+    "terms": {
+      "label": "Şartlar",
+      "title": "Kullanım şartları",
+      "intro": "Bu web sitesini kullanma kuralları. Bu başlangıç, yer tutucu yasal kopyayla birlikte gelir; onu kendinle değiştir.",
+      "updated": "Ekim 2026",
+      "paragraphs": [
+        "Bu web sitesinde diş tedavileri ve klinik hakkında bilgi verilmektedir. Bir muayenenin veya profesyonel tavsiyenin yerine geçmez.",
+        "Tedavi planları ve fiyatları konsültasyon sonrasında onaylanır ve her hastaya göre değişiklik gösterebilir.",
+        "Bu yer tutucu yasal tavsiye niteliğinde değildir. Başlamadan önce kendi koşullarınızı gözden geçirin."
+      ]
+    },
+    "privacy": {
+      "label": "Gizlilik",
+      "title": "Gizlilik politikası",
+      "intro": "Bu başlatıcının verileri nasıl işlediği. Bu yer tutucuyu kendi politikanızla değiştirin.",
+      "updated": "Ekim 2026",
+      "paragraphs": [
+        "Bu başlangıç, analitik veya veritabanı içermez. Bir sağlayıcıya bağlanana kadar iletişim formu sunum amaçlıdır.",
+        "Bir form veya rezervasyon sağlayıcısına bağlandığınızda hasta verileri, isteğinizi yanıtlamak ve tedaviyi koordine etmek için işlenir.",
+        "Bu yer tutucu yasal tavsiye niteliğinde değildir. Başlamadan önce kendi politikanızı gözden geçirin."
+      ]
+    }
+  },
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "text": "Aradığınız sayfa mevcut değil veya taşınmış.",
+    "home": "Eve dön"
+  },
+  "videos": {
+    "items": [
+      {
+        "title": "İstanbul Diş Merkezi'nde bir gün",
+        "image": "/dental/clinic/clinic-care.webp"
+      },
+      {
+        "title": "Nişantaşı'ndaki kliniğimizin içi",
+        "image": "/dental/clinic/clinic-room-1.webp"
+      },
+      {
+        "title": "Dijital planlama ve gülüş tasarımı",
+        "image": "/dental/clinic/clinic-tech.webp"
+      }
+    ]
+  },
+  "navMenus": {
+    "about": {
+      "columns": [
+        {
+          "items": [
+            {
+              "label": "Hakkımızda",
+              "description": "Profesörler kliniği neden kurdu?",
+              "icon": "lucide:building-2",
+              "href": "/about/"
+            },
+            {
+              "label": "Kliniği keşfedin",
+              "description": "Nişantaşı, Taksim'e metroyla bir durak",
+              "icon": "lucide:map-pin",
+              "href": "/about/#gallery"
+            },
+            {
+              "label": "Dünya gülümsemeye değer",
+              "description": "68 ülkeden gülümsüyor, tek dünya",
+              "icon": "lucide:globe",
+              "href": "/#before-after"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "label": "Diş hekimlerimizle tanışın",
+              "description": "Her biri uzman yedi diş hekimi",
+              "icon": "lucide:stethoscope",
+              "href": "/about/#team"
+            },
+            {
+              "label": "Tedaviler ve teknolojiler",
+              "description": "Tedavinizi nasıl planlıyoruz?",
+              "icon": "lucide:monitor",
+              "href": "/treatments/"
+            }
+          ]
+        }
+      ],
+      "rating": {
+        "value": "4.9",
+        "text": "1.300'den fazla gerçek Google yorumu"
+      },
+      "featured": {
+        "eyebrow": "60 yıl",
+        "text": "klinik ve akademik deneyim",
+        "image": "/dental/about-professors.webp",
+        "awardTitle": "Beyaz Saray'dan övgü",
+        "awardImage": "/dental/ödüller/beyaz-ev.webp"
+      }
+    },
+    "treatments": {
+      "columns": [
+        {
+          "title": "İmplantlar ve diş kaybı",
+          "icon": "lucide:stethoscope",
+          "items": [
+            {
+              "label": "İmplant tedavisi",
+              "href": "/treatments/implantology/",
+              "image": "/dental/treatments/implants.webp"
+            },
+            {
+              "label": "Hepsi Dörtte",
+              "href": "/treatments/all-on-four/",
+              "image": "/dental/treatments/all-on-four.webp"
+            },
+            {
+              "label": "Sabit ve çıkarılabilir protezler",
+              "href": "/treatments/prosthetics/",
+              "image": "/dental/treatments/prosthesis.webp"
+            },
+            {
+              "label": "Protezler",
+              "href": "/treatments/prosthetics/",
+              "image": "/dental/treatments/dentures.webp"
+            }
+          ]
+        },
+        {
+          "title": "Gülümseme ve estetik",
+          "icon": "lucide:sparkles",
+          "items": [
+            {
+              "label": "Dijital gülüş tasarımı",
+              "href": "/treatments/smile-design/",
+              "image": "/dental/treatments/smile-design.webp"
+            },
+            {
+              "label": "Hollywood'un Gülümsemesi",
+              "href": "/treatments/smile-design/",
+              "image": "/dental/treatments/cosmetic-treatment.webp"
+            },
+            {
+              "label": "Estetik diş hekimliği",
+              "href": "/treatments/smile-design/",
+              "image": "/dental/treatments/cosmetic-treatment.webp"
+            },
+            {
+              "label": "Ortodonti",
+              "href": "/treatments/orthodontics/",
+              "image": "/dental/treatments/orthodontics.webp"
+            },
+            {
+              "label": "Aynı gün tedaviler",
+              "href": "/treatments/prosthetics/",
+              "image": "/dental/treatments/same-day.webp"
+            }
+          ]
+        },
+        {
+          "title": "Diş ve diş eti sağlığı",
+          "icon": "lucide:shield-check",
+          "items": [
+            {
+              "label": "Periodontoloji",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-care.webp"
+            },
+            {
+              "label": "Kök kanal tedavisi",
+              "href": "/treatments/root-canal/",
+              "image": "/dental/treatments/root-canal.webp"
+            },
+            {
+              "label": "Koruyucu diş hekimliği",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-care.webp"
+            },
+            {
+              "label": "Oral teşhis ve radyoloji",
+              "href": "/treatments/",
+              "image": "/dental/treatments/radiology.webp"
+            }
+          ]
+        },
+        {
+          "title": "Cerrahi ve özel bakım",
+          "icon": "lucide:heart-pulse",
+          "items": [
+            {
+              "label": "Ağız diş ve çene cerrahisi",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-tech.webp"
+            },
+            {
+              "label": "Çene eklemi bozuklukları ve yüz ağrısı",
+              "href": "/treatments/",
+              "image": "/dental/treatments/radiology.webp"
+            },
+            {
+              "label": "Pediatrik diş hekimliği",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-care.webp"
+            },
+            {
+              "label": "Geriatrik diş hekimliği",
+              "href": "/treatments/",
+              "image": "/dental/clinic/clinic-room-1.webp"
+            }
+          ]
+        }
+      ],
+      "featured": {
+        "image": "/dental/treatments/implants.webp",
+        "title": "Nereden başlayacağınızdan emin değil misiniz?",
+        "text": "Fotoğraflarınızı ve panoramik röntgeninizi gönderin. Profesörlerimiz planınızı hazırlayacak.",
+        "cta": "Tüm tedaviler",
+        "href": "/treatments/"
+      }
+    }
+  }
+}

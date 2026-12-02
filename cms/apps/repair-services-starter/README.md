@@ -20,8 +20,21 @@ It uses Astro, Tailwind CSS v4, bejamas/ui and the WuppyCMS content wiring.
 | `/contact/` | `src/pages/[...locale]/contact.astro` |
 | `/404` | `src/pages/404.astro` |
 
-The template is English-only by default. Add a locale to `i18n` in `astro.config.mjs` and a matching
-`src/content/site/<locale>.json` when a project needs translations.
+## Languages
+
+The template ships 25 languages: `en, de, fr, es, it, pt-br, ja, ko, zh-cn, zh-tw, ar, hi, ru, nl, sv,
+da, nb, fi, pl, tr, cs, uk, id, th, vi`. `i18n.locales` in `astro.config.mjs` lists them, and every
+language has `src/content/site/<locale>.json`, `src/content/menus/<locale>.json` and a folder in each
+collection. Pages live under `src/pages/[...locale]/`: the default language is served at `/`, the
+others at `/<locale>/`. `<Hreflang>` and `<LanguageSwitcher>` read `i18n`, so they follow Configure
+site → Languages with no list to keep in sync.
+
+The non-English content is machine-translated as a starting point. Review the languages the client
+actually picks — setup keeps only those and deletes the rest.
+
+Adding a language: copy `src/content/*/en/` into the new locale folder, copy `site/en.json` and
+`menus/en.json`, add the code to `i18n.locales`, and add it to `dir()` in `src/lib/i18n.ts` when the
+script is right-to-left.
 
 ## Content
 
@@ -76,6 +89,30 @@ panels are generated in `RepairsMega.astro`.
 The panel opens on hover and on keyboard focus (`group-hover` / `group-focus-within` on the `<li>`),
 so it works without a script. Which panel an item renders is `type` in `menus/<locale>.json`
 (`emergency`, `repairs`, `renovations`, `landlords`, `commercial`, `about`, `allTrades`).
+
+## Location / Geo pages
+
+`src/content/locations/<locale>/<slug>.md` is the switch for the service-area pages. Setup asks
+**Location pages (Geo-Pages)** only for templates that have this folder (`geoPages` in
+`listTemplates()`); off deletes it and the routes build nothing.
+
+| Path | What it does |
+| --- | --- |
+| `src/content/locations/<locale>/*.md` | One page per place: `title` (service + place), `description`, `place`, `tldr`, `order`, `faqs`; the body holds the place-specific text |
+| `src/pages/[...locale]/locations/index.astro` | `/locations/` — only built for locales that have places; `ItemList` JSON-LD |
+| `src/pages/[...locale]/locations/[slug].astro` | `/locations/<slug>/` — `Service` + `areaServed` + `FAQPage` JSON-LD |
+| `src/components/site/SiteFooter.astro` | "Service areas" column, rendered only when places exist |
+| `src/pages/[...locale]/services/[slug].astro` | "Where we offer {service}" links, rendered only when places exist |
+| `src/content/site/<locale>.json` → `locations` | `badge`, `title`, `intro`, `areas`, `servicesIn`, `whereWeOffer`, `faq`, `directions`, `all`; `{place}` / `{service}` placeholders |
+
+Rules, from the geo-pages skill:
+
+- 8–15 pages for places you actually serve, not one per postcode. Every page needs its own text —
+  landmarks, directions from a real junction, local organisations — never the same page with the
+  place name swapped.
+- Link service → place and place → service with keyword anchors ("Heating in Southwark"), in the body,
+  not only in the footer.
+- The sample pages here are written for London boroughs; replace them with the client's real area.
 
 ## Search
 

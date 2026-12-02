@@ -1,0 +1,133 @@
+{
+  "header": [
+    {
+      "label": "Acil Durum Onarımları",
+      "href": "/services/",
+      "type": "acil durum",
+      "children": [
+        {
+          "label": "Acil tesisatçı",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Acil durum ısıtması",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Acil durum elektriği",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Tıkanmış kanalizasyonlar",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Acil çatı kaplama",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Haşere kontrolü",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Onarımlar ve Kurulumlar",
+      "href": "/services/",
+      "type": "onarımlar",
+      "children": [
+        {
+          "label": "Sıhhi tesisat",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Isıtma",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Elektrik",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Drenaj",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Marangozluk",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Çatı kaplama",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Bina",
+          "href": "/services/building/"
+        },
+        {
+          "label": "Klima",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Aletler",
+          "href": "/services/appliances/"
+        },
+        {
+          "label": "Tamirci",
+          "href": "/services/handyman/"
+        },
+        {
+          "label": "Haşere kontrolü",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    {
+      "label": "Tadilatlar",
+      "href": "/services/building/",
+      "type": "tadilat"
+    },
+    {
+      "label": "Ev sahipleri",
+      "href": "/contact/",
+      "type": "ev sahipleri"
+    },
+    {
+      "label": "Ticari",
+      "href": "/contact/",
+      "type": "ticari"
+    },
+    {
+      "label": "Hakkımızda",
+      "href": "/about/",
+      "type": "hakkında"
+    },
+    {
+      "label": "Tüm İşlemler",
+      "href": "/services/",
+      "type": "tüm işlemler"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Acil Durum Onarımları",
+      "href": "/services/"
+    },
+    {
+      "label": "Hizmetlerimiz",
+      "href": "/services/"
+    },
+    {
+      "label": "Hakkımızda",
+      "href": "/about/"
+    },
+    {
+      "label": "Haberler",
+      "href": "/blog/"
+    },
+    {
+      "label": "Bize Ulaşın",
+      "href": "/contact/"
+    }
+  ]
+}

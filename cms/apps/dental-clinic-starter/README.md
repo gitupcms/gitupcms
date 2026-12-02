@@ -3,8 +3,21 @@
 A dental clinic website template for WuppyCMS, modeled on a modern implantology and smile-design
 practice. It uses Astro, Tailwind CSS v4, bejamas/ui and the WuppyCMS content wiring.
 
-The template is English-only by default. Add a locale to `i18n` in `astro.config.mjs` and a matching
-`src/content/site/<locale>.json` when a project needs translations.
+## Languages
+
+The template ships 25 languages: `en, de, fr, es, it, pt-br, ja, ko, zh-cn, zh-tw, ar, hi, ru, nl, sv,
+da, nb, fi, pl, tr, cs, uk, id, th, vi`. `i18n.locales` in `astro.config.mjs` lists them, and every
+language has `src/content/site/<locale>.json`, `src/content/menus/<locale>.json` and a folder in each
+collection. Pages live under `src/pages/[...locale]/`: the default language is served at `/`, the
+others at `/<locale>/`. `<Hreflang>` and `<LanguageSwitcher>` read `i18n`, so they follow Configure
+site → Languages with no list to keep in sync.
+
+The non-English content is machine-translated as a starting point. Review the languages the client
+actually picks — setup keeps only those and deletes the rest.
+
+Adding a language: copy `src/content/*/en/` into the new locale folder, copy `site/en.json` and
+`menus/en.json`, add the code to `i18n.locales`, and add it to `dir()` in `src/lib/i18n.ts` when the
+script is right-to-left.
 
 ## Content
 

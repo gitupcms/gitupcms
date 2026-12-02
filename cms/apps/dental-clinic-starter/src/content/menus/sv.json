@@ -1,0 +1,92 @@
+{
+  "header": [
+    {
+      "label": "Om",
+      "href": "/about/",
+      "type": "mega",
+      "children": [
+        {
+          "label": "Om oss",
+          "href": "/about/"
+        },
+        {
+          "label": "Utforska kliniken",
+          "href": "/about/#gallery"
+        },
+        {
+          "label": "Världen är värd att le åt",
+          "href": "/#before-after"
+        },
+        {
+          "label": "Träffa våra tandläkare",
+          "href": "/about/#team"
+        },
+        {
+          "label": "Behandlingar och teknologier",
+          "href": "/treatments/"
+        }
+      ]
+    },
+    {
+      "label": "Behandlingar",
+      "href": "/treatments/",
+      "type": "mega",
+      "children": [
+        {
+          "label": "Implantologi",
+          "href": "/treatments/implantology/"
+        },
+        {
+          "label": "Allt-på-fyra",
+          "href": "/treatments/all-on-four/"
+        },
+        {
+          "label": "Fasta och avtagbara proteser",
+          "href": "/treatments/prosthetics/"
+        },
+        {
+          "label": "Leende design",
+          "href": "/treatments/smile-design/"
+        },
+        {
+          "label": "Ortodonti",
+          "href": "/treatments/orthodontics/"
+        },
+        {
+          "label": "Rotbehandling",
+          "href": "/treatments/root-canal/"
+        }
+      ]
+    },
+    {
+      "label": "Varför Istanbul",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "Videor",
+      "href": "/videos/"
+    },
+    {
+      "label": "Blogg",
+      "href": "/blog/"
+    }
+  ],
+  "footer": [
+    {
+      "label": "Om",
+      "href": "/about/"
+    },
+    {
+      "label": "Behandlingar",
+      "href": "/treatments/"
+    },
+    {
+      "label": "Internationella patienter",
+      "href": "/international-patients/"
+    },
+    {
+      "label": "Kontakta",
+      "href": "/contact/"
+    }
+  ]
+}

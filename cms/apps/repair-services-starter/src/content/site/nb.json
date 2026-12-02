@@ -1,0 +1,1165 @@
+{
+  "meta": {
+    "title": "Meridian Plumbers | Rørleggerarbeid, varme og elektriske reparasjoner i London",
+    "description": "Londons reparasjons- og vedlikeholdsteam for oppvarming, rørleggerarbeid, elektro, avløp, snekring, taktekking og mer. En times beredskap, 24/7, alle handler under ett tak.",
+    "locale": "en_GB"
+  },
+  "topbar": {
+    "notice": "24 timer og nødsituasjoner",
+    "hours": "Åpent 24 timer, 7 dager i uken"
+  },
+  "nav": {
+    "emergency": "Nødreparasjoner",
+    "repairs": "Reparasjoner og installasjoner",
+    "renovations": "Renoveringer",
+    "landlords": "Huseiere",
+    "commercial": "Kommersiell",
+    "about": "Om oss",
+    "allTrades": "Alle handler",
+    "openMenu": "Åpne menyen",
+    "primary": "Primær"
+  },
+  "promo": {
+    "strong": "10 % rabatt på baderomsinstallasjoner.",
+    "text": "Bestill ombyggingen av badet ditt før slutten av måneden"
+  },
+  "actions": {
+    "call": "Ring oss",
+    "booking": "Be om en bestilling",
+    "viewServices": "Se alle våre tjenester",
+    "readArticle": "Les artikkelen",
+    "viewAllArticles": "Se alle artiklene",
+    "subscribe": "Abonner",
+    "contact": "Kontakt oss",
+    "backHome": "Tilbake til startsiden",
+    "sendRequest": "Send forespørsel",
+    "whatsapp": "WhatsApp"
+  },
+  "hero": {
+    "title": "Meridian Plumbers.\nBygget for London.",
+    "text": "Varme, rørleggerarbeid, elektro, avløp, snekring, taktekking og mer.",
+    "image": "/repair/hero-desktop.webp",
+    "mobileImage": "/repair/hero-mobile.webp",
+    "formLabel": "Jeg trenger hjelp med",
+    "formValue": "klimaanlegg",
+    "formCta": "Be om en bestilling",
+    "features": [
+      {
+        "label": "1 time responstid*"
+      },
+      {
+        "label": "24/7 tilgjengelighet"
+      },
+      {
+        "label": "Over 45 års erfaring"
+      },
+      {
+        "label": "Alle handler, under ett tak"
+      }
+    ]
+  },
+  "services": {
+    "label": "VÅRE HANDEL",
+    "title": "Lokale eksperter for hver hjemmetjeneste",
+    "intro": "Ett team for jobbene et hjem kaster på deg, fra en dryppende kran til en full rewire.",
+    "explore": "Utforsk",
+    "empty": "Kan du ikke se tjenesten du leter etter?",
+    "emptyCta": "Se alle våre tjenester",
+    "badge": "Service",
+    "whatWeDo": "Hva vi gjør",
+    "whatToExpect": "Hva du kan forvente",
+    "bookTitle": "Bestill et besøk",
+    "bookText": "Fortell oss hva som skjer, og vi vil bekrefte en ingeniør, vanligvis innen en time."
+  },
+  "emergency": {
+    "title": "Har du en nødsituasjon? Vi er tilgjengelige\n24/7",
+    "text": "Vi tar sikte på å ankomme innen 1 time i en nødssituasjon. Ring nå til",
+    "textStrong": "bestill på minutter.",
+    "image": "/repair/cta-van.webp",
+    "imageAlt": "En Meridian varebil på en gate i London om natten"
+  },
+  "testimonials": {
+    "label": "ANMELDELSER",
+    "title": "Hva våre kunder sier...",
+    "intro": "Ekte mennesker, ekte anmeldelser. Vi er stolte av å være",
+    "introStrong": "vurdert Utmerket",
+    "introAfter": "av våre kunder på Trustpilot.",
+    "items": [
+      {
+        "name": "Dan",
+        "role": "Huseier",
+        "project": "Rask diagnose",
+        "quote": "Han brukte erfaring til å identifisere årsaken til vibrasjonen på rørene med en gang. Beviste også at det neppe var noen andre problemer å ta tak i, og etterlot meg de neste trinnene og en midlertidig løsning.",
+        "rating": 5
+      },
+      {
+        "name": "Nm",
+        "role": "Huseier",
+        "project": "God responstid",
+        "quote": "God responstid, tålmodighet, forklarte alt godt, ryddet opp. Perfekt jobb, takk.",
+        "rating": 5
+      },
+      {
+        "name": "Linda Waterhouse",
+        "role": "Huseier",
+        "project": "Fantastisk snekker",
+        "quote": "Selv om jeg ikke hadde en nødsituasjon, kom teknikeren innen 2 timer. Han var en ekstremt dyktig snekker og var i stand til å modifisere et kjøkkenskap for å få plass til en ny mikrobølgeovn. Kunnskapsrik, effektiv, ryddig og omgjengelig.",
+        "rating": 5
+      },
+      {
+        "name": "Graham",
+        "role": "Utleier",
+        "project": "Utmerket service",
+        "quote": "Ga meg en tid og holdt meg til den. Ingeniøren forklarte feilen på vanlig engelsk, viste meg delen han byttet ut og la leilighetsrenseren igjen enn han fant den.",
+        "rating": 5
+      },
+      {
+        "name": "Priya",
+        "role": "Huseier",
+        "project": "Kjelen på igjen",
+        "quote": "Oppvarmingen vår døde på årets kaldeste helg. Bestilte kl. 08.00, fast ved lunsjtid, og prisen var akkurat det vi ble oppgitt på telefonen.",
+        "rating": 5
+      }
+    ]
+  },
+  "stats": {
+    "title": "Tallene våre taler for seg selv...",
+    "items": [
+      {
+        "value": "85%",
+        "text": "Førstegangs fikseringsrente. Vi tar sikte på å løse alle reparasjoner samme dag.",
+        "image": "/repair/stats-tools.webp"
+      },
+      {
+        "value": "100K+",
+        "text": "Jobber fullført over hele London hvert år.",
+        "image": "/repair/stats-van.webp"
+      },
+      {
+        "value": "230+",
+        "text": "Handelsfolk stasjonert over alle Londons 32 bydeler.",
+        "image": "/repair/stats-engineer.webp"
+      }
+    ],
+    "accreditations": [
+      {
+        "name": "NICEIC",
+        "note": "Godkjent\nEntreprenør"
+      },
+      {
+        "name": "Gassikker",
+        "note": "Registrert"
+      },
+      {
+        "name": "SafeContractor",
+        "note": "Godkjent"
+      },
+      {
+        "name": "CHAS",
+        "note": "Akkreditert"
+      },
+      {
+        "name": "NFRC",
+        "note": "Ledende takbelegg"
+      },
+      {
+        "name": "FMB",
+        "note": "Byggmestere"
+      }
+    ]
+  },
+  "locations": {
+    "wordmark": "Bygget for\nLondon",
+    "title": "Områder vi betjener",
+    "text": "Klar til å komme i gang? Skriv inn ditt postnummer eller",
+    "linkLabel": "se alle lokasjoner",
+    "linkHref": "/locations/",
+    "placeholder": "Skriv inn postnummeret ditt",
+    "cta": "Søk",
+    "image": "/repair/london-van.webp",
+    "imageAlt": "Meridian van og Londons skyline",
+    "badge": "Tjenesteområder",
+    "intro": "Vi dekker alle bydeler i London, med ingeniører stasjonert over hele byen. Velg ditt område for lokale responstider, veibeskrivelser og reparasjonene vi utfører mest der.",
+    "areas": "Tjenesteområder",
+    "servicesIn": "Tjenester vi tilbyr i {place}",
+    "whereWeOffer": "Hvor vi tilbyr {service}",
+    "faq": "Ofte stilte spørsmål",
+    "directions": "Veibeskrivelse og lokale detaljer",
+    "all": "Se alle områder",
+    "postcode": "Skriv inn postnummeret ditt",
+    "search": "Søk",
+    "bandTitle": "Betjener alle 32 bydeler i London"
+  },
+  "why": {
+    "eyebrow": "HVORFOR VELGER LONDON OSS",
+    "title": "Vi er her for deg når du trenger oss",
+    "items": [
+      {
+        "title": "24/7 tilgjengelighet",
+        "text": "Vi er her, når som helst, dag som natt, klare til å svare på anropet ditt.",
+        "image": "/repair/why-247.webp"
+      },
+      {
+        "title": "1-times respons",
+        "text": "Med 230+ varebiler over hele London, handler vi raskt når det betyr mest.",
+        "image": "/repair/why-response.webp"
+      },
+      {
+        "title": "Over 45 års erfaring",
+        "text": "I over 45 år har vi hjulpet kunder og levert tjenester de kan stole på.",
+        "image": "/repair/why-experience.webp"
+      },
+      {
+        "title": "Samme priser, 7 dager i uken",
+        "text": "Priser som passer din timeplan. Ingen skjulte kostnader eller tillegg.",
+        "image": "/repair/why-prices.webp"
+      }
+    ]
+  },
+  "offer": {
+    "title": "10 % rabatt på baderomsinstallasjoner",
+    "text": "Få installert drømmebadet ditt før slutten av måneden med 10 % rabatt på installasjoner. Kun begrenset tid.",
+    "note": "Vilkår og betingelser gjelder.",
+    "cta": "FINN UT MER",
+    "badgeTop": "FÅ",
+    "badgeBig": "10%",
+    "badgeBottom": "AV",
+    "image": "/repair/offer-bathroom.webp",
+    "imageAlt": "Et nyinstallert bad med frittstående badekar"
+  },
+  "blog": {
+    "title": "Siste nyheter og oppdateringer",
+    "text": "Leter du etter råd? Les våre nyttige råd og tips for vedlikehold av eiendom, og hold deg oppdatert med Meridian Plumbers.",
+    "cta": "Se alle artiklene",
+    "read": "Les artikkelen",
+    "readTime": "min lest",
+    "empty": "Ingen artikler ennå."
+  },
+  "finalCta": {
+    "title": "Vi er her for å hjelpe, 24/7",
+    "text": "Med over 45 års erfaring kan du stole på at vi får jobben gjort. Ring nå til",
+    "textStrong": "bestille en tjeneste på få minutter.",
+    "image": "/repair/cta-help.webp",
+    "imageAlt": "En Meridian kundeservicerådgiver tar en samtale"
+  },
+  "contact": {
+    "label": "KONTAKT",
+    "title": "Bestill en ingeniør",
+    "intro": "Fortell oss hva som skjer. Vi svarer på telefonen 24 timer i døgnet og bekrefter vanligvis et besøk innen timen.",
+    "form": {
+      "name": "Navnet ditt",
+      "phone": "Phone number",
+      "email": "Email address",
+      "postcode": "postnummer",
+      "service": "Hva trenger du hjelp til?",
+      "message": "Fortell oss litt mer",
+      "submit": "Send forespørsel",
+      "note": "Vi bruker kun disse opplysningene for å arrangere besøket ditt."
+    },
+    "details": [
+      {
+        "label": "Telefon",
+        "value": "020 7946 0958"
+      },
+      {
+        "label": "E-post",
+        "value": "hello@meridianplumbers.co.uk"
+      },
+      {
+        "label": "Kontor",
+        "value": "12 Vauxhall Bridge Road, London SW1V 1AA"
+      },
+      {
+        "label": "Timer",
+        "value": "24 timer i døgnet, 7 dager i uken"
+      }
+    ]
+  },
+  "about": {
+    "label": "OM OSS",
+    "title": "Fire tiår med å fikse London",
+    "intro": "Vi startet med en varebil og en telefonbok. I dag dekker over 230 ingeniører hver bydel, og løftet har ikke endret seg: Møt opp når vi sier at vi vil, fiks det ordentlig og la stedet være rent.",
+    "image": "/repair/why-247.webp",
+    "imageAlt": "En Meridian-ingeniør ankommer for en utrykning",
+    "values": [
+      {
+        "title": "Ett lag, hver handel",
+        "text": "Rørleggerarbeid, varme, elektro, drenering, snekring, taktekking og bygg under ett tak, så ingen sitter igjen og jager tre firmaer for én jobb."
+      },
+      {
+        "title": "Sitert før vi starter",
+        "text": "Du får prisen på telefonen og samme pris på fakturaen. Ingen utrykningsoverraskelser, ingen helgeavgift."
+      },
+      {
+        "title": "Rent, ryddig, respektfullt",
+        "text": "Støvlaken ned, skoene av, søppel tatt bort. Våre ingeniører jobber i hjem med barn, kjæledyr og skiftarbeidere hver dag."
+      }
+    ],
+    "numbers": [
+      {
+        "value": "1979",
+        "text": "Året den første varebilen kom på veien"
+      },
+      {
+        "value": "230+",
+        "text": "Ingeniører i 32 bydeler"
+      },
+      {
+        "value": "100K+",
+        "text": "Jobber fullført hvert år"
+      },
+      {
+        "value": "4.9",
+        "text": "Gjennomsnittlig vurdering fra våre kunder"
+      }
+    ]
+  },
+  "pages": {
+    "services": {
+      "label": "VÅRE TJENESTER",
+      "title": "Alle bransjer, under ett tak",
+      "intro": "Hver tjeneste leveres av våre egne ingeniører, ikke underleverandører. Velg en handel for å se hva som dekkes, hva det koster og hvor raskt vi kan komme til deg."
+    },
+    "blog": {
+      "label": "NYHETER",
+      "title": "Nyheter og oppdateringer",
+      "intro": "Eiendomsvedlikeholdsråd fra de som utfører arbeidet."
+    },
+    "about": {
+      "label": "OM OSS",
+      "title": "Om Meridian Plumbers",
+      "intro": "Et reparasjonsfirma i London bygget på å møte opp i tide."
+    },
+    "contact": {
+      "label": "KONTAKT",
+      "title": "Kontakt oss",
+      "intro": "Ring, send e-post eller send skjemaet så kommer vi tilbake til deg innen en time."
+    },
+    "search": {
+      "label": "SØK",
+      "title": "Søk",
+      "intro": "Finn en tjeneste, en guide eller en side."
+    },
+    "locations": {
+      "label": "SERVICEOMRÅDER",
+      "title": "Områder vi betjener",
+      "intro": "Lokale ingeniører, lokalkunnskap."
+    }
+  },
+  "footer": {
+    "newsletterTitle": "Registrer deg for å få siste nytt, oppdateringer og spesialtilbud",
+    "emailPlaceholder": "E-postadresse",
+    "subscribe": "Abonner",
+    "address": "Meridian Plumbers Limited\nMeridian House\n1 Sail Street\nLondon",
+    "columns": [
+      {
+        "title": "Nødreparasjoner",
+        "links": [
+          {
+            "label": "Nødrørleggertjeneste",
+            "href": "/services/plumbing/"
+          },
+          {
+            "label": "Drenering Nødtjenester",
+            "href": "/services/drains/"
+          },
+          {
+            "label": "Nødkjele reparasjoner",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "Nødvarmeingeniører",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "Akutt reparasjoner av tak",
+            "href": "/services/roofing/"
+          },
+          {
+            "label": "Nødetatene",
+            "href": "/services/"
+          }
+        ]
+      },
+      {
+        "title": "Våre tjenester",
+        "links": [
+          {
+            "label": "Rørleggerarbeid",
+            "href": "/services/plumbing/"
+          },
+          {
+            "label": "Oppvarming",
+            "href": "/services/heating/"
+          },
+          {
+            "label": "Elektrisk",
+            "href": "/services/electrics/"
+          },
+          {
+            "label": "Drenering",
+            "href": "/services/drains/"
+          },
+          {
+            "label": "Tømrerarbeid",
+            "href": "/services/carpentry/"
+          },
+          {
+            "label": "Taktekking",
+            "href": "/services/roofing/"
+          },
+          {
+            "label": "Hvitevarer",
+            "href": "/services/appliances/"
+          },
+          {
+            "label": "Aircondition",
+            "href": "/services/air-conditioning/"
+          },
+          {
+            "label": "Bygning",
+            "href": "/services/building/"
+          },
+          {
+            "label": "Altmuligmann",
+            "href": "/services/handyman/"
+          },
+          {
+            "label": "Skadedyrkontroll",
+            "href": "/services/pest-control/"
+          }
+        ]
+      },
+      {
+        "title": "Nyttige lenker",
+        "links": [
+          {
+            "label": "Kontakt oss",
+            "href": "/contact/"
+          },
+          {
+            "label": "Om oss",
+            "href": "/about/"
+          },
+          {
+            "label": "Nyheter og oppdateringer",
+            "href": "/blog/"
+          },
+          {
+            "label": "Karrierer",
+            "href": "/about/"
+          },
+          {
+            "label": "Priser",
+            "href": "/contact/"
+          },
+          {
+            "label": "Kundeservice",
+            "href": "/contact/"
+          },
+          {
+            "label": "Steder",
+            "href": "/contact/"
+          },
+          {
+            "label": "Utleier tjenester",
+            "href": "/services/"
+          }
+        ]
+      }
+    ],
+    "rights": "Alle rettigheter reservert.",
+    "company": "Firmanummer: 01234567 | MVA-nummer: 000 0000 00",
+    "network": "En del av"
+  },
+  "notFound": {
+    "title": "Denne siden har fått en lekkasje",
+    "text": "Siden du lette etter er ikke her. Den kan ha flyttet seg, eller lenken kan være utdatert.",
+    "home": "Tilbake til startsiden"
+  },
+  "mega": {
+    "emergency": {
+      "title": "Nødsituasjon hjemme?",
+      "text": "Ring nå for å forhindre ytterligere skade. Med alle handler under ett tak, tar vi sikte på å være med deg innen en time for å løse nødssituasjonen.",
+      "callLabel": "For nødsituasjoner ring oss 24/7",
+      "image": "/repair/cta-help.webp",
+      "imageAlt": "En Meridian-rådgiver som tar et nødanrop",
+      "items": [
+        {
+          "label": "Rørleggerarbeid Nød",
+          "href": "/services/plumbing/",
+          "icon": "lucide:droplets"
+        },
+        {
+          "label": "Oppvarming nødstilfelle",
+          "href": "/services/heating/",
+          "icon": "lucide:flame"
+        },
+        {
+          "label": "Kjelenød",
+          "href": "/services/heating/",
+          "icon": "lucide:thermometer"
+        },
+        {
+          "label": "Elektrisk nødsituasjon",
+          "href": "/services/electrics/",
+          "icon": "lucide:zap"
+        },
+        {
+          "label": "Dreneringsnød",
+          "href": "/services/drains/",
+          "icon": "lucide:waves"
+        },
+        {
+          "label": "Taktekking nødstilfelle",
+          "href": "/services/roofing/",
+          "icon": "lucide:home"
+        },
+        {
+          "label": "Nød med skadedyr",
+          "href": "/services/pest-control/",
+          "icon": "lucide:bug"
+        }
+      ]
+    },
+    "repairs": {
+      "label": "KJERNETJENESTER",
+      "cta": "Snakk med en ingeniør",
+      "services": [
+        {
+          "title": "Rørleggerarbeid",
+          "href": "/services/plumbing/",
+          "image": "/repair/service-plumbing.webp",
+          "subs": [
+            {
+              "label": "Fukt- og lekkasjedeteksjon",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Deteksjon av lekkasje på badet",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Blokkerte dusjer",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Blokkerte vasker",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Blokkerte toaletter",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Rørleggerinstallasjoner",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Forhåndskjøp rørleggerundersøkelse",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "VVS reparasjoner",
+              "href": "/services/plumbing/"
+            },
+            {
+              "label": "Tap reparasjoner",
+              "href": "/services/plumbing/"
+            }
+          ]
+        },
+        {
+          "title": "Oppvarming",
+          "href": "/services/heating/",
+          "image": "/repair/service-heating.webp",
+          "subs": [
+            {
+              "label": "Kjele reparasjoner",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Kjeleservice",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Radiator reparasjoner",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Strømspyling",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Termostater og kontroller",
+              "href": "/services/heating/"
+            },
+            {
+              "label": "Service på varmepumpe",
+              "href": "/services/heating/"
+            }
+          ]
+        },
+        {
+          "title": "Elektrisk",
+          "href": "/services/electrics/",
+          "image": "/repair/service-electrics.webp",
+          "subs": [
+            {
+              "label": "Feilsøking",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Stikkontakter og brytere",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Oppgraderinger av forbrukerenheter",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Installasjon av elbillader",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "Installasjon av belysning",
+              "href": "/services/electrics/"
+            },
+            {
+              "label": "EICR og sertifisering",
+              "href": "/services/electrics/"
+            }
+          ]
+        },
+        {
+          "title": "Avløp",
+          "href": "/services/drains/",
+          "image": "/repair/service-drains.webp",
+          "subs": [
+            {
+              "label": "Tilstoppede avløp",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "CCTV avløpsundersøkelser",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Høytrykksstråle",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Fjerning av rot",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Avløpsreparasjoner",
+              "href": "/services/drains/"
+            },
+            {
+              "label": "Soakaways og septiktanker",
+              "href": "/services/drains/"
+            }
+          ]
+        },
+        {
+          "title": "Tømrerarbeid",
+          "href": "/services/carpentry/",
+          "image": "/repair/service-carpentry.webp",
+          "subs": [
+            {
+              "label": "Dører og foringer",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Gulvbelegg",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Trappedeler",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Innbyggede garderober",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Hyller og alkover",
+              "href": "/services/carpentry/"
+            },
+            {
+              "label": "Fotlister og trim",
+              "href": "/services/carpentry/"
+            }
+          ]
+        },
+        {
+          "title": "Taktekking",
+          "href": "/services/roofing/",
+          "image": "/repair/service-roofing.webp",
+          "subs": [
+            {
+              "label": "Lekkasjereparasjoner",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Bytte av fliser",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Flate tak",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Skorstein blinker",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Rennereparasjoner",
+              "href": "/services/roofing/"
+            },
+            {
+              "label": "Stormskader",
+              "href": "/services/roofing/"
+            }
+          ]
+        },
+        {
+          "title": "Aircondition",
+          "href": "/services/air-conditioning/",
+          "image": "/repair/service-air-conditioning.webp",
+          "subs": [
+            {
+              "label": "Delte systemer",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Flerromsenheter",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Årlig service",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Reparasjoner",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Varmepumper",
+              "href": "/services/air-conditioning/"
+            },
+            {
+              "label": "Kommersiell kjøling",
+              "href": "/services/air-conditioning/"
+            }
+          ]
+        },
+        {
+          "title": "Bygning",
+          "href": "/services/building/",
+          "image": "/repair/service-building.webp",
+          "subs": [
+            {
+              "label": "Puss og puss",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Maling og dekorering",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Flislegging",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Utvidelser",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Loft konverteringer",
+              "href": "/services/building/"
+            },
+            {
+              "label": "Strukturelle åpninger",
+              "href": "/services/building/"
+            }
+          ]
+        },
+        {
+          "title": "Skadedyrkontroll",
+          "href": "/services/pest-control/",
+          "image": "/repair/service-pest-control.webp",
+          "subs": [
+            {
+              "label": "Rotter og mus",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Veps og hornets",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Veggedyr",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Lopper",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Ekorn og fugler",
+              "href": "/services/pest-control/"
+            },
+            {
+              "label": "Korrektur og oppfølging",
+              "href": "/services/pest-control/"
+            }
+          ]
+        },
+        {
+          "title": "Altmuligmann",
+          "href": "/services/handyman/",
+          "image": "/repair/service-handyman.webp",
+          "subs": [
+            {
+              "label": "Hyller og speil",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Flatpakkemontering",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "TV-montering",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Forsegling og fuging",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Dørjusteringer",
+              "href": "/services/handyman/"
+            },
+            {
+              "label": "Halvdags jobblister",
+              "href": "/services/handyman/"
+            }
+          ]
+        },
+        {
+          "title": "Hvitevarer",
+          "href": "/services/appliances/",
+          "image": "/repair/service-appliances.webp",
+          "subs": [
+            {
+              "label": "Vaskemaskiner",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Oppvaskmaskiner",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Ovner og kokeplater",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Kjøleskap med frysere",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Avtrekksvifter",
+              "href": "/services/appliances/"
+            },
+            {
+              "label": "Reparasjoner av apparater",
+              "href": "/services/appliances/"
+            }
+          ]
+        }
+      ]
+    },
+    "renovations": {
+      "items": [
+        {
+          "title": "Designer kjøkken",
+          "button": "Kjøkken installasjoner",
+          "href": "/services/building/",
+          "image": "/repair/mega-kitchen.webp"
+        },
+        {
+          "title": "Skreddersydde bad",
+          "button": "Baderomsinstallasjoner",
+          "href": "/services/building/",
+          "image": "/repair/mega-bathroom.webp"
+        },
+        {
+          "title": "Oppussing av hjemmet",
+          "button": "Oppussing av hjemmet",
+          "href": "/services/building/",
+          "image": "/repair/mega-renovation.webp"
+        }
+      ]
+    },
+    "landlords": {
+      "title": "Utleier tjenester",
+      "text": "Unngå uventede sammenbrudd, forbli i samsvar og beskytt investeringen din med våre vedlikeholdstjenester for utleiere.",
+      "quickLabel": "UTLEIER HURTIGLINKER",
+      "quicklinks": [
+        {
+          "label": "Kjeleservice",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Gasssikkerhetssertifikat",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "EICR rapporterer",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Branndører",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Sentralvarmelekkasjesøking",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "NICEIC sertifisering",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Forhåndskjøp rørleggerundersøkelse",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Skadedyrkontroll",
+          "href": "/services/pest-control/"
+        }
+      ],
+      "coreLabel": "KJERNETJENESTER",
+      "corelinks": [
+        {
+          "label": "Rørleggerarbeid",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Oppvarming",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Elektrisk",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Avløp",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Tømrerarbeid",
+          "href": "/services/carpentry/"
+        },
+        {
+          "label": "Taktekking",
+          "href": "/services/roofing/"
+        },
+        {
+          "label": "Aircondition",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Skadedyrkontroll",
+          "href": "/services/pest-control/"
+        },
+        {
+          "label": "Altmuligmann",
+          "href": "/services/handyman/"
+        }
+      ]
+    },
+    "commercial": {
+      "title": "Kommersielle tjenester",
+      "text": "Planlagt vedlikehold, overholdelse og nøddekning for kontorer, butikker, restauranter og administrerte bygninger over hele London.",
+      "quickLabel": "KOMMERSIELLE HURTIGLINKER",
+      "quicklinks": [
+        {
+          "label": "Planlagte vedlikeholdskontrakter",
+          "href": "/contact/"
+        },
+        {
+          "label": "Gasssikkerhetssertifikater",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Elektrisk vedlikehold",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "EICR og testing av fast ledning",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Nødutrykning",
+          "href": "/contact/"
+        },
+        {
+          "label": "Drenerings- og fettutskillere",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Air condition service",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Brannalarmanlegg",
+          "href": "/services/electrics/"
+        }
+      ],
+      "coreLabel": "KJERNETJENESTER",
+      "corelinks": [
+        {
+          "label": "Rørleggerarbeid",
+          "href": "/services/plumbing/"
+        },
+        {
+          "label": "Oppvarming",
+          "href": "/services/heating/"
+        },
+        {
+          "label": "Elektrisk",
+          "href": "/services/electrics/"
+        },
+        {
+          "label": "Avløp",
+          "href": "/services/drains/"
+        },
+        {
+          "label": "Aircondition",
+          "href": "/services/air-conditioning/"
+        },
+        {
+          "label": "Bygning",
+          "href": "/services/building/"
+        },
+        {
+          "label": "Skadedyrkontroll",
+          "href": "/services/pest-control/"
+        }
+      ]
+    },
+    "about": {
+      "title": "Om oss",
+      "text": "Vi har betjent Londons hjem og bedrifter i over 45 år. Se hvordan vår dedikasjon til våre kunder og vårt håndverk har gjort oss til et av byens mest pålitelige vedlikeholdsselskaper.",
+      "label": "NYTTIGE LENKER",
+      "links": [
+        {
+          "label": "Kontakt oss",
+          "href": "/contact/"
+        },
+        {
+          "label": "Steder",
+          "href": "/contact/"
+        },
+        {
+          "label": "Karrierer",
+          "href": "/about/"
+        },
+        {
+          "label": "Bli franchisetaker",
+          "href": "/about/"
+        },
+        {
+          "label": "Om oss",
+          "href": "/about/"
+        },
+        {
+          "label": "Nyheter og oppdateringer",
+          "href": "/blog/"
+        },
+        {
+          "label": "Videoer",
+          "href": "/about/"
+        }
+      ],
+      "image": "/repair/cta-help.webp",
+      "imageAlt": "En Meridian-rådgiver ved kontaktsenteret"
+    },
+    "allTrades": {
+      "title": "Alle bransjer, under ett tak",
+      "text": "Elleve handler, ett lag. Velg tjenesten du trenger.",
+      "cta": "Se alle våre tjenester",
+      "items": [
+        {
+          "label": "Rørleggerarbeid",
+          "href": "/services/plumbing/",
+          "icon": "lucide:droplets"
+        },
+        {
+          "label": "Oppvarming",
+          "href": "/services/heating/",
+          "icon": "lucide:flame"
+        },
+        {
+          "label": "Elektrisk",
+          "href": "/services/electrics/",
+          "icon": "lucide:zap"
+        },
+        {
+          "label": "Avløp",
+          "href": "/services/drains/",
+          "icon": "lucide:waves"
+        },
+        {
+          "label": "Tømrerarbeid",
+          "href": "/services/carpentry/",
+          "icon": "lucide:hammer"
+        },
+        {
+          "label": "Taktekking",
+          "href": "/services/roofing/",
+          "icon": "lucide:home"
+        },
+        {
+          "label": "Aircondition",
+          "href": "/services/air-conditioning/",
+          "icon": "lucide:wind"
+        },
+        {
+          "label": "Bygning",
+          "href": "/services/building/",
+          "icon": "lucide:building-2"
+        },
+        {
+          "label": "Skadedyrkontroll",
+          "href": "/services/pest-control/",
+          "icon": "lucide:bug"
+        },
+        {
+          "label": "Altmuligmann",
+          "href": "/services/handyman/",
+          "icon": "lucide:wrench"
+        },
+        {
+          "label": "Hvitevarer",
+          "href": "/services/appliances/",
+          "icon": "lucide:washing-machine"
+        }
+      ]
+    }
+  },
+  "search": {
+    "title": "Søk",
+    "intro": "Finn en tjeneste, en guide eller en side.",
+    "placeholder": "Søk etter tjenester og artikler",
+    "label": "Søk på nettstedet",
+    "cta": "Søk",
+    "empty": "Ingenting matchet søket. Prøv et handelsnavn, som \"kjele\" eller \"avløp\".",
+    "kindService": "Service",
+    "kindArticle": "Artikkel"
+  },
+  "tagline": "Londons pålitelige reparasjons- og vedlikeholdsteam."
+}
