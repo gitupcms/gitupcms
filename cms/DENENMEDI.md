@@ -287,7 +287,7 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - Denenmedi: gerçek bir kopya oluşturma (GitHub'da depo açmamak için), dar ekranda (mobil) yatay adım şeridi, boş ad ile gönderince ilgili adıma geçme (`invalid` olayı).
 
 ## Geo-Pages yerleri ülke verisinden (2026-12-03)
-- Veri: `@countrystatecity/countries` (dr5hn/countries-states-cities-database, ODbL; NOTICE dosyaları pakette). Ülke listesi: resmi dili en/de/fr/es/pt/it/tr ya da Arapça olan 177 ülke + Diğer. `/api/geo` il/eyalet ve ilçe/şehir verir.
+- Veri: `@countrystatecity/countries` (dr5hn/countries-states-cities-database, ODbL; NOTICE dosyaları pakette). Ülke listesi: resmi dili en/de/fr/es/pt/it/tr ya da Arapça olan 136 bağımsız ülke + Diğer (Porto Riko, Hong Kong gibi bağlı bölgeler çıkarıldı). `/api/geo` il/eyalet ve ilçe/şehir verir.
 - Canlıda (de) denendi: TR seçince il listesi; İlçe seçiliyken İstanbul → 40 ilçe, hepsi seçili, tek tek kaldırılabiliyor; İl seçince 81 il onay kutusu; Select yazıları doğru (değer değil etiket).
 - Denenmedi: gerçek kopya oluşturma (100 yerle sayfa yazımı, AI süresi), 100'den uzun liste (Texas 1019 şehir: boş başlar), mahalle/county gibi verisiz seviyelerde yazı kutusu, MapsWizard/MapsChat yeni ülke listesiyle.
 - Bilinen: FR/IT/ES/GB devlet listeleri karışık (bölge + il aynı listede); `type` ile süzmek sonraki iş. Varsayılan il ilk sıradaki (Adana), işletmenin şehri değil.

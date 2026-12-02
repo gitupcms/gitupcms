@@ -27,14 +27,13 @@ const level = (country: string, key: string, name: string, kind: AreaKind, data?
   ...(data ? { data } : {}),
 });
 
-/** Sorted; `OTHER` (last) is the fallback. Countries where en, de, fr, es, pt, it, tr or ar is an official language (CLDR territoryInfo). */
+/** Sorted; `OTHER` (last) is the fallback. Sovereign countries where en, de, fr, es, pt, it, tr or ar is an official language (CLDR territoryInfo); dependent territories left out. */
 export const COUNTRY_CODES = [
-  "AE", "AG", "AI", "AO", "AR", "AS", "AT", "AU", "BB", "BE", "BF", "BH", "BI", "BJ", "BL", "BM", "BO", "BR", "BS", "BW", "BZ", "CA", "CC", "CD", "CF", "CG", "CH", "CI", "CK", "CL",
-  "CM", "CO", "CR", "CU", "CV", "CX", "CY", "DE", "DJ", "DM", "DO", "DZ", "EC", "EG", "EH", "ER", "ES", "FJ", "FK", "FM", "FR", "GA", "GB", "GD", "GF", "GG", "GH", "GI", "GM", "GN",
-  "GP", "GQ", "GT", "GU", "GW", "GY", "HK", "HN", "HT", "IE", "IM", "IN", "IO", "IQ", "IT", "JE", "JM", "JO", "KE", "KI", "KM", "KN", "KW", "KY", "LB", "LC", "LI", "LR", "LS", "LU",
-  "LY", "MA", "MC", "MF", "MG", "MH", "ML", "MO", "MP", "MQ", "MR", "MS", "MT", "MU", "MW", "MX", "MZ", "NA", "NC", "NE", "NF", "NG", "NI", "NR", "NU", "NZ", "OM", "PA", "PE", "PF",
-  "PG", "PH", "PK", "PM", "PN", "PR", "PS", "PT", "PW", "PY", "QA", "RE", "RW", "SA", "SB", "SC", "SD", "SG", "SH", "SL", "SM", "SN", "SO", "SS", "ST", "SV", "SX", "SY", "SZ", "TC",
-  "TD", "TG", "TK", "TL", "TN", "TO", "TR", "TT", "TV", "TZ", "UG", "UM", "US", "UY", "VA", "VC", "VE", "VG", "VI", "VU", "WF", "WS", "YE", "YT", "ZA", "ZM", "ZW", "OTHER",
+  "AE", "AG", "AO", "AR", "AT", "AU", "BB", "BE", "BF", "BH", "BI", "BJ", "BO", "BR", "BS", "BW", "BZ", "CA", "CD", "CF", "CG", "CH", "CI", "CL", "CM", "CO", "CR", "CU", "CV", "CY",
+  "DE", "DJ", "DM", "DO", "DZ", "EC", "EG", "ER", "ES", "FJ", "FM", "FR", "GA", "GB", "GD", "GH", "GM", "GN", "GQ", "GT", "GW", "GY", "HN", "HT", "IE", "IN", "IQ", "IT", "JM", "JO",
+  "KE", "KI", "KM", "KN", "KW", "LB", "LC", "LI", "LR", "LS", "LU", "LY", "MA", "MC", "MG", "MH", "ML", "MR", "MT", "MU", "MW", "MX", "MZ", "NA", "NE", "NG", "NI", "NR", "NZ", "OM",
+  "PA", "PE", "PG", "PH", "PK", "PS", "PT", "PW", "PY", "QA", "RW", "SA", "SB", "SC", "SD", "SG", "SL", "SM", "SN", "SO", "SS", "ST", "SV", "SY", "SZ", "TD", "TG", "TL", "TN", "TO",
+  "TR", "TT", "TV", "TZ", "UG", "US", "UY", "VA", "VC", "VE", "VU", "WS", "YE", "ZA", "ZM", "ZW", "OTHER",
 ] as const;
 export type CountryCode = (typeof COUNTRY_CODES)[number];
 
