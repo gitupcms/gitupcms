@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { defaultAreaType, parseGeoPages, slugifyPlace, splitPlaces, AREA_COUNTRIES, COUNTRY_CODES } from "./areas.ts";
+import { areaLevel, defaultAreaType, levelsFor, parseGeoPages, slugifyPlace, splitPlaces, AREA_COUNTRIES, COUNTRY_CODES } from "./areas.ts";
 import { locationLocales, writeLocationPages } from "./geo.ts";
 import en from "./i18n/en.ts";
 
@@ -17,7 +17,7 @@ const site = () => {
 };
 
 test("every area level has a label in the admin's languages", () => {
-  const keys = COUNTRY_CODES.flatMap((code) => AREA_COUNTRIES[code].map((level) => level.labelKey));
+  const keys = Object.values(AREA_COUNTRIES).flatMap((levels) => levels.map((level) => level.labelKey));
   assert.deepEqual(keys.filter((key) => !(key in en)), []);
 });
 
@@ -30,12 +30,25 @@ test("slugifyPlace: Turkish letters and accents become an ASCII dash slug", () =
   assert.equal(slugifyPlace("  "), "");
 });
 
-test("the middle area level is the default, and splitPlaces trims and removes duplicates", () => {
+test("the city-list level is the default, and splitPlaces trims and removes duplicates", () => {
   assert.equal(defaultAreaType("TR"), "ilce");
-  assert.equal(defaultAreaType("US"), "county");
+  assert.equal(defaultAreaType("US"), "city");
+  assert.equal(defaultAreaType("PT"), "concelho");
   assert.equal(defaultAreaType("OTHER"), "city");
   assert.deepEqual(splitPlaces("Kadıköy\n Üsküdar \nkadıköy\n\nAtaşehir"), ["Kadıköy", "Üsküdar", "Ataşehir"]);
-  assert.equal(splitPlaces(Array.from({ length: 40 }, (_, i) => `Place ${i}`).join("\n")).length, 30);
+  assert.equal(splitPlaces(Array.from({ length: 140 }, (_, i) => `Place ${i}`).join("\n")).length, 100);
+});
+
+test("every country has a top state level and one city level; countries without a row use OTHER's", () => {
+  for (const levels of Object.values(AREA_COUNTRIES)) {
+    assert.equal(levels[0].data, "state");
+    assert.equal(levels.filter((l) => l.data === "city").length, 1);
+  }
+  assert.ok(COUNTRY_CODES.includes("SA") && COUNTRY_CODES.includes("CA") && COUNTRY_CODES.at(-1) === "OTHER");
+  assert.equal(levelsFor("SA"), AREA_COUNTRIES.OTHER);
+  assert.equal(defaultAreaType("CA"), "city");
+  assert.equal(areaLevel("AR", "region")?.data, "state");
+  assert.deepEqual(parseGeoPages({ country: "ar", areaType: "city", places: ["Rosario"] }), { value: { country: "AR", areaType: "city", parent: undefined, places: ["Rosario"] } });
 });
 
 test("parseGeoPages accepts a place list and keeps the old true/false values", () => {
@@ -49,7 +62,8 @@ test("parseGeoPages accepts a place list and keeps the old true/false values", (
 test("parseGeoPages rejects unknown keys, too many places and long text", () => {
   assert.ok("error" in parseGeoPages({ country: "XX", areaType: "ilce", places: [] }));
   assert.ok("error" in parseGeoPages({ country: "TR", areaType: "state", places: [] }));
-  assert.ok("error" in parseGeoPages({ country: "TR", areaType: "ilce", places: Array.from({ length: 31 }, (_, i) => `Place ${i}`) }));
+  assert.ok("error" in parseGeoPages({ country: "TR", areaType: "ilce", places: Array.from({ length: 101 }, (_, i) => `Place ${i}`) }));
+  assert.equal((parseGeoPages({ country: "TR", areaType: "ilce", places: Array.from({ length: 100 }, (_, i) => `Place ${i}`) }) as { value: { places: string[] } }).value.places.length, 100);
   assert.ok("error" in parseGeoPages({ country: "TR", areaType: "ilce", places: ["x".repeat(81)] }));
   assert.ok("error" in parseGeoPages({ country: "TR", areaType: "ilce", parent: "x".repeat(81), places: [] }));
 });

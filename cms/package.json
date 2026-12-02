@@ -27,6 +27,7 @@
     "@astrojs/react": "^7.1.2",
     "@codemirror/lang-markdown": "^6.5.2",
     "@codemirror/language-data": "^6.5.2",
+    "@countrystatecity/countries": "^3.0.1",
     "@data-slot/accordion": "^1.1.2",
     "@data-slot/dialog": "^1.1.2",
     "@data-slot/dropdown-menu": "^1.1.2",

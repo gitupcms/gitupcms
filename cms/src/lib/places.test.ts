@@ -1,0 +1,20 @@
+import { strict as assert } from "node:assert";
+import { test } from "node:test";
+import { citiesOf, statesOf } from "./places.ts";
+
+test("statesOf and citiesOf read the countries-states-cities data", async () => {
+  const tr = await statesOf("tr");
+  assert.equal(tr?.length, 81);
+  assert.ok(tr?.some((s) => s.code === "34"));
+  const istanbul = await citiesOf("TR", "34");
+  assert.ok(istanbul && istanbul.length > 0 && istanbul.includes("Kadıköy"));
+  assert.deepEqual(istanbul, [...new Set(istanbul)].sort((a, b) => a.localeCompare(b)));
+  assert.ok(((await citiesOf("US", "TX")) ?? []).length > 0);
+});
+
+test("statesOf and citiesOf return null for codes that are not ours", async () => {
+  assert.equal(await statesOf("XX"), null);
+  assert.equal(await statesOf("OTHER"), null);
+  assert.equal(await citiesOf("TR", "999"), null);
+  assert.equal(await citiesOf("XX", "34"), null);
+});

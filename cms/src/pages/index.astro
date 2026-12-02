@@ -27,7 +27,7 @@ import {
 import { getGithubToken } from "@/lib/auth";
 import { createOctokit, listAccounts, listRepos } from "@/lib/github";
 import { listTemplates } from "@/lib/templates";
-import { AREA_COUNTRIES, COUNTRY_CODES, LOCALE_COUNTRY, countryForLocale, defaultAreaType, placeExamples } from "@/lib/areas";
+import { AREA_COUNTRIES, COUNTRY_CODES, LOCALE_COUNTRY, MAX_PLACES, countryForLocale, defaultAreaType, levelsFor, placeExamples } from "@/lib/areas";
 import type { Key } from "@/lib/i18n";
 import { timeAgo } from "@/lib/time";
 import { listMembers, listSites, managedWorkspaces, memberSites } from "@/lib/workspaces";
@@ -90,12 +90,18 @@ const texts = {
   createCopy: t("home.createCopy"),
   geoParentFor: t("home.geoParentFor"),
   geoPlacesRequired: t("home.geoPlacesRequired"),
+  geoSelectAll: t("home.geoSelectAll"),
+  geoSelectNone: t("home.geoSelectNone"),
+  geoSelected: t("home.geoSelected"),
+  geoLoading: t("home.geoLoading"),
+  geoLoadFailed: t("home.geoLoadFailed"),
 };
-// The country/level table, with its labels in the admin's language, for the client script.
+// The country/level table, with its labels in the admin's language, for the client script (other countries use OTHER).
 const GEO = {
-  levels: Object.fromEntries(COUNTRY_CODES.map((code) => [code, AREA_COUNTRIES[code].map((l) => ({ key: l.key, label: t(l.labelKey as Key) }))])),
-  examples: Object.fromEntries(COUNTRY_CODES.map((code) => [code, Object.fromEntries(AREA_COUNTRIES[code].map((l) => [l.key, placeExamples(code, l.key).join("\n")]))])),
+  levels: Object.fromEntries(Object.entries(AREA_COUNTRIES).map(([code, levels]) => [code, levels.map((l) => ({ key: l.key, label: t(l.labelKey as Key), data: l.data }))])),
+  examples: Object.fromEntries(Object.entries(AREA_COUNTRIES).map(([code, levels]) => [code, Object.fromEntries(levels.map((l) => [l.key, placeExamples(code, l.key).join("\n")]))])),
   localeCountry: LOCALE_COUNTRY,
+  max: MAX_PLACES,
 };
 const regionName = new Intl.DisplayNames([lang], { type: "region" });
 ---
@@ -323,7 +329,7 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
                             <Select name="geoAreaType" defaultValue={defaultAreaType(countryForLocale(tpl.lang))} class="w-full" data-geo-area data-mount-strategy="eager">
                               <SelectTrigger id={`geo-area-${tpl.id}`} class="w-full"><SelectValue /></SelectTrigger>
                               <SelectContent>
-                                {AREA_COUNTRIES[countryForLocale(tpl.lang)].map((l) => <SelectItem value={l.key}>{t(l.labelKey as Key)}</SelectItem>)}
+                                {levelsFor(countryForLocale(tpl.lang)).map((l) => <SelectItem value={l.key}>{t(l.labelKey as Key)}</SelectItem>)}
                               </SelectContent>
                             </Select>
                           </div>
@@ -332,10 +338,31 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
                             <Label for={`geo-parent-${tpl.id}`} data-geo-parent-label>{t("home.geoParentFor", { area: "…" })}</Label>
                             <Input id={`geo-parent-${tpl.id}`} name="geoParent" maxlength="80" data-geo-parent-input />
                           </div>
+                          <div class="flex min-w-0 flex-col gap-1.5 text-sm font-medium" data-geo-state-box hidden>
+                            <Label for={`geo-state-${tpl.id}`} data-geo-state-label>…</Label>
+                            <Select class="w-full" data-geo-state data-mount-strategy="eager">
+                              <SelectTrigger id={`geo-state-${tpl.id}`} class="w-full"><SelectValue /></SelectTrigger>
+                              <SelectContent><SelectItem value="">…</SelectItem></SelectContent>
+                            </Select>
+                          </div>
                           <div class="flex flex-col gap-1.5 text-sm font-medium">
-                            <Label for={`geo-places-${tpl.id}`}>{t("home.geoPlaces")}</Label>
-                            <Textarea id={`geo-places-${tpl.id}`} name="geoPlaces" rows="3" class="min-h-20" placeholder={placeExamples(countryForLocale(tpl.lang), defaultAreaType(countryForLocale(tpl.lang))).join("\n")} data-geo-places />
-                            <span class="text-muted-foreground text-xs font-normal">{t("home.geoPlacesHint")}</span>
+                            <div class="flex flex-col gap-1.5" data-geo-list hidden>
+                              <div class="flex items-center justify-between gap-3">
+                                <span>{t("home.step.geo.sub")}</span>
+                                <span class="flex items-center gap-3 text-xs font-normal">
+                                  <span class="text-muted-foreground tabular-nums" data-geo-count></span>
+                                  <button type="button" class="underline-offset-4 hover:underline" data-geo-all>{t("home.geoSelectAll")}</button>
+                                </span>
+                              </div>
+                              <div class="grid max-h-56 gap-x-4 gap-y-1.5 overflow-y-auto rounded-lg border p-3 sm:grid-cols-2 md:grid-cols-3" data-geo-checks></div>
+                              <span class="text-destructive text-xs font-normal" data-geo-too-many hidden>{t("home.geoTooMany", { max: String(MAX_PLACES) })}</span>
+                            </div>
+                            <span class="text-muted-foreground text-xs font-normal" data-geo-status hidden></span>
+                            <div class="flex flex-col gap-1.5" data-geo-text>
+                              <Label for={`geo-places-${tpl.id}`}>{t("home.geoPlaces")}</Label>
+                              <Textarea id={`geo-places-${tpl.id}`} name="geoPlaces" rows="3" class="min-h-20" placeholder={placeExamples(countryForLocale(tpl.lang), defaultAreaType(countryForLocale(tpl.lang))).join("\n")} data-geo-places />
+                              <span class="text-muted-foreground text-xs font-normal">{t("home.geoPlacesHint")}</span>
+                            </div>
                             <span class="text-destructive text-xs font-normal" data-geo-required hidden>{t("home.geoPlacesRequired")}</span>
                           </div>
                         </div>
@@ -356,7 +383,7 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
                       <DialogFooter class="border-t px-6 py-4">
                         <DialogClose class="hover:bg-muted static h-9 justify-center rounded-lg border px-4 text-sm font-medium">{t("common.cancel")}</DialogClose>
                         <Button type="button" variant="outline" data-step-back hidden>{t("common.back")}</Button>
-                        <Button type="button" variant="outline" data-step-next>{t("common.next")}</Button>
+                        <Button type="button" data-step-next>{t("common.next")}</Button>
                         <Button type="submit" hidden>{t("home.createCopy")}</Button>
                       </DialogFooter>
                     </div>
@@ -400,6 +427,13 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
 </Base>
 
 <script define:vars={{ PER_ACCOUNT, lang, texts, GEO }}>
+  // Set a Select whose items were replaced: the select keeps its old item list until opened, so it would show the raw value.
+  const pick = (select, value) => {
+    select.dispatchEvent(new CustomEvent("select:set", { detail: { value } }));
+    const text = [...select.querySelectorAll("[data-slot=select-item]")].find((i) => i.dataset.value === value)?.querySelector("[data-slot=select-item-text]")?.textContent;
+    const slot = select.querySelector("[data-slot=select-value]");
+    if (text && slot) slot.textContent = text;
+  };
   /**
    * The languages picked in a template form. Null leaves a single-language template as it is; a
    * multilingual template always gets them, so it keeps only the picked language(s).
@@ -522,7 +556,7 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
           return option;
         }),
       );
-      select.dispatchEvent(new CustomEvent("select:set", { detail: { value: locales.includes(current()) ? current() : locales[0] } }));
+      pick(select, locales.includes(current()) ? current() : locales[0]);
       box.locales = locales;
       summary();
     };
@@ -579,9 +613,22 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
       if (!place || seen.has(place.toLowerCase())) continue;
       seen.add(place.toLowerCase());
       places.push(place);
-      if (places.length === 30) break;
+      if (places.length === GEO.max) break;
     }
     return places;
+  };
+  // States and cities from /api/geo, one request per list per page load.
+  const geoCache = new Map();
+  const geoList = (query) => {
+    if (!geoCache.has(query))
+      geoCache.set(
+        query,
+        fetch(`/api/geo?${new URLSearchParams(query)}`)
+          .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+          .then((r) => r.data)
+          .catch((e) => (geoCache.delete(query), Promise.reject(e))),
+      );
+    return geoCache.get(query);
   };
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("[data-geo]").forEach((box) => {
@@ -595,21 +642,120 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
       const parentInput = box.querySelector("[data-geo-parent-input]");
       const places = box.querySelector("[data-geo-places]");
       const required = box.querySelector("[data-geo-required]");
+      const stateBox = box.querySelector("[data-geo-state-box]");
+      const stateLabel = box.querySelector("[data-geo-state-label]");
+      const state = box.querySelector("[data-geo-state]");
+      const list = box.querySelector("[data-geo-list]");
+      const checks = box.querySelector("[data-geo-checks]");
+      const all = box.querySelector("[data-geo-all]");
+      const count = box.querySelector("[data-geo-count]");
+      const tooMany = box.querySelector("[data-geo-too-many]");
+      const status = box.querySelector("[data-geo-status]");
+      const text = box.querySelector("[data-geo-text]");
       const submit = form.querySelector("button[type=submit]");
       const levels = () => GEO.levels[country.dataset.value] ?? GEO.levels.OTHER;
       const examples = () => GEO.examples[country.dataset.value] ?? GEO.examples.OTHER;
+      // box.dataset.mode: "text" (parent input + textarea), "loading", or "list" (checkboxes); geoPages() reads it.
+      let run = 0;
+      const setMode = (mode, message) => {
+        box.dataset.mode = mode;
+        const index = levels().findIndex((l) => l.key === area.dataset.value);
+        const data = levels()[index]?.data;
+        list.hidden = mode !== "list";
+        text.hidden = mode !== "text";
+        parentBox.hidden = mode !== "text" || index < 1;
+        stateBox.hidden = mode === "text" || data !== "city";
+        status.hidden = !message;
+        status.textContent = message ?? "";
+        syncRequired();
+      };
+      const checked = () => [...checks.querySelectorAll("input:checked")].map((i) => i.value);
+      const fillChecks = (names, key) => {
+        if (!names.length) return setMode("text");
+        // Same list as before (the step was toggled): keep the admin's picks.
+        if (checks.dataset.key !== key) {
+          checks.dataset.key = key;
+          const start = names.length <= GEO.max;
+          checks.replaceChildren(
+            ...names.map((name) => {
+              const label = Object.assign(document.createElement("label"), { className: "flex min-w-0 cursor-pointer items-center gap-2 text-sm font-normal" });
+              label.append(
+                Object.assign(document.createElement("input"), { type: "checkbox", value: name, checked: start, className: "size-4 shrink-0 accent-current" }),
+                Object.assign(document.createElement("span"), { className: "truncate", textContent: name, title: name }),
+              );
+              return label;
+            }),
+          );
+        }
+        setMode("list");
+      };
+      // The state Select's list can be portaled while open: keep the nodes, and clone the server-rendered item for new options.
+      const stateContent = state.querySelector("[data-slot=select-content]");
+      const stateItem = stateContent.querySelector("[data-slot=select-item]").cloneNode(true);
+      let states = [];
+      const loadCities = async () => {
+        const id = ++run;
+        const cc = country.dataset.value;
+        const code = state.dataset.value;
+        box.dataset.parent = states.find((s) => s.code === code)?.name ?? "";
+        setMode("loading", texts.geoLoading);
+        try {
+          const names = await geoList({ country: cc, state: code });
+          if (id === run) fillChecks(names, `${cc}/${code}`);
+        } catch {
+          if (id === run) setMode("text", texts.geoLoadFailed);
+        }
+      };
+      const loadList = async () => {
+        const id = ++run;
+        const cc = country.dataset.value;
+        const data = levels().find((l) => l.key === area.dataset.value)?.data;
+        if (!data || cc === "OTHER") return setMode("text");
+        setMode("loading", texts.geoLoading);
+        try {
+          const found = await geoList({ country: cc });
+          if (id !== run) return;
+          if (data === "state") return fillChecks(found.map((s) => s.name), cc);
+          if (!found.length) return setMode("text");
+          states = found;
+          stateLabel.textContent = levels()[0].label;
+          const current = state.dataset.value;
+          stateContent.querySelectorAll("[data-slot=select-item]").forEach((i) => i.remove());
+          stateContent.append(
+            ...found.map((s) => {
+              const option = stateItem.cloneNode(true);
+              option.dataset.value = s.code;
+              option.removeAttribute("data-selected");
+              option.querySelector("[data-slot=select-item-text]").textContent = s.name;
+              return option;
+            }),
+          );
+          const value = found.some((s) => s.code === current) && checks.dataset.key?.startsWith(`${cc}/`) ? current : found[0].code;
+          pick(state, value);
+          await loadCities();
+        } catch {
+          if (id === run) setMode("text", texts.geoLoadFailed);
+        }
+      };
       const syncParent = () => {
         const list = levels();
         const index = list.findIndex((l) => l.key === area.dataset.value);
-        parentBox.hidden = index < 1;
         if (index > 0) parentLabel.textContent = texts.geoParentFor.replace("{area}", list[index - 1].label);
         places.placeholder = examples()[area.dataset.value] ?? "";
-        syncRequired();
+        if (on.checked) loadList();
+        else setMode("text");
       };
       const syncRequired = () => {
-        const need = on.checked && parsePlaces(places.value).length === 0;
+        const mode = box.dataset.mode;
+        const total = checks.querySelectorAll("input").length;
+        const n = mode === "list" ? checked().length : parsePlaces(places.value).length;
+        const over = on.checked && mode === "list" && n > GEO.max;
+        const need = on.checked && mode !== "loading" && n === 0;
         required.hidden = !need;
-        submit.disabled = need;
+        tooMany.hidden = !over;
+        submit.disabled = need || over || (on.checked && mode === "loading");
+        count.textContent = texts.geoSelected.replace("{n}", n).replace("{total}", total);
+        all.textContent = n === total ? texts.geoSelectNone : texts.geoSelectAll;
       };
       // The Select's list can be portaled while open: keep the nodes, and clone the server-rendered item for new options.
       const content = area.querySelector("[data-slot=select-content]");
@@ -617,7 +763,7 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
       const renderAreas = () => {
         const list = levels();
         const current = area.dataset.value;
-        const value = list.some((l) => l.key === current) ? current : list[Math.min(1, list.length - 1)].key;
+        const value = list.some((l) => l.key === current) ? current : (list.find((l) => l.data === "city") ?? list[list.length - 1]).key;
         content.querySelectorAll("[data-slot=select-item]").forEach((i) => i.remove());
         content.append(
           ...list.map((l) => {
@@ -628,7 +774,7 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
             return option;
           }),
         );
-        area.dispatchEvent(new CustomEvent("select:set", { detail: { value } }));
+        pick(area, value);
         syncParent();
       };
       country.addEventListener("select:change", () => {
@@ -636,13 +782,21 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
         renderAreas();
       });
       area.addEventListener("select:change", syncParent);
+      state.addEventListener("select:change", loadCities);
       places.addEventListener("input", syncRequired);
+      checks.addEventListener("change", syncRequired);
+      all.addEventListener("click", () => {
+        const boxes = [...checks.querySelectorAll("input")];
+        const every = boxes.every((i) => i.checked);
+        boxes.forEach((i) => (i.checked = !every));
+        syncRequired();
+      });
       const toggle = () => {
         fields.hidden = !on.checked;
-        if (on.checked) syncParent();
-        syncRequired();
+        syncParent();
       };
       on.addEventListener("change", toggle);
+      box.dataset.mode = "text";
       renderAreas();
       toggle();
     });
@@ -651,12 +805,13 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
   const geoPages = (form) => {
     const box = form.querySelector("[data-geo]");
     if (!box || !box.querySelector("[data-geo-on]").checked) return false;
-    const parent = box.querySelector("[data-geo-parent-input]").value.trim();
+    const fromList = box.dataset.mode === "list";
+    const parent = fromList ? (box.querySelector("[data-geo-state-box]").hidden ? "" : box.dataset.parent ?? "") : box.querySelector("[data-geo-parent-input]").value.trim();
     return {
       country: box.querySelector("[data-geo-country]").dataset.value,
       areaType: box.querySelector("[data-geo-area]").dataset.value,
       ...(parent ? { parent } : {}),
-      places: parsePlaces(box.querySelector("[data-geo-places]").value),
+      places: fromList ? [...box.querySelectorAll("[data-geo-checks] input:checked")].map((i) => i.value) : parsePlaces(box.querySelector("[data-geo-places]").value),
     };
   };
 

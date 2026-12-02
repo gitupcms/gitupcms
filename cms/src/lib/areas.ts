@@ -14,35 +14,46 @@ export type AreaLevel = {
   name: string;
   /** JSON-LD `areaServed` type. */
   kind: AreaKind;
+  /** Which list the countries-states-cities data has for this level: its states, or the cities of one state. */
+  data?: "state" | "city";
 };
 export type AreaCountry = { code: string; levels: AreaLevel[] };
 
-const level = (country: string, key: string, name: string, kind: AreaKind): AreaLevel => ({
+const level = (country: string, key: string, name: string, kind: AreaKind, data?: "state" | "city"): AreaLevel => ({
   key,
   labelKey: `area.${country}.${key}`,
   name,
   kind,
+  ...(data ? { data } : {}),
 });
 
-/** In the order the dialog lists them. `OTHER` is the fallback for a country without its own levels. */
-export const COUNTRY_CODES = ["TR", "US", "GB", "DE", "AT", "CH", "FR", "BE", "ES", "MX", "IT", "PT", "BR", "OTHER"] as const;
+/** Sorted; `OTHER` (last) is the fallback. Countries where en, de, fr, es, pt, it, tr or ar is an official language (CLDR territoryInfo). */
+export const COUNTRY_CODES = [
+  "AE", "AG", "AI", "AO", "AR", "AS", "AT", "AU", "BB", "BE", "BF", "BH", "BI", "BJ", "BL", "BM", "BO", "BR", "BS", "BW", "BZ", "CA", "CC", "CD", "CF", "CG", "CH", "CI", "CK", "CL",
+  "CM", "CO", "CR", "CU", "CV", "CX", "CY", "DE", "DJ", "DM", "DO", "DZ", "EC", "EG", "EH", "ER", "ES", "FJ", "FK", "FM", "FR", "GA", "GB", "GD", "GF", "GG", "GH", "GI", "GM", "GN",
+  "GP", "GQ", "GT", "GU", "GW", "GY", "HK", "HN", "HT", "IE", "IM", "IN", "IO", "IQ", "IT", "JE", "JM", "JO", "KE", "KI", "KM", "KN", "KW", "KY", "LB", "LC", "LI", "LR", "LS", "LU",
+  "LY", "MA", "MC", "MF", "MG", "MH", "ML", "MO", "MP", "MQ", "MR", "MS", "MT", "MU", "MW", "MX", "MZ", "NA", "NC", "NE", "NF", "NG", "NI", "NR", "NU", "NZ", "OM", "PA", "PE", "PF",
+  "PG", "PH", "PK", "PM", "PN", "PR", "PS", "PT", "PW", "PY", "QA", "RE", "RW", "SA", "SB", "SC", "SD", "SG", "SH", "SL", "SM", "SN", "SO", "SS", "ST", "SV", "SX", "SY", "SZ", "TC",
+  "TD", "TG", "TK", "TL", "TN", "TO", "TR", "TT", "TV", "TZ", "UG", "UM", "US", "UY", "VA", "VC", "VE", "VG", "VI", "VU", "WF", "WS", "YE", "YT", "ZA", "ZM", "ZW", "OTHER",
+] as const;
 export type CountryCode = (typeof COUNTRY_CODES)[number];
 
+/** Countries with their own levels; every other country uses `OTHER`'s (see `levelsFor`). */
 export const AREA_COUNTRIES: Record<string, AreaLevel[]> = {
-  TR: [level("TR", "il", "province", "state"), level("TR", "ilce", "district", "city"), level("TR", "mahalle", "neighbourhood", "area")],
-  US: [level("US", "state", "state", "state"), level("US", "county", "county", "area"), level("US", "city", "city", "city")],
-  GB: [level("GB", "county", "county", "state"), level("GB", "city", "city or town", "city"), level("GB", "borough", "borough", "area")],
-  DE: [level("DE", "bundesland", "state", "state"), level("DE", "landkreis", "district", "area"), level("DE", "stadt", "city or municipality", "city")],
-  AT: [level("AT", "bundesland", "state", "state"), level("AT", "landkreis", "district", "area"), level("AT", "stadt", "city or municipality", "city")],
-  CH: [level("CH", "kanton", "canton", "state"), level("CH", "gemeinde", "municipality", "city")],
-  FR: [level("FR", "region", "region", "state"), level("FR", "departement", "department", "area"), level("FR", "commune", "commune", "city")],
-  BE: [level("BE", "region", "region", "state"), level("BE", "departement", "department", "area"), level("BE", "commune", "commune", "city")],
-  ES: [level("ES", "comunidad", "autonomous community", "state"), level("ES", "provincia", "province", "area"), level("ES", "municipio", "municipality", "city")],
-  MX: [level("MX", "estado", "state", "state"), level("MX", "municipio", "municipality", "city")],
-  IT: [level("IT", "regione", "region", "state"), level("IT", "provincia", "province", "area"), level("IT", "comune", "municipality", "city")],
-  PT: [level("PT", "distrito", "district", "state"), level("PT", "concelho", "municipality", "area"), level("PT", "freguesia", "parish", "area")],
-  BR: [level("BR", "estado", "state", "state"), level("BR", "municipio", "municipality", "city")],
-  OTHER: [level("OTHER", "region", "region", "state"), level("OTHER", "city", "city", "city"), level("OTHER", "district", "district", "area")],
+  TR: [level("TR", "il", "province", "state", "state"), level("TR", "ilce", "district", "city", "city"), level("TR", "mahalle", "neighbourhood", "area")],
+  US: [level("US", "state", "state", "state", "state"), level("US", "county", "county", "area"), level("US", "city", "city", "city", "city")],
+  GB: [level("GB", "county", "county", "state", "state"), level("GB", "city", "city or town", "city", "city"), level("GB", "borough", "borough", "area")],
+  DE: [level("DE", "bundesland", "state", "state", "state"), level("DE", "landkreis", "district", "area"), level("DE", "stadt", "city or municipality", "city", "city")],
+  AT: [level("AT", "bundesland", "state", "state", "state"), level("AT", "landkreis", "district", "area"), level("AT", "stadt", "city or municipality", "city", "city")],
+  CH: [level("CH", "kanton", "canton", "state", "state"), level("CH", "gemeinde", "municipality", "city", "city")],
+  FR: [level("FR", "region", "region", "state", "state"), level("FR", "departement", "department", "area"), level("FR", "commune", "commune", "city", "city")],
+  BE: [level("BE", "region", "region", "state", "state"), level("BE", "departement", "department", "area"), level("BE", "commune", "commune", "city", "city")],
+  ES: [level("ES", "comunidad", "autonomous community", "state", "state"), level("ES", "provincia", "province", "area"), level("ES", "municipio", "municipality", "city", "city")],
+  MX: [level("MX", "estado", "state", "state", "state"), level("MX", "municipio", "municipality", "city", "city")],
+  IT: [level("IT", "regione", "region", "state", "state"), level("IT", "provincia", "province", "area"), level("IT", "comune", "municipality", "city", "city")],
+  PT: [level("PT", "distrito", "district", "state", "state"), level("PT", "concelho", "municipality", "area", "city"), level("PT", "freguesia", "parish", "area")],
+  BR: [level("BR", "estado", "state", "state", "state"), level("BR", "municipio", "municipality", "city", "city")],
+  OTHER: [level("OTHER", "region", "region", "state", "state"), level("OTHER", "city", "city", "city", "city"), level("OTHER", "district", "district", "area")],
 };
 
 export const isCountry = (value: unknown): value is CountryCode => typeof value === "string" && COUNTRY_CODES.includes(value.toUpperCase() as CountryCode);
@@ -51,11 +62,14 @@ export const countryCode = (value: unknown): CountryCode | null => (typeof value
 
 export const levelsFor = (country: string | null | undefined): AreaLevel[] => AREA_COUNTRIES[country?.toUpperCase() ?? ""] ?? AREA_COUNTRIES.OTHER;
 
-/** The level the dialog opens on: the middle one (İlçe for TR, County for US…), else the deeper one. */
+/** The level the dialog opens on: the one with a city list (İlçe for TR, City for US…). */
 export const defaultAreaType = (country: string | null | undefined) => {
   const levels = levelsFor(country);
-  return levels[Math.min(1, levels.length - 1)].key;
+  return (levels.find((l) => l.data === "city") ?? levels[levels.length - 1]).key;
 };
+
+/** Most places one copy makes pages for. */
+export const MAX_PLACES = 100;
 
 export const areaLevel = (country: string | null | undefined, key: string | null | undefined): AreaLevel | null =>
   levelsFor(country).find((l) => l.key === key) ?? null;
@@ -114,7 +128,7 @@ export const slugifyPlace = (text: string) =>
     .replace(/^-|-$/g, "")
     .slice(0, 60);
 
-/** Trimmed, empty lines dropped, duplicates removed (case-insensitive), at most 30. */
+/** Trimmed, empty lines dropped, duplicates removed (case-insensitive), at most MAX_PLACES. */
 export const normalizePlaces = (value: unknown): string[] => {
   if (!Array.isArray(value)) return [];
   const seen = new Set<string>();
@@ -125,7 +139,7 @@ export const normalizePlaces = (value: unknown): string[] => {
     if (!place || seen.has(place.toLowerCase())) continue;
     seen.add(place.toLowerCase());
     places.push(place);
-    if (places.length === 30) break;
+    if (places.length === MAX_PLACES) break;
   }
   return places;
 };
@@ -153,7 +167,7 @@ export const parseGeoPages = (value: unknown): { value: GeoPagesChoice } | { err
   if (parent.length > 80) return { error: "The parent area must be 80 characters or fewer." };
   if (input.places !== undefined && !Array.isArray(input.places)) return { error: "Places must be a list." };
   const raw: unknown[] = Array.isArray(input.places) ? input.places : [];
-  if (raw.length > 30) return { error: "At most 30 places." };
+  if (raw.length > MAX_PLACES) return { error: `At most ${MAX_PLACES} places.` };
   if (raw.some((p) => typeof p !== "string" || (p as string).trim().length > 80)) return { error: "Each place must be text of 80 characters or fewer." };
   return { value: { country, areaType, parent: parent || undefined, places: normalizePlaces(raw) } };
 };
