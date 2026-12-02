@@ -210,7 +210,7 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
                 </DialogTrigger>
                 <DialogContent class="max-h-[calc(100dvh-2rem)] gap-0 overflow-hidden p-0 sm:max-w-3xl">
                   {/* Multi-step layout like the SEO app: steps on the left, one step at a time on the right. */}
-                  <form class="flex max-h-[calc(100dvh-2rem)] flex-col md:min-h-[460px] md:flex-row" data-template-form data-template={tpl.id}>
+                  <form class="flex max-h-[calc(100dvh-2rem)] flex-col md:h-[min(600px,calc(100dvh-2rem))] md:flex-row" data-template-form data-template={tpl.id}>
                     <aside class="bg-sidebar flex shrink-0 flex-col border-b md:w-60 md:border-e md:border-b-0">
                       <DialogHeader class="px-4 pt-5 pb-2 text-start">
                         <DialogTitle>{t("home.copyTemplate")}</DialogTitle>
