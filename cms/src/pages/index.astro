@@ -357,7 +357,7 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
                         <DialogClose class="hover:bg-muted static h-9 justify-center rounded-lg border px-4 text-sm font-medium">{t("common.cancel")}</DialogClose>
                         <Button type="button" variant="outline" data-step-back hidden>{t("common.back")}</Button>
                         <Button type="button" variant="outline" data-step-next>{t("common.next")}</Button>
-                        <Button type="submit">{t("home.createCopy")}</Button>
+                        <Button type="submit" hidden>{t("home.createCopy")}</Button>
                       </DialogFooter>
                     </div>
                   </form>
@@ -666,12 +666,14 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
     const tabs = [...form.querySelectorAll("[data-step-to]")];
     const back = form.querySelector("[data-step-back]");
     const next = form.querySelector("[data-step-next]");
+    const submit = form.querySelector("button[type=submit]");
     const go = (id) => {
       const index = panels.findIndex((p) => p.dataset.step === id);
       panels.forEach((p, i) => (p.hidden = i !== index));
       tabs.forEach((b) => (b.dataset.stepTo === id ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
       back.hidden = index === 0;
       next.hidden = index === panels.length - 1;
+      submit.hidden = !next.hidden;
     };
     const current = () => panels.findIndex((p) => !p.hidden);
     tabs.forEach((b) => b.addEventListener("click", () => go(b.dataset.stepTo)));

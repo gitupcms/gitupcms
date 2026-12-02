@@ -282,6 +282,6 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - 404 sayfasındaki dil değiştirici `/xx/404/` linkleri boş hedefe gidiyor (eskiden de böyle).
 
 ## Şablon kopyalama penceresi adım adım (2026-12-03)
-- Pencere SEO uygulaması gibi oldu: solda adımlar (Site, Diller, Konum sayfaları), sağda tek adım, Geri/İleri. "Kopya oluştur" her adımda görünür.
+- Pencere SEO uygulaması gibi oldu: solda adımlar (Site, Diller, Konum sayfaları), sağda tek adım, Geri/İleri. "Kopya oluştur" yalnız son adımda görünür.
 - Canlıda (de) denendi: adım geçişleri, Geri/İleri görünürlüğü, Geo kutusu açıkken yer girilmezse buton kapalı.
 - Denenmedi: gerçek bir kopya oluşturma (GitHub'da depo açmamak için), dar ekranda (mobil) yatay adım şeridi, boş ad ile gönderince ilgili adıma geçme (`invalid` olayı).
