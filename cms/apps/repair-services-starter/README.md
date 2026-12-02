@@ -22,12 +22,12 @@ It uses Astro, Tailwind CSS v4, bejamas/ui and the WuppyCMS content wiring.
 
 ## Languages
 
-The template ships 25 languages: `en, de, fr, es, it, pt-br, ja, ko, zh-cn, zh-tw, ar, hi, ru, nl, sv,
-da, nb, fi, pl, tr, cs, uk, id, th, vi`. `i18n.locales` in `astro.config.mjs` lists them, and every
-language has `src/content/site/<locale>.json`, `src/content/menus/<locale>.json` and a folder in each
-collection. Pages live under `src/pages/[...locale]/`: the default language is served at `/`, the
-others at `/<locale>/`. `<Hreflang>` and `<LanguageSwitcher>` read `i18n`, so they follow Configure
-site → Languages with no list to keep in sync.
+The template ships 8 languages: `en, de, fr, es, pt, it, tr, ar` (the admin panel's seven plus Arabic).
+`i18n.locales` in `astro.config.mjs` lists them, and every language has `src/content/site/<locale>.json`,
+`src/content/menus/<locale>.json` and a folder in each collection. Pages live under
+`src/pages/[...locale]/`: the default language is served at `/`, the others at `/<locale>/`.
+`<Hreflang>` and `<LanguageSwitcher>` read `i18n`, so they follow Configure site → Languages with no
+list to keep in sync. Arabic pages are right-to-left.
 
 The non-English content is machine-translated as a starting point. Review the languages the client
 actually picks — setup keeps only those and deletes the rest.

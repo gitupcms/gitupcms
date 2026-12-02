@@ -36,11 +36,11 @@
     "whatsapp": "WhatsApp"
   },
   "hero": {
-    "title": "Meridian Plumbers.\nLondra için inşa edildi.",
+    "title": "Meridian Plumbers.\nLondra için kuruldu.",
     "text": "Isıtma, sıhhi tesisat, elektrik, drenaj, marangozluk, çatı kaplama ve daha fazlası.",
     "image": "/repair/hero-desktop.webp",
     "mobileImage": "/repair/hero-mobile.webp",
-    "formLabel": "konusunda yardıma ihtiyacım var",
+    "formLabel": "Şu konuda yardım istiyorum",
     "formValue": "klima",
     "formCta": "Rezervasyon talep et",
     "features": [
