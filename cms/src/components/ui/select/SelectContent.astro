@@ -78,7 +78,7 @@ const contentVariants = cva(
   <div
     data-slot="select-viewport"
     data-position={position}
-    class="max-h-[var(--select-content-available-height,300px)] overflow-x-hidden overflow-y-auto"
+    class="max-h-[min(18rem,var(--select-content-available-height,300px))] overflow-x-hidden overflow-y-auto"
   >
     <slot />
   </div>

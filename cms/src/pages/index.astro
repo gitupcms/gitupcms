@@ -508,8 +508,8 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
     const chips = box.querySelector("[data-chips]");
     const input = box.querySelector("[data-chip-input]");
     const select = box.querySelector("[data-default]");
-    // The Select's list can be portaled while open: keep the nodes, and clone the server-rendered item for new options.
-    const content = select.querySelector("[data-slot=select-content]");
+    // The Select's list can be portaled while open: keep the nodes, and clone the server-rendered item for new options (into the viewport, which scrolls).
+    const content = select.querySelector("[data-slot=select-viewport]");
     const item = content.querySelector("[data-slot=select-item]").cloneNode(true);
     const prefix = box.querySelector("[data-prefix]");
     const on = box.querySelector("[data-i18n-on]");
@@ -690,7 +690,7 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
         setMode("list");
       };
       // The state Select's list can be portaled while open: keep the nodes, and clone the server-rendered item for new options.
-      const stateContent = state.querySelector("[data-slot=select-content]");
+      const stateContent = state.querySelector("[data-slot=select-viewport]");
       const stateItem = stateContent.querySelector("[data-slot=select-item]").cloneNode(true);
       let states = [];
       const loadCities = async () => {
@@ -757,8 +757,8 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
         count.textContent = texts.geoSelected.replace("{n}", n).replace("{total}", total);
         all.textContent = n === total ? texts.geoSelectNone : texts.geoSelectAll;
       };
-      // The Select's list can be portaled while open: keep the nodes, and clone the server-rendered item for new options.
-      const content = area.querySelector("[data-slot=select-content]");
+      // The Select's list can be portaled while open: keep the nodes, and clone the server-rendered item for new options (into the viewport, which scrolls).
+      const content = area.querySelector("[data-slot=select-viewport]");
       const item = content.querySelector("[data-slot=select-item]").cloneNode(true);
       const renderAreas = () => {
         const list = levels();

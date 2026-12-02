@@ -83,7 +83,7 @@ export function Select({ value, onChange, options, id, placeholder = "", disable
         data-side-offset={4}
         className="bg-popover text-popover-foreground ring-foreground/10 group/select-content relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg p-1 shadow-md ring-1"
       >
-        <div data-slot="select-viewport" data-position="popper" className="max-h-[var(--select-content-available-height,300px)] overflow-x-hidden overflow-y-auto">
+        <div data-slot="select-viewport" data-position="popper" className="max-h-[min(18rem,var(--select-content-available-height,300px))] overflow-x-hidden overflow-y-auto">
           {options.map((o) => (
             <div
               key={o.value}
