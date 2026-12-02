@@ -208,7 +208,7 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
                     </div>
                   </button>
                 </DialogTrigger>
-                <DialogContent class="sm:max-w-[520px]">
+                <DialogContent class="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[520px]">
                   <form class="grid gap-4" data-template-form data-template={tpl.id}>
                     <DialogHeader>
                       <DialogTitle>{t("home.copyTemplate")}</DialogTitle>
@@ -276,7 +276,8 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
                           </span>
                         </label>
                         <div class="flex flex-col gap-4 rounded-xl border p-4" data-geo-fields hidden>
-                          <div class="flex flex-col gap-1.5 text-sm font-medium">
+                          <div class="grid gap-4 sm:grid-cols-2">
+                          <div class="flex min-w-0 flex-col gap-1.5 text-sm font-medium">
                             <Label for={`geo-country-${tpl.id}`}>{t("home.geoCountry")}</Label>
                             <Select name="geoCountry" defaultValue={countryForLocale(tpl.lang)} class="w-full" data-geo-country data-mount-strategy="eager">
                               <SelectTrigger id={`geo-country-${tpl.id}`} class="w-full"><SelectValue /></SelectTrigger>
@@ -287,7 +288,7 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
                               </SelectContent>
                             </Select>
                           </div>
-                          <div class="flex flex-col gap-1.5 text-sm font-medium">
+                          <div class="flex min-w-0 flex-col gap-1.5 text-sm font-medium">
                             <Label for={`geo-area-${tpl.id}`}>{t("home.geoAreaType")}</Label>
                             <Select name="geoAreaType" defaultValue={defaultAreaType(countryForLocale(tpl.lang))} class="w-full" data-geo-area data-mount-strategy="eager">
                               <SelectTrigger id={`geo-area-${tpl.id}`} class="w-full"><SelectValue /></SelectTrigger>
@@ -296,13 +297,14 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
                               </SelectContent>
                             </Select>
                           </div>
+                          </div>
                           <div class="flex flex-col gap-1.5 text-sm font-medium" data-geo-parent hidden>
                             <Label for={`geo-parent-${tpl.id}`} data-geo-parent-label>{t("home.geoParentFor", { area: "…" })}</Label>
                             <Input id={`geo-parent-${tpl.id}`} name="geoParent" maxlength="80" data-geo-parent-input />
                           </div>
                           <div class="flex flex-col gap-1.5 text-sm font-medium">
                             <Label for={`geo-places-${tpl.id}`}>{t("home.geoPlaces")}</Label>
-                            <Textarea id={`geo-places-${tpl.id}`} name="geoPlaces" rows="4" class="min-h-24" placeholder={placeExamples(countryForLocale(tpl.lang), defaultAreaType(countryForLocale(tpl.lang))).join("\n")} data-geo-places />
+                            <Textarea id={`geo-places-${tpl.id}`} name="geoPlaces" rows="3" class="min-h-20" placeholder={placeExamples(countryForLocale(tpl.lang), defaultAreaType(countryForLocale(tpl.lang))).join("\n")} data-geo-places />
                             <span class="text-muted-foreground text-xs font-normal">{t("home.geoPlacesHint")}</span>
                             <span class="text-destructive text-xs font-normal" data-geo-required hidden>{t("home.geoPlacesRequired")}</span>
                           </div>
