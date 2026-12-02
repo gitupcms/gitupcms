@@ -29,8 +29,10 @@ others at `/<locale>/`. The language switcher and hreflang tags come from `src/c
 
 ## Location / Geo-Pages
 
-This starter has them (sample places: Riverside, Northgate). How they work, the setup question and the
-rules for every starter: [../README.md](../README.md#location--geo-pages).
+One page per area served, in `src/content/locations/<locale>/<slug>.md` (sample places: Riverside,
+Northgate), shown at `/locations/`. Site setup asks for them (off by default); off deletes that folder and
+the location pages, footer column and "Where we offer" lists disappear. Turn off later by deleting the folder.
+Never copy a page and only swap the place name.
 
 ## Comments
 
