@@ -280,3 +280,8 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - `paths.json`'da olmayan bir bölüm klasörü derlemeyi "Missing parameter" ile durdurur; kodda koruma yok (AI Editor kuralı var).
 - AI Editor ve Sayfalar ekranının çevrilmiş URL'de (`/tr/hizmetler/…`) doğru dosyayı açması yalnızca birim testiyle denendi, canlı önizlemede değil.
 - 404 sayfasındaki dil değiştirici `/xx/404/` linkleri boş hedefe gidiyor (eskiden de böyle).
+
+## Şablon kopyalama penceresi adım adım (2026-12-03)
+- Pencere SEO uygulaması gibi oldu: solda adımlar (Site, Diller, Konum sayfaları), sağda tek adım, Geri/İleri. "Kopya oluştur" her adımda görünür.
+- Canlıda (de) denendi: adım geçişleri, Geri/İleri görünürlüğü, Geo kutusu açıkken yer girilmezse buton kapalı.
+- Denenmedi: gerçek bir kopya oluşturma (GitHub'da depo açmamak için), dar ekranda (mobil) yatay adım şeridi, boş ad ile gönderince ilgili adıma geçme (`invalid` olayı).

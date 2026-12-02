@@ -34,7 +34,7 @@ import { listMembers, listSites, managedWorkspaces, memberSites } from "@/lib/wo
 import { planOf } from "@/lib/plans";
 import { openPins } from "@/lib/feedback";
 import { lastRun, proposedCount } from "@/lib/seo/store";
-import { ChevronsUpDown, Languages, LayoutTemplate, Search } from "@lucide/astro";
+import { ChevronsUpDown, Languages, LayoutTemplate, MapPin, Search } from "@lucide/astro";
 
 const token = getGithubToken(Astro.locals.user!.id);
 let repos: Awaited<ReturnType<typeof listRepos>> = [];
@@ -208,27 +208,54 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
                     </div>
                   </button>
                 </DialogTrigger>
-                <DialogContent class="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[520px]">
-                  <form class="grid gap-4" data-template-form data-template={tpl.id}>
-                    <DialogHeader>
-                      <DialogTitle>{t("home.copyTemplate")}</DialogTitle>
-                      <DialogDescription>{t("home.copyTemplateDesc", { name: tpl.name })}</DialogDescription>
-                    </DialogHeader>
-                    <div class="grid grid-cols-4 items-center gap-4">
-                      <Label for={`owner-${tpl.id}`} class="justify-end">{t("user.account")}</Label>
-                      <Select name="owner" defaultValue={accounts[0]?.login} class="col-span-3 w-full">
-                        <SelectTrigger id={`owner-${tpl.id}`} class="w-full"><SelectValue /></SelectTrigger>
-                        <SelectContent>{accounts.map((a) => <SelectItem value={a.login}>{a.login}</SelectItem>)}</SelectContent>
-                      </Select>
-                    </div>
-                    <div class="grid grid-cols-4 items-start gap-4">
-                      <Label for={`name-${tpl.id}`} class="h-9 justify-end">{t("general.name")}</Label>
-                      <div class="col-span-3">
-                        <Input id={`name-${tpl.id}`} name="name" required value={tpl.suggested} pattern="[A-Za-z0-9._\-]{1,100}" />
-                      </div>
-                    </div>
-                    {/* Same layout as Configure site → Languages. */}
-                    <fieldset class="flex flex-col gap-3 border-t pt-4" data-i18n data-lang={tpl.lang ?? "en"} data-languages={tpl.languages?.join(" ")}>
+                <DialogContent class="max-h-[calc(100dvh-2rem)] gap-0 overflow-hidden p-0 sm:max-w-3xl">
+                  {/* Multi-step layout like the SEO app: steps on the left, one step at a time on the right. */}
+                  <form class="flex max-h-[calc(100dvh-2rem)] flex-col md:min-h-[460px] md:flex-row" data-template-form data-template={tpl.id}>
+                    <aside class="bg-sidebar flex shrink-0 flex-col border-b md:w-60 md:border-e md:border-b-0">
+                      <DialogHeader class="px-4 pt-5 pb-2 text-start">
+                        <DialogTitle>{t("home.copyTemplate")}</DialogTitle>
+                        <DialogDescription class="text-xs">{tpl.name}</DialogDescription>
+                      </DialogHeader>
+                      <nav class="flex gap-1 overflow-x-auto p-2 md:flex-col" aria-label={t("home.copyTemplate")}>
+                        {[
+                          { id: "site", icon: LayoutTemplate, color: "text-sky-500" },
+                          { id: "languages", icon: Languages, color: "text-violet-500" },
+                          ...(tpl.geoPages ? [{ id: "geo", icon: MapPin, color: "text-emerald-500" }] : []),
+                        ].map((step, i) => (
+                          <button type="button" data-step-to={step.id} aria-current={i === 0 ? "step" : undefined} class="hover:bg-sidebar-accent aria-[current=step]:bg-sidebar-accent flex shrink-0 items-center gap-3 rounded-lg px-2 py-2 text-start">
+                            <span class={`bg-background flex size-8 shrink-0 items-center justify-center rounded-lg border ${step.color}`}>
+                              <step.icon class="size-4" />
+                            </span>
+                            <span class="flex min-w-0 flex-1 flex-col">
+                              <span class="text-sm font-medium">{t(`home.step.${step.id}` as Key)}</span>
+                              <span class="text-muted-foreground hidden truncate text-xs md:block">{t(`home.step.${step.id}.sub` as Key)}</span>
+                            </span>
+                          </button>
+                        ))}
+                      </nav>
+                    </aside>
+                    <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+                      <div class="grid flex-1 content-start gap-4 overflow-y-auto p-6">
+                        <section class="grid gap-4" data-step="site">
+                          <h3 class="text-lg font-semibold">{t("home.step.site")}</h3>
+                          <p class="text-muted-foreground -mt-2 text-sm">{t("home.copyTemplateDesc", { name: tpl.name })}</p>
+                          <div class="grid grid-cols-4 items-center gap-4">
+                            <Label for={`owner-${tpl.id}`} class="justify-end">{t("user.account")}</Label>
+                            <Select name="owner" defaultValue={accounts[0]?.login} class="col-span-3 w-full">
+                              <SelectTrigger id={`owner-${tpl.id}`} class="w-full"><SelectValue /></SelectTrigger>
+                              <SelectContent>{accounts.map((a) => <SelectItem value={a.login}>{a.login}</SelectItem>)}</SelectContent>
+                            </Select>
+                          </div>
+                          <div class="grid grid-cols-4 items-start gap-4">
+                            <Label for={`name-${tpl.id}`} class="h-9 justify-end">{t("general.name")}</Label>
+                            <div class="col-span-3">
+                              <Input id={`name-${tpl.id}`} name="name" required value={tpl.suggested} pattern="[A-Za-z0-9._\-]{1,100}" />
+                            </div>
+                          </div>
+                        </section>
+                        <section class="grid gap-4" data-step="languages" hidden>
+                          <h3 class="text-lg font-semibold">{t("home.step.languages")}</h3>
+                    <fieldset class="flex flex-col gap-3" data-i18n data-lang={tpl.lang ?? "en"} data-languages={tpl.languages?.join(" ")}>
                       <legend class="sr-only">{t("home.languages")}</legend>
                       <div class="bg-muted/40 flex items-center gap-3 rounded-xl border px-4 py-3 text-sm" data-i18n-fields hidden>
                         <span class="bg-background rounded-md border px-2 py-0.5 font-mono text-xs uppercase" data-summary-code></span>
@@ -266,7 +293,10 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
                       </div>
                       {tpl.languages && <datalist id={`language-codes-${tpl.id}`}>{tpl.languages.map((c) => <option value={c} />)}</datalist>}
                     </fieldset>
-                    {tpl.geoPages && (
+                        </section>
+                        {tpl.geoPages && (
+                          <section class="grid gap-4" data-step="geo" hidden>
+                            <h3 class="text-lg font-semibold">{t("home.step.geo")}</h3>
                       <div class="flex flex-col gap-3" data-geo data-locale={tpl.lang ?? "en"}>
                         <label class="flex items-start gap-3 rounded-xl border p-4 text-sm">
                           <input type="checkbox" name="geoPages" value="true" class="mt-0.5 size-4 accent-current" data-geo-on />
@@ -310,7 +340,8 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
                           </div>
                         </div>
                       </div>
-                    )}
+                          </section>
+                        )}
                     <div class="hidden flex-col gap-2" data-progress>
                       <div class="flex items-center justify-between gap-3 text-sm">
                         <span data-progress-step>{t("home.stepCreating")}</span>
@@ -321,10 +352,14 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
                       </div>
                     </div>
                     <p class="text-destructive hidden text-sm font-medium" data-error></p>
-                    <DialogFooter>
-                      <DialogClose class="hover:bg-muted static h-9 justify-center rounded-lg border px-4 text-sm font-medium">{t("common.cancel")}</DialogClose>
-                      <Button type="submit">{t("home.createCopy")}</Button>
-                    </DialogFooter>
+                      </div>
+                      <DialogFooter class="border-t px-6 py-4">
+                        <DialogClose class="hover:bg-muted static h-9 justify-center rounded-lg border px-4 text-sm font-medium">{t("common.cancel")}</DialogClose>
+                        <Button type="button" variant="outline" data-step-back hidden>{t("common.back")}</Button>
+                        <Button type="button" variant="outline" data-step-next>{t("common.next")}</Button>
+                        <Button type="submit">{t("home.createCopy")}</Button>
+                      </DialogFooter>
+                    </div>
                   </form>
                 </DialogContent>
               </Dialog>
@@ -624,6 +659,28 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
       places: parsePlaces(box.querySelector("[data-geo-places]").value),
     };
   };
+
+  // Steps of a template form: the side nav and Back/Next show one step at a time.
+  document.querySelectorAll("[data-template-form]").forEach((form) => {
+    const panels = [...form.querySelectorAll("[data-step]")];
+    const tabs = [...form.querySelectorAll("[data-step-to]")];
+    const back = form.querySelector("[data-step-back]");
+    const next = form.querySelector("[data-step-next]");
+    const go = (id) => {
+      const index = panels.findIndex((p) => p.dataset.step === id);
+      panels.forEach((p, i) => (p.hidden = i !== index));
+      tabs.forEach((b) => (b.dataset.stepTo === id ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
+      back.hidden = index === 0;
+      next.hidden = index === panels.length - 1;
+    };
+    const current = () => panels.findIndex((p) => !p.hidden);
+    tabs.forEach((b) => b.addEventListener("click", () => go(b.dataset.stepTo)));
+    back.addEventListener("click", () => go(panels[current() - 1].dataset.step));
+    next.addEventListener("click", () => go(panels[current() + 1].dataset.step));
+    // A hidden step's invalid field (an empty name) would block submit silently: open that step.
+    form.addEventListener("invalid", (event) => go(event.target.closest("[data-step]").dataset.step), true);
+    go(panels[0].dataset.step);
+  });
 
   // Create from a template.
   document.querySelectorAll("[data-template-form]").forEach((form) =>
