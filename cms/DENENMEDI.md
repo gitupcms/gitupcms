@@ -298,3 +298,7 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - Canlıda denendi (Almanca arayüz): "Türk" yazınca Türkei çıkıyor, seçince bayrak ve iller geliyor; "İstan" → İstanbul → 40 ilçe seçili; Escape sadece listeyi kapatıyor; pencere 600px kalıyor.
 - Denenmedi: klavyeyle (ok tuşları/Enter) seçim, mobil ekran, karanlık olmayan tema, açık listede pencerenin kaydırılması.
 - Açılınca arama kutusu boşaltılıyor (kütüphane yazılı metne göre süzüyor, yoksa sadece seçili ülke görünürdü); seçili ad placeholder olarak kalıyor.
+
+## Londra ilçeleri (2026-12-03)
+- Veride Londra'nın 32 borough'u İngiltere'nin ayrı "state"leri, London (LND) altında sadece "City of London" vardı. `places.ts` artık borough'ları state listesinden çıkarıp London'ın yerleri olarak veriyor (33 yer). Canlıda denendi: GB → London → 33/33 seçili.
+- Denenmedi/açık: Cobham, Weybridge gibi Londra dışı Surrey kasabaları bu listede yok (Pimlico gibi siteler onları "Greater London" altında gösteriyor). Manchester, Birmingham gibi metropolitan district'ler hâlâ ayrı state olarak duruyor; bölgelere (Central/East London) gruplama yok.

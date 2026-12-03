@@ -5,19 +5,27 @@ import { COUNTRY_CODES, type CountryCode } from "./areas.ts";
 export type GeoState = { code: string; name: string };
 
 const byName = (a: string, b: string) => a.localeCompare(b);
+const nameOf = (s: { name: string; native?: string | null }) => s.native || s.name;
+
+// The data lists the 32 London boroughs as states of their own and London (LND) with only "City of London":
+// show them as the places of London instead.
+const LONDON = "LND";
+const isBorough = (s: { type?: string | null }) => s.type === "london borough";
 
 /** A country's states (provinces, Länder…), or null when the code is not one of ours. */
 export const statesOf = async (country: string): Promise<GeoState[] | null> => {
   const cc = country.trim().toUpperCase();
   if (cc === "OTHER" || !COUNTRY_CODES.includes(cc as CountryCode)) return null;
   const states = await getStatesOfCountry(cc);
-  return states.map((s) => ({ code: s.iso2, name: s.native || s.name })).sort((a, b) => byName(a.name, b.name));
+  return states.filter((s) => !isBorough(s)).map((s) => ({ code: s.iso2, name: nameOf(s) })).sort((a, b) => byName(a.name, b.name));
 };
 
 /** The cities (districts, communes…) of one state, sorted and de-duplicated; null for an unknown country or state. */
 export const citiesOf = async (country: string, state: string): Promise<string[] | null> => {
   const states = await statesOf(country);
   if (!states?.some((s) => s.code === state)) return null;
-  const cities = await getCitiesOfState(country.trim().toUpperCase(), state);
-  return [...new Set(cities.map((c) => c.native || c.name))].sort(byName);
+  const cc = country.trim().toUpperCase();
+  const cities = (await getCitiesOfState(cc, state)).map(nameOf);
+  if (cc === "GB" && state === LONDON) cities.push(...(await getStatesOfCountry(cc)).filter(isBorough).map(nameOf));
+  return [...new Set(cities)].sort(byName);
 };

@@ -12,6 +12,15 @@ test("statesOf and citiesOf read the countries-states-cities data", async () => 
   assert.ok(((await citiesOf("US", "TX")) ?? []).length > 0);
 });
 
+test("London's boroughs are the places of London, not states of Great Britain", async () => {
+  const gb = (await statesOf("GB")) ?? [];
+  assert.ok(gb.some((s) => s.code === "LND"));
+  assert.ok(!gb.some((s) => s.name === "Camden"));
+  const london = (await citiesOf("GB", "LND")) ?? [];
+  assert.equal(london.length, 33);
+  assert.ok(["City of London", "Camden", "Westminster", "Hackney"].every((n) => london.includes(n)));
+});
+
 test("statesOf and citiesOf return null for codes that are not ours", async () => {
   assert.equal(await statesOf("XX"), null);
   assert.equal(await statesOf("OTHER"), null);
