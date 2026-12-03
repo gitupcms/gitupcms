@@ -373,3 +373,9 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - Düzeltme: sitede `type` değerleri İngilizceye döndürüldü (ed2c08a). Canlı önizlemede TR "Hakkımızda" mega paneli açıldı.
 - Aynı düzeltme yanlışlıkla eski klonla `repair-services-site` deposuna da gitti (50b727d); o sitede de aynı hata vardı, zararsız.
 - Denenmedi: 16:22'den önce oluşturulmuş başka siteler aynı sorunu taşır; şablon güncellemesi (PR) dosya elle değiştirilmediyse düzeltir.
+
+## repair-services-sited: TR adresler İngilizce kalıyordu (2026-12-03)
+- Neden: site urlSlug özelliğinden (bb22db1) önce oluşturuldu; şablon kodu ve içerikteki `urlSlug` satırları yoktu.
+- Düzeltme (0ff0fe8): şablon güncellemesi planındaki 19 kod dosyası (elle değiştirilmemişler) + manifest yeni sürüme; 14 içerik dosyasına şablondaki `urlSlug`, site/*.json'a eksik `common` anahtarları (var olan metne dokunmadan). Yerelde build 45 sayfa, kırık link 0, englishcheck dist/tr 0.
+- Canlıda denendi: /tr/hizmetler/ kartları /tr/hizmetler/isitma/ gibi; Aletler → /tr/hizmetler/aletler/, kırıntı "Ana sayfa › Hizmetler › Aletler", hreflang en=/en/services/appliances/.
+- Eksik ürün tarafı: Yapılandırma'daki şablon güncellemesi içerik dosyalarını taşımıyor; eski sitelere urlSlug ve yeni site metni anahtarları bu yolla gelmez. Kullanıcının elle eklediği konum sayfalarında (ör. adalar) urlSlug yok, adresleri dosya adıyla kalır.
