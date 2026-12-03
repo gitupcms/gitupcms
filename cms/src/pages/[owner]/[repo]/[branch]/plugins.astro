@@ -11,17 +11,19 @@ if (site instanceof Response) return site;
 if (!site.canAdmin) return new Response(site.t("site.err.plugins"), { status: 403 });
 const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
 const on = enabledPlugins(site.owner, site.repo);
+const { t } = Astro.locals;
 const ICONS = { comments: MessageSquare, seo: SearchCheck };
+const name = (id: string) => (id === "comments" ? t("nav.comments") : "Gitupcms SEO");
 ---
 
-<Repo site={site} title="Plugins" crumbs={[{ label: "Plugins" }]}>
+<Repo site={site} title={t("plugins.title")} crumbs={[{ label: t("plugins.title") }]}>
   <div class="mx-auto flex max-w-3xl flex-col gap-4">
     <div>
-      <h1 class="text-lg font-medium tracking-tight">Plugins</h1>
-      <p class="text-muted-foreground text-sm">Features you switch on for this site. Each one adds its page to the sidebar. Turning one off hides it and keeps its data.</p>
+      <h1 class="text-lg font-medium tracking-tight">{t("plugins.title")}</h1>
+      <p class="text-muted-foreground text-sm">{t("plugins.intro")}</p>
     </div>
     {!site.plan.plugins && (
-      <p class="bg-muted rounded-lg p-3 text-sm">Plugins are not part of the {site.plan.name} plan. <a href="?settings=plan" class="font-medium underline">Pick a plan</a> to turn them on.</p>
+      <p class="bg-muted rounded-lg p-3 text-sm">{t("plugins.notInPlan", { plan: site.plan.name })} <a href="?settings=plan" class="font-medium underline">{t("plugins.pickPlan")}</a> {t("plugins.toTurnOn")}</p>
     )}
     <ul class="flex flex-col gap-3">
       {
@@ -34,17 +36,17 @@ const ICONS = { comments: MessageSquare, seo: SearchCheck };
               </span>
               <div class="flex min-w-0 flex-1 flex-col gap-1">
                 <label for={`plugin-${p.id}`} class="text-sm font-medium">
-                  {p.name}
+                  {name(p.id)}
                 </label>
-                <p class="text-muted-foreground text-sm">{p.description}</p>
+                <p class="text-muted-foreground text-sm">{t(`plugins.${p.id}`)}</p>
                 {on.has(p.id) && (
                   <Button as="a" href={`${base}/${p.id}`} variant="outline" size="sm" class="mt-1 self-start">
-                    Open {p.name}
+                    {t("plugins.open", { name: name(p.id) })}
                   </Button>
                 )}
                 <p role="alert" class="text-destructive text-sm empty:hidden" data-plugin-error={p.id} />
               </div>
-              <Switch id={`plugin-${p.id}`} defaultChecked={on.has(p.id)} disabled={!site.plan.plugins} data-plugin={p.id} aria-label={`${p.name} plugin`} />
+              <Switch id={`plugin-${p.id}`} defaultChecked={on.has(p.id)} disabled={!site.plan.plugins} data-plugin={p.id} aria-label={t("plugins.aria", { name: name(p.id) })} />
             </li>
           );
         })
@@ -53,7 +55,7 @@ const ICONS = { comments: MessageSquare, seo: SearchCheck };
   </div>
 </Repo>
 
-<script define:vars={{ api: `/api${base}/plugins` }}>
+<script define:vars={{ api: `/api${base}/plugins`, unexpected: t("members.unexpected") }}>
   document.querySelectorAll("[data-plugin]").forEach((el) =>
     el.addEventListener("switch:change", async (e) => {
       const plugin = el.dataset.plugin;
@@ -61,7 +63,7 @@ const ICONS = { comments: MessageSquare, seo: SearchCheck };
       error.textContent = "";
       const res = await fetch(api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plugin, enabled: e.detail.checked }) });
       if (res.ok) return location.reload();
-      error.textContent = (await res.json().catch(() => ({}))).error ?? "Something went wrong.";
+      error.textContent = (await res.json().catch(() => ({}))).error ?? unexpected;
     }),
   );
 </script>

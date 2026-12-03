@@ -1,0 +1,92 @@
+---
+/** Studio: sites on the left, the chat (and a site's preview and admin) on the right. See STUDIO.md. */
+import Base from "./Base.astro";
+import UserMenu from "@/components/app/UserMenu.astro";
+import LanguageMenu from "@/components/app/LanguageMenu.astro";
+import SettingsDialog from "@/components/settings/SettingsDialog.astro";
+import { Button } from "@/components/ui/button";
+import { listSites, managedWorkspaces, memberSites } from "@/lib/workspaces";
+import { LayoutGrid, Moon, PanelLeft, Plus, Sun } from "@lucide/astro";
+
+interface Props {
+  title?: string;
+  /** The open site, highlighted in the list. */
+  current?: { owner: string; repo: string };
+  /** Workspace for the settings dialog when the URL does not pick one. */
+  workspaceId?: string;
+}
+const { title, current, workspaceId } = Astro.props;
+const user = Astro.locals.user!;
+const { t } = Astro.locals;
+const key = (s: { owner: string; repo: string }) => `${s.owner}/${s.repo}`.toLowerCase();
+// Sites of the workspaces you manage, then those shared with you by invite.
+const sites = [...managedWorkspaces(user.id).flatMap((w) => listSites(w.id)), ...memberSites(user.id)]
+  .filter((s, i, all) => all.findIndex((o) => key(o) === key(s)) === i)
+  .slice(0, 30);
+---
+
+<Base title={title}>
+  <div class="group/layout flex min-h-dvh" data-layout>
+    <aside
+      class="bg-sidebar text-sidebar-foreground fixed inset-y-0 left-0 z-40 hidden w-64 shrink-0 flex-col border-r group-data-[mobile-open]/layout:flex md:sticky md:top-0 md:flex md:h-dvh"
+      aria-label={t("nav.sidebar")}
+    >
+      <div class="flex h-14 shrink-0 items-center border-b px-4">
+        <a href="/" class="font-semibold">Gitupcms</a>
+      </div>
+      <div class="p-2">
+        <Button as="a" href="/" variant="outline" size="sm" class="w-full justify-start"><Plus /> {t("studio.newSite")}</Button>
+      </div>
+      <nav class="flex flex-1 flex-col gap-0.5 overflow-y-auto p-2 pt-0 text-sm">
+        <p class="text-muted-foreground px-2 pt-2 pb-1 text-xs font-medium">{t("studio.recentSites")}</p>
+        {!sites.length && <p class="text-muted-foreground px-2 text-xs">{t("studio.noSites")}</p>}
+        {
+          sites.map((s) => (
+            <a
+              href={`/${s.owner}/${s.repo}?to=editor`}
+              aria-current={current && key(current) === key(s) ? "page" : undefined}
+              class="hover:bg-sidebar-accent aria-[current=page]:bg-sidebar-accent flex items-center gap-2 rounded-lg px-2 py-2 font-medium outline-none"
+            >
+              <img src={`https://github.com/${s.owner}.png?size=40`} alt="" class="size-5 shrink-0 rounded" />
+              <span class="truncate">{s.repo}</span>
+            </a>
+          ))
+        }
+      </nav>
+      <div class="flex flex-col gap-1 border-t p-2">
+        <a href="/sites" class="hover:bg-sidebar-accent flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium"><LayoutGrid class="size-4" /> {t("studio.allSites")}</a>
+        <div class="flex items-center gap-1">
+          <UserMenu />
+          {/* The language list opens upwards here, at the bottom of the screen. */}
+          <div class="ml-auto [&_[data-lang-list]]:top-auto [&_[data-lang-list]]:right-auto [&_[data-lang-list]]:bottom-full [&_[data-lang-list]]:left-0 [&_[data-lang-list]]:mt-0 [&_[data-lang-list]]:mb-1">
+            <LanguageMenu />
+          </div>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={t("header.toggleTheme")} data-theme-toggle>
+            <Sun class="hidden dark:block" /><Moon class="dark:hidden" />
+          </Button>
+        </div>
+      </div>
+    </aside>
+    <div class="fixed inset-0 z-30 hidden bg-black/50 group-data-[mobile-open]/layout:block md:hidden!" data-sidebar-close></div>
+
+    <div class="flex min-w-0 flex-1 flex-col">
+      <header class="bg-background sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b px-3 md:hidden">
+        <button type="button" class="hover:bg-muted inline-flex size-8 shrink-0 items-center justify-center rounded-md" aria-label={t("header.toggleSidebar")} data-sidebar-toggle>
+          <PanelLeft class="size-4" />
+        </button>
+        <a href="/" class="font-semibold">Gitupcms</a>
+      </header>
+      <main class="min-w-0 flex-1"><slot /></main>
+    </div>
+  </div>
+  <SettingsDialog workspaceId={workspaceId} />
+</Base>
+
+<script is:inline>
+  document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+    localStorage.theme = document.documentElement.classList.toggle("dark") ? "dark" : "light";
+  });
+  const layout = document.querySelector("[data-layout]");
+  document.querySelector("[data-sidebar-toggle]").addEventListener("click", () => layout.toggleAttribute("data-mobile-open"));
+  document.querySelector("[data-sidebar-close]").addEventListener("click", () => layout.removeAttribute("data-mobile-open"));
+</script>

@@ -9,6 +9,7 @@ import {
   Eye,
   History,
   ImagePlus,
+  LayoutDashboard,
   SquarePen,
   ExternalLink,
   Loader2,
@@ -46,7 +47,7 @@ import type { PickerLibrary } from "@/components/editor/EntryForm";
 const MediaPicker = lazy(() => import("@/components/editor/EntryForm").then((m) => ({ default: m.MediaPicker })));
 
 /** localPreview: with no preview URL the server runs `astro dev` for the repo itself. */
-type Props = { api: string; previewUrl: string | null; localPreview: boolean; /** Scripts run in the preview, on its own subdomain (src/lib/previewproxy.ts). */ livePreview?: boolean; routes: string[]; canEdit: boolean; canAdmin: boolean; /** Cloudflare deploy is set up on this server. */ deploy: boolean; ai: boolean; files: string[]; translatable: boolean; libraries: PickerLibrary[] };
+type Props = { api: string; previewUrl: string | null; localPreview: boolean; /** Scripts run in the preview, on its own subdomain (src/lib/previewproxy.ts). */ livePreview?: boolean; routes: string[]; canEdit: boolean; canAdmin: boolean; /** Cloudflare deploy is set up on this server. */ deploy: boolean; ai: boolean; files: string[]; translatable: boolean; libraries: PickerLibrary[]; /** In the Studio: an Admin view shows the site's admin (adminUrl) in a frame. */ studio?: boolean; adminUrl?: string };
 
 type Pick = { id: number; el: Element; label: string; html: string; text: string; source?: string; /** Line of the tag in `source`. */ line?: number; /** Where an addition goes: picked by the user, or "" to let the request say (after by default). */ position: "" | "before" | "after" };
 type TextEdit = { el: HTMLElement; page: string; from: string; to: string; source?: string; error?: string };
@@ -56,13 +57,15 @@ type Proposal = {
   /** binary: an attached image, saved at `path` and served at `url`. */
   files: { path: string; sha: string | null; content: string; edits: { search: string; replace: string }[]; binary?: boolean; url?: string }[];
   errors: string[];
+  /** An admin screen to open instead of a file change (Studio). */
+  admin?: string;
 };
 type Attachment = { name: string; data: string };
 /** Blob shas around a commit: undo puts `before` back while the file is still at `after`. */
 type UndoFile = { path: string; before: string | null; after: string | null };
 type Message =
   | { role: "user"; text: string; picks: string[]; images?: number }
-  | { role: "assistant"; text: string; error?: boolean; /** An apply/undo/image failure, hidden by the next action. */ transient?: boolean; hidden?: boolean; proposal?: Proposal; state?: "pending" | "applying" | "applied" | "discarded" | "expired" | "undoing" | "undone"; revert?: () => void; run?: Run; undo?: UndoFile[]; review?: { number: number; url: string } };
+  | { role: "assistant"; text: string; error?: boolean; /** An apply/undo/image failure, hidden by the next action. */ transient?: boolean; hidden?: boolean; proposal?: Proposal; state?: "pending" | "applying" | "applied" | "discarded" | "expired" | "undoing" | "undone"; revert?: () => void; run?: Run; undo?: UndoFile[]; review?: { number: number; url: string }; admin?: string };
 type Chat = { id: string; title: string; at: number; messages: Message[] };
 
 const MAX_CHATS = 30;
@@ -205,7 +208,7 @@ const snapshotDoc = (html: string, url: string, path: string) => {
   return `<!doctype html>${d.documentElement.outerHTML}`;
 };
 
-export default function VisualEditor({ api, previewUrl: initialPreview, localPreview, livePreview, routes, canEdit, canAdmin, deploy, ai, files, translatable, libraries }: Props) {
+export default function VisualEditor({ api, previewUrl: initialPreview, localPreview, livePreview, routes, canEdit, canAdmin, deploy, ai, files, translatable, libraries, studio, adminUrl }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [preview, setPreview] = useState(initialPreview);
   // ?path=/about/ opens that page (links from the Pages screen).
@@ -243,7 +246,17 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
   // While the AI or an apply/undo runs, the chat can't be switched (its answer would land in another chat).
   const locked = busy || messages.some((m) => m.role === "assistant" && (m.state === "applying" || m.state === "undoing"));
   const [run, setRun] = useState<Run | null>(null);
-  const [view, setView] = useState<"preview" | "code">("preview");
+  const [view, setView] = useState<"preview" | "code" | "admin">("preview");
+  // The admin frame stays mounted once opened, so a half-filled form survives switching views.
+  const adminFrame = useRef<HTMLIFrameElement>(null);
+  const [adminSrc, setAdminSrc] = useState<string | null>(null);
+  const openAdmin = (screen?: string) => {
+    setView("admin");
+    if (!screen || !adminUrl) return setAdminSrc((s) => s ?? adminUrl ?? null);
+    const url = screen.startsWith("?") ? adminUrl + screen : screen;
+    if (adminFrame.current?.contentWindow) adminFrame.current.contentWindow.location.href = url;
+    else setAdminSrc(url);
+  };
   const [codePath, setCodePath] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
   // A new page opens with it (Pages → New page).
@@ -753,10 +766,13 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
       // Instant renders from `overrides`; otherwise the server's HTML replaces the picked elements.
       const revert = instant || !res.files.length ? undefined : previewHtml(picked, res.html, shown);
       clearPicks();
+      const admin = studio ? res.admin : undefined;
+      if (admin) openAdmin(admin);
       say({
         role: "assistant",
         text: res.summary || (res.files.length ? t("visual.hereIsChange") : t("visual.couldNotChange")),
-        error: !res.files.length,
+        error: !res.files.length && !admin,
+        admin,
         proposal: res,
         state: res.files.length ? "pending" : undefined,
         revert,
@@ -861,7 +877,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
   const width = DEVICES[device].width;
 
   return (
-    <div className="-m-4 flex h-[calc(100dvh-3.5rem)] flex-col md:-m-6 lg:flex-row">
+    <div className={studio ? "flex h-[calc(100dvh-3.5rem)] flex-col md:h-dvh lg:flex-row" : "-m-4 flex h-[calc(100dvh-3.5rem)] flex-col md:-m-6 lg:flex-row"}>
       {/* Chat */}
       <section
         className={`flex min-h-0 min-w-0 flex-col border-b lg:w-[360px] lg:shrink-0 lg:border-r lg:border-b-0 ${dropping ? "ring-primary ring-2 ring-inset" : ""}`}
@@ -962,6 +978,11 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
                     </div>
                   </details>
                 ))}
+                {m.admin && studio && (
+                  <button type="button" className={`${button("outline", "sm")} justify-self-start`} onClick={() => openAdmin(m.admin)}>
+                    <LayoutDashboard /> {t("visual.openInAdmin")}
+                  </button>
+                )}
                 {!!m.proposal?.errors.length && <p className="wrap-anywhere text-xs text-amber-600 dark:text-amber-400">{t("visual.skipped", { errors: m.proposal.errors.join("; ") })}</p>}
                 {m.state === "pending" || m.state === "applying" ? (
                   <div className="flex gap-2">
@@ -1125,12 +1146,13 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
             {(
               [
                 ["preview", Eye, "visual.preview"],
+                ...(studio && adminUrl ? [["admin", LayoutDashboard, "visual.admin"] as const] : []),
                 ["code", Code2, "visual.code"],
               ] as const
             ).map(([v, Icon, label]) => (
-              <button key={v} type="button" aria-label={t(label)} title={t(label)} aria-pressed={view === v} onClick={() => setView(v)} className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-sm ${view === v ? "bg-blue-500/10 text-blue-500" : "text-muted-foreground hover:text-foreground"}`}>
+              <button key={v} type="button" aria-label={t(label)} title={t(label)} aria-pressed={view === v} onClick={() => (v === "admin" ? openAdmin() : setView(v))} className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-sm ${view === v ? "bg-blue-500/10 text-blue-500" : "text-muted-foreground hover:text-foreground"}`}>
                 <Icon className="size-4" />
-                {v === "preview" && <span>{t(label)}</span>}
+                {v !== "code" && <span>{t(label)}</span>}
               </button>
             ))}
           </div>
@@ -1161,7 +1183,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
           </form>
             </>
           )}
-          {canEdit && (
+          {canEdit && view !== "admin" && (
             <>
               <button type="button" aria-pressed={mode === "edit"} onClick={() => setMode(mode === "edit" ? "browse" : "edit")} className={button(mode === "edit" ? "primary" : "outline", "sm")}>
                 <Pencil /> {t("visual.editContent")}
@@ -1189,7 +1211,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
               <MessageSquareDot /> {t("nav.feedback")}
             </button>
           )}
-          {canAdmin && (
+          {canAdmin && view !== "admin" && (
             <button type="button" aria-label={t("visual.previewSettings")} title={t("visual.previewSettings")} aria-expanded={settings} className={button("ghost", "icon")} onClick={() => setSettings(!settings)}>
               <Settings2 />
             </button>
@@ -1200,7 +1222,12 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
         {settings && canAdmin && view === "preview" && <PreviewSettings api={api} value={preview} onSaved={(url) => (setPreview(url), setSettings(false), go(path))} />}
 
         {/* Hidden, not unmounted: picks and text edits live in the frame. */}
-        <div className={`relative min-h-0 flex-1 justify-center overflow-auto p-3 ${view === "code" ? "hidden" : "flex"}`}>
+        {adminSrc && (
+          <div className={`min-h-0 flex-1 p-3 ${view === "admin" ? "flex" : "hidden"}`}>
+            <iframe ref={adminFrame} title={t("visual.adminFrame")} src={adminSrc} className="bg-background h-full w-full rounded-lg border shadow-sm" />
+          </div>
+        )}
+        <div className={`relative min-h-0 flex-1 justify-center overflow-auto p-3 ${view === "preview" ? "flex" : "hidden"}`}>
           {preview || localPreview || instant ? (
             <>
               {replace && (

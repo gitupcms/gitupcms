@@ -7,6 +7,7 @@ let branch: string | null = null;
 try {
   branch = (await createOctokit(repoAccess(Astro.locals.user, owner, repo).token).repos.get({ owner, repo })).data.default_branch;
 } catch {}
-if (branch) return Astro.redirect(`/${owner}/${repo}/${encodeURIComponent(branch)}`);
+// ?to=editor: the Studio's site links open the chat and preview, not the admin.
+if (branch) return Astro.redirect(`/${owner}/${repo}/${encodeURIComponent(branch)}${Astro.url.searchParams.get("to") === "editor" ? "/editor" : ""}`);
 return new Response(`Repository "${owner}/${repo}" not found or not accessible.`, { status: 404 });
 ---

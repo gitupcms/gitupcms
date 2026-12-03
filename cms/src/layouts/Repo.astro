@@ -16,9 +16,7 @@ import type { Site } from "@/lib/site";
 import { managedWorkspaces } from "@/lib/workspaces";
 import { ArrowRightLeft, BellRing, Blocks, Check, MessageSquare, MessageSquareDot, ChevronRight, ChevronsUpDown, Cloud, ExternalLink, Database, FileStack, FileText, FolderOpen, GitPullRequest, Logs, Menu, Moon, PanelLeft, Plus, SearchCheck, Settings, SlidersHorizontal, Sun, WandSparkles } from "@lucide/astro";
 import { menuFiles } from "@/lib/manage";
-import { ASTRO_CONFIGS, PAGES_COLLECTION } from "@/lib/detect";
-import { isPage } from "@/lib/menulinks";
-import { SETTINGS_COLLECTION } from "@/lib/pagesettings";
+import { adminScreens, type Screen, type ScreenKind } from "@/lib/studio";
 import { Button } from "@/components/ui/button";
 import LanguageMenu from "@/components/app/LanguageMenu.astro";
 import { previewUrl } from "@/lib/visual";
@@ -40,59 +38,40 @@ const siteUrl = await previewUrl(site);
 const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
 const path = decodeURIComponent(Astro.url.pathname);
 const workspaceId = site.member?.workspaceId ?? site.user.id;
-const hasMenus = menuFiles(site).length > 0;
 const plugins = enabledPlugins(site.owner, site.repo);
 const commentSite = plugins.has("comments") && site.canEdit ? siteByRepo(site.owner, site.repo) : null;
 const pending = commentSite ? pendingCount(commentSite.key) : 0;
-const hasPages = site.tree.entries.some((e) => e.type === "blob" && isPage(e.path));
-const pluginItems: { href: string; label: string; icon: typeof Blocks; badge?: number }[] = [
-  ...(plugins.has("comments") && site.canEdit ? [{ href: `${base}/comments`, label: t("nav.comments"), icon: MessageSquare, badge: pending }] : []),
-  ...(plugins.has("seo") && site.canEdit ? [{ href: `${base}/seo`, label: "Gitupcms SEO", icon: SearchCheck, badge: proposedCount(site.owner, site.repo) }] : []),
-  ...(site.canAdmin ? [{ href: `${base}/plugins`, label: t("nav.allPlugins"), icon: Blocks }] : []),
-];
+// The same screens the Studio chat may open (src/lib/studio.ts), grouped and given icons here.
+const screens = adminScreens({ ...site, hasMenus: menuFiles(site).length > 0, plugins, workspace: managedWorkspaces(site.user.id).length ? workspaceId : null }, t);
+const ICONS: Record<ScreenKind, typeof Blocks> = { pages: FileText, collection: FileStack, data: Database, reviews: GitPullRequest, menus: Menu, redirects: ArrowRightLeft, comments: MessageSquare, seo: SearchCheck, plugins: Blocks, media: FolderOpen, library: Cloud, actions: Logs, configure: SlidersHorizontal, settings: Settings };
+const BADGES: Partial<Record<ScreenKind, number>> = { comments: pending, seo: plugins.has("seo") ? proposedCount(site.owner, site.repo) : 0 };
+const item = (s: Screen) => ({ href: s.path, label: s.label, icon: ICONS[s.kind], badge: BADGES[s.kind] });
+const of = (...kinds: ScreenKind[]) => screens.filter((s) => kinds.includes(s.kind)).map(item);
+const pluginItems = of("comments", "seo", "plugins");
 const groups = [
-  // The menus collection has its own page under Manage.
   // Pages: every src/pages file (Astro's routes), Markdown ones editable like entries.
-  { label: t("nav.content"), items: [...(hasPages ? [{ href: `${base}/pages`, label: t("nav.pages"), icon: FileText }] : []), ...site.schema.collections.filter((c) => !c.data && c.name !== PAGES_COLLECTION && !(c.name === "menus" && hasMenus)).map((c) => ({ href: `${base}/collection/${c.name}`, label: c.label, icon: FileStack }))] },
-  { label: t("nav.siteData"), items: site.schema.collections.filter((c) => c.data && !(c.name === "menuLocations" && hasMenus) && c.name !== SETTINGS_COLLECTION).map((c) => ({ href: `${base}/collection/${c.name}`, label: c.label, icon: Database })) },
+  { label: t("nav.content"), items: of("pages", "collection") },
+  { label: t("nav.siteData"), items: of("data") },
   {
     label: t("nav.site"),
     items: [
-      { href: `${base}/editor`, label: t("nav.aiEditor"), icon: WandSparkles },
-      { href: `${base}/editor?feedback`, label: t("nav.feedback"), icon: MessageSquareDot, badge: openPins(site.owner, site.repo) },
-      ...(site.config.publishing.mode === "review" ? [{ href: `${base}/reviews`, label: t("nav.reviews"), icon: GitPullRequest }] : []),
+      // Hidden inside the Studio's admin frame: these two are the Studio itself.
+      { href: `${base}/editor`, label: t("nav.aiEditor"), icon: WandSparkles, embedHide: true },
+      { href: `${base}/editor?feedback`, label: t("nav.feedback"), icon: MessageSquareDot, badge: openPins(site.owner, site.repo), embedHide: true },
+      ...of("reviews"),
     ],
   },
   {
-    // Menus on every Astro site (the page explains how a theme gets menus); Redirects need an astro.config.
     label: t("nav.manage"),
     items: [
-      ...(site.isAstro && site.canEdit ? [{ href: `${base}/menus`, label: t("nav.menus"), icon: Menu }] : []),
-      ...(site.canAdmin && ASTRO_CONFIGS.some((p) => site.sha(p)) ? [{ href: `${base}/redirects`, label: t("nav.redirects"), icon: ArrowRightLeft }] : []),
+      ...of("menus", "redirects"),
       // Gitupcms's plugins, folded under one item: their pages once switched on, and the plugins page for admins.
       ...(pluginItems.length ? [{ href: `${base}/plugins`, label: t("nav.plugins"), icon: Blocks, children: pluginItems }] : []),
     ],
   },
-  {
-    label: t("nav.media"),
-    items: [
-      ...site.schema.media.map((m) => ({ href: `${base}/media/${m.name}`, label: m.label, icon: FolderOpen })),
-      ...site.config.libraries.filter((l) => typeof l.source === "object").map((l) => ({ href: `${base}/media/${l.key}`, label: l.name, icon: Cloud })),
-    ],
-  },
-  {
-    label: t("nav.admin"),
-    items: site.canAdmin
-      ? [
-          { href: `${base}/actions`, label: t("nav.actions"), icon: Logs },
-          { href: "?configure=site", label: t("nav.configuration"), icon: SlidersHorizontal },
-        ]
-      : [],
-  },
-  {
-    label: t("nav.workspace"),
-    items: managedWorkspaces(site.user.id).length ? [{ href: `?settings=general&workspace=${workspaceId}`, label: t("nav.settings"), icon: Settings }] : [],
-  },
+  { label: t("nav.media"), items: of("media", "library") },
+  { label: t("nav.admin"), items: of("actions", "configure") },
+  { label: t("nav.workspace"), items: of("settings") },
 ].filter((g) => g.items.length);
 const isActive = (href: string) => path === decodeURIComponent(href) || path.startsWith(`${decodeURIComponent(href)}/`);
 ---
@@ -102,6 +81,8 @@ const isActive = (href: string) => path === decodeURIComponent(href) || path.sta
     <script is:inline>
       // Before paint, so a collapsed sidebar does not flash open.
       if (localStorage.getItem("sidebarCollapsed") === "1") document.querySelector("[data-layout]").dataset.collapsed = "";
+      // Inside the Studio's admin frame.
+      if (window.top !== window.self) document.documentElement.dataset.embedded = "";
     </script>
     <aside
       class="bg-sidebar text-sidebar-foreground fixed inset-y-0 left-0 z-40 hidden w-64 shrink-0 flex-col border-r group-data-[mobile-open]/layout:flex md:sticky md:top-0 md:flex md:h-screen md:group-data-[collapsed]/layout:hidden"
@@ -113,7 +94,7 @@ const isActive = (href: string) => path === decodeURIComponent(href) || path.sta
       <nav class="flex flex-1 flex-col gap-5 overflow-y-auto p-2 text-sm">
         {
           groups.map((group) => (
-            <div class="flex flex-col gap-0.5">
+            <div class="flex flex-col gap-0.5" data-embed-hide={group.items.every((i) => "embedHide" in i && i.embedHide) || undefined}>
               <p class="text-muted-foreground px-2 pb-1 text-xs font-medium">{group.label}</p>
               {group.items.map((item) =>
                 "children" in item && item.children ? (
@@ -143,6 +124,7 @@ const isActive = (href: string) => path === decodeURIComponent(href) || path.sta
                 ) : (
                 <a
                   href={item.href}
+                  data-embed-hide={("embedHide" in item && item.embedHide) || undefined}
                   aria-current={isActive(item.href) ? "page" : undefined}
                   class="hover:bg-sidebar-accent aria-[current=page]:bg-sidebar-accent flex items-center gap-2 rounded-lg px-2 py-2 font-medium outline-none"
                 >
@@ -198,7 +180,7 @@ const isActive = (href: string) => path === decodeURIComponent(href) || path.sta
                   <div data-site-list></div>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem>
-                    <a href="/" class="flex w-full items-center gap-2"><Plus class="size-4" /> {t("header.addSite")}</a>
+                    <a href="/sites" class="flex w-full items-center gap-2"><Plus class="size-4" /> {t("header.addSite")}</a>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -250,6 +232,25 @@ const isActive = (href: string) => path === decodeURIComponent(href) || path.sta
   document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
     localStorage.theme = document.documentElement.classList.toggle("dark") ? "dark" : "light";
   });
+</script>
+<style is:global>
+  html[data-embedded] [data-embed-hide] {
+    display: none;
+  }
+</style>
+<script define:vars={{ base }}>
+  // In the Studio's admin frame, links that leave this site (home, all sites, another site, the Studio itself) open in the Studio's window.
+  if (window.top !== window.self)
+    document.addEventListener("click", (e) => {
+      const a = e.target instanceof Element ? e.target.closest("a[href]") : null;
+      if (!a || a.target || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const url = new URL(a.href, location.href);
+      const path = decodeURIComponent(url.pathname);
+      const own = decodeURIComponent(base);
+      if (url.origin !== location.origin || ((path === own || path.startsWith(`${own}/`)) && !path.startsWith(`${own}/editor`))) return;
+      e.preventDefault();
+      window.top.location.href = url.href;
+    });
 </script>
 <script define:vars={{ visit: { owner: site.owner, repo: site.repo, branch: site.branch, name: site.name } }}>
   // Recently visited sites: home page list + site switcher (same key and shape as Pages CMS, plus the site name).

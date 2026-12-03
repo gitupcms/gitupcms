@@ -16,7 +16,10 @@ import { isEditable, locateText, repoPathOf, routeFile, sourceFiles } from "@/li
 import { countImageRefs, IMAGE_FILE, imageFileOf, swapImageRef } from "@/lib/imageref";
 import { errorText, type Key } from "@/lib/i18n";
 import { COMPONENT_PATH, componentSource, siteByRepo } from "@/plugins/comments/lib/comments";
-import { pluginEnabled } from "@/lib/plugins";
+import { enabledPlugins, pluginEnabled } from "@/lib/plugins";
+import { menuFiles } from "@/lib/manage";
+import { adminScreen, adminScreens } from "@/lib/studio";
+import { managedWorkspaces } from "@/lib/workspaces";
 import { astroImports, bodyTag, insertComponent, missingProps, moveBlock, removeBlock, pageBlocks, setBlockProp, containerClass, pageComponent } from "@/lib/blocks";
 
 type Element = { html?: string; text?: string; source?: string; line?: number; position?: string; /** Our guess at its component when there is no source. */ likely?: string };
@@ -120,6 +123,8 @@ Reply with JSON only, no prose and no code fences:
 Rules:
 - "search" is copied exactly from the given file and occurs once in it. Keep it short but unique.
 - To create a new file (e.g. a component), use an empty "search" and a new path under src/.
+- Content, menus, site texts, settings and pages are files in the repository (src/content/**, src/pages/**): do such requests as edits, asking for the file with "need" when it is under "Other files".
+- Work that is not a file change (switching a plugin on or off, an SEO scan, approving comments, feedback, actions, publishing or deploying, configuration, workspace settings, inviting members or clients, uploading media, redirects) is done in the admin: reply only {"summary": "one sentence in the same language as the Request, saying what to do there", "admin": "<path>"} with a path copied from "Admin screens". If no screen fits, say so in the summary.
 - If the change belongs in a file you were not given (for example the component that renders a selected element), reply only {"need": ["src/..."]} with up to 3 paths from "Other files"; you will get them and answer again.
 - Only edit the files given (or new ones under src/). Keep the existing code style, Tailwind classes and content language.
 - A new section or block follows the site's design system and code system, shown under "Design reference": write it as its own component in src/components/ (like the site's existing sections), import it in the page and place it there with one short tag; use the same wrappers (container/shell class), spacing, typography, colors and tokens as the reference, and read text the way the reference does (a translation dictionary stays the place for text). Never invent generic Tailwind styling and never put a whole section's markup inline in the page.
@@ -150,6 +155,7 @@ Rules:
 
 /** { instruction, page, elements } -> proposed edits with the new file contents. Nothing is committed. */
 const proposeAi = async (site: Site, body: any, emit: Emit) => {
+  const screens = adminScreens({ ...site, hasMenus: menuFiles(site).length > 0, plugins: enabledPlugins(site.owner, site.repo), workspace: managedWorkspaces(site.user.id).length ? (site.member?.workspaceId ?? site.user.id) : null }, site.t);
   const instruction = str(body.instruction, 4000).trim();
   if (!instruction) throw new HttpError(site.t("visual.err.describe"), 400);
   const elements: Element[] = (Array.isArray(body.elements) ? body.elements : []).slice(0, 10);
@@ -213,6 +219,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     designReference ? `Design reference (existing parts of this site; new work must look and be written like these; read-only unless listed under Files):\n${designReference}` : "",
     `Files:\n${files.map((p) => `--- ${p}\n${contents.get(p)}`).join("\n\n")}`,
     `Other files (not shown; ask with "need"):\n${others().join("\n")}`,
+    screens.length ? `Admin screens (path: what it is):\n${screens.map((s) => `${s.path}: ${s.label}`).join("\n")}` : "",
   ].join("\n\n");
   let prompt = promptFor();
 
@@ -324,6 +331,8 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   }
   return {
     summary: str(parsed.summary, 1000),
+    // Only a screen this site has; anything else is dropped.
+    admin: adminScreen(screens, parsed.admin) ?? undefined,
     html: (Array.isArray(parsed.html) ? parsed.html : []).map((h: unknown) => str(h, 50_000)),
     files: [
       ...[...next].map(([path, f]) => ({ path, ...f })),

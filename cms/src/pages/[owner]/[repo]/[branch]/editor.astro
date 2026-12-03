@@ -1,5 +1,5 @@
 ---
-import Repo from "@/layouts/Repo.astro";
+import Studio from "@/layouts/Studio.astro";
 import VisualEditor from "@/components/visual/VisualEditor";
 import { aiEnabled } from "@/lib/ai";
 import { hasLocaleSiblings } from "@/lib/i18nkit";
@@ -14,7 +14,7 @@ const { t } = Astro.locals;
 const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
 ---
 
-<Repo site={site} title={t("nav.aiEditor")} crumbs={[{ label: t("nav.aiEditor") }]}>
+<Studio title={`${site.name} · ${t("nav.aiEditor")}`} current={site} workspaceId={site.member?.workspaceId ?? site.user.id}>
   <VisualEditor
     client:only="react"
     api={`/api${base}`}
@@ -29,5 +29,7 @@ const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
     ai={aiEnabled() && site.canEdit}
     libraries={pickerLibraries(site).filter((l) => l.kind === "repo")}
     translatable={aiEnabled() && site.canEdit && hasLocaleSiblings(site.tree.entries.map((e) => e.path))}
+    studio
+    adminUrl={base}
   />
-</Repo>
+</Studio>

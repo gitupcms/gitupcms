@@ -26,7 +26,7 @@ const settings = managedWorkspaces(user.id).length > 0;
   <DropdownMenuContent align="end">
     <DropdownMenuLabel>{user.githubUsername ?? user.name}</DropdownMenuLabel>
     <DropdownMenuSeparator />
-    <DropdownMenuItem><a href="/" class="w-full">{t("user.repositories")}</a></DropdownMenuItem>
+    <DropdownMenuItem><a href="/sites" class="w-full">{t("user.repositories")}</a></DropdownMenuItem>
     {settings && <DropdownMenuItem><a href="?settings=general" class="w-full">{t("nav.settings")}</a></DropdownMenuItem>}
     <DropdownMenuItem><button type="button" data-sign-out class="w-full text-left">{t("user.signOut")}</button></DropdownMenuItem>
   </DropdownMenuContent>

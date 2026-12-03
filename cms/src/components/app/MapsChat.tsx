@@ -354,7 +354,7 @@ function Chat({ templates, accounts, workspace, fromLink, first, restart }: Prop
       setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "creating" } }));
       try {
         const site = await post("/api/templates", { template, owner, name, preview: false, settings: placeSettings(p, p.country || city?.country || ""), business: { ...p, services: servicesOf(p) }, i18n, geoPages: geoPages ? { country: geoCountry, areaType: geoAreaType, ...(geoParent.trim() ? { parent: geoParent.trim() } : {}), places: splitPlaces(geoPlaces) } : false });
-        setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "done", url: `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`, notes: site.notes } }));
+        setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "done", url: `/${site.owner}/${site.repo}?to=editor`, notes: site.notes } }));
       } catch (e: any) {
         setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "failed", error: e.message } }));
       }
@@ -656,7 +656,7 @@ function Chat({ templates, accounts, workspace, fromLink, first, restart }: Prop
                   })}
                 </ul>
                 {finished && (
-                  <a href="/" className={button("primary") + " w-fit"}>
+                  <a href="/sites" className={button("primary") + " w-fit"}>
                     {t("maps.backToWorkspace")}
                   </a>
                 )}
