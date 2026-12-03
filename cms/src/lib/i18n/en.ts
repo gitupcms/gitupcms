@@ -211,7 +211,6 @@ export default {
   "home.geoLoading": "Loading places…",
   "home.geoLoadFailed": "Could not load the list. Type the places instead.",
   "home.geoTooMany": "At most {max} places. Pick fewer.",
-  "home.geoAdd": "Add",
   "home.geoAddState": "Search to add…",
   "home.geoRemoveState": "Remove {name}",
   "home.geoGroupFailed": "Could not load this list. Remove it and try again.",

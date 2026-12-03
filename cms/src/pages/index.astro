@@ -369,7 +369,6 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
                                 </ComboboxList>
                               </ComboboxContent>
                             </Combobox>
-                            <Button type="button" variant="outline" class="shrink-0" data-geo-state-add><Plus />{t("home.geoAdd")}</Button>
                             </div>
                           </div>
                           <div class="flex flex-col gap-1.5 text-sm font-medium">
@@ -392,7 +391,7 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
                                       <span class="text-muted-foreground text-xs font-normal tabular-nums" data-geo-group-count></span>
                                     </CollapsibleTrigger>
                                     <button type="button" class="text-xs font-normal underline-offset-4 hover:underline" data-geo-group-all hidden></button>
-                                    <Button type="button" variant="ghost" size="icon-sm" class="text-muted-foreground hover:text-destructive" data-geo-group-remove><Trash2 /></Button>
+                                    <Button type="button" variant="ghost" size="icon-sm" class="text-destructive hover:text-destructive" data-geo-group-remove><Trash2 /></Button>
                                   </div>
                                   <CollapsibleContent>
                                     <div class="grid max-h-40 gap-x-4 gap-y-1.5 overflow-y-auto border-t p-3 sm:grid-cols-2 md:grid-cols-3" data-geo-group-grid hidden></div>
@@ -701,11 +700,6 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
       // Area types with a city list: one group of checkboxes per picked state (province, county…).
       const groupsBox = box.querySelector("[data-geo-groups]");
       const groupTemplate = box.querySelector("[data-geo-group-template]");
-      // The + button opens the province list, same as clicking the field.
-      box.querySelector("[data-geo-state-add]").addEventListener("click", () => {
-        state.querySelector("[data-slot=combobox-input]").focus();
-        state.dispatchEvent(new CustomEvent("combobox:set", { detail: { open: true } }));
-      });
       const groups = new Map();
       let groupsCountry = "";
       const all = box.querySelector("[data-geo-all]");

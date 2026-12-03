@@ -211,7 +211,6 @@ export default {
   "home.geoLoading": "Chargement des lieux…",
   "home.geoLoadFailed": "Impossible de charger la liste. Saisissez les lieux vous-même.",
   "home.geoTooMany": "{max} lieux au maximum. Choisissez-en moins.",
-  "home.geoAdd": "Ajouter",
   "home.geoAddState": "Rechercher pour ajouter…",
   "home.geoRemoveState": "Retirer {name}",
   "home.geoGroupFailed": "Impossible de charger cette liste. Retirez-la et réessayez.",

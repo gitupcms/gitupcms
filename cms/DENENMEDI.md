@@ -318,6 +318,6 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 
 ## İl grupları açılır-kapanır (2026-12-03)
 - Her il grubu Bejamas Collapsible (`ui/collapsible`, `@data-slot/collapsible`): başlıkta ok, il adı, n/toplam, Tümü/Hiçbiri, çöp kutusu. Yeni eklenen açık gelir, öncekiler kapanır. Gruplar sonradan eklendiği için index.astro'daki küçük modül script `geo:collapsible` olayıyla bağlıyor.
-- İl alanının solunda + ikonu, sağında "Ekle" butonu (listeyi açar); `home.geoAdd` 7 dilde.
+- İl alanının solunda + ikonu (Ekle butonu kaldırıldı: combobox seçince zaten ekliyor). Çöp kutusu global `text-destructive` renginde.
 - Canlıda denendi: Ekle listeyi açıyor, London eklenince Aberdeen kapanıyor, London açık; ok ile aç/kapa çalışıyor; 42/42.
 - Denenmedi: klavyeyle aç/kapa, mobil genişlikte buton sığması.

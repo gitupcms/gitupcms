@@ -211,7 +211,6 @@ export default {
   "home.geoLoading": "Yerler yükleniyor…",
   "home.geoLoadFailed": "Liste yüklenemedi. Yerleri kendiniz yazın.",
   "home.geoTooMany": "En fazla {max} yer seçilebilir. Daha azını seçin.",
-  "home.geoAdd": "Ekle",
   "home.geoAddState": "Eklemek için arayın…",
   "home.geoRemoveState": "Kaldır: {name}",
   "home.geoGroupFailed": "Bu liste yüklenemedi. Kaldırıp yeniden deneyin.",
