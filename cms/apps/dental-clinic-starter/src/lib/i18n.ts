@@ -48,7 +48,8 @@ export const localized = async <C extends LocalizedCollection>(collection: C, lo
 
 /** Locales this entry (by slug) is translated into, for the language switcher and hreflang. */
 export const translations = async (collection: LocalizedCollection, slug: string) => {
-  const ids = new Set((await getCollection(collection)).map((e) => e.id))
+  // Drafts are not built, so they are not a translation to link to.
+  const ids = new Set((await getCollection(collection)).filter((e) => !(e.data as { draft?: boolean }).draft).map((e) => e.id))
   return (await locales()).filter((l) => ids.has(`${l}/${slug}`))
 }
 

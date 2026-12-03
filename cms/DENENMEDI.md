@@ -343,3 +343,8 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - Repair starter menülerinde `type` alanı (header'ın mega paneli seçtiği anahtar) diğer dillerde çevrilmişti ("acil durum", "hakkında"…), bu yüzden EN dışındaki dillerde mega paneller hiç basılmıyordu. 7 dilde İngilizce anahtara döndü; dental starter'da da ar/de/fr "mega" çevrilmişti, düzeldi. Starter menülerinde `type`'ların EN ile aynı kalmasını bekleyen test eklendi.
 - aracc kopyasında TR menü düzeltilip derlendi, Hakkımızda üstüne gelince panel açıldı (Playwright).
 - Denenmedi: AI'ın yeni bir dile çeviri yaparken `type`'ı yeniden çevirmesini engelleyen bir kural yok; test sadece starter verisini koruyor.
+
+## Dil değiştirici ve kontrol (2026-12-03)
+- Dil değiştirici, sayfanın o dilde olmadığı (ya da taslak olduğu) durumda artık o dilin ana sayfasına gidiyor (önce `/tr/bolgeler/adalar/` gibi 404'e gidiyordu). `translations()` taslakları saymıyor. kit + 4 starter.
+- `cms/scripts/linkcheck.mjs`: build edilmiş sitedeki kırık iç linkleri listeler. 4 starter ve aracc: 0 kırık.
+- aracc yerel kopyası Playwright ile: EN adalar → TR tıklayınca /tr/, TR'de 7 mega panelin hepsi hover'da görünüyor.

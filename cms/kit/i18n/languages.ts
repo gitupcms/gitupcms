@@ -82,13 +82,16 @@ export const languages = (url: URL, translated?: string[]): Language[] => {
     const isDefault = l.path === i18n!.defaultLocale;
     const own = localizePath(l.path, rest);
     const local = isDefault && !prefixDefault ? own : `/${l.path}${own === "/" ? "" : own}` || "/";
+    const home = isDefault && !prefixDefault ? "/" : `/${l.path}/`;
+    const has = l === current || (translated ? translated.includes(l.path) : hasPage(local.replace(/\/$/, "") || "/", l.path, isDefault));
     return {
       path: l.path,
       tag: tag(l.code),
-      url: `${root}${join(local)}`,
+      // A page missing in that language would 404 (static sites have no fallback): send to its home page.
+      url: `${root}${has ? join(local) : home}`,
       default: isDefault,
       current: l === current,
-      translated: l === current || (translated ? translated.includes(l.path) : hasPage(local.replace(/\/$/, "") || "/", l.path, isDefault)),
+      translated: has,
     };
   });
 };
