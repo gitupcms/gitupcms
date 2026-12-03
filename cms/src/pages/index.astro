@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox";
 import {
   Dialog,
   DialogClose,
@@ -104,6 +105,9 @@ const GEO = {
   max: MAX_PLACES,
 };
 const regionName = new Intl.DisplayNames([lang], { type: "region" });
+// By name in the admin's language, "Other" last.
+const countries = COUNTRY_CODES.map((code) => [code, code === "OTHER" ? t("home.geoCountryOther") : `${regionName.of(code) ?? code} (${code})`]).sort(([a, x], [b, y]) => +(a === "OTHER") - +(b === "OTHER") || x.localeCompare(y, lang));
+const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
 ---
 
 <Base title={t("home.title")}>
@@ -315,14 +319,23 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
                           <div class="grid gap-4 sm:grid-cols-2">
                           <div class="flex min-w-0 flex-col gap-1.5 text-sm font-medium">
                             <Label for={`geo-country-${tpl.id}`}>{t("home.geoCountry")}</Label>
-                            <Select name="geoCountry" defaultValue={countryForLocale(tpl.lang)} class="w-full" data-geo-country data-mount-strategy="eager">
-                              <SelectTrigger id={`geo-country-${tpl.id}`} class="w-full"><SelectValue /></SelectTrigger>
-                              <SelectContent>
-                                {COUNTRY_CODES.map((code) => (
-                                  <SelectItem value={code}>{code === "OTHER" ? t("home.geoCountryOther") : `${code} — ${regionName.of(code) ?? code}`}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                            <Combobox name="geoCountry" defaultValue={countryForLocale(tpl.lang)} class="relative w-full" data-geo-country>
+                              <img src={flag(countryForLocale(tpl.lang))} alt="" class="pointer-events-none absolute top-1/2 left-3 z-10 h-3 w-4 -translate-y-1/2 rounded-[2px] object-cover" data-geo-flag />
+                              <ComboboxInput id={`geo-country-${tpl.id}`} class="w-full [&_input]:pl-9!" />
+                              <ComboboxContent align="start">
+                                <ComboboxList>
+                                  <ComboboxEmpty>{t("collection.noMatches")}</ComboboxEmpty>
+                                  {countries.map(([code, name]) => {
+                                    return (
+                                      <ComboboxItem value={code} label={name}>
+                                        <img src={flag(code)} alt="" loading="lazy" class="mt-0.5 h-3 w-4 shrink-0 rounded-[2px] object-cover" />
+                                        {name}
+                                      </ComboboxItem>
+                                    );
+                                  })}
+                                </ComboboxList>
+                              </ComboboxContent>
+                            </Combobox>
                           </div>
                           <div class="flex min-w-0 flex-col gap-1.5 text-sm font-medium">
                             <Label for={`geo-area-${tpl.id}`}>{t("home.geoAreaType")}</Label>
@@ -340,10 +353,15 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
                           </div>
                           <div class="flex min-w-0 flex-col gap-1.5 text-sm font-medium" data-geo-state-box hidden>
                             <Label for={`geo-state-${tpl.id}`} data-geo-state-label>…</Label>
-                            <Select class="w-full" data-geo-state data-mount-strategy="eager">
-                              <SelectTrigger id={`geo-state-${tpl.id}`} class="w-full"><SelectValue /></SelectTrigger>
-                              <SelectContent><SelectItem value="">…</SelectItem></SelectContent>
-                            </Select>
+                            <Combobox class="w-full" data-geo-state>
+                              <ComboboxInput id={`geo-state-${tpl.id}`} class="w-full" />
+                              <ComboboxContent align="start">
+                                <ComboboxList>
+                                  <ComboboxEmpty>{t("collection.noMatches")}</ComboboxEmpty>
+                                  <ComboboxItem value="" label="…">…</ComboboxItem>
+                                </ComboboxList>
+                              </ComboboxContent>
+                            </Combobox>
                           </div>
                           <div class="flex flex-col gap-1.5 text-sm font-medium">
                             <div class="flex flex-col gap-1.5" data-geo-list hidden>
@@ -689,9 +707,10 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
         }
         setMode("list");
       };
-      // The state Select's list can be portaled while open: keep the nodes, and clone the server-rendered item for new options.
-      const stateContent = state.querySelector("[data-slot=select-viewport]");
-      const stateItem = stateContent.querySelector("[data-slot=select-item]").cloneNode(true);
+      // The combobox re-reads its items each time it opens: replace them in the list, cloned from the server-rendered one.
+      const stateContent = state.querySelector("[data-slot=combobox-list]");
+      const stateItem = stateContent.querySelector("[data-slot=combobox-item]").cloneNode(true);
+      let quiet = false;
       let states = [];
       const loadCities = async () => {
         const id = ++run;
@@ -720,18 +739,23 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
           states = found;
           stateLabel.textContent = levels()[0].label;
           const current = state.dataset.value;
-          stateContent.querySelectorAll("[data-slot=select-item]").forEach((i) => i.remove());
+          stateContent.querySelectorAll("[data-slot=combobox-item]").forEach((i) => i.remove());
           stateContent.append(
             ...found.map((s) => {
               const option = stateItem.cloneNode(true);
               option.dataset.value = s.code;
+              option.dataset.label = s.name;
               option.removeAttribute("data-selected");
-              option.querySelector("[data-slot=select-item-text]").textContent = s.name;
+              option.querySelector("[data-slot=combobox-item-text]").textContent = s.name;
               return option;
             }),
           );
           const value = found.some((s) => s.code === current) && checks.dataset.key?.startsWith(`${cc}/`) ? current : found[0].code;
-          pick(state, value);
+          quiet = true;
+          // force: the label of an unchanged code (same value, new country) must still be refreshed.
+          state.dispatchEvent(new CustomEvent("combobox:set", { detail: { value: null } }));
+          state.dispatchEvent(new CustomEvent("combobox:set", { detail: { value } }));
+          quiet = false;
           await loadCities();
         } catch {
           if (id === run) setMode("text", texts.geoLoadFailed);
@@ -777,12 +801,35 @@ const regionName = new Intl.DisplayNames([lang], { type: "region" });
         pick(area, value);
         syncParent();
       };
-      country.addEventListener("select:change", () => {
+      // The combobox filters by the input text when it opens, so only the chosen item would show: open with an empty
+      // search (the chosen name stays as the placeholder; the library puts it back on close).
+      [country, state].forEach((c) => {
+        // Escape closes the list only, not the dialog around it.
+        let open = false;
+        c.addEventListener("keydown", () => (open = c.hasAttribute("data-open")), true);
+        c.addEventListener("keydown", (e) => e.key === "Escape" && open && e.stopPropagation());
+        c.addEventListener("combobox:open-change", (e) => {
+          const input = c.querySelector("[data-slot=combobox-input]");
+          if (!e.detail.open || !input.value) return;
+          input.placeholder = input.value;
+          input.value = "";
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+      });
+      const flagImg = box.querySelector("[data-geo-flag]");
+      let lastCountry = country.dataset.value;
+      country.addEventListener("combobox:change", (e) => {
+        // A country is required: if it was cleared, put the last one back.
+        if (!e.detail.value) return country.dispatchEvent(new CustomEvent("combobox:set", { detail: { value: lastCountry } }));
+        lastCountry = e.detail.value;
+        flagImg.src = `/flags/${e.detail.value.toLowerCase()}.svg`;
         parentInput.value = "";
         renderAreas();
       });
       area.addEventListener("select:change", syncParent);
-      state.addEventListener("select:change", loadCities);
+      state.addEventListener("combobox:change", (e) => {
+        if (!quiet && e.detail.value) loadCities();
+      });
       places.addEventListener("input", syncRequired);
       checks.addEventListener("change", syncRequired);
       all.addEventListener("click", () => {

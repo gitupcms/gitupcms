@@ -291,3 +291,10 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - Canlıda (de) denendi: TR seçince il listesi; İlçe seçiliyken İstanbul → 40 ilçe, hepsi seçili, tek tek kaldırılabiliyor; İl seçince 81 il onay kutusu; Select yazıları doğru (değer değil etiket).
 - Denenmedi: gerçek kopya oluşturma (100 yerle sayfa yazımı, AI süresi), 100'den uzun liste (Texas 1019 şehir: boş başlar), mahalle/county gibi verisiz seviyelerde yazı kutusu, MapsWizard/MapsChat yeni ülke listesiyle.
 - Bilinen: FR/IT/ES/GB devlet listeleri karışık (bölge + il aynı listede); `type` ile süzmek sonraki iş. Varsayılan il ilk sıradaki (Adana), işletmenin şehri değil.
+
+## Geo-Pages ülke ve il alanı combobox + bayraklar (2026-12-03)
+- Ülke ve il/eyalet alanı artık aranabilir combobox (Bejamas `combobox`, `@data-slot/combobox`). Ülkeler admin dilinde ada göre sıralı, "Diğer" en sonda.
+- Bayraklar: `public/flags/*.svg`, flag-icons 7.6.0 (MIT, lisans `public/flags/LICENSE.txt`); "Diğer" için kendi küre ikonumuz `other.svg`.
+- Canlıda denendi (Almanca arayüz): "Türk" yazınca Türkei çıkıyor, seçince bayrak ve iller geliyor; "İstan" → İstanbul → 40 ilçe seçili; Escape sadece listeyi kapatıyor; pencere 600px kalıyor.
+- Denenmedi: klavyeyle (ok tuşları/Enter) seçim, mobil ekran, karanlık olmayan tema, açık listede pencerenin kaydırılması.
+- Açılınca arama kutusu boşaltılıyor (kütüphane yazılı metne göre süzüyor, yoksa sadece seçili ülke görünürdü); seçili ad placeholder olarak kalıyor.

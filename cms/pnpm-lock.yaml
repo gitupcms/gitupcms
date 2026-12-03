@@ -29,6 +29,9 @@ importers:
       '@data-slot/accordion':
         specifier: ^1.1.2
         version: 1.1.2
+      '@data-slot/combobox':
+        specifier: ^1.1.3
+        version: 1.1.3
       '@data-slot/dialog':
         specifier: ^1.1.2
         version: 1.1.2
@@ -909,8 +912,14 @@ packages:
   '@data-slot/accordion@1.1.2':
     resolution: {integrity: sha512-V+hLbS1RwCmKLiJ6mNFjuwknuSQqPvErKi1SBmBbyiuZJ5s2Izm5Gvc9Sfbj+7bc81x0N+YaHn5GFYcQSZvfMA==}
 
+  '@data-slot/combobox@1.1.3':
+    resolution: {integrity: sha512-HAbNzedXFsHP8fHQ5DqVmuBzs6Bmva7Tf0STm6fE/K1ojuwqKVipyj+wD+YPfgKgLRn2rxY/BhxIVRF7aPLGmg==}
+
   '@data-slot/core@1.1.2':
     resolution: {integrity: sha512-xcxdiWJ/fPUqobE2PZdi96FIT/xASSsmtRtlyTWOro/mh5ZSJ8blB7t2anV12J7irNSKMov2+WpWFvAeikR5Vw==}
+
+  '@data-slot/core@1.1.3':
+    resolution: {integrity: sha512-997u23in9/+eH3x988adFnBFSucPYualy7EpZX23gegtNQJDuDgBNqiuCFFeX79gnawwnZfd1Gj6kTDbI3v7qg==}
 
   '@data-slot/dialog@1.1.2':
     resolution: {integrity: sha512-u8wYx8TtrV3Vaum+o685KCMZ1y+PciADIF1NgqAkupIe+0PVe7gyhlMtMhQxiCnurWZ6v3h1PRCTBlNWEaWhdQ==}
@@ -6037,7 +6046,13 @@ snapshots:
     dependencies:
       '@data-slot/core': 1.1.2
 
+  '@data-slot/combobox@1.1.3':
+    dependencies:
+      '@data-slot/core': 1.1.3
+
   '@data-slot/core@1.1.2': {}
+
+  '@data-slot/core@1.1.3': {}
 
   '@data-slot/dialog@1.1.2':
     dependencies:
