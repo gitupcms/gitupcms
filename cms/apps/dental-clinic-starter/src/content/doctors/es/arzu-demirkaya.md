@@ -1,5 +1,6 @@
 ---
 title: "Prof. Dr. Arzu Arı Demirkaya"
+urlSlug: "prof-dr-arzu-ari-demirkaya"
 role: "Ortodoncia y Diseño de Sonrisa"
 description: "Un ortodoncista y especialista en diseño de sonrisas que trata a niños y adultos con alineadores transparentes, aparatos ortopédicos y planificación interdisciplinaria."
 image: "/dental/doctors/arzu.webp"

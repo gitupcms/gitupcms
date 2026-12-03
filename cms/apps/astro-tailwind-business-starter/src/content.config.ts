@@ -215,6 +215,8 @@ const settings = defineCollection({
 const services = defineCollection({
   loader: glob({ base: './src/content/services', pattern: '**/*.md' }),
   schema: z.object({
+    // URL in this language (`isitma`); without it the file name is the URL.
+    urlSlug: z.string().optional(),
     title: z.string(),
     description: z.string(),
     order: z.number().default(0),
@@ -227,6 +229,8 @@ const services = defineCollection({
 const locations = defineCollection({
   loader: glob({ base: './src/content/locations', pattern: '**/*.md' }),
   schema: z.object({
+    // URL in this language (`isitma`); without it the file name is the URL.
+    urlSlug: z.string().optional(),
     title: z.string(),
     description: z.string(),
     place: z.string(),
@@ -243,6 +247,8 @@ const locations = defineCollection({
 const posts = defineCollection({
   loader: glob({ base: './src/content/posts', pattern: '**/*.md' }),
   schema: z.object({
+    // URL in this language (`isitma`); without it the file name is the URL.
+    urlSlug: z.string().optional(),
     title: z.string(),
     description: z.string(),
     publishedAt: z.coerce.date(),

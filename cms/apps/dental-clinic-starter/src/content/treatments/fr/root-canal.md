@@ -1,5 +1,6 @@
 ---
 title: "Traitement canalaire"
+urlSlug: "traitement-canalaire"
 description: "Endodontie assistée par microscope qui sauve la dent naturelle et met fin à la douleur."
 badge: "Traitement"
 heroTitle: "Traitement canalaire"

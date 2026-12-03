@@ -1,5 +1,6 @@
 ---
 title: "Aquecimento"
+urlSlug: "aquecimento"
 description: "Não deixe que o aquecimento central não confiável o deixe sem aquecimento ou água quente. Estamos disponíveis 24 horas por dia, 7 dias por semana."
 badge: "Aquecimento"
 heroTitle: "Engenheiros de aquecimento, de plantão 24 horas por dia"

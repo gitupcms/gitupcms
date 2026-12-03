@@ -1,5 +1,6 @@
 ---
 title: "Schädlingsbekämpfung"
+urlSlug: "schadlingsbekampfung"
 description: "Schützen Sie Ihr Zuhause vor Schädlingsbefall mit diskreten Schädlingsbekämpfungsmaßnahmen, die von lizenzierten Fachleuten durchgeführt werden."
 badge: "Schädlingsbekämpfung"
 heroTitle: "Diskrete Schädlingsbekämpfung"

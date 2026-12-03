@@ -1,5 +1,6 @@
 ---
 title: "Keine Heizung oder Warmwasser? Was Sie zuerst überprüfen sollten"
+urlSlug: "keine-heizung-oder-warmwasser-was-sie"
 description: "Bevor Sie einen Techniker rufen, finden Sie hier fünf Checks, die überraschend viele Kesselausfälle lösen, und die Zeichen, die bedeuten, dass Sie anhalten und jemanden rufen müssen."
 publishedAt: 2026-11-06
 category: "Heizung"

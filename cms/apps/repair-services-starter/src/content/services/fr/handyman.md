@@ -1,5 +1,6 @@
 ---
 title: "Bricoleur"
+urlSlug: "bricoleur"
 description: "Cochez votre liste de choses à faire sans perdre votre week-end en faisant appel à un bricoleur de confiance pour réaliser vos petits travaux."
 badge: "Bricoleur"
 heroTitle: "La liste, enfin faite"

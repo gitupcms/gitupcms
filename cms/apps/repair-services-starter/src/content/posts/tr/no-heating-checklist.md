@@ -1,5 +1,6 @@
 ---
 title: "Isıtma veya sıcak su yok mu? İlk önce ne kontrol edilmeli"
+urlSlug: "isitma-veya-sicak-su-yok-mu"
 description: "Bir mühendis çağırmadan önce, kazan arızalarının şaşırtıcı bir kısmını çözen beş kontrol ve durup birisini arayın anlamına gelen işaretleri öğrenin."
 publishedAt: 2026-11-06
 category: "Isıtma"

@@ -1,5 +1,6 @@
 ---
 title: "Prof. Dr. Nüket Sandalli"
+urlSlug: "prof-dr-nuket-sandalli"
 role: "Präventive und Kinderzahnheilkunde"
 description: "Ein Professor für präventive und pädiatrische Zahnheilkunde, der Kinder und Familien mit einem vorbeugenden Ansatz betreut."
 image: "/dental/doctors/nuket.webp"

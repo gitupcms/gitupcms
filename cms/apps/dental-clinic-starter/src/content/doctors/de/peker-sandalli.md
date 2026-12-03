@@ -1,5 +1,6 @@
 ---
 title: "Prof. Dr. Peker Sandalli"
+urlSlug: "prof-dr-peker-sandalli"
 role: "Implantologie, Parodontologie und Endodontie"
 description: "Weltweit erste Zahnfleischtransplantation, durchgeführt im Jahr 1975. NYU-Gastprofessor und einer der Begründer der Implantologie und Parodontologie in der Türkei."
 image: "/dental/doctors/peker.webp"

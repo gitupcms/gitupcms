@@ -1,5 +1,6 @@
 ---
 title: "Carpenteria"
+urlSlug: "carpenteria"
 description: "Mantieni la tua casa al meglio con riparazioni e installazioni completate dai principali falegnami di Londra."
 badge: "Carpenteria"
 heroTitle: "Falegnameria che si adatta alla stanza"

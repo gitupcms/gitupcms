@@ -1,5 +1,6 @@
 ---
 title: "Năm câu hỏi trước khi bắt đầu một dự án"
+urlSlug: "nam-cau-hoi-truoc-khi-bat"
 description: "Danh sách kiểm tra ngắn giúp tiết kiệm thời gian và tiền bạc."
 publishedAt: "2026-10-15"
 category: "Hướng dẫn"

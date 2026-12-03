@@ -1,5 +1,6 @@
 ---
 title: "Implants dentaires : un guide pratique"
+urlSlug: "implants-dentaires-un-guide-pratique"
 description: "Que sont les implants, à qui conviennent-ils et comment planifier le traitement avant votre voyage."
 publishedAt: "2026-10-12"
 category: "Implants"

@@ -1,5 +1,6 @@
 ---
 title: "Hỗ trợ"
+urlSlug: "ho-tro"
 description: "Giúp đỡ bất cứ khi nào bạn cần, kể cả sau khi ra mắt."
 order: 3
 image: "/images/support.webp"

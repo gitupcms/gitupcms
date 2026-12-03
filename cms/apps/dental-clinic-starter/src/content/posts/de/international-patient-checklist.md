@@ -1,5 +1,6 @@
 ---
 title: "Eine internationale Patientencheckliste"
+urlSlug: "eine-internationale-patientencheckliste"
 description: "Flüge, Unterlagen, Hotel und Versicherung: Was Sie vor Ihrem Besuch vorbereiten sollten."
 publishedAt: "2026-09-10"
 category: "Internationale Patienten"

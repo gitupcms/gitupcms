@@ -1,5 +1,6 @@
 ---
 title: "Zimmerei"
+urlSlug: "zimmerei"
 description: "Sorgen Sie dafür, dass Ihr Zuhause mit Reparaturen und Installationen, die von Londons führenden Schreinern durchgeführt werden, immer gut aussieht."
 badge: "Zimmerei"
 heroTitle: "Zimmerei, die zum Raum passt"

@@ -1,5 +1,6 @@
 ---
 title: "Conception de sourire"
+urlSlug: "conception-de-sourire"
 description: "Planification esthétique qui combine facettes, blanchiment et remodelage des gencives autour de votre visage."
 badge: "Traitement"
 heroTitle: "Conception de sourire"

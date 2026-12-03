@@ -1,5 +1,6 @@
 ---
 title: "Protesi fisse e rimovibili"
+urlSlug: "protesi-fisse-e-rimovibili"
 description: "Corone, ponti e protesi che chiudono gli spazi lasciati dai denti mancanti."
 badge: "Trattamento"
 heroTitle: "Protesi fisse e rimovibili"

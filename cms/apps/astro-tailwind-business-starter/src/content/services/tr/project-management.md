@@ -1,5 +1,6 @@
 ---
 title: "Proje yönetimi"
+urlSlug: "proje-yonetimi"
 description: "Zamanında, bütçe dahilinde ve sürprizsiz."
 order: 2
 image: "/images/project-management.webp"

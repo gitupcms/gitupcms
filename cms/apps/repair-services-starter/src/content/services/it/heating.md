@@ -1,5 +1,6 @@
 ---
 title: "Riscaldamento"
+urlSlug: "riscaldamento"
 description: "Non lasciare che il riscaldamento centralizzato inaffidabile ti lasci senza riscaldamento o acqua calda. Siamo a disposizione 24 ore su 24, 7 giorni su 7."
 badge: "Riscaldamento"
 heroTitle: "Ingegneri del riscaldamento reperibili 24 ore su 24"

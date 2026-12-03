@@ -1,5 +1,6 @@
 ---
 title: "Prof. Dr. Peker Sandallı"
+urlSlug: "prof-dr-peker-sandalli"
 role: "Implantología, Periodoncia y Endodoncia"
 description: "El primer injerto de encía del mundo, realizado en 1975. Profesor invitado de la Universidad de Nueva York y uno de los fundadores de la implantología y la periodoncia en Türkiye."
 image: "/dental/doctors/peker.webp"

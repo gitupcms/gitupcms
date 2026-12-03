@@ -1,5 +1,6 @@
 ---
 title: "Consultoría"
+urlSlug: "consultoria"
 description: "Asesoramiento que convierte tus objetivos en un plan claro."
 order: 1
 image: "/images/consulting.webp"

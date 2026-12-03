@@ -1,5 +1,6 @@
 ---
 title: "Prof. Dott. Nüket Sandallı"
+urlSlug: "prof-dott-nuket-sandalli"
 role: "Odontoiatria preventiva e pediatrica"
 description: "Professore di odontoiatria preventiva e pediatrica, si prende cura dei bambini e delle famiglie con un approccio che mette innanzitutto la prevenzione."
 image: "/dental/doctors/nuket.webp"

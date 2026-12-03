@@ -1,5 +1,6 @@
 ---
 title: "Progettazione del sorriso"
+urlSlug: "progettazione-del-sorriso"
 description: "Pianificazione estetica che combina faccette, sbiancamento e modellamento delle gengive intorno al viso."
 badge: "Trattamento"
 heroTitle: "Progettazione del sorriso"

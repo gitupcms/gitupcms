@@ -1,5 +1,6 @@
 ---
 title: "Implantologie"
+urlSlug: "implantologie"
 description: "Titanimplantate ersetzen fehlende Zahnwurzeln und stellen Funktion, Komfort und Aussehen wieder her."
 badge: "Behandlung"
 heroTitle: "Implantologie"

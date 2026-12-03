@@ -1,5 +1,6 @@
 ---
 title: "Überdachung"
+urlSlug: "uberdachung"
 description: "Verhindern Sie Lecks und strukturelle Schäden mit Dachreparaturen und -installationen, die von NFRC-akkreditierten Dachdeckern durchgeführt werden."
 badge: "Überdachung"
 heroTitle: "Dachreparaturen vor Flecken an der Decke"

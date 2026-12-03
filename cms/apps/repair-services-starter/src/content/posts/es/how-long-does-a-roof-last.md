@@ -1,5 +1,6 @@
 ---
 title: "¿Cuánto dura un techo? Señales de que puede ser necesario reemplazarlo"
+urlSlug: "cuanto-dura-un-techo-senales-de"
 description: "La pizarra, las tejas y los tejados planos envejecen a diferentes velocidades. Las señales que importan, las que no, y cuándo es mejor comprar una reparación."
 publishedAt: 2026-11-18
 category: "techado"

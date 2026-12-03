@@ -1,5 +1,6 @@
 ---
 title: "Projektledning"
+urlSlug: "projektledning"
 description: "I tid, inom budget och utan överraskningar."
 order: 2
 image: "/images/project-management.webp"

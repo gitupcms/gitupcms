@@ -1,5 +1,6 @@
 ---
 title: "プロジェクトを始める前に考えたい5つの質問"
+urlSlug: "5"
 description: "時間とコストを節約する短いチェックリスト。"
 publishedAt: "2026-10-15"
 category: "ガイド"

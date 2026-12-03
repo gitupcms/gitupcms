@@ -1,5 +1,6 @@
 ---
 title: "Projektinhallinta"
+urlSlug: "projektinhallinta"
 description: "Ajallaan, budjetissa ja ilman yllätyksiä."
 order: 2
 image: "/images/project-management.webp"

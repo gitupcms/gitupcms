@@ -1,5 +1,6 @@
 ---
 title: "Prof. Dott. Peker Sandalı"
+urlSlug: "prof-dott-peker-sandali"
 role: "Implantologia, Parodontologia ed Endodonzia"
 description: "Il primo innesto gengivale al mondo, eseguito nel 1975. Professore ospite della New York University e uno dei fondatori dell'implantologia e della parodontologia a Türkiye."
 image: "/dental/doctors/peker.webp"

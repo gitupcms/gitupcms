@@ -1,5 +1,6 @@
 ---
 title: "Electricidad"
+urlSlug: "electricidad"
 description: "Con electricistas aprobados por NICEIC disponibles las 24 horas del día, los 7 días de la semana, confíe en nosotros para realizar trabajos eléctricos seguros y que cumplan con las normas."
 badge: "Electricidad"
 heroTitle: "Trabajo eléctrico seguro y certificado."

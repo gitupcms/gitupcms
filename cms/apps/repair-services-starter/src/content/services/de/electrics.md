@@ -1,5 +1,6 @@
 ---
 title: "Elektrik"
+urlSlug: "elektrik"
 description: "Da NICEIC-zugelassene Elektriker rund um die Uhr für Sie da sind, können Sie darauf vertrauen, dass wir sichere und konforme Elektroarbeiten durchführen."
 badge: "Elektrik"
 heroTitle: "Sichere, zertifizierte Elektroarbeiten"

@@ -1,5 +1,6 @@
 ---
 title: "Prof. Dr. Peker Sandallı"
+urlSlug: "prof-dr-peker-sandalli"
 role: "Implantologie, Parodontologie et Endodontie"
 description: "Première greffe de gencive au monde, réalisée en 1975. Professeur invité à NYU et l'un des fondateurs de l'implantologie et de la parodontologie en Turquie."
 image: "/dental/doctors/peker.webp"

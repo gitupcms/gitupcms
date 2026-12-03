@@ -1,5 +1,6 @@
 ---
 title: "Řízení projektů"
+urlSlug: "rizeni-projektu"
 description: "Včas, v rozpočtu a bez překvapení."
 order: 2
 image: "/images/project-management.webp"

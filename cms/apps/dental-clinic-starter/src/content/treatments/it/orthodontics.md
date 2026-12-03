@@ -1,5 +1,6 @@
 ---
 title: "Ortodonzia"
+urlSlug: "ortodonzia"
 description: "Allineatori trasparenti e apparecchi ortodontici per bambini e adulti, progettati da ortodontisti."
 badge: "Trattamento"
 heroTitle: "Ortodonzia"

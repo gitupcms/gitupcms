@@ -1,5 +1,6 @@
 ---
 title: "Bir çatı ne kadar dayanır? Değiştirilmesi gerekebileceğine dair işaretler"
+urlSlug: "bir-cati-ne-kadar-dayanir-degistirilmesi"
 description: "Arduvaz, kiremit ve düz çatılar farklı hızlarda yaşlanır. Önemli olan, olmayan ve onarımın ne zaman yapılacağına dair işaretler satın almak daha iyidir."
 publishedAt: 2026-11-18
 category: "Çatı kaplama"

@@ -1,5 +1,6 @@
 ---
 title: "Prothèses fixes et amovibles"
+urlSlug: "protheses-fixes-et-amovibles"
 description: "Couronnes, ponts et prothèses qui comblent les espaces laissés par les dents manquantes."
 badge: "Traitement"
 heroTitle: "Prothèses fixes et amovibles"

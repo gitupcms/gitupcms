@@ -1,5 +1,6 @@
 ---
 title: "Tamirci"
+urlSlug: "tamirci"
 description: "Küçük işlerinizi tamamlaması için güvenilir bir tamirci kiralayarak hafta sonunuzu kaybetmeden yapılacaklar listenizi işaretleyin."
 badge: "Tamirci"
 heroTitle: "Sonunda liste tamamlandı"

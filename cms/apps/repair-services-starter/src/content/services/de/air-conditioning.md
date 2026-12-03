@@ -1,5 +1,6 @@
 ---
 title: "Klimaanlage"
+urlSlug: "klimaanlage"
 description: "Vermeiden Sie die Hitze mit erstklassigen Klimaanlagen, die von F-Gas-zertifizierten Technikern eingebaut werden."
 badge: "Klimaanlage"
 heroTitle: "Kühlung passend zum Gebäude"

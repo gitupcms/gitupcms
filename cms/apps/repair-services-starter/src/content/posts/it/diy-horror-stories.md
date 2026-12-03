@@ -1,5 +1,6 @@
 ---
 title: "Storie horror fai-da-te: le riparazioni domestiche più divertenti andate male"
+urlSlug: "storie-horror-fai-da-te-le"
 description: "Uno scaffale crollato fino al muro, una doccia collegata al circuito dell'illuminazione: i lavori che i nostri ingegneri sono chiamati a sistemare dopo un fine settimana di fiducia su YouTube."
 publishedAt: 2026-10-24
 category: "Assistenza domiciliare"

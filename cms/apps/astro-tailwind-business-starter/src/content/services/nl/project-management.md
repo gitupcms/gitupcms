@@ -1,5 +1,6 @@
 ---
 title: "Projectmanagement"
+urlSlug: "projectmanagement"
 description: "Op tijd, binnen budget en zonder verrassingen."
 order: 2
 image: "/images/project-management.webp"

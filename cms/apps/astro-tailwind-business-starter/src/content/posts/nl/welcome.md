@@ -1,5 +1,6 @@
 ---
 title: "Welkom op onze blog"
+urlSlug: "welkom-op-onze-blog"
 description: "Waarom we zijn gaan schrijven en wat u hier vindt."
 publishedAt: "2026-10-01"
 category: "Nieuws"

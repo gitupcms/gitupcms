@@ -1,5 +1,6 @@
 ---
 title: "¿Sin calefacción ni agua caliente? Qué comprobar primero"
+urlSlug: "sin-calefaccion-ni-agua-caliente-que"
 description: "Antes de llamar a un ingeniero, cinco comprobaciones que solucionan una sorprendente proporción de averías de calderas y las señales que indican que pare y llame a alguien."
 publishedAt: 2026-11-06
 category: "Calefacción"

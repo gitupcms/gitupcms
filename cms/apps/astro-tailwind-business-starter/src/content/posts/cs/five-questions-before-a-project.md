@@ -1,5 +1,6 @@
 ---
 title: "Pět otázek před zahájením projektu"
+urlSlug: "pet-otazek-pred-zahajenim-projektu"
 description: "Krátký kontrolní seznam, který šetří čas i peníze."
 publishedAt: "2026-10-15"
 category: "Návody"

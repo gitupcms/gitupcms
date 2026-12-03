@@ -1,5 +1,6 @@
 ---
 title: "Prof. Dr. Türker Sandallı"
+urlSlug: "prof-dr-turker-sandalli"
 role: "Dentisterie esthétique, orthodontie et conception de sourire"
 description: "Pionnier de la dentisterie turque moderne. Formé en orthodontie à l'Université de Londres et fondé des facultés dentaires dans les universités de Marmara, Yeditepe et Kemerburgaz."
 image: "/dental/doctors/turker.webp"

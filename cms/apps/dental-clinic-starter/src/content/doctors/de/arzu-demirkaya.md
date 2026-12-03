@@ -1,5 +1,6 @@
 ---
 title: "Prof. Dr. Arzu Arı Demirkaya"
+urlSlug: "prof-dr-arzu-ari-demirkaya"
 role: "Kieferorthopädie und Lächelndesign"
 description: "Ein Kieferorthopäde und Smile-Design-Spezialist, der Kinder und Erwachsene mit transparenten Alignern, Zahnspangen und interdisziplinärer Planung behandelt."
 image: "/dental/doctors/arzu.webp"

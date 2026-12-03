@@ -1,5 +1,6 @@
 ---
 title: "Impianto elettrico"
+urlSlug: "impianto-elettrico"
 description: "Con gli elettricisti approvati dal NICEIC disponibili 24 ore su 24, 7 giorni su 7, affidati a noi per fornire lavori elettrici sicuri e conformi."
 badge: "Impianto elettrico"
 heroTitle: "Lavori elettrici sicuri e certificati"

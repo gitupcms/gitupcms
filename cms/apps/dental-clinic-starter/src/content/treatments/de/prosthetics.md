@@ -1,5 +1,6 @@
 ---
 title: "Festsitzende und herausnehmbare Prothetik"
+urlSlug: "festsitzende-und-herausnehmbare-prothetik"
 description: "Kronen, Brücken und Zahnersatz, die Lücken schließen, die durch fehlende Zähne entstanden sind."
 badge: "Behandlung"
 heroTitle: "Festsitzende und herausnehmbare Prothetik"

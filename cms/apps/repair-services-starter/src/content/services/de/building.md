@@ -1,5 +1,6 @@
 ---
 title: "Gebäude"
+urlSlug: "gebaude"
 description: "Verwandeln Sie Ihr Zuhause vom Verputzen bis zum Malen mit Bauarbeiten von Londons führenden Bauunternehmen."
 badge: "Gebäude"
 heroTitle: "Bauarbeiten, ein verantwortliches Team"

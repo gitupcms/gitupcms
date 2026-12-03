@@ -1,5 +1,6 @@
 ---
 title: "Controllo dei parassiti"
+urlSlug: "controllo-dei-parassiti"
 description: "Proteggi la tua casa dalle infestazioni con discreti trattamenti di disinfestazione effettuati da professionisti abilitati."
 badge: "Controllo dei parassiti"
 heroTitle: "Disinfestazione discreta"

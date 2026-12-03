@@ -1,5 +1,6 @@
 ---
 title: "Prof. Dr. Arzu Arı Demirkaya"
+urlSlug: "prof-dr-arzu-ari-demirkaya"
 role: "Ortodonti ve Gülüş Tasarımı"
 description: "Çocukları ve yetişkinleri net hizalamalar, diş telleri ve disiplinler arası planlamayla tedavi eden bir ortodontist ve gülüş tasarımı uzmanı."
 image: "/dental/doctors/arzu.webp"

@@ -1,5 +1,6 @@
 ---
 title: "Encanamento"
+urlSlug: "encanamento"
 description: "Evite vazamentos e danos causados ​​pela água com reparos e instalações de encanamento concluídos corretamente na primeira vez."
 badge: "Encanamento"
 heroTitle: "Reparos de encanamento que seguram"

@@ -1,5 +1,6 @@
 ---
 title: "Witamy na naszym blogu"
+urlSlug: "witamy-na-naszym-blogu"
 description: "Dlaczego zaczęliśmy pisać i co tu znajdziesz."
 publishedAt: "2026-10-01"
 category: "Aktualności"

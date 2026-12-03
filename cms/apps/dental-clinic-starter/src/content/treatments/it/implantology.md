@@ -1,5 +1,6 @@
 ---
 title: "Implantologia"
+urlSlug: "implantologia"
 description: "Gli impianti in titanio sostituiscono le radici dei denti mancanti e ripristinano la funzione, il comfort e l'aspetto."
 badge: "Trattamento"
 heroTitle: "Implantologia"

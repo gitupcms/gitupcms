@@ -1,5 +1,6 @@
 ---
 title: "Prof. Dr. Nüket Sandallı"
+urlSlug: "prof-dr-nuket-sandalli"
 role: "Koruyucu ve Pediatrik Diş Hekimliği"
 description: "Koruyucu ve pediatrik diş hekimliği profesörü, çocuklara ve ailelere öncelikli yaklaşımla bakıyor."
 image: "/dental/doctors/nuket.webp"

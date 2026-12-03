@@ -1,5 +1,6 @@
 ---
 title: "Hepsi Dörtte"
+urlSlug: "hepsi-dortte"
 description: "Diş eksikliği veya kemik hacmi düşük hastalar için dört implant üzerine sabit tam ark protezi."
 badge: "Tedavi"
 heroTitle: "Hepsi Dörtte"

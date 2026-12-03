@@ -1,5 +1,6 @@
 ---
 title: "Lächeln-Design"
+urlSlug: "lacheln-design"
 description: "Ästhetische Planung, die Veneers, Bleaching und Zahnfleischkonturierung rund um Ihr Gesicht kombiniert."
 badge: "Behandlung"
 heroTitle: "Lächeln-Design"

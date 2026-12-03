@@ -1,5 +1,6 @@
 ---
 title: "Aire Acondicionado"
+urlSlug: "aire-acondicionado"
 description: "Evite el calor con unidades de aire acondicionado de alta gama instaladas por ingenieros certificados en gases fluorados."
 badge: "Aire acondicionado"
 heroTitle: "Una refrigeración adaptada al edificio"

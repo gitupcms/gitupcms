@@ -1,5 +1,6 @@
 ---
 title: "manitas"
+urlSlug: "manitas"
 description: "Marque su lista de tareas pendientes sin perder el fin de semana contratando a un personal de mantenimiento de confianza para completar sus trabajos ocasionales."
 badge: "manitas"
 heroTitle: "La lista, finalmente hecha"

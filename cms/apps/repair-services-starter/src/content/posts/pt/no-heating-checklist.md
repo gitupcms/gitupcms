@@ -1,5 +1,6 @@
 ---
 title: "Sem aquecimento ou água quente? O que verificar primeiro"
+urlSlug: "sem-aquecimento-ou-agua-quente-o"
 description: "Antes de chamar um engenheiro, cinco verificações que resolvem uma parcela surpreendente de quebras de caldeiras e os sinais que significam parar e ligar para alguém."
 publishedAt: 2026-11-06
 category: "Aquecimento"

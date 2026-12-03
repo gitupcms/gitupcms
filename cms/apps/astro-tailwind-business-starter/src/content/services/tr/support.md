@@ -1,5 +1,6 @@
 ---
 title: "Destek"
+urlSlug: "destek"
 description: "İhtiyacınız olduğunda, yayından sonra da yardım."
 order: 3
 image: "/images/support.webp"

@@ -1,5 +1,6 @@
 ---
 title: "Fem frågor innan du startar ett projekt"
+urlSlug: "fem-fragor-innan-du-startar-ett"
 description: "En kort checklista som sparar tid och pengar."
 publishedAt: "2026-10-15"
 category: "Guider"

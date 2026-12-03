@@ -1,5 +1,6 @@
 ---
 title: "techado"
+urlSlug: "techado"
 description: "Evite goteras y daños estructurales con reparaciones e instalaciones de techos realizadas por techadores acreditados por la NFRC."
 badge: "techado"
 heroTitle: "Reparaciones del techo antes de las manchas del techo."

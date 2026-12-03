@@ -1,5 +1,6 @@
 ---
 title: "Prótesis fijas y removibles"
+urlSlug: "protesis-fijas-y-removibles"
 description: "Coronas, puentes y dentaduras postizas que cierran los huecos que dejan los dientes perdidos."
 badge: "Tratamiento"
 heroTitle: "Prótesis fijas y removibles"

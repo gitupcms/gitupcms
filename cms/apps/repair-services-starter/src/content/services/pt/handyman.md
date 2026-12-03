@@ -1,5 +1,6 @@
 ---
 title: "Faz-tudo"
+urlSlug: "faz-tudo"
 description: "Marque sua lista de tarefas sem perder seu fim de semana, contratando um faz-tudo de confiança para realizar seus biscates."
 badge: "Faz-tudo"
 heroTitle: "A lista, finalmente concluída"

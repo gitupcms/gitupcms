@@ -1,5 +1,6 @@
 ---
 title: "Danışmanlık"
+urlSlug: "danismanlik"
 description: "Hedeflerinizi net bir plana dönüştüren danışmanlık."
 order: 1
 image: "/images/consulting.webp"

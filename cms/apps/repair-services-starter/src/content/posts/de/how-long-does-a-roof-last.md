@@ -1,5 +1,6 @@
 ---
 title: "Wie lange hält ein Dach? Anzeichen dafür, dass es möglicherweise ersetzt werden muss"
+urlSlug: "wie-lange-halt-ein-dach-anzeichen"
 description: "Schiefer-, Ziegel- und Flachdächer altern unterschiedlich schnell. Welche Zeichen wichtig sind, welche nicht und wann eine Reparatur der bessere Kauf ist."
 publishedAt: 2026-11-18
 category: "Überdachung"

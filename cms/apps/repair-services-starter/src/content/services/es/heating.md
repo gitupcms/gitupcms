@@ -1,5 +1,6 @@
 ---
 title: "Calefacción"
+urlSlug: "calefaccion"
 description: "No permita que una calefacción central poco fiable le deje sin calefacción ni agua caliente. Estamos disponibles 24 horas al día, 7 días a la semana."
 badge: "Calefacción"
 heroTitle: "Ingenieros de calefacción, disponibles las 24 horas"

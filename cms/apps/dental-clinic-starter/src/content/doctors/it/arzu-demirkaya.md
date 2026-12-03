@@ -1,5 +1,6 @@
 ---
 title: "Prof. Dott. Arzu Arı Demirkaya"
+urlSlug: "prof-dott-arzu-ari-demirkaya"
 role: "Ortodonzia e progettazione del sorriso"
 description: "Un ortodontista e specialista in progettazione del sorriso che tratta bambini e adulti con allineatori trasparenti, apparecchi ortodontici e pianificazione interdisciplinare."
 image: "/dental/doctors/arzu.webp"

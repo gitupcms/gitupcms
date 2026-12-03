@@ -1,5 +1,6 @@
 ---
 title: "Implantologie"
+urlSlug: "implantologie"
 description: "Les implants en titane remplacent les racines dentaires manquantes et restaurent la fonction, le confort et l’apparence."
 badge: "Traitement"
 heroTitle: "Implantologie"

@@ -1,5 +1,6 @@
 ---
 title: "Vijf vragen voordat u een project start"
+urlSlug: "vijf-vragen-voordat-u-een-project"
 description: "Een korte checklist die tijd en geld bespaart."
 publishedAt: "2026-10-15"
 category: "Gidsen"

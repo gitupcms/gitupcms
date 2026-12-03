@@ -23,6 +23,8 @@ const t = await siteText(locale);
 const s = await settings();
 const places = (await entries("locations", locale)).filter((entry) => !entry.data.draft).sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
 const site = Astro.site ?? Astro.url.origin;
+// Only locales that also have area pages get hreflang/switcher entries.
+const translated = (await Promise.all((await locales()).map(async (l) => ((await entries("locations", l)).some((e) => !e.data.draft) ? l : null)))).filter((l): l is string => Boolean(l));
 const provider = {
   "@type": "Plumber",
   name: s.brand,
@@ -31,7 +33,7 @@ const provider = {
 };
 ---
 
-<Layout locale={locale} title={t.locations.title} description={t.locations.intro}>
+<Layout locale={locale} title={t.locations.title} description={t.locations.intro} translated={translated}>
   <script
     is:inline
     type="application/ld+json"

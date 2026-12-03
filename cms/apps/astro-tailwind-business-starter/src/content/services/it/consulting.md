@@ -1,5 +1,6 @@
 ---
 title: "Consulenza"
+urlSlug: "consulenza"
 description: "Consigli che trasformano i tuoi obiettivi in un piano chiaro."
 order: 1
 image: "/images/consulting.webp"

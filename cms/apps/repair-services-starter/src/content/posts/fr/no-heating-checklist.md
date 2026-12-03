@@ -1,5 +1,6 @@
 ---
 title: "Pas de chauffage ni d'eau chaude ? Que vérifier en premier"
+urlSlug: "pas-de-chauffage-ni-d-eau"
 description: "Avant d'appeler un ingénieur, cinq contrôles qui résolvent une part surprenante des pannes de chaudière, et les panneaux qui signifient s'arrêter et appeler quelqu'un."
 publishedAt: 2026-11-06
 category: "Chauffage"

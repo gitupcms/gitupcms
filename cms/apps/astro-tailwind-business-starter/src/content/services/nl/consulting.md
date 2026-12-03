@@ -1,5 +1,6 @@
 ---
 title: "Advies"
+urlSlug: "advies"
 description: "Advies dat uw doelen omzet in een helder plan."
 order: 1
 image: "/images/consulting.webp"

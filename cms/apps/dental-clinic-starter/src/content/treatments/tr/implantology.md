@@ -1,5 +1,6 @@
 ---
 title: "İmplantoloji"
+urlSlug: "implantoloji"
 description: "Titanyum implantlar eksik diş köklerinin yerini alır ve işlevi, konforu ve görünümü geri kazandırır."
 badge: "Tedavi"
 heroTitle: "İmplantoloji"

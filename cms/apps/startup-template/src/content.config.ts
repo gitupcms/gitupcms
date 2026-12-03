@@ -72,6 +72,8 @@ const settings = defineCollection({
 const features = defineCollection({
   loader: glob({ base: "./src/content/features", pattern: "**/*.md" }),
   schema: z.object({
+    // URL in this language (`isitma`); without it the file name is the URL.
+    urlSlug: z.string().optional(),
     title: z.string(),
     description: z.string(),
     badge: z.string().default("Feature"),
@@ -86,6 +88,8 @@ const features = defineCollection({
 const agents = defineCollection({
   loader: glob({ base: "./src/content/agents", pattern: "**/*.md" }),
   schema: z.object({
+    // URL in this language (`isitma`); without it the file name is the URL.
+    urlSlug: z.string().optional(),
     title: z.string(),
     description: z.string(),
     badge: z.string().default("Agents and MCP"),
@@ -102,6 +106,8 @@ const agents = defineCollection({
 const audiences = defineCollection({
   loader: glob({ base: "./src/content/audiences", pattern: "**/*.md" }),
   schema: z.object({
+    // URL in this language (`isitma`); without it the file name is the URL.
+    urlSlug: z.string().optional(),
     title: z.string(),
     description: z.string(),
     badge: z.string(),
@@ -116,6 +122,8 @@ const audiences = defineCollection({
 const frameworks = defineCollection({
   loader: glob({ base: "./src/content/frameworks", pattern: "**/*.md" }),
   schema: z.object({
+    // URL in this language (`isitma`); without it the file name is the URL.
+    urlSlug: z.string().optional(),
     title: z.string(),
     description: z.string(),
     badge: z.string(),
@@ -132,6 +140,8 @@ const frameworks = defineCollection({
 const comparisons = defineCollection({
   loader: glob({ base: "./src/content/comparisons", pattern: "**/*.md" }),
   schema: z.object({
+    // URL in this language (`isitma`); without it the file name is the URL.
+    urlSlug: z.string().optional(),
     title: z.string(),
     description: z.string(),
     competitor: z.string(),
@@ -144,6 +154,8 @@ const comparisons = defineCollection({
 const docs = defineCollection({
   loader: glob({ base: "./src/content/docs", pattern: "**/*.md" }),
   schema: z.object({
+    // URL in this language (`isitma`); without it the file name is the URL.
+    urlSlug: z.string().optional(),
     title: z.string(),
     description: z.string(),
     group: z.string().default("Getting Started"),
@@ -155,6 +167,8 @@ const docs = defineCollection({
 const glossary = defineCollection({
   loader: glob({ base: "./src/content/glossary", pattern: "**/*.md" }),
   schema: z.object({
+    // URL in this language (`isitma`); without it the file name is the URL.
+    urlSlug: z.string().optional(),
     title: z.string(),
     description: z.string(),
     category: z.string().default("Ways to build a website"),
@@ -165,6 +179,8 @@ const glossary = defineCollection({
 const prompts = defineCollection({
   loader: glob({ base: "./src/content/prompts", pattern: "**/*.md" }),
   schema: z.object({
+    // URL in this language (`isitma`); without it the file name is the URL.
+    urlSlug: z.string().optional(),
     title: z.string(),
     description: z.string(),
     category: z.string().default("Client handoff"),
@@ -176,6 +192,8 @@ const prompts = defineCollection({
 const tools = defineCollection({
   loader: glob({ base: "./src/content/tools", pattern: "**/*.md" }),
   schema: z.object({
+    // URL in this language (`isitma`); without it the file name is the URL.
+    urlSlug: z.string().optional(),
     title: z.string(),
     description: z.string(),
     action: z.string().default("Open tool"),
@@ -186,6 +204,8 @@ const tools = defineCollection({
 const changelog = defineCollection({
   loader: glob({ base: "./src/content/changelog", pattern: "**/*.md" }),
   schema: z.object({
+    // URL in this language (`isitma`); without it the file name is the URL.
+    urlSlug: z.string().optional(),
     title: z.string(),
     description: z.string(),
     version: z.string(),
@@ -197,6 +217,8 @@ const changelog = defineCollection({
 const posts = defineCollection({
   loader: glob({ base: "./src/content/posts", pattern: "**/*.md" }),
   schema: z.object({
+    // URL in this language (`isitma`); without it the file name is the URL.
+    urlSlug: z.string().optional(),
     title: z.string(),
     description: z.string(),
     publishedAt: z.coerce.date(),

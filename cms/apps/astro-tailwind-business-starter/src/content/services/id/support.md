@@ -1,5 +1,6 @@
 ---
 title: "Dukungan"
+urlSlug: "dukungan"
 description: "Bantuan kapan pun Anda membutuhkannya, juga setelah peluncuran."
 order: 3
 image: "/images/support.webp"

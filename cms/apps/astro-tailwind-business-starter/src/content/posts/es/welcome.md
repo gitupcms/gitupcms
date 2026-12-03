@@ -1,5 +1,6 @@
 ---
 title: "Bienvenido a nuestro blog"
+urlSlug: "bienvenido-a-nuestro-blog"
 description: "Por qué empezamos a escribir y qué encontrarás aquí."
 publishedAt: "2026-10-01"
 category: "Noticias"

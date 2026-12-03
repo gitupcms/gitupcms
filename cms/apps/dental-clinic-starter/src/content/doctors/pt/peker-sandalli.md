@@ -1,5 +1,6 @@
 ---
 title: "Prof. Peker Sandallı"
+urlSlug: "prof-peker-sandalli"
 role: "Implantologia, Periodontia e Endodontia"
 description: "O primeiro enxerto gengival do mundo, realizado em 1975. Professor convidado da NYU e um dos fundadores da implantologia e periodontia em Türkiye."
 image: "/dental/doctors/peker.webp"

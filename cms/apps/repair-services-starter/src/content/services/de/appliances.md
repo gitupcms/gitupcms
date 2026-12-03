@@ -1,5 +1,6 @@
 ---
 title: "Haushaltsgeräte"
+urlSlug: "haushaltsgerate"
 description: "Vermeiden Sie Störungen durch fehlerhafte Geräte mit professionellen Installations- und Reparaturdiensten."
 badge: "Haushaltsgeräte"
 heroTitle: "Installation und Reparatur von Geräten"

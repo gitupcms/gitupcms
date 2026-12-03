@@ -1,6 +1,6 @@
 import { i18n } from 'astro:config/client'
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content'
-import { localizePath, sectionParams } from '@/components/i18n/languages'
+import { entryUrlSlug, localizePath, sectionParams } from '@/components/i18n/languages'
 
 const configured = (i18n?.locales ?? []).map((l) => (typeof l === 'string' ? l : l.path))
 export const DEFAULT_LOCALE = i18n?.defaultLocale ?? configured[0] ?? 'en'
@@ -55,7 +55,7 @@ export const translations = async (collection: LocalizedCollection, slug: string
 
 /** getStaticPaths for `[...locale]/<collection>/[slug]` pages. */
 export const entryPaths = async <C extends LocalizedCollection>(collection: C) =>
-  (await Promise.all((await locales()).map(async (locale) => (await localized(collection, locale)).map((entry) => ({ params: { ...params(locale), slug: entry.slug }, props: { locale, entry } }))))).flat()
+  (await Promise.all((await locales()).map(async (locale) => (await localized(collection, locale)).map((entry) => ({ params: { ...params(locale), slug: entryUrlSlug(locale, collection, entry.slug) }, props: { locale, entry } }))))).flat()
 
 /** Right-to-left scripts among the supported languages. */
 export const dir = (locale: string) => (['ar', 'fa', 'he', 'ur'].includes(locale.split('-')[0]) ? 'rtl' : 'ltr')

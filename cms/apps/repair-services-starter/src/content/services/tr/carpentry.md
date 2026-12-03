@@ -1,5 +1,6 @@
 ---
 title: "Marangozluk"
+urlSlug: "marangozluk"
 description: "Londra'nın önde gelen marangozları tarafından tamamlanan onarım ve kurulumlarla evinizin en iyi şekilde görünmesini sağlayın."
 badge: "Marangozluk"
 heroTitle: "Odaya uygun marangozluk"

@@ -1,5 +1,6 @@
 ---
 title: "Combien de temps dure une toiture ? Signes qu'il faudra peut-être remplacer"
+urlSlug: "combien-de-temps-dure-une-toiture"
 description: "Les toits en ardoise, en tuile et en plat vieillissent à des vitesses différentes. Les signes qui comptent, ceux qui ne le sont pas, et quand une réparation est le meilleur achat."
 publishedAt: 2026-11-18
 category: "Toiture"

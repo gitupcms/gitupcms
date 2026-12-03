@@ -21,6 +21,8 @@ interface Props {
 }
 
 const { locale, translated } = Astro.props
+// The language switcher in the header reads it: links only to languages this page exists in.
+;(Astro.locals as { translated?: string[] }).translated = translated
 const s = await settings()
 const t = await siteText(locale)
 const rawTitle = Astro.props.title && Astro.props.title !== s.brand ? `${Astro.props.title} | ${s.brand}` : s.brand

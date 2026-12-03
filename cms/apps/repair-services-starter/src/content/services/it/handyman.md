@@ -1,5 +1,6 @@
 ---
 title: "Tuttofare"
+urlSlug: "tuttofare"
 description: "Spunta la tua lista di cose da fare senza perdere il fine settimana prenotando un tuttofare di fiducia per completare i tuoi lavoretti."
 badge: "Tuttofare"
 heroTitle: "La lista, finalmente completata"

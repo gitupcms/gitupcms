@@ -1,5 +1,6 @@
 ---
 title: "Projektmanagement"
+urlSlug: "projektmanagement"
 description: "Pünktlich, im Budget und ohne Überraschungen."
 order: 2
 image: "/images/project-management.webp"

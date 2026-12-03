@@ -1,5 +1,6 @@
 ---
 title: "Heizung"
+urlSlug: "heizung"
 description: "Lassen Sie nicht zu, dass Ihnen eine unzuverlässige Zentralheizung ohne Heizung oder Warmwasser ausgeht. Wir sind rund um die Uhr für Sie da."
 badge: "Heizung"
 heroTitle: "Heizungsbauer rund um die Uhr im Einsatz"

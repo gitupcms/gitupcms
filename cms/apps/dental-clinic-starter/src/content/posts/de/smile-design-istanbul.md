@@ -1,5 +1,6 @@
 ---
 title: "Smile-Design in Istanbul: Was Sie erwartet"
+urlSlug: "smile-design-in-istanbul-was-sie"
 description: "Vom digitalen Modell bis zu den endgültigen Furnieren – ein klarer Blick auf den Prozess."
 publishedAt: "2026-09-28"
 category: "Lächeln-Design"

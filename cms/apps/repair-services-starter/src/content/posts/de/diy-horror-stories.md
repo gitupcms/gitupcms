@@ -1,5 +1,6 @@
 ---
 title: "DIY-Horrorgeschichten: Die lustigsten Hausreparaturen, die schief gelaufen sind"
+urlSlug: "diy-horrorgeschichten-die-lustigsten-hausreparaturen-die"
 description: "Ein Regal, das mit der Wand zusammenhängt, eine Dusche, die an den Beleuchtungskreis angeschlossen ist: Die Aufgaben, die unsere Ingenieure nach einem Wochenende voller YouTube-Zuversicht lösen müssen."
 publishedAt: 2026-10-24
 category: "Häusliche Pflege"

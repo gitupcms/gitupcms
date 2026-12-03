@@ -1,5 +1,6 @@
 ---
 title: "Abflüsse"
+urlSlug: "abflusse"
 description: "Verstopfte Abflüsse? Toilette überläuft? Vermeiden Sie Störungen und kostspielige Reparaturen mit Abflussreparaturen durch erfahrene Entwässerungstechniker."
 badge: "Abflüsse"
 heroTitle: "Verstopfte Abflüsse beseitigt, Ursachen behoben"

@@ -1,5 +1,6 @@
 ---
 title: "Drainages"
+urlSlug: "drainages"
 description: "Canalisations bouchées ? Les toilettes débordent ? Évitez les perturbations et les réparations coûteuses grâce aux réparations de canalisations effectuées par des ingénieurs en drainage expérimentés."
 badge: "Drainages"
 heroTitle: "Drains bouchés déblayés, causes corrigées"

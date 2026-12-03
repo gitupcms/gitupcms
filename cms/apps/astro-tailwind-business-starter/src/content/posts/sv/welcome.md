@@ -1,5 +1,6 @@
 ---
 title: "Välkommen till vår blogg"
+urlSlug: "valkommen-till-var-blogg"
 description: "Varför vi började skriva och vad du hittar här."
 publishedAt: "2026-10-01"
 category: "Nyheter"

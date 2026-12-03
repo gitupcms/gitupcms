@@ -1,5 +1,6 @@
 ---
 title: "Elettrodomestici"
+urlSlug: "elettrodomestici"
 description: "Previeni i guasti dovuti ad apparecchi difettosi con servizi di installazione e riparazione professionali."
 badge: "Elettrodomestici"
 heroTitle: "Installazione e riparazione elettrodomestici"

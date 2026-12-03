@@ -1,5 +1,6 @@
 ---
 title: "Podpora"
+urlSlug: "podpora"
 description: "Pomoc, kdykoli ji potřebujete, i po spuštění."
 order: 3
 image: "/images/support.webp"

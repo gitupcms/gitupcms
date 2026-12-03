@@ -1,5 +1,6 @@
 ---
 title: "Orthodontie"
+urlSlug: "orthodontie"
 description: "Aligneurs et appareils orthodontiques transparents pour enfants et adultes, planifiés par des orthodontistes."
 badge: "Traitement"
 heroTitle: "Orthodontie"

@@ -1,5 +1,6 @@
 ---
 title: "Tudo contra quatro"
+urlSlug: "tudo-contra-quatro"
 description: "Prótese fixa de arcada completa sobre quatro implantes para pacientes com falta de dentes ou baixo volume ósseo."
 badge: "Tratamento"
 heroTitle: "Tudo contra quatro"

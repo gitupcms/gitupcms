@@ -1,5 +1,6 @@
 ---
 title: "Carpintaria"
+urlSlug: "carpintaria"
 description: "Mantenha a sua casa com a melhor aparência com reparos e instalações realizados pelos principais carpinteiros de Londres."
 badge: "Carpintaria"
 heroTitle: "Carpintaria que cabe na sala"

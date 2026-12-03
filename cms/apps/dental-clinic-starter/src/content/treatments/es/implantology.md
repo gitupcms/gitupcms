@@ -1,5 +1,6 @@
 ---
 title: "Implantología"
+urlSlug: "implantologia"
 description: "Los implantes de titanio reemplazan las raíces de los dientes faltantes y restauran la función, la comodidad y la apariencia."
 badge: "Tratamiento"
 heroTitle: "Implantología"

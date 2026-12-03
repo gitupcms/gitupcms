@@ -1,5 +1,6 @@
 ---
 title: "Manajemen proyek"
+urlSlug: "manajemen-proyek"
 description: "Tepat waktu, sesuai anggaran, tanpa kejutan."
 order: 2
 image: "/images/project-management.webp"

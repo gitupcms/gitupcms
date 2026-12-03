@@ -1,5 +1,6 @@
 ---
 title: "Konsultasi"
+urlSlug: "konsultasi"
 description: "Saran yang mengubah tujuan Anda menjadi rencana yang jelas."
 order: 1
 image: "/images/consulting.webp"

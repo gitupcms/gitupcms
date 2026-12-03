@@ -24,7 +24,7 @@ export function useSeo(collection: Collection, values: Record<string, any>, file
   const fields = useMemo(
     () => ({
       description: pick(collection, /^(description|summary|excerpt|meta_?description)$/i, ["string", "text"]),
-      slug: pick(collection, /^slug$/i, ["string"]),
+      slug: pick(collection, /^(slug|url_?slug)$/i, ["string"]),
       tags: pick(collection, /^(tags|keywords)$/i, ["list"]),
       og: pick(collection, /^(og_?image|image|cover(_?image)?|hero(_?image)?|thumbnail)$/i),
       canonical: pick(collection, /^canonical(_?url)?$/i),

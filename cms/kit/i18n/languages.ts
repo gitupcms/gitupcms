@@ -32,11 +32,38 @@ export const tag = (code: string) =>
 const paths: Record<string, Record<string, string>> = Object.values(import.meta.glob<Record<string, Record<string, string>>>("/src/content/paths.json", { eager: true, import: "default" }))[0] ?? {};
 /** English section names, the `[services]`-style page folders (`-` is `_` in a folder name: `[international_patients]`). */
 export const sectionNames = [...new Set(Object.values(paths).flatMap((m) => Object.keys(m)))];
-const swapFirst = (path: string, to: (s: string) => string) => path.replace(/^\/([^/?#]+)/, (_, s: string) => `/${to(s)}`);
-/** `/services/x/` → `/hizmetler/x/` in tr. */
-export const localizePath = (locale: string, path: string) => swapFirst(path, (s) => paths[locale]?.[s] ?? s);
-/** `/hizmetler/x/` in tr → `/services/x/`. */
-export const canonicalPath = (locale: string, path: string) => swapFirst(path, (s) => Object.keys(paths[locale] ?? {}).find((k) => paths[locale][k] === s) ?? s);
+/**
+ * Translated entry slugs: an entry `src/content/<collection>/<locale>/<file>.md` may set `urlSlug: isitma` in its
+ * frontmatter; its URL is then `/tr/hizmetler/isitma/` instead of `/tr/hizmetler/heating/`. Links and the language
+ * switcher keep using the file name (the same in every language) and are translated here.
+ * `slugs[locale][collection][file] = urlSlug`.
+ */
+const slugs: Record<string, Record<string, Record<string, string>>> = {};
+for (const [file, raw] of Object.entries(import.meta.glob<string>("/src/content/*/*/*.{md,mdx}", { eager: true, query: "?raw", import: "default" }))) {
+  const [, collection, locale, name] = /^\/src\/content\/([^/]+)\/([^/]+)\/([^/]+)\.mdx?$/.exec(file) ?? [];
+  const value = /^---\r?\n[\s\S]*?^urlSlug:\s*["']?([^"'\r\n]+?)["']?\s*$/m.exec(raw)?.[1];
+  if (collection && value && value !== name) ((slugs[locale] ??= {})[collection] ??= {})[name] = value;
+}
+/** URL sections whose entries live in a differently named collection. */
+const SECTION_COLLECTIONS: Record<string, string> = { blog: "posts", compare: "comparisons", for: "audiences" };
+const entrySlugs = (locale: string, section: string) => slugs[locale]?.[section] ?? slugs[locale]?.[SECTION_COLLECTIONS[section] ?? ""] ?? {};
+
+/** `/services/heating/` → `/hizmetler/isitma/` in tr (section from paths.json, entry from its `urlSlug`). */
+export const localizePath = (locale: string, path: string) =>
+  path.replace(/^\/([^/?#]+)(?:\/([^/?#]+))?/, (_, section: string, entry?: string) => {
+    const s = `/${paths[locale]?.[section] ?? section}`;
+    return entry === undefined ? s : `${s}/${entrySlugs(locale, section)[entry] ?? entry}`;
+  });
+/** `/hizmetler/isitma/` in tr → `/services/heating/`. */
+export const canonicalPath = (locale: string, path: string) =>
+  path.replace(/^\/([^/?#]+)(?:\/([^/?#]+))?/, (_, local: string, entry?: string) => {
+    const section = Object.keys(paths[locale] ?? {}).find((k) => paths[locale][k] === local) ?? local;
+    if (entry === undefined) return `/${section}`;
+    const file = Object.entries(entrySlugs(locale, section)).find(([, v]) => v === entry)?.[0];
+    return `/${section}/${file ?? entry}`;
+  });
+/** The URL slug of an entry file in `locale` (its `urlSlug`, else the file name), for getStaticPaths. */
+export const entryUrlSlug = (locale: string, collection: string, file: string) => slugs[locale]?.[collection]?.[file] ?? file;
 /** getStaticPaths params of every section folder in `locale` (Astro ignores the ones a route doesn't have). */
 export const sectionParams = (locale: string) => Object.fromEntries(sectionNames.map((n) => [n.replace(/-/g, "_"), paths[locale]?.[n] ?? n]));
 
@@ -47,7 +74,7 @@ const prefixDefault = typeof i18n?.routing === "object" && Boolean((i18n.routing
 const routes = Object.keys(import.meta.glob("/src/pages/**/*.{astro,md,mdx,markdown,html}")).map((file) => {
   const route = file.replace(/^\/src\/pages/, "").replace(/\.[^.]+$/, "").replace(/\/index$/, "") || "/";
   const segments = route.split("/").filter(Boolean);
-  const source = segments.map((s) => (/^\[\.\.\..+\]$/.test(s) ? "(?:/.*)?" : `/${s.replace(/\[[^\]]+\]/g, "[^/]+").replace(/[.+?^$()|{}]/g, "\\$&")}`)).join("");
+  const source = segments.map((s) => (/^\[\.\.\..+\]$/.test(s) ? "(?:/.*)?" : `/${s.replace(/[.+?^$()|{}]/g, "\\$&").replace(/\[[^\]]+\]/g, "[^/]+")}`)).join("");
   return { first: segments[0] ?? "", dynamicFirst: /^\[/.test(segments[0] ?? ""), deep: segments.length > 1, regex: new RegExp(`^${source || "/"}/?$`) };
 });
 
@@ -72,6 +99,7 @@ export const languages = (url: URL, translated?: string[]): Language[] => {
   const root = base === "/" ? "" : base.replace(/\/$/, "");
   const pathname = decodeURI(url.pathname.startsWith(root) ? url.pathname.slice(root.length) || "/" : url.pathname).replace(/\.html$/, "");
   const first = pathname.split("/")[1] ?? "";
+  const errorPage = /^\/(?:[^/]+\/)?(?:404|500)\/?$/.test(pathname);
   const current = locales.find((l) => l.path === first) ?? (prefixDefault ? undefined : locales.find((l) => l.path === i18n!.defaultLocale));
   if (!current) return [];
   const rest = canonicalPath(current.path, current.path === first ? pathname.slice(first.length + 1) || "/" : pathname);
@@ -83,7 +111,8 @@ export const languages = (url: URL, translated?: string[]): Language[] => {
     const own = localizePath(l.path, rest);
     const local = isDefault && !prefixDefault ? own : `/${l.path}${own === "/" ? "" : own}` || "/";
     const home = isDefault && !prefixDefault ? "/" : `/${l.path}/`;
-    const has = l === current || (translated ? translated.includes(l.path) : hasPage(local.replace(/\/$/, "") || "/", l.path, isDefault));
+    // The 404 page exists once (/404.html), never as /de/404/: every language goes to its home page.
+    const has = !errorPage && (l === current || (translated ? translated.includes(l.path) : hasPage(local.replace(/\/$/, "") || "/", l.path, isDefault)));
     return {
       path: l.path,
       tag: tag(l.code),

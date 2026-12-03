@@ -1,5 +1,6 @@
 ---
 title: "Cobertura"
+urlSlug: "cobertura"
 description: "Evite vazamentos e danos estruturais com reparos e instalações de telhados realizados por telhados credenciados pela NFRC."
 badge: "Cobertura"
 heroTitle: "Reparos no telhado antes que o teto fique manchado"

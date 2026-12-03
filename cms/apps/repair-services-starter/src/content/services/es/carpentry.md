@@ -1,5 +1,6 @@
 ---
 title: "carpintería"
+urlSlug: "carpinteria"
 description: "Mantenga su hogar con el mejor aspecto con reparaciones e instalaciones realizadas por los principales carpinteros de Londres."
 badge: "carpintería"
 heroTitle: "Carpintería que se adapta a la habitación"

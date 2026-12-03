@@ -1,5 +1,6 @@
 ---
 title: "Uluslararası hasta kontrol listesi"
+urlSlug: "uluslararasi-hasta-kontrol-listesi"
 description: "Uçuşlar, kayıtlar, otel ve sigorta: Ziyaretinizden önce neler hazırlamalısınız?"
 publishedAt: "2026-09-10"
 category: "Uluslararası hastalar"

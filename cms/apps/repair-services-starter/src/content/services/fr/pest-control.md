@@ -1,5 +1,6 @@
 ---
 title: "Lutte antiparasitaire"
+urlSlug: "lutte-antiparasitaire"
 description: "Protégez votre maison des infestations grâce à des traitements antiparasitaires discrets effectués par des professionnels agréés."
 badge: "Lutte antiparasitaire"
 heroTitle: "Lutte discrète contre les nuisibles"

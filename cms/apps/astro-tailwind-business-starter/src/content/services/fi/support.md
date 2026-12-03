@@ -1,5 +1,6 @@
 ---
 title: "Tuki"
+urlSlug: "tuki"
 description: "Apua aina kun tarvitset, myös julkaisun jälkeen."
 order: 3
 image: "/images/support.webp"

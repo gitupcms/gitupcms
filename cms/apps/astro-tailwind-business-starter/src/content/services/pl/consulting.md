@@ -1,5 +1,6 @@
 ---
 title: "Doradztwo"
+urlSlug: "doradztwo"
 description: "Porady, które zamieniają Twoje cele w jasny plan."
 order: 1
 image: "/images/consulting.webp"

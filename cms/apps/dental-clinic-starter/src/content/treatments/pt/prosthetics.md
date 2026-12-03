@@ -1,5 +1,6 @@
 ---
 title: "Próteses fixas e removíveis"
+urlSlug: "proteses-fixas-e-removiveis"
 description: "Coroas, pontes e dentaduras que fecham as lacunas deixadas pela falta de dentes."
 badge: "Tratamento"
 heroTitle: "Próteses fixas e removíveis"

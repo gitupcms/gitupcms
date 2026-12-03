@@ -1,5 +1,6 @@
 ---
 title: "Tratamento de canal radicular"
+urlSlug: "tratamento-de-canal-radicular"
 description: "Endodontia assistida por microscópio que salva o dente natural e acaba com a dor."
 badge: "Tratamento"
 heroTitle: "Tratamento de canal radicular"

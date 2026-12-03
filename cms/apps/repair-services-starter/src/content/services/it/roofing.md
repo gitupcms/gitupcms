@@ -1,5 +1,6 @@
 ---
 title: "Copertura"
+urlSlug: "copertura"
 description: "Previeni perdite e danni strutturali con riparazioni e installazioni del tetto completate da roofer accreditati NFRC."
 badge: "Copertura"
 heroTitle: "Riparazioni del tetto prima delle macchie sul soffitto"

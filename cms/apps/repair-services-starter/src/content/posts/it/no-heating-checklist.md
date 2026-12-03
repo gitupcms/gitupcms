@@ -1,5 +1,6 @@
 ---
 title: "Niente riscaldamento né acqua calda? Cosa controllare prima"
+urlSlug: "niente-riscaldamento-ne-acqua-calda-cosa"
 description: "Prima di chiamare un tecnico, cinque controlli che risolvono una quota sorprendente di guasti alla caldaia, e i segnali che indicano di fermarsi e chiamare qualcuno."
 publishedAt: 2026-11-06
 category: "Riscaldamento"

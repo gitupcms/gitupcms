@@ -1,5 +1,6 @@
 ---
 title: "Control de plagas"
+urlSlug: "control-de-plagas"
 description: "Proteja su hogar de infestaciones con discretos tratamientos de control de plagas realizados por profesionales autorizados."
 badge: "control de plagas"
 heroTitle: "Control de plagas discreto"

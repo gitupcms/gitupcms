@@ -1,5 +1,6 @@
 ---
 title: "Gestão de projetos"
+urlSlug: "gestao-de-projetos"
 description: "No prazo, dentro do orçamento e sem surpresas."
 order: 2
 image: "/images/project-management.webp"

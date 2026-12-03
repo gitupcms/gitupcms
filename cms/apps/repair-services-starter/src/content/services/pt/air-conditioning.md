@@ -1,5 +1,6 @@
 ---
 title: "Ar Condicionado"
+urlSlug: "ar-condicionado"
 description: "Evite o calor com unidades de ar condicionado topo de gama instaladas por engenheiros certificados em F-Gas."
 badge: "Ar condicionado"
 heroTitle: "Refrigeração adequada ao edifício"

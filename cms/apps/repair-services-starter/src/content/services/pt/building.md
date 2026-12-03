@@ -1,5 +1,6 @@
 ---
 title: "Edifício"
+urlSlug: "edificio"
 description: "Do reboco à pintura, transforme a sua casa com obras dos principais construtores de Londres."
 badge: "Edifício"
 heroTitle: "Trabalho de construção, uma equipe responsável"

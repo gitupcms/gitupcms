@@ -1,5 +1,6 @@
 ---
 title: "Ortodonti"
+urlSlug: "ortodonti"
 description: "Çocuklar ve yetişkinler için ortodontistler tarafından planlanan şeffaf hizalayıcılar ve diş telleri."
 badge: "Tedavi"
 heroTitle: "Ortodonti"

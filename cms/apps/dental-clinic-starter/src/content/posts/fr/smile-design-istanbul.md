@@ -1,5 +1,6 @@
 ---
 title: "Design du sourire à Istanbul : à quoi s'attendre"
+urlSlug: "design-du-sourire-a-istanbul-a"
 description: "De la maquette numérique aux facettes finales, un aperçu clair du processus."
 publishedAt: "2026-09-28"
 category: "Conception de sourire"

@@ -1,5 +1,6 @@
 ---
 title: "Smile design a Istanbul: cosa aspettarsi"
+urlSlug: "smile-design-a-istanbul-cosa-aspettarsi"
 description: "Dal modello digitale alle faccette finali, uno sguardo chiaro al processo."
 publishedAt: "2026-09-28"
 category: "Progettazione del sorriso"

@@ -1,5 +1,6 @@
 ---
 title: "Aria condizionata"
+urlSlug: "aria-condizionata"
 description: "Evita il caldo con i climatizzatori di alta gamma montati da ingegneri certificati F-Gas."
 badge: "Aria condizionata"
 heroTitle: "Il raffreddamento adatto all'edificio"

@@ -1,5 +1,6 @@
 ---
 title: "Rådgivning"
+urlSlug: "radgivning"
 description: "Råd som gör dina mål till en tydlig plan."
 order: 1
 image: "/images/consulting.webp"

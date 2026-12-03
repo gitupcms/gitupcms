@@ -1,5 +1,6 @@
 ---
 title: "Kieferorthopädie"
+urlSlug: "kieferorthopadie"
 description: "Durchsichtige Aligner und Zahnspangen für Kinder und Erwachsene, geplant von Kieferorthopäden."
 badge: "Behandlung"
 heroTitle: "Kieferorthopädie"

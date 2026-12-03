@@ -1,5 +1,6 @@
 ---
 title: "Zarządzanie projektami"
+urlSlug: "zarzadzanie-projektami"
 description: "Na czas, w budżecie i bez niespodzianek."
 order: 2
 image: "/images/project-management.webp"

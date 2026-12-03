@@ -1,5 +1,6 @@
 ---
 title: "Fem spørgsmål, før du starter et projekt"
+urlSlug: "fem-sp-rgsmal-f-r-du"
 description: "En kort tjekliste, der sparer tid og penge."
 publishedAt: "2026-10-15"
 category: "Guides"

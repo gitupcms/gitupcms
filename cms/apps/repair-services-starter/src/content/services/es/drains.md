@@ -1,5 +1,6 @@
 ---
 title: "Drenajes"
+urlSlug: "drenajes"
 description: "¿Drenajes bloqueados? ¿Inodoro desbordado? Evite interrupciones y reparaciones costosas con reparaciones de drenaje realizadas por ingenieros de drenaje experimentados."
 badge: "Drenajes"
 heroTitle: "Se despejaron los desagües bloqueados y se solucionaron las causas"

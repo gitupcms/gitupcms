@@ -1,5 +1,6 @@
 ---
 title: "Design de sorriso em Istambul: o que esperar"
+urlSlug: "design-de-sorriso-em-istambul-o"
 description: "Da maquete digital aos folheados finais, uma visão clara do processo."
 publishedAt: "2026-09-28"
 category: "Desenho de sorriso"

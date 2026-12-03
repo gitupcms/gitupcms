@@ -1,5 +1,6 @@
 ---
 title: "Tous contre quatre"
+urlSlug: "tous-contre-quatre"
 description: "Une prothèse fixe d'arcade complète sur quatre implants pour les patients présentant des dents manquantes ou un faible volume osseux."
 badge: "Traitement"
 heroTitle: "Tous contre quatre"

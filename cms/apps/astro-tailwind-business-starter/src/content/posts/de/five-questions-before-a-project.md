@@ -1,5 +1,6 @@
 ---
 title: "Fünf Fragen vor dem Start eines Projekts"
+urlSlug: "funf-fragen-vor-dem-start-eines"
 description: "Eine kurze Checkliste, die Zeit und Geld spart."
 publishedAt: "2026-10-15"
 category: "Ratgeber"

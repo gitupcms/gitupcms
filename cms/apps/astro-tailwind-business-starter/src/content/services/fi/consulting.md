@@ -1,5 +1,6 @@
 ---
 title: "Konsultointi"
+urlSlug: "konsultointi"
 description: "Neuvoja, jotka muuttavat tavoitteesi selkeäksi suunnitelmaksi."
 order: 1
 image: "/images/consulting.webp"

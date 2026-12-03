@@ -1,5 +1,6 @@
 ---
 title: "Diseño de sonrisa"
+urlSlug: "diseno-de-sonrisa"
 description: "Planificación estética que combina carillas, blanqueamientos y contorno de encías alrededor de tu rostro."
 badge: "Tratamiento"
 heroTitle: "Diseño de sonrisa"

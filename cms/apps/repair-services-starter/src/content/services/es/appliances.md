@@ -1,5 +1,6 @@
 ---
 title: "Electrodomésticos"
+urlSlug: "electrodomesticos"
 description: "Evite interrupciones causadas por electrodomésticos defectuosos con servicios profesionales de instalación y reparación."
 badge: "Electrodomésticos"
 heroTitle: "Instalación y reparación de electrodomésticos."

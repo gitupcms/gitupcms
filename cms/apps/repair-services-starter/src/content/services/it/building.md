@@ -1,5 +1,6 @@
 ---
 title: "Edificio"
+urlSlug: "edificio"
 description: "Dall'intonacatura alla tinteggiatura, trasforma la tua casa con i lavori di costruzione dei principali costruttori di Londra."
 badge: "Edificio"
 heroTitle: "Lavori di costruzione, una squadra responsabile"

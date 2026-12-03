@@ -1,5 +1,6 @@
 ---
 title: "Quanto tempo dura um telhado? Sinais de que pode precisar ser substituído"
+urlSlug: "quanto-tempo-dura-um-telhado-sinais"
 description: "Ardósia, telha e telhados planos envelhecem em velocidades diferentes. Os sinais que importam, os que não importam e quando é melhor comprar um conserto."
 publishedAt: 2026-11-18
 category: "Cobertura"

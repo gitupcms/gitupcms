@@ -1,5 +1,6 @@
 ---
 title: "Chauffage"
+urlSlug: "chauffage"
 description: "Ne laissez pas un chauffage central peu fiable vous laisser sans chauffage ni eau chaude. Nous sommes disponibles 24h/24 et 7j/7."
 badge: "Chauffage"
 heroTitle: "Des chauffagistes, disponibles 24 heures sur 24"

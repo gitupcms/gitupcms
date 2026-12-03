@@ -1,5 +1,6 @@
 ---
 title: "Une liste de contrôle pour les patients internationaux"
+urlSlug: "une-liste-de-controle-pour-les"
 description: "Vols, dossiers, hôtel et assurance : ce qu'il faut préparer avant votre visite."
 publishedAt: "2026-09-10"
 category: "Patients internationaux"

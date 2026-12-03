@@ -1,5 +1,6 @@
 ---
 title: "Prof. Dr. Türker Sandallı"
+urlSlug: "prof-dr-turker-sandalli"
 role: "Estetik Diş Hekimliği, Ortodonti ve Gülüş Tasarımı"
 description: "Modern Türk diş hekimliğinin öncüsü. Londra Üniversitesi'nde ortodonti eğitimi aldı ve Marmara, Yeditepe ve Kemerburgaz üniversitelerinde diş hekimliği fakülteleri kurdu."
 image: "/dental/doctors/turker.webp"

@@ -1,5 +1,6 @@
 ---
 title: "Sabit ve çıkarılabilir protezler"
+urlSlug: "sabit-ve-cikarilabilir-protezler"
 description: "Eksik dişlerin bıraktığı boşlukları kapatan kuronlar, köprüler ve protezler."
 badge: "Tedavi"
 heroTitle: "Sabit ve çıkarılabilir protezler"

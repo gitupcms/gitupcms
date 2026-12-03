@@ -1,5 +1,6 @@
 ---
 title: "Tutto su quattro"
+urlSlug: "tutto-su-quattro"
 description: "Una protesi fissa per arcata completa su quattro impianti per pazienti con denti mancanti o volume osseo ridotto."
 badge: "Trattamento"
 heroTitle: "Tutto su quattro"

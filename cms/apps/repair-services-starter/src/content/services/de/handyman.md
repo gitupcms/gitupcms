@@ -1,5 +1,6 @@
 ---
 title: "Handwerker"
+urlSlug: "handwerker"
 description: "Streichen Sie Ihre To-Do-Liste ab, ohne Ihr Wochenende zu verlieren, indem Sie einen vertrauenswürdigen Handwerker mit der Erledigung Ihrer Gelegenheitsarbeiten beauftragen."
 badge: "Handwerker"
 heroTitle: "Die Liste, endlich fertig"

@@ -1,5 +1,6 @@
 ---
 title: "Impianti dentali: una guida pratica"
+urlSlug: "impianti-dentali-una-guida-pratica"
 description: "Cosa sono gli impianti, a chi sono adatti e come pianificare il trattamento prima del viaggio."
 publishedAt: "2026-10-12"
 category: "Impianti"

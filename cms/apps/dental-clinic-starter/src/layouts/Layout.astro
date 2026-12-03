@@ -18,6 +18,8 @@ interface Props {
 }
 
 const { locale, title: pageTitle, description: pageDescription, translated } = Astro.props;
+// The language switcher in the header reads it: links only to languages this page exists in.
+(Astro.locals as { translated?: string[] }).translated = translated;
 // Every page of a static route exists in every language that has texts.
 const hreflang = translated ?? (await locales());
 const s = await settings();

@@ -1,5 +1,6 @@
 ---
 title: "Wurzelkanalbehandlung"
+urlSlug: "wurzelkanalbehandlung"
 description: "Mikroskopgestützte Endodontie, die den natürlichen Zahn rettet und den Schmerzen ein Ende setzt."
 badge: "Behandlung"
 heroTitle: "Wurzelkanalbehandlung"

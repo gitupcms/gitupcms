@@ -1,5 +1,6 @@
 ---
 title: "Kanalizasyonlar"
+urlSlug: "kanalizasyonlar"
 description: "Kanalizasyonlar tıkalı mı? Tuvalet taşıyor mu? Deneyimli drenaj mühendisleri tarafından yapılan drenaj onarımları ile aksamaları ve maliyetli onarımları önleyin."
 badge: "Kanalizasyonlar"
 heroTitle: "Tıkalı giderler temizlendi, nedenleri düzeltildi"

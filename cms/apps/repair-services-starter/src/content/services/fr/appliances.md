@@ -1,5 +1,6 @@
 ---
 title: "Appareils électroménagers"
+urlSlug: "appareils-electromenagers"
 description: "Évitez les perturbations causées par des appareils défectueux grâce à des services d’installation et de réparation professionnels."
 badge: "Appareils électroménagers"
 heroTitle: "Installation et réparation d'électroménagers"

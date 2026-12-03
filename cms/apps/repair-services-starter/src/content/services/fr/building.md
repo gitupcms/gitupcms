@@ -1,5 +1,6 @@
 ---
 title: "Bâtiment"
+urlSlug: "batiment"
 description: "Du plâtrage à la peinture, transformez votre maison avec les travaux de construction des plus grands constructeurs de Londres."
 badge: "Bâtiment"
 heroTitle: "Travaux de construction, une équipe responsable"

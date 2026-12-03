@@ -1,4 +1,5 @@
 import { getCollection } from "astro:content";
+import { entryUrlSlug } from "@/components/i18n/languages";
 
 export type LocalizedCollection = "services" | "locations" | "posts";
 
@@ -14,7 +15,7 @@ export const entryPaths = async (collection: LocalizedCollection) => {
     await Promise.all(
       (await locales()).map(async (locale) =>
         (await entries(collection, locale)).map((entry) => ({
-          params: { ...params(locale), slug: entry.slug },
+          params: { ...params(locale), slug: entryUrlSlug(locale, collection, entry.slug) },
           props: { locale, entry },
         })),
       ),

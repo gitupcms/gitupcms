@@ -1,5 +1,6 @@
 ---
 title: "Impianto idraulico"
+urlSlug: "impianto-idraulico"
 description: "Evita perdite e danni causati dall'acqua con riparazioni idrauliche e installazioni completate correttamente, al primo tentativo."
 badge: "Impianto idraulico"
 heroTitle: "Plumbing repairs that hold"

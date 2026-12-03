@@ -1,5 +1,6 @@
 ---
 title: "Isıtma"
+urlSlug: "isitma"
 description: "Güvenilmez merkezi ısıtmanın sizi ısıtma veya sıcak su olmadan bırakmasına izin vermeyin. 7/24 hizmetinizdeyiz."
 badge: "Isıtma"
 heroTitle: "Isıtma mühendisleri günün her saati görevde"

@@ -1,5 +1,6 @@
 ---
 title: "Ortodoncia"
+urlSlug: "ortodoncia"
 description: "Alineadores y brackets transparentes para niños y adultos, planificados por ortodoncistas."
 badge: "Tratamiento"
 heroTitle: "Ortodoncia"

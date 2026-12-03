@@ -1,5 +1,6 @@
 ---
 title: "Desenho de sorriso"
+urlSlug: "desenho-de-sorriso"
 description: "Planejamento estético que combina facetas, clareamento e contorno gengival em todo o rosto."
 badge: "Tratamento"
 heroTitle: "Desenho de sorriso"

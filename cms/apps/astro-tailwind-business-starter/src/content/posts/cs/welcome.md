@@ -1,5 +1,6 @@
 ---
 title: "Vítejte na našem blogu"
+urlSlug: "vitejte-na-nasem-blogu"
 description: "Proč jsme začali psát a co zde najdete."
 publishedAt: "2026-10-01"
 category: "Novinky"

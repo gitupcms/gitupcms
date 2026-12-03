@@ -1,5 +1,6 @@
 ---
 title: "Beratung"
+urlSlug: "beratung"
 description: "Beratung, die Ihre Ziele in einen klaren Plan verwandelt."
 order: 1
 image: "/images/consulting.webp"

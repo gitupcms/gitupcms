@@ -1,5 +1,6 @@
 ---
 title: "Chào mừng đến với blog của chúng tôi"
+urlSlug: "chao-mung-en-voi-blog-cua"
 description: "Vì sao chúng tôi bắt đầu viết và bạn sẽ tìm thấy gì ở đây."
 publishedAt: "2026-10-01"
 category: "Tin tức"

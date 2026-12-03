@@ -355,3 +355,10 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - Geo-Pages drafts (`writeLocationPages`) are written in the folder's language (en, tr, de, fr, es, pt, it, ar; others English). Test in areas.test.ts.
 - aracc: same fixes pushed (5b2f2e3, b2d8474); 55 TR area drafts rewritten in Turkish. Service pages "X in area" label also translated (found by crawling the live preview).
 - Not checked: the other three starters may still have English breadcrumbs; the German/French/Italian copy was not reviewed by a native speaker; sites created before this keep English drafts in non-English folders.
+
+## Translated entry URLs (urlSlug) (2026-12-03)
+- An entry may set `urlSlug:` in its frontmatter; `/tr/hizmetler/heating/` becomes `/tr/hizmetler/isitma/`. File names stay English and shared; `localizePath`/`canonicalPath` in `kit/i18n/languages.ts` translate the slug, so links (`href`), menus, hreflang and the language switcher keep working. All 4 starters got urlSlugs for de/fr/es/pt/it/tr (from the title); Arabic keeps the English file name; location pages keep the place name.
+- Fixed with it: the language switcher's page check (`hasPage`) never matched dynamic routes (regex escaped after substitution), so on entry pages it sent every language to its home page. Layouts now pass the page's translations to the switcher via `Astro.locals.translated`; the 404 page links each language's home.
+- AI Editor prompt: new non-English entries get a urlSlug, existing ones are never changed. SEO panel reads urlSlug as the slug.
+- aracc: pushed (see its log); 14 Turkish entries got urlSlugs.
+- Not checked: changing a urlSlug later has no redirect from the old URL; the Pages/Collections screens in the CMS still show the file name as the entry slug; startup's `/for-<slug>/` pages are not translated.

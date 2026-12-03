@@ -1,5 +1,6 @@
 ---
 title: "Todo en cuatro"
+urlSlug: "todo-en-cuatro"
 description: "Una prótesis fija de arcada completa sobre cuatro implantes para pacientes con dientes faltantes o volumen óseo bajo."
 badge: "Tratamiento"
 heroTitle: "Todo en cuatro"

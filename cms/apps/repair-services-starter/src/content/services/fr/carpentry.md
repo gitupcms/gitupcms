@@ -1,5 +1,6 @@
 ---
 title: "Menuiserie"
+urlSlug: "menuiserie"
 description: "Gardez votre maison à son meilleur grâce aux réparations et aux installations réalisées par les meilleurs menuisiers de Londres."
 badge: "Menuiserie"
 heroTitle: "Une menuiserie adaptée à la pièce"

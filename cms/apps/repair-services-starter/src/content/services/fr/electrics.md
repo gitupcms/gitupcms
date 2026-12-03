@@ -1,5 +1,6 @@
 ---
 title: "Électricité"
+urlSlug: "electricite"
 description: "Avec des électriciens agréés NICEIC disponibles 24h/24 et 7j/7, faites-nous confiance pour réaliser des travaux électriques sûrs et conformes."
 badge: "Électricité"
 heroTitle: "Travaux électriques sécuritaires et certifiés"

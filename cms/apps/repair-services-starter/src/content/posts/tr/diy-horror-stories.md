@@ -1,5 +1,6 @@
 ---
 title: "Kendin Yap korku hikayeleri: ters giden en komik ev onarımları"
+urlSlug: "kendin-yap-korku-hikayeleri-ters-giden"
 description: "Duvarla birlikte inen bir raf, aydınlatma devresine bağlanan bir duş: YouTube'da güven içinde geçen bir hafta sonundan sonra mühendislerimizin düzeltmeye çağrıldığı işler."
 publishedAt: 2026-10-24
 category: "Evde bakım"

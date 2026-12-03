@@ -1,5 +1,6 @@
 ---
 title: "Gülüş tasarımı"
+urlSlug: "gulus-tasarimi"
 description: "Yüzünüzün etrafındaki kaplamaları, beyazlatmayı ve diş eti şekillendirmeyi birleştiren estetik planlama."
 badge: "Tedavi"
 heroTitle: "Gülüş tasarımı"

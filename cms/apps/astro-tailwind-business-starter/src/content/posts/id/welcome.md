@@ -1,5 +1,6 @@
 ---
 title: "Selamat datang di blog kami"
+urlSlug: "selamat-datang-di-blog-kami"
 description: "Mengapa kami mulai menulis dan apa yang akan Anda temukan di sini."
 publishedAt: "2026-10-01"
 category: "Berita"

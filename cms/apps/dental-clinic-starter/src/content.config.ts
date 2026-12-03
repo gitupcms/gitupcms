@@ -70,6 +70,8 @@ const settings = defineCollection({
 const treatments = defineCollection({
   loader: glob({ base: "./src/content/treatments", pattern: "**/*.md" }),
   schema: z.object({
+    // URL in this language (`isitma`); without it the file name is the URL.
+    urlSlug: z.string().optional(),
     title: z.string(),
     description: z.string(),
     badge: z.string().default("Treatment"),
@@ -85,6 +87,8 @@ const treatments = defineCollection({
 const doctors = defineCollection({
   loader: glob({ base: "./src/content/doctors", pattern: "**/*.md" }),
   schema: z.object({
+    // URL in this language (`isitma`); without it the file name is the URL.
+    urlSlug: z.string().optional(),
     title: z.string(),
     role: z.string(),
     description: z.string(),
@@ -97,6 +101,8 @@ const doctors = defineCollection({
 const posts = defineCollection({
   loader: glob({ base: "./src/content/posts", pattern: "**/*.md" }),
   schema: z.object({
+    // URL in this language (`isitma`); without it the file name is the URL.
+    urlSlug: z.string().optional(),
     title: z.string(),
     description: z.string(),
     publishedAt: z.coerce.date(),

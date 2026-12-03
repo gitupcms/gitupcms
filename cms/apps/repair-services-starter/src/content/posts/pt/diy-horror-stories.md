@@ -1,5 +1,6 @@
 ---
 title: "Histórias de terror DIY: os reparos domésticos mais engraçados que deram errado"
+urlSlug: "historias-de-terror-diy-os-reparos"
 description: "Uma prateleira que desceu junto com a parede, um chuveiro conectado ao circuito de iluminação: os trabalhos que nossos engenheiros são chamados a consertar depois de um fim de semana de confiança no YouTube."
 publishedAt: 2026-10-24
 category: "Cuidados domiciliares"

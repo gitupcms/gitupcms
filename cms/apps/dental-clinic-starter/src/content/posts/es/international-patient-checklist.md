@@ -1,5 +1,6 @@
 ---
 title: "Una lista de verificación de pacientes internacionales"
+urlSlug: "una-lista-de-verificacion-de-pacientes"
 description: "Vuelos, registros, hotel y seguros: qué preparar antes de su visita."
 publishedAt: "2026-09-10"
 category: "Pacientes internacionales"

@@ -1,5 +1,6 @@
 ---
 title: "Historias de terror de bricolaje: las reparaciones del hogar más divertidas que salieron mal"
+urlSlug: "historias-de-terror-de-bricolaje-las"
 description: "Un estante que se cayó con la pared, una ducha conectada al circuito de iluminación: los trabajos que nuestros ingenieros deben solucionar después de un fin de semana de confianza en YouTube."
 publishedAt: 2026-10-24
 category: "cuidado en el hogar"

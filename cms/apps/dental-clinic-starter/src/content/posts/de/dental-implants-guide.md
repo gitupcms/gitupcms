@@ -1,5 +1,6 @@
 ---
 title: "Zahnimplantate: ein praktischer Leitfaden"
+urlSlug: "zahnimplantate-ein-praktischer-leitfaden"
 description: "Was Implantate sind, für wen sie geeignet sind und wie Sie die Behandlung vor der Reise planen."
 publishedAt: "2026-10-12"
 category: "Implantate"

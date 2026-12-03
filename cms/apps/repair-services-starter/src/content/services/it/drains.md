@@ -1,5 +1,6 @@
 ---
 title: "Scarichi"
+urlSlug: "scarichi"
 description: "Scarichi ostruiti? WC traboccante? Evita interruzioni e riparazioni costose con le riparazioni degli scarichi eseguite da ingegneri esperti nel drenaggio."
 badge: "Scarichi"
 heroTitle: "Gli scarichi ostruiti sono stati rimossi, le cause sono state risolte"

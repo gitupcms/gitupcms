@@ -1,5 +1,6 @@
 ---
 title: "Sanitär"
+urlSlug: "sanitar"
 description: "Vermeiden Sie Lecks und Wasserschäden, indem Sie Sanitärreparaturen und Installationen gleich beim ersten Mal richtig durchführen."
 badge: "Sanitär"
 heroTitle: "Sanitärreparaturen, die halten"

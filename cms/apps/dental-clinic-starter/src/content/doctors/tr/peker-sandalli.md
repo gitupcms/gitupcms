@@ -1,5 +1,6 @@
 ---
 title: "Prof. Dr. Peker Sandallı"
+urlSlug: "prof-dr-peker-sandalli"
 role: "İmplantoloji, Periodontoloji ve Endodonti"
 description: "Dünyanın ilk diş eti grefti, 1975 yılında gerçekleştirildi. NYU misafir profesörü ve Türkiye'de implantoloji ve periodontolojinin kurucularından biri."
 image: "/dental/doctors/peker.webp"

@@ -1,5 +1,6 @@
 ---
 title: "Proje başlatmadan önce sormanız gereken beş soru"
+urlSlug: "proje-baslatmadan-once-sormaniz-gereken-bes"
 description: "Zamandan ve paradan tasarruf ettiren kısa bir kontrol listesi."
 publishedAt: "2026-10-15"
 category: "Rehberler"

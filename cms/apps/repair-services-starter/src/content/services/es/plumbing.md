@@ -1,5 +1,6 @@
 ---
 title: "Plomería"
+urlSlug: "plomeria"
 description: "Evite fugas y daños por agua con reparaciones e instalaciones de plomería realizadas correctamente, a la primera."
 badge: "Plomería"
 heroTitle: "Reparaciones de plomería que aguantan"

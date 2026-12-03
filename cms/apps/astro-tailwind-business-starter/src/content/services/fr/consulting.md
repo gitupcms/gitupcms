@@ -1,5 +1,6 @@
 ---
 title: "Conseil"
+urlSlug: "conseil"
 description: "Des conseils qui transforment vos objectifs en un plan clair."
 order: 1
 image: "/images/consulting.webp"

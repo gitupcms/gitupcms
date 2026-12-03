@@ -1,5 +1,6 @@
 ---
 title: "Poradenství"
+urlSlug: "poradenstvi"
 description: "Rady, které promění vaše cíle v jasný plán."
 order: 1
 image: "/images/consulting.webp"

@@ -1,5 +1,6 @@
 ---
 title: "İstanbul'da gülüş tasarımı: ne beklenmeli?"
+urlSlug: "istanbul-da-gulus-tasarimi-ne-beklenmeli"
 description: "Dijital maketten son kaplamalara kadar sürece net bir bakış."
 publishedAt: "2026-09-28"
 category: "Gülüş tasarımı"

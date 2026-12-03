@@ -1,5 +1,6 @@
 ---
 title: "Cinco perguntas antes de começar um projeto"
+urlSlug: "cinco-perguntas-antes-de-comecar-um"
 description: "Uma lista curta que economiza tempo e dinheiro."
 publishedAt: "2026-10-15"
 category: "Guias"

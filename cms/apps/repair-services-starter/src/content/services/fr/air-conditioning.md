@@ -1,5 +1,6 @@
 ---
 title: "Climatisation"
+urlSlug: "climatisation"
 description: "Évitez la chaleur avec des climatiseurs haut de gamme installés par des ingénieurs certifiés F-Gas."
 badge: "Climatisation"
 heroTitle: "Un refroidissement adapté au bâtiment"

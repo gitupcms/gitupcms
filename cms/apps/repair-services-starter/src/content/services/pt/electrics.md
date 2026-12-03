@@ -1,5 +1,6 @@
 ---
 title: "Elétrica"
+urlSlug: "eletrica"
 description: "Com eletricistas aprovados pela NICEIC disponíveis 24 horas por dia, 7 dias por semana, confie em nós para fornecer trabalhos elétricos seguros e em conformidade."
 badge: "Elétrica"
 heroTitle: "Trabalho elétrico seguro e certificado"

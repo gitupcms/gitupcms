@@ -1,5 +1,6 @@
 ---
 title: "Quản lý dự án"
+urlSlug: "quan-ly-du-an"
 description: "Đúng hạn, đúng ngân sách, không có bất ngờ."
 order: 2
 image: "/images/project-management.webp"

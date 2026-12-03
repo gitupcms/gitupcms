@@ -1,5 +1,6 @@
 ---
 title: "Tư vấn"
+urlSlug: "tu-van"
 description: "Lời khuyên biến mục tiêu của bạn thành một kế hoạch rõ ràng."
 order: 1
 image: "/images/consulting.webp"

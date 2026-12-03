@@ -1,5 +1,6 @@
 ---
 title: "Cinq questions à se poser avant de lancer un projet"
+urlSlug: "cinq-questions-a-se-poser-avant"
 description: "Une courte liste qui fait gagner du temps et de l'argent."
 publishedAt: "2026-10-15"
 category: "Guides"

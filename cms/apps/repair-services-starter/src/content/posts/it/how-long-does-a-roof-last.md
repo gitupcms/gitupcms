@@ -1,5 +1,6 @@
 ---
 title: "Quanto dura un tetto? Segni che potrebbe essere necessario sostituirlo"
+urlSlug: "quanto-dura-un-tetto-segni-che"
 description: "L'ardesia, le tegole e i tetti piani invecchiano a velocità diverse. I segnali che contano, quelli che non contano e quando una riparazione è l'acquisto migliore."
 publishedAt: 2026-11-18
 category: "Copertura"

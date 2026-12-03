@@ -1,5 +1,6 @@
 ---
 title: "Lima pertanyaan sebelum memulai proyek"
+urlSlug: "lima-pertanyaan-sebelum-memulai-proyek"
 description: "Daftar periksa singkat yang menghemat waktu dan biaya."
 publishedAt: "2026-10-15"
 category: "Panduan"

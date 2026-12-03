@@ -1,5 +1,6 @@
 ---
 title: "Plomberie"
+urlSlug: "plomberie"
 description: "Évitez les fuites et les dégâts des eaux grâce aux réparations et aux installations de plomberie effectuées correctement du premier coup."
 badge: "Plomberie"
 heroTitle: "Des réparations de plomberie qui tiennent"

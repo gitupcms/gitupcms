@@ -1,5 +1,6 @@
 ---
 title: "Tratamiento de conducto"
+urlSlug: "tratamiento-de-conducto"
 description: "Endodoncia asistida por microscopio que salva el diente natural y acaba con el dolor."
 badge: "Tratamiento"
 heroTitle: "Tratamiento de conducto"

@@ -65,3 +65,24 @@ test("starter menus keep the English `type` keys in every language (the header p
     for (const file of readdirSync(dir)) for (const [path, type] of types(JSON.parse(readFileSync(join(dir, file), "utf8")))) assert.equal(type, en[path], `${app}/${file} ${path}`);
   }
 });
+
+test("starter entry urlSlugs are ASCII slugs, unique per collection and language, and the kits in every starter match", () => {
+  for (const app of readdirSync("apps")) {
+    const content = join("apps", app, "src/content");
+    if (!existsSync(content)) continue;
+    for (const collection of readdirSync(content, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name))
+      for (const locale of readdirSync(join(content, collection), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)) {
+        const dir = join(content, collection, locale);
+        const seen = new Map<string, string>();
+        for (const file of readdirSync(dir).filter((f) => /\.mdx?$/.test(f))) {
+          const name = file.replace(/\.mdx?$/, "");
+          const slug = /^urlSlug:\s*"?([^"\n]+)"?$/m.exec(readFileSync(join(dir, file), "utf8"))?.[1] ?? name;
+          assert.match(slug, /^[a-z0-9]+(-[a-z0-9]+)*$/, `${dir}/${file}`);
+          assert.equal(seen.get(slug), undefined, `${dir}: ${file} and ${seen.get(slug)} share the URL ${slug}`);
+          seen.set(slug, file);
+        }
+      }
+    const kit = join("apps", app, "src/components/i18n/languages.ts");
+    if (existsSync(kit)) assert.equal(readFileSync(kit, "utf8"), readFileSync("kit/i18n/languages.ts", "utf8"), `${app} languages.ts differs from kit/i18n`);
+  }
+});

@@ -1,5 +1,6 @@
 ---
 title: "Kök kanal tedavisi"
+urlSlug: "kok-kanal-tedavisi"
 description: "Doğal dişi kurtaran ve ağrılara son veren mikroskop destekli endodonti."
 badge: "Tedavi"
 heroTitle: "Kök kanal tedavisi"

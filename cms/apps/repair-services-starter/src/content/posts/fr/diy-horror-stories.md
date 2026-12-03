@@ -1,5 +1,6 @@
 ---
 title: "Histoires d'horreur DIY : les réparations domiciliaires les plus drôles qui ont mal tourné"
+urlSlug: "histoires-d-horreur-diy-les-reparations"
 description: "Une étagère qui a décollé du mur, une douche reliée au circuit d'éclairage : les tâches que nos ingénieurs sont appelés à résoudre après un week-end de confiance sur YouTube."
 publishedAt: 2026-10-24
 category: "Soins à domicile"

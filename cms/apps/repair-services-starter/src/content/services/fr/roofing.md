@@ -1,5 +1,6 @@
 ---
 title: "Toiture"
+urlSlug: "toiture"
 description: "Prévenez les fuites et les dommages structurels grâce aux réparations et aux installations du toit réalisées par des couvreurs accrédités par le NFRC."
 badge: "Toiture"
 heroTitle: "Réparations de toiture avant les taches du plafond"

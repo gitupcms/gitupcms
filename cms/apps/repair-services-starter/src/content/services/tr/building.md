@@ -1,5 +1,6 @@
 ---
 title: "Bina"
+urlSlug: "bina"
 description: "Sıvadan boyamaya kadar, Londra'nın önde gelen inşaatçılarının inşaat işleriyle evinizi dönüştürün."
 badge: "Bina"
 heroTitle: "İnşaat işi, sorumlu bir ekip"

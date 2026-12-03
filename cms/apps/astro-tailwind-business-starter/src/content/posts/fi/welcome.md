@@ -1,5 +1,6 @@
 ---
 title: "Tervetuloa blogiimme"
+urlSlug: "tervetuloa-blogiimme"
 description: "Miksi aloimme kirjoittaa ja mitä täältä löytyy."
 publishedAt: "2026-10-01"
 category: "Uutiset"
