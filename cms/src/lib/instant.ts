@@ -72,6 +72,24 @@ const loadSource = (api: string, fresh: boolean) => {
   return sources.get(api)!;
 };
 
+const fonts = new Map<string, Promise<string>>();
+const fontData = (url: string) => {
+  if (!fonts.has(url))
+    fonts.set(
+      url,
+      fetch(url)
+        .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
+        .then((b) => new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(b);
+        }))
+        .catch((e) => (fonts.delete(url), Promise.reject(e))),
+    );
+  return fonts.get(url)!;
+};
+
 /** Renders `pathname` with `overrides` (path -> content, e.g. an AI proposal) on top of the repo; `fresh` re-reads the repo. */
 export const instantRender = async (api: string, pathname: string, overrides: Record<string, string>, fresh: boolean) => {
   const [call, source] = await Promise.all([start(), loadSource(api, fresh)]);
@@ -89,5 +107,8 @@ export const instantRender = async (api: string, pathname: string, overrides: Re
   // An image not committed yet (an AI proposal's attachment) is a data URL in `overrides`, shown in place of its file.
   let html = out.html;
   for (const [path, content] of Object.entries(overrides)) if (content.startsWith("data:image/")) html = html.replaceAll(raw + encodeURIComponent(path), content);
+  // Fonts load in CORS mode, and the sandboxed frame's null origin gets neither the CMS cookie nor a CORS header: inline them.
+  const fontUrls = new Set<string>(html.match(new RegExp(`${raw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[^"')\\s]*?\\.(?:woff2?|ttf|otf)\\b`, "g")) ?? []);
+  for (const url of fontUrls) html = html.replaceAll(url, await fontData(url).catch(() => url));
   return { ...out, html };
 };

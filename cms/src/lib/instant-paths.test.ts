@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { braceArrowExports, exportTarget, globMatcher, pageRoutes } from "./instant-paths.ts";
+import { braceArrowExports, rawTextSlots, exportTarget, globMatcher, pageRoutes } from "./instant-paths.ts";
 
 test("exportTarget follows exports maps, wildcards and conditions", () => {
   const lucide = { exports: { ".": { import: "./src/lucide-astro.ts" }, "./icons/*": { import: "./src/icons/*.ts" } } };
@@ -38,4 +38,9 @@ test("braceArrowExports gives expression-bodied exports a block body", () => {
   assert.match(braceArrowExports(multi), /=> \{ return \(\[\n {2}\.\.\.\(await a\(\)\),\n {2}\{ params: \{ x: ';' \} \},\n\]\) \}\nconst b = 1/);
   const braced = "---\nexport const prerender = true\nexport const getStaticPaths = () => { return [] }\n---\n";
   assert.equal(braceArrowExports(braced), braced);
+});
+
+test("rawTextSlots: a slot inside a textarea becomes the slot's rendered text", () => {
+  const src = '<textarea {...props}>{value ?? <slot />}</textarea>\n<div><slot /></div>';
+  assert.equal(rawTextSlots(src), '<textarea {...props}>{value ?? Astro.slots.render("default")}</textarea>\n<div><slot /></div>');
 });

@@ -14,7 +14,7 @@ const walk = (d) => readdirSync(d).flatMap((f) => {
   const p = join(d, f);
   return statSync(p).isDirectory() ? walk(p) : p.endsWith(".html") ? [p] : [];
 });
-const english = /(^| )(Home|Services|Repairs|All|Previous|Next|Something|Read|View|Call|Book|Open|Close|Back|the|and|with|our|your|you|we|are|is|of|to|in|out)( |$)/;
+const english = /(^| )(Home|Services|Repairs|All|Previous|Next|Something|Read|View|Call|Book|Open|Close|Back|Phone|Email|Name|Message|Send|Submit|the|and|with|our|your|you|we|are|is|of|to|in|out)( |$)/;
 const seen = new Map();
 for (const file of walk(root)) {
   const html = readFileSync(file, "utf8").replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>/g, "");

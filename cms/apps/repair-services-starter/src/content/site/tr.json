@@ -2,7 +2,7 @@
   "meta": {
     "title": "Meridian Plumbers | Londra'da Sıhhi Tesisat, Isıtma ve Elektrik Onarımı",
     "description": "Londra'nın ısıtma, sıhhi tesisat, elektrik, kanalizasyon, marangozluk, çatı kaplama ve daha fazlası için onarım ve bakım ekibi. Bir saatlik acil müdahale, 7/24, tüm işlemler tek çatı altında.",
-    "locale": "en_GB"
+    "locale": "tr_TR"
   },
   "topbar": {
     "notice": "24 saat ve acil durumlar",
@@ -248,8 +248,8 @@
     "intro": "Bize neler olduğunu anlat. Telefona günün 24 saati cevap veriyoruz ve genellikle bir saat içinde ziyareti onaylıyoruz.",
     "form": {
       "name": "Adınız",
-      "phone": "Phone number",
-      "email": "Email address",
+      "phone": "Telefon numarası",
+      "email": "E-posta adresi",
       "postcode": "Posta kodu",
       "service": "Hangi konuda yardıma ihtiyacınız var?",
       "message": "Bize biraz daha fazlasını anlat",

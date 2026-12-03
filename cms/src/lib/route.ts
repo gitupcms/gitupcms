@@ -67,3 +67,21 @@ export const matchRoute = (files: string[], path: string, paths: SectionPaths = 
   });
   return found[0]?.file ?? null;
 };
+
+/**
+ * The content entry a page URL shows, among `paths` (with their `contents`): `/tr/hizmetler/elektrik/` →
+ * `src/content/services/tr/electrics.md`, by file name or its frontmatter `urlSlug`, in the URL's language folder.
+ * Null unless exactly one fits.
+ */
+export const entryOf = (paths: string[], url: string, contents: Map<string, string | null | undefined>) => {
+  const parts = url.split(/[?#]/)[0].split("/").filter(Boolean).map((p) => decodeURIComponent(p));
+  const last = parts.at(-1);
+  if (!last) return null;
+  const locale = parts.length > 1 && LOCALE.test(parts[0]) ? parts[0] : null;
+  const found = paths.filter((p) => {
+    const m = /^src\/content\/[^/]+\/(?:([^/]+)\/)?([^/]+)\.mdx?$/.exec(p);
+    if (!m || (locale && m[1] && m[1] !== locale)) return false;
+    return m[2] === last || /^---\r?\n[\s\S]*?^urlSlug:\s*["']?([^"'\r\n]+?)["']?\s*$/m.exec(contents.get(p) ?? "")?.[1] === last;
+  });
+  return found.length === 1 ? found[0] : null;
+};

@@ -379,3 +379,13 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - Düzeltme (0ff0fe8): şablon güncellemesi planındaki 19 kod dosyası (elle değiştirilmemişler) + manifest yeni sürüme; 14 içerik dosyasına şablondaki `urlSlug`, site/*.json'a eksik `common` anahtarları (var olan metne dokunmadan). Yerelde build 45 sayfa, kırık link 0, englishcheck dist/tr 0.
 - Canlıda denendi: /tr/hizmetler/ kartları /tr/hizmetler/isitma/ gibi; Aletler → /tr/hizmetler/aletler/, kırıntı "Ana sayfa › Hizmetler › Aletler", hreflang en=/en/services/appliances/.
 - Eksik ürün tarafı: Yapılandırma'daki şablon güncellemesi içerik dosyalarını taşımıyor; eski sitelere urlSlug ve yeni site metni anahtarları bu yolla gelmez. Kullanıcının elle eklediği konum sayfalarında (ör. adalar) urlSlug yok, adresleri dosya adıyla kalır.
+
+## Yapay zekâ editörü: tam tur (2026-12-04)
+- Canlıda (repair-services-sited, /tr/) tek tek denendi, hepsi commit + geri al ile temizlendi: metin düzenle + Yayımla; "Diğer dillere çevir" ile metin (tr + en.json birlikte); görsel değiştir (medya seçici, çok yer seçimi); Seçim + sohbet önerisi → Uygula → Geri al; Bileşenler (+ EmergencyCta) → Geri al; Katmanlar; Geçmiş (eski sohbeti açma); Yeni sohbet; Medya ekle (görsel ekli mesaj); Geri bildirim (işaretle → Tamam); Önizleme ayarları; Anında; cihaz genişlikleri; adres çubuğu; Kod ve Yönetim görünümü.
+- Düzeltilen hatalar:
+  - Yayımla "5 dosyada bulundu": aynı metin birçok girdide (servislerin "Aynı gün"ü) → sayfanın gösterdiği girdi seçiliyor (`entryOf`, route.ts, testli).
+  - Anında: sayfa hiç çizilmiyordu (`Textarea.astro: Unexpected token`). Go derleyicisi `<textarea>{value ?? <slot />}</textarea>` içindeki JSX'i derlemiyor → `rawTextSlots` (instant-paths.ts, testli).
+  - Anında: fontlar CORS'a takılıyordu (sandbox iframe origin null) → fontlar data URL olarak gömülüyor (instant.ts).
+  - Görsel değiştir: /tr/ sayfasında varsayılan işaretli dosya en.json idi → sayfanın dilindeki dosya (tr.json) ve sayfanın girdisi önce.
+  - Şablon (repair starter + iki site): iletişim formu "Phone number"/"Email address" her dilde İngilizceydi; `meta.locale` her dilde en_GB; de "Service" → "Leistung", it "Home" → "Pagina iniziale"; arama düğmesinin aria-label'ı kod parçası (`$<bdi …>{s.phone}</bdi>`) gösteriyordu; logo etiketi "home" İngilizceydi. englishcheck Phone/Email/Name/Message/Send/Submit kelimelerini de yakalıyor.
+- Denenmedi: "Yayına al" (Cloudflare deploy, gerçek yayın, bilerek basılmadı); bileşen sürükle-bırak (yalnız + ile ekleme denendi); yeni görsel yükleme (yalnız kütüphaneden seçme); diğer üç şablonun form etiketleri ve meta.locale'i; de/fr/es/pt/it/ar çevirileri anadil kontrolünden geçmedi.

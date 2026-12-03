@@ -2,7 +2,7 @@
   "meta": {
     "title": "Meridian Plumbers | Réparations de plomberie, de chauffage et d'électricité à Londres",
     "description": "L'équipe de réparation et d'entretien de Londres pour le chauffage, la plomberie, l'électricité, les canalisations, la menuiserie, la toiture et plus encore. Intervention d'urgence en une heure, 24h/24 et 7j/7, tous les corps de métier sous un même toit.",
-    "locale": "en_GB"
+    "locale": "fr_FR"
   },
   "topbar": {
     "notice": "24h/24 et urgences",
@@ -248,8 +248,8 @@
     "intro": "Dites-nous ce qui se passe. Nous répondons au téléphone 24h/24 et confirmons généralement une visite dans l'heure.",
     "form": {
       "name": "Votre nom",
-      "phone": "Phone number",
-      "email": "Email address",
+      "phone": "Numéro de téléphone",
+      "email": "Adresse e-mail",
       "postcode": "Code postal",
       "service": "Pour quoi avez-vous besoin d’aide ?",
       "message": "Dis nous en un peu plus",

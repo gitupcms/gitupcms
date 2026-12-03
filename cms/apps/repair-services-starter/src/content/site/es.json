@@ -2,7 +2,7 @@
   "meta": {
     "title": "Meridian Plumbers | Reparaciones de fontanería, calefacción y electricidad en Londres",
     "description": "El equipo de reparación y mantenimiento de Londres para calefacción, plomería, electricidad, desagües, carpintería, techado y más. Respuesta de emergencia en una hora, 24 horas al día, 7 días a la semana, todos los sectores bajo un mismo techo.",
-    "locale": "en_GB"
+    "locale": "es_ES"
   },
   "topbar": {
     "notice": "24 horas y emergencias",
@@ -248,8 +248,8 @@
     "intro": "Cuéntanos qué está pasando. Contestamos el teléfono las 24 horas del día y normalmente confirmamos una visita dentro de una hora.",
     "form": {
       "name": "tu nombre",
-      "phone": "Phone number",
-      "email": "Email address",
+      "phone": "Número de teléfono",
+      "email": "Correo electrónico",
       "postcode": "Código postal",
       "service": "¿Con qué necesitas ayuda?",
       "message": "Cuéntanos un poco más",

@@ -46,6 +46,13 @@ export const globMatcher = (patterns: string[]) => {
 };
 
 /**
+ * The Go compiler copies expressions inside raw-text elements (`<textarea>{value ?? <slot />}</textarea>`) as is,
+ * so the JSX `<slot />` reaches sucrase and fails; Astro's Rust compiler compiles it. The slot's rendered text works the same there.
+ */
+export const rawTextSlots = (text: string) =>
+  text.replace(/(<textarea\b[^>]*>)([\s\S]*?)(<\/textarea>)/g, (_, open, body, close) => open + body.replace(/<slot\s*\/>/g, 'Astro.slots.render("default")') + close);
+
+/**
  * The Go compiler hoists `export const getStaticPaths = () => expr` together with the rest of the frontmatter
  * (Astro's own Rust compiler doesn't): an arrow with a `{ return }` body is hoisted correctly, so expression bodies get one.
  */

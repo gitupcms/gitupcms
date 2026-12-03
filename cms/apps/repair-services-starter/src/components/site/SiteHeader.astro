@@ -84,7 +84,7 @@ const searchHref = href(locale, "/search/");
       </a>
       <a
         href={phoneHref(s.phone)}
-        aria-label={`${t.actions?.call ?? "Call us"} $<bdi dir="ltr">{s.phone}</bdi>`}
+        aria-label={`${t.actions?.call ?? "Call us"} ${s.phone}`}
         class="grid size-11 place-items-center rounded-full bg-brand text-white"
       >
         <Icon name="lucide:phone" class="size-5" aria-hidden="true" />

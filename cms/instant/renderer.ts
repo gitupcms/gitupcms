@@ -10,7 +10,7 @@ import { compile as compileTailwind } from "tailwindcss";
 import { z } from "astro/zod";
 import { parse as parseYaml } from "yaml";
 import { marked } from "marked";
-import { braceArrowExports, exportTarget, globMatcher, pageRoutes, STYLE_CONDITIONS } from "../src/lib/instant-paths";
+import { braceArrowExports, rawTextSlots, exportTarget, globMatcher, pageRoutes, STYLE_CONDITIONS } from "../src/lib/instant-paths";
 import twIndex from "tailwindcss/index.css?raw";
 import twPreflight from "tailwindcss/preflight.css?raw";
 import twTheme from "tailwindcss/theme.css?raw";
@@ -300,7 +300,7 @@ const compileModule = async (id: string): Promise<string> => {
   if (/\.astro$/.test(path)) {
     if (/\sclient:(load|idle|visible|media|only)\b/.test(text)) throw new Error(`${shown} uses a client: island, which the instant preview can't hydrate.`);
     const key = `${shown}\0${text}`;
-    if (!transforms.has(key)) transforms.set(key, transform(braceArrowExports(text), {
+    if (!transforms.has(key)) transforms.set(key, transform(rawTextSlots(braceArrowExports(text)), {
       filename: shown,
       normalizedFilename: shown,
       internalURL: "astro/compiler-runtime",

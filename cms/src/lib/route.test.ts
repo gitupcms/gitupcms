@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canonicalFile, canonicalUrl, matchRoute, sectionPaths } from "./route.ts";
+import { canonicalFile, canonicalUrl, entryOf, matchRoute, sectionPaths } from "./route.ts";
 
 const p = (...names: string[]) => names.map((n) => `src/pages/${n}`);
 
@@ -60,4 +60,19 @@ test("canonicalUrl and canonicalFile put translated sections back in English", (
   assert.equal(canonicalUrl("/tr/hizmetler", {}), "/tr/hizmetler");
   assert.equal(canonicalFile("src/pages/[...locale]/[services]/[slug].astro", paths), "src/pages/[...locale]/services/[slug].astro");
   assert.equal(canonicalFile("src/pages/[...locale]/[services]/[slug].astro"), "src/pages/[...locale]/[services]/[slug].astro");
+});
+
+test("entryOf: the page's own entry among files with the same text", () => {
+  const files = ["src/content/services/tr/appliances.md", "src/content/services/tr/electrics.md", "src/content/services/en/electrics.md", "src/content/site/tr.json"];
+  const contents = new Map([
+    ["src/content/services/tr/appliances.md", '---\nurlSlug: "aletler"\nduration: "Aynı gün"\n---\n'],
+    ["src/content/services/tr/electrics.md", '---\ntitle: "Elektrik"\nurlSlug: "elektrik"\n---\n'],
+    ["src/content/services/en/electrics.md", "---\ntitle: Electrics\n---\n"],
+  ]);
+  assert.equal(entryOf(files, "/tr/hizmetler/elektrik/", contents), "src/content/services/tr/electrics.md");
+  assert.equal(entryOf(files, "/tr/hizmetler/aletler/", contents), "src/content/services/tr/appliances.md");
+  assert.equal(entryOf(files, "/en/services/electrics/", contents), "src/content/services/en/electrics.md");
+  // Unprefixed default language: the file name alone, both languages have it.
+  assert.equal(entryOf(files, "/services/electrics/", contents), null);
+  assert.equal(entryOf(files, "/tr/", contents), null);
 });

@@ -2,7 +2,7 @@
   "meta": {
     "title": "Meridian Plumbers | Encanamento, aquecimento e reparos elétricos em Londres",
     "description": "Equipe de reparos e manutenção de Londres para aquecimento, encanamento, eletricidade, esgotos, carpintaria, telhados e muito mais. Resposta de emergência em uma hora, 24 horas por dia, 7 dias por semana, todos os negócios sob o mesmo teto.",
-    "locale": "en_GB"
+    "locale": "pt_PT"
   },
   "topbar": {
     "notice": "24 horas e emergências",
@@ -248,8 +248,8 @@
     "intro": "Conte-nos o que está acontecendo. Atendemos o telefone 24 horas por dia e geralmente confirmamos uma visita dentro de uma hora.",
     "form": {
       "name": "Seu nome",
-      "phone": "Phone number",
-      "email": "Email address",
+      "phone": "Número de telefone",
+      "email": "Endereço de e-mail",
       "postcode": "Código postal",
       "service": "Em que você precisa de ajuda?",
       "message": "Conte-nos um pouco mais",

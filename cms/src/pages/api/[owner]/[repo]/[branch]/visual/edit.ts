@@ -12,6 +12,7 @@ import { applyEdit, replaceText, textSources } from "@/lib/textedit";
 import { yamlOk } from "@/lib/yamlcheck";
 import { addsBeside, placementError, placementHint, renderingComponents } from "@/lib/placement";
 import { freePath } from "@/lib/media";
+import { entryOf } from "@/lib/route";
 import { isEditable, locateText, repoPathOf, routeFile, sourceFiles } from "@/lib/visual";
 import { countImageRefs, IMAGE_FILE, imageFileOf, swapImageRef } from "@/lib/imageref";
 import { errorText, type Key } from "@/lib/i18n";
@@ -96,6 +97,11 @@ const saveText = async (site: Site, body: any) => {
     }
     let candidates = (await locateText(site, from)).filter((r) => r.count === 1).map((r) => r.path);
     if (candidates.length > 1 && page && candidates.includes(page)) candidates = [page];
+    // The same text in several entries (a service's "Same day" in every service): the one this page shows.
+    if (candidates.length > 1) {
+      const entry = entryOf(candidates, str(body.page, 500), await read(site, candidates));
+      if (entry) candidates = [entry];
+    }
     if (candidates.length !== 1) {
       failed.push({ from, reason: candidates.length ? site.t("visual.err.inFiles", { n: candidates.length, files: candidates.slice(0, 3).join(", ") }) : site.t("visual.err.notInSource") });
       continue;
@@ -555,10 +561,15 @@ const replaceImage = async (site: Site, body: any) => {
   const page = await routeFile(site, str(body.page, 500));
   const located = (await locateText(site, name)).map((r) => r.path);
   const contents = await read(site, located);
+  // First (the one ticked): the route file, the entry this page shows, then the files of the page's language (tr.json on /tr/).
+  const url = str(body.page, 500);
+  const entry = entryOf(located, url, contents);
+  const lang = /^\/([a-z]{2}(?:-[A-Za-z]{2,4})?)\//.exec(url)?.[1];
+  const rank = (f: string) => (f === page ? 3 : f === entry ? 2 : lang && new RegExp(`(^|/)${lang}(/|\\.[^/]+$)`).test(f) ? 1 : 0);
   const found = located
     .map((file) => ({ file, count: countImageRefs(contents.get(file) ?? "", name, old) }))
     .filter((f) => f.count > 0)
-    .sort((a, b) => Number(b.file === page) - Number(a.file === page));
+    .sort((a, b) => rank(b.file) - rank(a.file));
   if (!found.length) throw new HttpError(site.t("visual.err.notNamed", { name }), 400);
   const wanted = Array.isArray(body.in) ? body.in.map((f: unknown) => str(f, 500)) : null;
   if (!wanted && (found.length > 1 || found[0].count > 1)) return { choices: found.slice(0, 20), name };

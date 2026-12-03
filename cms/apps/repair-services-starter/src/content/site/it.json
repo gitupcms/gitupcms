@@ -2,7 +2,7 @@
   "meta": {
     "title": "Meridian Plumbers | Riparazioni idrauliche, di riscaldamento ed elettriche a Londra",
     "description": "Il team di riparazione e manutenzione di Londra per impianti di riscaldamento, impianti idraulici, impianti elettrici, scarichi, carpenteria, coperture e altro ancora. Risposta di emergenza in un'ora, 24 ore su 24, 7 giorni su 7, tutte le attività sotto lo stesso tetto.",
-    "locale": "en_GB"
+    "locale": "it_IT"
   },
   "topbar": {
     "notice": "24 ore ed emergenze",
@@ -248,8 +248,8 @@
     "intro": "Raccontaci cosa sta succedendo. Rispondiamo al telefono 24 ore su 24 e solitamente confermiamo una visita entro un'ora.",
     "form": {
       "name": "Il tuo nome",
-      "phone": "Phone number",
-      "email": "Email address",
+      "phone": "Numero di telefono",
+      "email": "Indirizzo email",
       "postcode": "Codice postale",
       "service": "Per cosa hai bisogno di aiuto?",
       "message": "Raccontaci qualcosa in più",
@@ -1163,7 +1163,7 @@
   },
   "tagline": "Il fidato team di riparazione e manutenzione di Londra.",
   "common": {
-    "home": "Home",
+    "home": "Pagina iniziale",
     "services": "Servizi",
     "allServices": "Tutti i servizi",
     "allOurServices": "Tutti i nostri servizi",

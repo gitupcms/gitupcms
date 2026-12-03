@@ -1,5 +1,5 @@
 ---
-import { href } from "@/lib/i18n";
+import { href, siteText } from "@/lib/i18n";
 
 interface Props {
   locale: string;
@@ -9,13 +9,14 @@ interface Props {
 }
 
 const { locale, inverse = false, class: className = "" } = Astro.props;
+const t = await siteText(locale);
 const navy = inverse ? "#ffffff" : "#091842";
 const red = inverse ? "#ff5a68" : "#ed1b2f";
 ---
 
 <a
   href={href(locale)}
-  aria-label="Meridian Plumbers, home"
+  aria-label={`Meridian Plumbers, ${t.common?.home ?? "home"}`}
   class={`inline-flex shrink-0 items-center transition-opacity hover:opacity-90 ${className}`}
 >
   <svg

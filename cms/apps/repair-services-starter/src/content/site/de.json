@@ -2,7 +2,7 @@
   "meta": {
     "title": "Meridian Plumbers | Sanitär-, Heizungs- und Elektroreparaturen in London",
     "description": "Londons Reparatur- und Wartungsteam für Heizung, Sanitär, Elektrik, Kanalisation, Zimmerei, Dachdeckerarbeiten und mehr. Einstündige Notfallreaktion, 24/7, alle Gewerke unter einem Dach.",
-    "locale": "en_GB"
+    "locale": "de_DE"
   },
   "topbar": {
     "notice": "24 Stunden und Notfälle",
@@ -65,7 +65,7 @@
     "explore": "Entdecken",
     "empty": "Sie können den von Ihnen gesuchten Service nicht finden?",
     "emptyCta": "Sehen Sie sich alle unsere Dienstleistungen an",
-    "badge": "Service",
+    "badge": "Leistung",
     "whatWeDo": "Was wir tun",
     "whatToExpect": "Was Sie erwartet",
     "bookTitle": "Buchen Sie einen Besuch",
@@ -248,8 +248,8 @@
     "intro": "Sagen Sie uns, was los ist. Wir beantworten das Telefon 24 Stunden am Tag und bestätigen einen Besuch in der Regel innerhalb einer Stunde.",
     "form": {
       "name": "Dein Name",
-      "phone": "Phone number",
-      "email": "Email address",
+      "phone": "Telefonnummer",
+      "email": "E-Mail-Adresse",
       "postcode": "Postleitzahl",
       "service": "Wobei benötigen Sie Hilfe?",
       "message": "Erzählen Sie uns etwas mehr",
@@ -1158,7 +1158,7 @@
     "label": "Durchsuchen Sie die Website",
     "cta": "Suchen",
     "empty": "Zu dieser Suche passte nichts. Versuchen Sie es mit einem Handelsnamen wie „Kessel“ oder „Abflüsse“.",
-    "kindService": "Service",
+    "kindService": "Leistung",
     "kindArticle": "Artikel"
   },
   "tagline": "Londons vertrauenswürdiges Reparatur- und Wartungsteam.",
