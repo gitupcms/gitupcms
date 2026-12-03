@@ -3,9 +3,26 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { join } from "node:path";
 import { areaLevel, normalizeGeoPlaces, slugifyPlace, type GeoPages, type GeoPlace } from "./areas.ts";
 
-/** Keeps the template's `src/content/locations` when `on`, removes it when off (missing is fine). */
-export const dropGeoPages = (dir: string, on: boolean) =>
-  on ? undefined : rmSync(join(dir, "src", "content", "locations"), { recursive: true, force: true });
+/** Drops every list item linking to `/locations/…` (menu and footer links of a site without location pages). */
+const withoutLocationLinks = (value: unknown): unknown =>
+  Array.isArray(value)
+    ? value.filter((v) => !(v && typeof v === "object" && String((v as { href?: unknown }).href ?? "").startsWith("/locations/"))).map(withoutLocationLinks)
+    : value && typeof value === "object"
+      ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, withoutLocationLinks(v)]))
+      : value;
+
+/** Keeps the template's `src/content/locations` when `on`; when off removes it and the links to it in `site/*.json` (missing is fine). */
+export const dropGeoPages = (dir: string, on: boolean) => {
+  if (on) return;
+  rmSync(join(dir, "src", "content", "locations"), { recursive: true, force: true });
+  const site = join(dir, "src", "content", "site");
+  if (!existsSync(site)) return;
+  for (const file of readdirSync(site).filter((f) => f.endsWith(".json"))) {
+    const raw = readFileSync(join(site, file), "utf8");
+    const out = `${JSON.stringify(withoutLocationLinks(JSON.parse(raw)), null, 2)}\n`;
+    if (JSON.stringify(JSON.parse(out)) !== JSON.stringify(JSON.parse(raw))) writeFileSync(join(site, file), out);
+  }
+};
 
 const LOCATIONS = join("src", "content", "locations");
 

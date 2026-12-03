@@ -459,7 +459,7 @@
           },
           {
             "label": "Locais",
-            "href": "/contact/"
+            "href": "/locations/"
           },
           {
             "label": "Serviços para senhorios",
@@ -1062,7 +1062,7 @@
         },
         {
           "label": "Locais",
-          "href": "/contact/"
+          "href": "/locations/"
         },
         {
           "label": "Carreiras",

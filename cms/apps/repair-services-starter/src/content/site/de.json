@@ -459,7 +459,7 @@
           },
           {
             "label": "Standorte",
-            "href": "/contact/"
+            "href": "/locations/"
           },
           {
             "label": "Vermieterdienstleistungen",
@@ -1062,7 +1062,7 @@
         },
         {
           "label": "Standorte",
-          "href": "/contact/"
+          "href": "/locations/"
         },
         {
           "label": "Karrieren",

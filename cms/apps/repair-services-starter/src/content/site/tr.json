@@ -459,7 +459,7 @@
           },
           {
             "label": "Konumlar",
-            "href": "/contact/"
+            "href": "/locations/"
           },
           {
             "label": "Ev Sahibi Hizmetleri",
@@ -1062,7 +1062,7 @@
         },
         {
           "label": "Konumlar",
-          "href": "/contact/"
+          "href": "/locations/"
         },
         {
           "label": "Kariyer",

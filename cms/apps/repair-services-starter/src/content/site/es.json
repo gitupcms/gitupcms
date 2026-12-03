@@ -459,7 +459,7 @@
           },
           {
             "label": "Ubicaciones",
-            "href": "/contact/"
+            "href": "/locations/"
           },
           {
             "label": "Servicios para propietarios",
@@ -1062,7 +1062,7 @@
         },
         {
           "label": "Ubicaciones",
-          "href": "/contact/"
+          "href": "/locations/"
         },
         {
           "label": "Carreras",

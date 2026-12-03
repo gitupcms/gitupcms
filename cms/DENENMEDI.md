@@ -327,3 +327,8 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - Kopyalarken "varsayılan dili de önekle" seçilince (`prefixDefaultLocale: true`) sayfalar yalnız `/en/…` altında üretiliyordu, `/` 404 veriyordu (AI Editor önizlemesi `/` açınca "sprung a leak"). Business starter'daki çözüm dental, repair, startup starter'larına da kondu: önek açıkken `/` varsayılan dile yönlendirir (static build'de meta refresh).
 - Denendi: üç starter'da `pnpm build`, önek açık (dist/index.html → /en/ yönlendirme) ve kapalı (tam ana sayfa).
 - Denenmedi: AI Editor önizlemesinde (dev server) `/` → `/en/` yönlendirmesi; daha önce oluşturulmuş siteler (ör. repair-services-site) düzeltmeyi kendiliğinden almaz.
+
+## Repair starter: "Locations" linki iletişime gidiyordu (2026-12-03)
+- Mega menü (About us → Useful links) ve footer'daki "Locations" linki 8 dilde `/contact/` idi; artık `/locations/` (tr: `/tr/bolgeler/`). Build'de doğrulandı.
+- Geo-Pages kapalı kopyalanan sitede `dropGeoPages` artık `site/*.json` içindeki `/locations/…` linklerini de siliyor (yoksa 404 olurdu). Test var.
+- Denenmedi: canlı AI Editor'da tıklama; daha önce oluşturulmuş siteler (ör. arac) eski `/contact/` linkiyle kalır. Geo kapalıyken silinen site json yeniden 2 boşlukla yazılır (biçim değişebilir).

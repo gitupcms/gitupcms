@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -26,6 +26,22 @@ test("dropGeoPages off removes the location pages, on keeps them", () => {
     assert.equal(existsSync(join(kept, "src/content/locations/en/riverside.md")), true);
   } finally {
     rmSync(kept, { recursive: true, force: true });
+  }
+});
+
+test("dropGeoPages off removes links to /locations/ from site texts, keeps the rest", () => {
+  const dir = site();
+  try {
+    mkdirSync(join(dir, "src/content/site"), { recursive: true });
+    const links = [{ label: "Contact", href: "/contact/" }, { label: "Locations", href: "/locations/" }, { label: "Riverside", href: "/locations/riverside/" }];
+    writeFileSync(join(dir, "src/content/site/en.json"), JSON.stringify({ mega: { about: { links } }, title: "x" }));
+    const untouched = '{"title":  "y"}';
+    writeFileSync(join(dir, "src/content/site/de.json"), untouched);
+    dropGeoPages(dir, false);
+    assert.deepEqual(JSON.parse(readFileSync(join(dir, "src/content/site/en.json"), "utf8")), { mega: { about: { links: [links[0]] } }, title: "x" });
+    assert.equal(readFileSync(join(dir, "src/content/site/de.json"), "utf8"), untouched);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });
 
