@@ -10,11 +10,16 @@ import WhyChoose from "@/components/site/WhyChoose.astro";
 import OfferBanner from "@/components/site/OfferBanner.astro";
 import BlogSlider from "@/components/site/BlogSlider.astro";
 import HelpCta from "@/components/site/HelpCta.astro";
-import { href, localePaths, settings } from "@/lib/i18n";
+import { DEFAULT_LOCALE, href, localePaths, prefixDefault, settings } from "@/lib/i18n";
 import { ldJson } from "@/lib/schema";
 
-export const getStaticPaths = localePaths;
-const { locale } = Astro.props;
+export const getStaticPaths = async () => [
+  ...(await localePaths()),
+  // With the default locale in the path, `/` only sends visitors on to it.
+  ...(prefixDefault ? [{ params: { locale: undefined }, props: { locale: DEFAULT_LOCALE, redirect: true } }] : []),
+];
+const { locale, redirect } = Astro.props as { locale: string; redirect?: boolean };
+if (redirect) return Astro.redirect(href(locale));
 
 const s = await settings();
 const site = Astro.site ?? Astro.url.origin;

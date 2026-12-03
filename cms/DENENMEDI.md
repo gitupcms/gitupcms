@@ -322,3 +322,8 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - Canlıda denendi: Ekle listeyi açıyor, London eklenince Aberdeen kapanıyor, London açık; ok ile aç/kapa çalışıyor; 42/42.
 - Denenmedi: klavyeyle aç/kapa, mobil genişlikte buton sığması.
 - (2026-12-03) Başlangıçta ilk il (Aberdeen, Adana…) artık kendiliğinden eklenmiyor: liste boş başlar, "en az bir yer seç" uyarısı görünür ve Kopya oluştur kapalı kalır. Canlıda denendi (US → Texas eklenince 0/1019, >100 olduğu için seçili gelmiyor).
+
+## Varsayılan dil önekli sitelerde `/` 404 (2026-12-03)
+- Kopyalarken "varsayılan dili de önekle" seçilince (`prefixDefaultLocale: true`) sayfalar yalnız `/en/…` altında üretiliyordu, `/` 404 veriyordu (AI Editor önizlemesi `/` açınca "sprung a leak"). Business starter'daki çözüm dental, repair, startup starter'larına da kondu: önek açıkken `/` varsayılan dile yönlendirir (static build'de meta refresh).
+- Denendi: üç starter'da `pnpm build`, önek açık (dist/index.html → /en/ yönlendirme) ve kapalı (tam ana sayfa).
+- Denenmedi: AI Editor önizlemesinde (dev server) `/` → `/en/` yönlendirmesi; daha önce oluşturulmuş siteler (ör. repair-services-site) düzeltmeyi kendiliğinden almaz.

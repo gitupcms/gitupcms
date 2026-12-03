@@ -15,10 +15,15 @@ import Gallery from "@/components/site/Gallery.astro";
 import Testimonials from "@/components/site/Testimonials.astro";
 import Faq from "@/components/site/Faq.astro";
 import ContactSection from "@/components/site/ContactSection.astro";
-import { localePaths, siteText } from "@/lib/i18n";
+import { DEFAULT_LOCALE, href, localePaths, prefixDefault, siteText } from "@/lib/i18n";
 
-export const getStaticPaths = localePaths;
-const { locale } = Astro.props;
+export const getStaticPaths = async () => [
+  ...(await localePaths()),
+  // With the default locale in the path, `/` only sends visitors on to it.
+  ...(prefixDefault ? [{ params: { locale: undefined }, props: { locale: DEFAULT_LOCALE, redirect: true } }] : []),
+];
+const { locale, redirect } = Astro.props as { locale: string; redirect?: boolean };
+if (redirect) return Astro.redirect(href(locale));
 const t = await siteText(locale);
 const home = t.home!;
 ---
