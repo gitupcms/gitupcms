@@ -48,14 +48,14 @@ test("every country has a top state level and one city level; countries without 
   assert.equal(levelsFor("SA"), AREA_COUNTRIES.OTHER);
   assert.equal(defaultAreaType("CA"), "city");
   assert.equal(areaLevel("AR", "region")?.data, "state");
-  assert.deepEqual(parseGeoPages({ country: "ar", areaType: "city", places: ["Rosario"] }), { value: { country: "AR", areaType: "city", parent: undefined, places: ["Rosario"] } });
+  assert.deepEqual(parseGeoPages({ country: "ar", areaType: "city", places: ["Rosario"] }), { value: { country: "AR", areaType: "city", parent: undefined, places: [{ name: "Rosario" }] } });
 });
 
 test("parseGeoPages accepts a place list and keeps the old true/false values", () => {
   assert.deepEqual(parseGeoPages(undefined), { value: false });
   assert.deepEqual(parseGeoPages(true), { value: true });
   assert.deepEqual(parseGeoPages({ country: "tr", areaType: "ilce", parent: " İstanbul ", places: ["Kadıköy", "kadıköy"] }), {
-    value: { country: "TR", areaType: "ilce", parent: "İstanbul", places: ["Kadıköy"] },
+    value: { country: "TR", areaType: "ilce", parent: "İstanbul", places: [{ name: "Kadıköy", parent: "İstanbul" }] },
   });
 });
 
@@ -63,15 +63,42 @@ test("parseGeoPages rejects unknown keys, too many places and long text", () => 
   assert.ok("error" in parseGeoPages({ country: "XX", areaType: "ilce", places: [] }));
   assert.ok("error" in parseGeoPages({ country: "TR", areaType: "state", places: [] }));
   assert.ok("error" in parseGeoPages({ country: "TR", areaType: "ilce", places: Array.from({ length: 101 }, (_, i) => `Place ${i}`) }));
-  assert.equal((parseGeoPages({ country: "TR", areaType: "ilce", places: Array.from({ length: 100 }, (_, i) => `Place ${i}`) }) as { value: { places: string[] } }).value.places.length, 100);
+  assert.equal((parseGeoPages({ country: "TR", areaType: "ilce", places: Array.from({ length: 100 }, (_, i) => `Place ${i}`) }) as { value: { places: unknown[] } }).value.places.length, 100);
   assert.ok("error" in parseGeoPages({ country: "TR", areaType: "ilce", places: ["x".repeat(81)] }));
   assert.ok("error" in parseGeoPages({ country: "TR", areaType: "ilce", parent: "x".repeat(81), places: [] }));
+});
+
+test("parseGeoPages accepts { name, parent } places from several parents, de-duplicated by both", () => {
+  assert.deepEqual(
+    parseGeoPages({ country: "GB", areaType: "city", places: [{ name: " Bolton ", parent: "Greater Manchester" }, { name: "Newtown", parent: "Powys" }, { name: "newtown", parent: "powys" }, { name: "Newtown", parent: "Merseyside" }] }),
+    { value: { country: "GB", areaType: "city", parent: undefined, places: [{ name: "Bolton", parent: "Greater Manchester" }, { name: "Newtown", parent: "Powys" }, { name: "Newtown", parent: "Merseyside" }] } },
+  );
+  assert.ok("error" in parseGeoPages({ country: "GB", areaType: "city", places: [{ name: "x".repeat(81), parent: "Kent" }] }));
+  assert.ok("error" in parseGeoPages({ country: "GB", areaType: "city", places: [{ name: "Dover", parent: "x".repeat(81) }] }));
+  assert.ok("error" in parseGeoPages({ country: "GB", areaType: "city", places: [{ name: 3, parent: "Kent" }] }));
+  assert.ok("error" in parseGeoPages({ country: "GB", areaType: "city", places: Array.from({ length: 101 }, (_, i) => ({ name: `Place ${i}`, parent: i % 2 ? "Kent" : "Essex" })) }));
+});
+
+test("writeLocationPages: each page has its own parent, the same name in two parents gets two slugs", () => {
+  const dir = site();
+  try {
+    writeLocationPages(dir, { country: "GB", areaType: "city", places: [{ name: "Newtown", parent: "Powys" }, { name: "Bolton", parent: "Greater Manchester" }, { name: "Newtown", parent: "Merseyside" }] });
+    for (const locale of ["en", "de"]) {
+      const read = (slug: string) => readFileSync(join(dir, "src/content/locations", locale, `${slug}.md`), "utf8");
+      assert.match(read("newtown"), /^parent: "Powys"$/m);
+      assert.match(read("newtown-merseyside"), /^parent: "Merseyside"$/m);
+      assert.match(read("newtown-merseyside"), /We serve Newtown, Merseyside\./);
+      assert.match(read("bolton"), /^parent: "Greater Manchester"$/m);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("writeLocationPages replaces the sample pages with drafts in every kept locale", () => {
   const dir = site();
   try {
-    const written = writeLocationPages(dir, { country: "TR", areaType: "ilce", parent: "İstanbul", places: ["Kadıköy", "Üsküdar", "Kadıköy"] });
+    const written = writeLocationPages(dir, { country: "TR", areaType: "ilce", parent: "İstanbul", places: ["Kadıköy", "Üsküdar", "Kadıköy"].map((name) => ({ name, parent: "İstanbul" })) });
     assert.deepEqual(locationLocales(dir), ["de", "en"]);
     assert.equal(written.length, 4);
     for (const locale of ["en", "de"]) {
@@ -103,7 +130,7 @@ test("writeLocationPages is a no-op without places or a locations folder", () =>
   }
   const empty = mkdtempSync(join(tmpdir(), "gitupcms-areas-"));
   try {
-    assert.deepEqual(writeLocationPages(empty, { country: "TR", areaType: "ilce", places: ["Kadıköy"] }), []);
+    assert.deepEqual(writeLocationPages(empty, { country: "TR", areaType: "ilce", places: [{ name: "Kadıköy" }] }), []);
   } finally {
     rmSync(empty, { recursive: true, force: true });
   }

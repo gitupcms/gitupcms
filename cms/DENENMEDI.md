@@ -309,3 +309,9 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - /api/geo isteği `v=3` ile gidiyor: tarayıcılar cevabı 1 gün saklıyor, liste değişince v artırılmalı (Londra "hala boş" görünmesinin sebebi buydu).
 - Canlıda denendi: GB → Liverpool 54/54, London 33/33. Shetland 180 yer (>100, hiçbiri seçili gelmiyor).
 - Denenmedi: GeoNames'te admin2 adı eşleşmeyen bölgeler (Brent, Hackney gibi borough'lar artık London altında; Kuzey İrlanda/İskoçya/Galler "country" satırları boş kalıyor).
+
+## Birden fazla il/kontluk (2026-12-03)
+- İlçe/şehir düzeyinde il seçici artık "ekle": her seçilen il kendi grubu olarak eklenir (başlık, n/toplam, Tümü/Hiçbiri, × ile kaldır), altında yerleri. 100 sınırı tüm gruplar üzerinden. Sunucuya `places: [{name, parent}]` gidiyor; her sayfanın `parent`'ı kendi ili, aynı ad iki ilde varsa ikincinin slug'ına il eklenir.
+- İngiltere listesinden England, Scotland, Wales, Northern Ireland satırları çıkarıldı (yer yoktu; altlarındaki council/district'ler zaten ayrı ayrı listede: Glasgow, Belfast…). /api/geo `v=4`.
+- Canlıda denendi (GB): Aberdeen (ilk il kendiliğinden) + Manchester + Liverpool → 73/73, × ile kaldırma, pencere 600px, Scotland artık listede yok.
+- Denenmedi: gerçek kopya oluşturma (dosyalar ve slug'lar sadece birim testte), MapsWizard/MapsChat (düz liste gönderiyor, değişmedi), AI ile yeniden yazımda farklı illerin istemi, klavyeyle ekleme.

@@ -173,8 +173,10 @@ const rewriteLocationEntries = async (files: string[], lang: string, b: Business
   const original = Object.fromEntries(files.map((f) => [f, readFileSync(f, "utf8")]));
   const names = Object.fromEntries(files.map((f, i) => [`${i + 1}.md`, original[f]]));
   const level = geo ? areaLevel(geo.country, geo.areaType) : null;
+  const parents = [...new Set(geo?.places.map((p) => p.parent ?? "") ?? [])];
+  const inside = parents.length > 1 ? `, in several areas: each page's "parent" field says which one` : parents[0] ? `, all inside ${parents[0]}` : "";
   const area = geo
-    ? `The site's service areas are ${level?.name ?? "places"} in ${countryName(geo.country)}${geo.parent ? `, all inside ${geo.parent}` : ""}.`
+    ? `The site's service areas are ${level?.name ?? "places"} in ${countryName(geo.country)}${inside}.`
     : "The area type is the kind of place named in each page's \"place\" field.";
   const reply = parse(
     await complete(

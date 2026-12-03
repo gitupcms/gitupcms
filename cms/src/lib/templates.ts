@@ -170,7 +170,8 @@ export const createFromTemplate = async (
       // Maps can leave the list empty: the AI names five places near the address first.
       if (!places.length && params.business && aiEnabled()) {
         try {
-          places = await suggestPlaces(params.business, geoPages);
+          const parent = geoPages.parent;
+          places = (await suggestPlaces(params.business, geoPages)).map((name) => (parent ? { name, parent } : { name }));
         } catch (e: any) {
           notes.push(`location places: ${e.message}`);
         }

@@ -1,7 +1,7 @@
 /** Service-area pages are content, not code: a site that doesn't want them starts without the folder. */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { areaLevel, normalizePlaces, slugifyPlace, type GeoPages } from "./areas.ts";
+import { areaLevel, normalizeGeoPlaces, slugifyPlace, type GeoPages, type GeoPlace } from "./areas.ts";
 
 /** Keeps the template's `src/content/locations` when `on`, removes it when off (missing is fine). */
 export const dropGeoPages = (dir: string, on: boolean) =>
@@ -15,10 +15,12 @@ export const locationLocales = (dir: string): string[] => {
   return existsSync(root) ? readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort() : [];
 };
 
-const uniqueSlugs = (places: string[]) => {
+/** Same name in two parents: the second gets the parent in its slug (`newtown-kent`), then a number. */
+const uniqueSlugs = (places: GeoPlace[]) => {
   const used = new Set<string>();
   return places.map((place) => {
-    const base = slugifyPlace(place) || "location";
+    let base = slugifyPlace(place.name) || "location";
+    if (used.has(base) && place.parent) base = `${base}-${slugifyPlace(place.parent)}`;
     let slug = base;
     for (let n = 2; used.has(slug); n++) slug = `${base}-${n}`;
     used.add(slug);
@@ -26,9 +28,9 @@ const uniqueSlugs = (places: string[]) => {
   });
 };
 
-const page = (place: string, order: number, geo: GeoPages) => {
+const page = ({ name: place, parent }: GeoPlace, order: number, geo: GeoPages) => {
   const level = areaLevel(geo.country, geo.areaType);
-  const where = geo.parent ? `${place}, ${geo.parent}` : place;
+  const where = parent ? `${place}, ${parent}` : place;
   const lines = [
     "---",
     `title: ${JSON.stringify(`Services in ${place}`)}`,
@@ -37,7 +39,7 @@ const page = (place: string, order: number, geo: GeoPages) => {
     `tldr: ${JSON.stringify(`We serve ${where}.`)}`,
     `order: ${order}`,
     `areaType: ${geo.areaType}`,
-    ...(geo.parent ? [`parent: ${JSON.stringify(geo.parent)}`] : []),
+    ...(parent ? [`parent: ${JSON.stringify(parent)}`] : []),
     `country: ${geo.country}`,
     "draft: true",
     "faqs:",
@@ -58,7 +60,7 @@ const page = (place: string, order: number, geo: GeoPages) => {
 export const writeLocationPages = (dir: string, geo: GeoPages): string[] => {
   const root = join(dir, LOCATIONS);
   if (!existsSync(root) || !geo.places.length) return [];
-  const places = uniqueSlugs(normalizePlaces(geo.places));
+  const places = uniqueSlugs(normalizeGeoPlaces(geo.places));
   const written: string[] = [];
   for (const locale of locationLocales(dir)) {
     const localeDir = join(root, locale);

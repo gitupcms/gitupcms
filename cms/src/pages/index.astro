@@ -96,6 +96,10 @@ const texts = {
   geoSelected: t("home.geoSelected"),
   geoLoading: t("home.geoLoading"),
   geoLoadFailed: t("home.geoLoadFailed"),
+  geoAddState: t("home.geoAddState"),
+  geoRemoveState: t("home.geoRemoveState"),
+  geoGroupFailed: t("home.geoGroupFailed"),
+  noMatches: t("collection.noMatches"),
 };
 // The country/level table, with its labels in the admin's language, for the client script (other countries use OTHER).
 const GEO = {
@@ -354,7 +358,7 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
                           <div class="flex min-w-0 flex-col gap-1.5 text-sm font-medium" data-geo-state-box hidden>
                             <Label for={`geo-state-${tpl.id}`} data-geo-state-label>…</Label>
                             <Combobox class="w-full" data-geo-state>
-                              <ComboboxInput id={`geo-state-${tpl.id}`} class="w-full" />
+                              <ComboboxInput id={`geo-state-${tpl.id}`} class="w-full" placeholder={t("home.geoAddState")} />
                               <ComboboxContent align="start">
                                 <ComboboxList>
                                   <ComboboxEmpty>{t("collection.noMatches")}</ComboboxEmpty>
@@ -373,6 +377,7 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
                                 </span>
                               </div>
                               <div class="grid max-h-56 gap-x-4 gap-y-1.5 overflow-y-auto rounded-lg border p-3 sm:grid-cols-2 md:grid-cols-3" data-geo-checks></div>
+                              <div class="flex flex-col gap-3" data-geo-groups hidden></div>
                               <span class="text-destructive text-xs font-normal" data-geo-too-many hidden>{t("home.geoTooMany", { max: String(MAX_PLACES) })}</span>
                             </div>
                             <span class="text-muted-foreground text-xs font-normal" data-geo-status hidden></span>
@@ -642,7 +647,7 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
       geoCache.set(
         query,
         // v: bump when places.ts changes a list, browsers keep answers a day.
-        fetch(`/api/geo?${new URLSearchParams({ ...query, v: "3" })}`)
+        fetch(`/api/geo?${new URLSearchParams({ ...query, v: "4" })}`)
           .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
           .then((r) => r.data)
           .catch((e) => (geoCache.delete(query), Promise.reject(e))),
@@ -666,6 +671,10 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
       const state = box.querySelector("[data-geo-state]");
       const list = box.querySelector("[data-geo-list]");
       const checks = box.querySelector("[data-geo-checks]");
+      // Area types with a city list: one group of checkboxes per picked state (province, county…).
+      const groupsBox = box.querySelector("[data-geo-groups]");
+      const groups = new Map();
+      let groupsCountry = "";
       const all = box.querySelector("[data-geo-all]");
       const count = box.querySelector("[data-geo-count]");
       const tooMany = box.querySelector("[data-geo-too-many]");
@@ -684,47 +693,97 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
         text.hidden = mode !== "text";
         parentBox.hidden = mode !== "text" || index < 1;
         stateBox.hidden = mode === "text" || data !== "city";
+        checks.hidden = all.hidden = data === "city";
+        groupsBox.hidden = data !== "city";
         status.hidden = !message;
         status.textContent = message ?? "";
         syncRequired();
       };
-      const checked = () => [...checks.querySelectorAll("input:checked")].map((i) => i.value);
+      const checkLabel = (name, checked) => {
+        const label = Object.assign(document.createElement("label"), { className: "flex min-w-0 cursor-pointer items-center gap-2 text-sm font-normal" });
+        label.append(
+          Object.assign(document.createElement("input"), { type: "checkbox", value: name, checked, className: "size-4 shrink-0 accent-current" }),
+          Object.assign(document.createElement("span"), { className: "truncate", textContent: name, title: name }),
+        );
+        return label;
+      };
       const fillChecks = (names, key) => {
         if (!names.length) return setMode("text");
         // Same list as before (the step was toggled): keep the admin's picks.
         if (checks.dataset.key !== key) {
           checks.dataset.key = key;
           const start = names.length <= GEO.max;
-          checks.replaceChildren(
-            ...names.map((name) => {
-              const label = Object.assign(document.createElement("label"), { className: "flex min-w-0 cursor-pointer items-center gap-2 text-sm font-normal" });
-              label.append(
-                Object.assign(document.createElement("input"), { type: "checkbox", value: name, checked: start, className: "size-4 shrink-0 accent-current" }),
-                Object.assign(document.createElement("span"), { className: "truncate", textContent: name, title: name }),
-              );
-              return label;
-            }),
-          );
+          checks.replaceChildren(...names.map((name) => checkLabel(name, start)));
         }
         setMode("list");
       };
       // The combobox re-reads its items each time it opens: replace them in the list, cloned from the server-rendered one.
       const stateContent = state.querySelector("[data-slot=combobox-list]");
       const stateItem = stateContent.querySelector("[data-slot=combobox-item]").cloneNode(true);
+      const stateInput = state.querySelector("[data-slot=combobox-input]");
       let quiet = false;
       let states = [];
-      const loadCities = async () => {
-        const id = ++run;
+      // The state picker only adds: after a pick it is empty again, ready for the next one.
+      const resetState = () => {
+        quiet = true;
+        state.dispatchEvent(new CustomEvent("combobox:set", { detail: { value: null, inputValue: "" } }));
+        quiet = false;
+        stateInput.placeholder = texts.geoAddState;
+      };
+      const addGroup = async (code) => {
         const cc = country.dataset.value;
-        const code = state.dataset.value;
-        box.dataset.parent = states.find((s) => s.code === code)?.name ?? "";
-        setMode("loading", texts.geoLoading);
+        const s = states.find((x) => x.code === code);
+        if (!s || groups.has(code)) return;
+        const el = (tag, props) => Object.assign(document.createElement(tag), props);
+        const group = el("div", { className: "flex flex-col gap-1.5" });
+        group.dataset.geoGroup = "";
+        group.dataset.parent = s.name;
+        group.dataset.loading = "";
+        const tally = el("span", { className: "text-muted-foreground tabular-nums" });
+        tally.dataset.geoGroupCount = "";
+        const every = el("button", { type: "button", className: "underline-offset-4 hover:underline", hidden: true });
+        every.dataset.geoGroupAll = "";
+        const remove = el("button", { type: "button", className: "text-muted-foreground hover:text-foreground rounded px-1 text-base leading-none", textContent: "×" });
+        remove.setAttribute("aria-label", texts.geoRemoveState.replace("{name}", s.name));
+        remove.title = remove.getAttribute("aria-label");
+        const actions = el("span", { className: "flex shrink-0 items-center gap-3 text-xs font-normal" });
+        actions.append(tally, every, remove);
+        const head = el("div", { className: "flex items-center justify-between gap-3" });
+        head.append(el("span", { className: "truncate", textContent: s.name }), actions);
+        const grid = el("div", { className: "grid max-h-40 gap-x-4 gap-y-1.5 overflow-y-auto rounded-lg border p-3 sm:grid-cols-2 md:grid-cols-3", hidden: true });
+        const note = el("span", { className: "text-muted-foreground text-xs font-normal", textContent: texts.geoLoading });
+        group.append(head, grid, note);
+        every.addEventListener("click", () => {
+          const boxes = [...grid.querySelectorAll("input")];
+          const allOn = boxes.every((i) => i.checked);
+          boxes.forEach((i) => (i.checked = !allOn));
+          syncRequired();
+        });
+        remove.addEventListener("click", () => {
+          group.remove();
+          groups.delete(code);
+          syncRequired();
+        });
+        groups.set(code, group);
+        groupsBox.append(group);
+        group.scrollIntoView({ block: "nearest" });
+        syncRequired();
         try {
           const names = await geoList({ country: cc, state: code });
-          if (id === run) fillChecks(names, `${cc}/${code}`);
+          if (groups.get(code) !== group) return;
+          // A big state starts unchecked: the owner picks from it.
+          const start = names.length <= GEO.max;
+          grid.replaceChildren(...names.map((name) => checkLabel(name, start)));
+          grid.hidden = !names.length;
+          note.hidden = names.length > 0;
+          note.textContent = texts.noMatches;
         } catch {
-          if (id === run) setMode("text", texts.geoLoadFailed);
+          if (groups.get(code) !== group) return;
+          note.textContent = texts.geoGroupFailed;
+          note.className = "text-destructive text-xs font-normal";
         }
+        delete group.dataset.loading;
+        syncRequired();
       };
       const loadList = async () => {
         const id = ++run;
@@ -739,7 +798,6 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
           if (!found.length) return setMode("text");
           states = found;
           stateLabel.textContent = levels()[0].label;
-          const current = state.dataset.value;
           stateContent.querySelectorAll("[data-slot=combobox-item]").forEach((i) => i.remove());
           stateContent.append(
             ...found.map((s) => {
@@ -751,13 +809,15 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
               return option;
             }),
           );
-          const value = found.some((s) => s.code === current) && checks.dataset.key?.startsWith(`${cc}/`) ? current : found[0].code;
-          quiet = true;
-          // force: the label of an unchanged code (same value, new country) must still be refreshed.
-          state.dispatchEvent(new CustomEvent("combobox:set", { detail: { value: null } }));
-          state.dispatchEvent(new CustomEvent("combobox:set", { detail: { value } }));
-          quiet = false;
-          await loadCities();
+          resetState();
+          setMode("list");
+          // A new country starts with its first state; the same country (the step was toggled) keeps the picks.
+          if (groupsCountry !== cc) {
+            groups.forEach((g) => g.remove());
+            groups.clear();
+            groupsCountry = cc;
+            addGroup(found[0].code);
+          }
         } catch {
           if (id === run) setMode("text", texts.geoLoadFailed);
         }
@@ -772,15 +832,26 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
       };
       const syncRequired = () => {
         const mode = box.dataset.mode;
-        const total = checks.querySelectorAll("input").length;
-        const n = mode === "list" ? checked().length : parsePlaces(places.value).length;
+        const city = !groupsBox.hidden;
+        const boxes = mode === "list" ? [...(city ? groupsBox : checks).querySelectorAll("input")] : [];
+        const total = boxes.length;
+        const n = mode === "list" ? boxes.filter((i) => i.checked).length : parsePlaces(places.value).length;
+        const loading = mode === "loading" || (mode === "list" && city && !!groupsBox.querySelector("[data-loading]"));
         const over = on.checked && mode === "list" && n > GEO.max;
-        const need = on.checked && mode !== "loading" && n === 0;
+        const need = on.checked && !loading && n === 0;
         required.hidden = !need;
         tooMany.hidden = !over;
-        submit.disabled = need || over || (on.checked && mode === "loading");
+        submit.disabled = need || over || (on.checked && loading);
         count.textContent = texts.geoSelected.replace("{n}", n).replace("{total}", total);
         all.textContent = n === total ? texts.geoSelectNone : texts.geoSelectAll;
+        groups.forEach((g) => {
+          const inputs = [...g.querySelectorAll("input")];
+          const k = inputs.filter((i) => i.checked).length;
+          g.querySelector("[data-geo-group-count]").textContent = inputs.length ? `${k} / ${inputs.length}` : "";
+          const every = g.querySelector("[data-geo-group-all]");
+          every.hidden = !inputs.length;
+          every.textContent = k === inputs.length ? texts.geoSelectNone : texts.geoSelectAll;
+        });
       };
       // The Select's list can be portaled while open: keep the nodes, and clone the server-rendered item for new options (into the viewport, which scrolls).
       const content = area.querySelector("[data-slot=select-viewport]");
@@ -811,6 +882,8 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
         c.addEventListener("keydown", (e) => e.key === "Escape" && open && e.stopPropagation());
         c.addEventListener("combobox:open-change", (e) => {
           const input = c.querySelector("[data-slot=combobox-input]");
+          // The province picker holds no value: drop half-typed text when it closes.
+          if (!e.detail.open && !c.dataset.value) input.value = "";
           if (!e.detail.open || !input.value) return;
           input.placeholder = input.value;
           input.value = "";
@@ -829,10 +902,14 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
       });
       area.addEventListener("select:change", syncParent);
       state.addEventListener("combobox:change", (e) => {
-        if (!quiet && e.detail.value) loadCities();
+        if (quiet || !e.detail.value) return;
+        addGroup(e.detail.value);
+        // After the library has closed the list and shown the picked label.
+        setTimeout(resetState);
       });
       places.addEventListener("input", syncRequired);
       checks.addEventListener("change", syncRequired);
+      groupsBox.addEventListener("change", syncRequired);
       all.addEventListener("click", () => {
         const boxes = [...checks.querySelectorAll("input")];
         const every = boxes.every((i) => i.checked);
@@ -854,12 +931,18 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
     const box = form.querySelector("[data-geo]");
     if (!box || !box.querySelector("[data-geo-on]").checked) return false;
     const fromList = box.dataset.mode === "list";
-    const parent = fromList ? (box.querySelector("[data-geo-state-box]").hidden ? "" : box.dataset.parent ?? "") : box.querySelector("[data-geo-parent-input]").value.trim();
+    const parent = fromList ? "" : box.querySelector("[data-geo-parent-input]").value.trim();
+    // City lists: each place with the state it was picked under; state lists and text: plain names.
+    const grouped = fromList && !box.querySelector("[data-geo-groups]").hidden;
     return {
       country: box.querySelector("[data-geo-country]").dataset.value,
       areaType: box.querySelector("[data-geo-area]").dataset.value,
       ...(parent ? { parent } : {}),
-      places: fromList ? [...box.querySelectorAll("[data-geo-checks] input:checked")].map((i) => i.value) : parsePlaces(box.querySelector("[data-geo-places]").value),
+      places: grouped
+        ? [...box.querySelectorAll("[data-geo-group]")].flatMap((g) => [...g.querySelectorAll("input:checked")].map((i) => ({ name: i.value, parent: g.dataset.parent })))
+        : fromList
+          ? [...box.querySelectorAll("[data-geo-checks] input:checked")].map((i) => i.value)
+          : parsePlaces(box.querySelector("[data-geo-places]").value),
     };
   };
 

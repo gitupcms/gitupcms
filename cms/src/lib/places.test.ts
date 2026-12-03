@@ -16,6 +16,8 @@ test("London's boroughs are the places of London, not states of Great Britain", 
   const gb = (await statesOf("GB")) ?? [];
   assert.ok(gb.some((s) => s.code === "LND"));
   assert.ok(!gb.some((s) => s.name === "Camden"));
+  assert.ok(!gb.some((s) => ["England", "Scotland", "Wales", "Northern Ireland"].includes(s.name)));
+  assert.ok(gb.some((s) => s.name === "Belfast") && gb.some((s) => s.name === "Glasgow"));
   const london = (await citiesOf("GB", "LND")) ?? [];
   assert.equal(london.length, 33);
   assert.ok(["City of London", "Camden", "Westminster", "Hackney"].every((n) => london.includes(n)));

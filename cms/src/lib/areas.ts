@@ -146,7 +146,29 @@ export const normalizePlaces = (value: unknown): string[] => {
 /** A textarea value, one place per line, trimmed and de-duplicated. */
 export const splitPlaces = (text: string): string[] => normalizePlaces(text.split(/\r?\n/));
 
-export type GeoPages = { country: CountryCode; areaType: string; parent?: string; places: string[] };
+/** One place and the area it is in (the province of a district, the county of a town). */
+export type GeoPlace = { name: string; parent?: string };
+
+/** Strings (old shape) take `parent`; trimmed, empty names dropped, de-duplicated by name + parent (case-insensitive), at most MAX_PLACES. */
+export const normalizeGeoPlaces = (value: unknown, parent?: string): GeoPlace[] => {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  const places: GeoPlace[] = [];
+  for (const raw of value) {
+    const item = typeof raw === "string" ? { name: raw, parent } : raw && typeof raw === "object" ? (raw as Record<string, unknown>) : null;
+    if (!item || typeof item.name !== "string") continue;
+    const name = item.name.trim().slice(0, 80);
+    const where = typeof item.parent === "string" ? item.parent.trim().slice(0, 80) : "";
+    const key = `${name.toLowerCase()}\n${where.toLowerCase()}`;
+    if (!name || seen.has(key)) continue;
+    seen.add(key);
+    places.push(where ? { name, parent: where } : { name });
+    if (places.length === MAX_PLACES) break;
+  }
+  return places;
+};
+
+export type GeoPages = { country: CountryCode; areaType: string; parent?: string; places: GeoPlace[] };
 
 /** The old checkbox sent `true`; `false`/missing means no location pages. */
 export type GeoPagesChoice = false | true | GeoPages;
@@ -167,6 +189,11 @@ export const parseGeoPages = (value: unknown): { value: GeoPagesChoice } | { err
   if (input.places !== undefined && !Array.isArray(input.places)) return { error: "Places must be a list." };
   const raw: unknown[] = Array.isArray(input.places) ? input.places : [];
   if (raw.length > MAX_PLACES) return { error: `At most ${MAX_PLACES} places.` };
-  if (raw.some((p) => typeof p !== "string" || (p as string).trim().length > 80)) return { error: "Each place must be text of 80 characters or fewer." };
-  return { value: { country, areaType, parent: parent || undefined, places: normalizePlaces(raw) } };
+  const short = (text: unknown) => typeof text === "string" && text.trim().length <= 80;
+  const valid = (p: unknown) =>
+    typeof p === "string"
+      ? short(p)
+      : !!p && typeof p === "object" && !Array.isArray(p) && short((p as GeoPlace).name) && ((p as GeoPlace).parent === undefined || short((p as GeoPlace).parent));
+  if (!raw.every(valid)) return { error: "Each place must be text (or a name and parent) of 80 characters or fewer." };
+  return { value: { country, areaType, parent: parent || undefined, places: normalizeGeoPlaces(raw, parent || undefined) } };
 };
