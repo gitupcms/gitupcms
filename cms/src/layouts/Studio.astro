@@ -6,7 +6,7 @@ import LanguageMenu from "@/components/app/LanguageMenu.astro";
 import SettingsDialog from "@/components/settings/SettingsDialog.astro";
 import { Button } from "@/components/ui/button";
 import { listSites, managedWorkspaces, memberSites } from "@/lib/workspaces";
-import { LayoutGrid, Moon, PanelLeft, Plus, Sun } from "@lucide/astro";
+import { LayoutGrid, Moon, PanelLeft, PanelLeftClose, Plus, Sun } from "@lucide/astro";
 
 interface Props {
   title?: string;
@@ -27,12 +27,25 @@ const sites = [...managedWorkspaces(user.id).flatMap((w) => listSites(w.id)), ..
 
 <Base title={title}>
   <div class="group/layout flex min-h-dvh" data-layout>
+    {/* Before paint, so a collapsed sidebar doesn't flash open. */}
+    <script is:inline>
+      if (localStorage.getItem("studioSidebarCollapsed") === "1") document.currentScript.parentElement.setAttribute("data-collapsed", "");
+    </script>
+    <div class="bg-sidebar sticky top-0 hidden h-dvh w-12 shrink-0 flex-col items-center gap-1 border-r py-3 md:group-data-[collapsed]/layout:flex">
+      <Button type="button" variant="ghost" size="icon-sm" aria-label={t("studio.showSidebar")} title={t("studio.showSidebar")} data-sidebar-collapse>
+        <PanelLeft />
+      </Button>
+      <Button as="a" href="/" variant="ghost" size="icon-sm" aria-label={t("studio.newSite")} title={t("studio.newSite")}><Plus /></Button>
+    </div>
     <aside
-      class="bg-sidebar text-sidebar-foreground fixed inset-y-0 left-0 z-40 hidden w-64 shrink-0 flex-col border-r group-data-[mobile-open]/layout:flex md:sticky md:top-0 md:flex md:h-dvh"
+      class="bg-sidebar text-sidebar-foreground fixed inset-y-0 left-0 z-40 hidden w-64 shrink-0 flex-col border-r group-data-[mobile-open]/layout:flex md:sticky md:top-0 md:flex md:h-dvh md:group-data-[collapsed]/layout:hidden"
       aria-label={t("nav.sidebar")}
     >
       <div class="flex h-14 shrink-0 items-center border-b px-4">
         <a href="/" class="font-semibold">Gitupcms</a>
+        <Button type="button" variant="ghost" size="icon-sm" class="ml-auto hidden md:inline-flex" aria-label={t("studio.hideSidebar")} title={t("studio.hideSidebar")} data-sidebar-collapse>
+          <PanelLeftClose />
+        </Button>
       </div>
       <div class="p-2">
         <Button as="a" href="/" variant="outline" size="sm" class="w-full justify-start"><Plus /> {t("studio.newSite")}</Button>
@@ -89,4 +102,7 @@ const sites = [...managedWorkspaces(user.id).flatMap((w) => listSites(w.id)), ..
   const layout = document.querySelector("[data-layout]");
   document.querySelector("[data-sidebar-toggle]").addEventListener("click", () => layout.toggleAttribute("data-mobile-open"));
   document.querySelector("[data-sidebar-close]").addEventListener("click", () => layout.removeAttribute("data-mobile-open"));
+  document.querySelectorAll("[data-sidebar-collapse]").forEach((b) =>
+    b.addEventListener("click", () => localStorage.setItem("studioSidebarCollapsed", layout.toggleAttribute("data-collapsed") ? "1" : "0")),
+  );
 </script>

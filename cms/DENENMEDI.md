@@ -363,3 +363,7 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - AI Editor prompt: new non-English entries get a urlSlug, existing ones are never changed. SEO panel reads urlSlug as the slug.
 - aracc: pushed (see its log); 14 Turkish entries got urlSlugs.
 - Not checked: changing a urlSlug later has no redirect from the old URL; the Pages/Collections screens in the CMS still show the file name as the entry slug; startup's `/for-<slug>/` pages are not translated.
+
+## Studio: kenar çubuğu ve sohbet daraltma (2026-12-03)
+- Canlıda denendi (1440px): sol site menüsü "Kenar çubuğunu gizle" ile 48px'lik şeride iner, sohbet "Sohbeti gizle" ile kapanır; önizleme 824px → 1392px. Yenileyince durum korunuyor (localStorage), geri açma düğmeleri çalışıyor.
+- Denenmedi: 1024–1100px arası dar masaüstü; mobilde (lg altı) sohbet daraltma düğmesi bilinçli olarak gizli.

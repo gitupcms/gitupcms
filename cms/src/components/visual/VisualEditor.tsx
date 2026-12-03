@@ -27,6 +27,8 @@ import {
   WandSparkles,
   X,
   Zap,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import { button, inputClass, sectionLabel } from "@/components/ui/island";
 import { encodeImage } from "@/components/media/encode";
@@ -210,6 +212,9 @@ const snapshotDoc = (html: string, url: string, path: string) => {
 
 export default function VisualEditor({ api, previewUrl: initialPreview, localPreview, livePreview, routes, canEdit, canAdmin, deploy, ai, files, translatable, libraries, studio, adminUrl }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
+  // Desktop only: hides the chat column so the preview fills the screen; remembered across visits.
+  const [chatHidden, setChatHidden] = useState(() => typeof localStorage !== "undefined" && localStorage.getItem("visualChatHidden") === "1");
+  const toggleChat = () => setChatHidden((h) => (localStorage.setItem("visualChatHidden", h ? "0" : "1"), !h));
   const [preview, setPreview] = useState(initialPreview);
   // ?path=/about/ opens that page (links from the Pages screen).
   const [start] = useState(() => new URLSearchParams(location.search).get("path")?.replace(/^(?!\/)/, "/") ?? "/");
@@ -880,7 +885,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
     <div className={studio ? "flex h-[calc(100dvh-3.5rem)] flex-col md:h-dvh lg:flex-row" : "-m-4 flex h-[calc(100dvh-3.5rem)] flex-col md:-m-6 lg:flex-row"}>
       {/* Chat */}
       <section
-        className={`flex min-h-0 min-w-0 flex-col border-b lg:w-[360px] lg:shrink-0 lg:border-r lg:border-b-0 ${dropping ? "ring-primary ring-2 ring-inset" : ""}`}
+        className={`flex min-h-0 min-w-0 flex-col border-b lg:w-[360px] lg:shrink-0 lg:border-r lg:border-b-0 ${chatHidden ? "lg:hidden" : ""} ${dropping ? "ring-primary ring-2 ring-inset" : ""}`}
         onDragOver={(e) => e.dataTransfer.types.includes(COMPONENT_DRAG) && (e.preventDefault(), setDropping(true))}
         onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setDropping(false)}
         onDrop={(e) => {
@@ -898,6 +903,9 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
           <WandSparkles className="ml-1 size-4 shrink-0" />
           <h1 className="ml-1 truncate text-sm font-semibold">{t("nav.aiEditor")}</h1>
           <span className="ml-auto flex shrink-0 items-center">
+            <button type="button" aria-label={t("visual.hideChat")} title={t("visual.hideChat")} onClick={toggleChat} className={`${button("ghost", "icon")} max-lg:hidden`}>
+              <PanelLeftClose />
+            </button>
             {preview && (
               <a href={preview + path} target="_blank" rel="noreferrer" aria-label={t("visual.openPreview")} title={t("visual.openPreview")} className={button("ghost", "icon")}>
                 <ExternalLink />
@@ -1142,6 +1150,11 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
       {/* Preview */}
       <section className="bg-muted/30 flex min-h-0 min-w-0 flex-1 flex-col">
         <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
+          {chatHidden && (
+            <button type="button" aria-label={t("visual.showChat")} title={t("visual.showChat")} onClick={toggleChat} className={`${button("ghost", "icon")} max-lg:hidden`}>
+              <PanelLeftOpen />
+            </button>
+          )}
           <div className="flex rounded-lg border p-0.5" role="group" aria-label={t("visual.view")}>
             {(
               [
