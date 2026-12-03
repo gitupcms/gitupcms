@@ -302,3 +302,10 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 ## Londra ilçeleri (2026-12-03)
 - Veride Londra'nın 32 borough'u İngiltere'nin ayrı "state"leri, London (LND) altında sadece "City of London" vardı. `places.ts` artık borough'ları state listesinden çıkarıp London'ın yerleri olarak veriyor (33 yer). Canlıda denendi: GB → London → 33/33 seçili.
 - Denenmedi/açık: Cobham, Weybridge gibi Londra dışı Surrey kasabaları bu listede yok (Pimlico gibi siteler onları "Greater London" altında gösteriyor). Manchester, Birmingham gibi metropolitan district'ler hâlâ ayrı state olarak duruyor; bölgelere (Central/East London) gruplama yok.
+
+## İngiltere boş bölgeleri GeoNames ile (2026-12-03)
+- countries-states-cities verisinde 0–2 yer olan İngiltere bölgelerine (Liverpool, Coventry, Bristol, Leicester, Hull, Dundee, Shetland… 13 bölge) GeoNames GB.txt'ten yerleşim yerleri eklendi: `src/lib/gb-places.json`, yeniden üretmek için `node scripts/gb-places.mjs <GB.txt ve admin2Codes.txt klasörü>`.
+- Lisans: GeoNames CC-BY 4.0, kaynak gösterilmeli. Şimdilik sadece kodda ve burada yazıyor; admin arayüzünde kaynak notu YOK (eklenmeli).
+- /api/geo isteği `v=3` ile gidiyor: tarayıcılar cevabı 1 gün saklıyor, liste değişince v artırılmalı (Londra "hala boş" görünmesinin sebebi buydu).
+- Canlıda denendi: GB → Liverpool 54/54, London 33/33. Shetland 180 yer (>100, hiçbiri seçili gelmiyor).
+- Denenmedi: GeoNames'te admin2 adı eşleşmeyen bölgeler (Brent, Hackney gibi borough'lar artık London altında; Kuzey İrlanda/İskoçya/Galler "country" satırları boş kalıyor).

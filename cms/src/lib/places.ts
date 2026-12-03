@@ -1,5 +1,7 @@
 import { getCitiesOfState, getStatesOfCountry } from "@countrystatecity/countries";
 import { COUNTRY_CODES, type CountryCode } from "./areas.ts";
+// GeoNames places (CC-BY 4.0) for UK areas the data above leaves (almost) empty; built by scripts/gb-places.mjs.
+import gbPlaces from "./gb-places.json" with { type: "json" };
 
 /** Server only: the countries-states-cities data reads its JSON files from node_modules. */
 export type GeoState = { code: string; name: string };
@@ -26,6 +28,7 @@ export const citiesOf = async (country: string, state: string): Promise<string[]
   if (!states?.some((s) => s.code === state)) return null;
   const cc = country.trim().toUpperCase();
   const cities = (await getCitiesOfState(cc, state)).map(nameOf);
+  if (cc === "GB") cities.push(...((gbPlaces as Record<string, string[]>)[state] ?? []));
   if (cc === "GB" && state === LONDON) cities.push(...(await getStatesOfCountry(cc)).filter(isBorough).map(nameOf));
   return [...new Set(cities)].sort(byName);
 };

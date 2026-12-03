@@ -642,7 +642,7 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
       geoCache.set(
         query,
         // v: bump when places.ts changes a list, browsers keep answers a day.
-        fetch(`/api/geo?${new URLSearchParams({ ...query, v: "2" })}`)
+        fetch(`/api/geo?${new URLSearchParams({ ...query, v: "3" })}`)
           .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
           .then((r) => r.data)
           .catch((e) => (geoCache.delete(query), Promise.reject(e))),

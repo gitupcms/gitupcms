@@ -21,6 +21,11 @@ test("London's boroughs are the places of London, not states of Great Britain", 
   assert.ok(["City of London", "Camden", "Westminster", "Hackney"].every((n) => london.includes(n)));
 });
 
+test("UK areas the data leaves empty get their GeoNames places", async () => {
+  const liverpool = (await citiesOf("GB", "LIV")) ?? [];
+  assert.ok(liverpool.length > 20 && ["Anfield", "Everton", "Toxteth"].some((n) => liverpool.includes(n)));
+});
+
 test("statesOf and citiesOf return null for codes that are not ours", async () => {
   assert.equal(await statesOf("XX"), null);
   assert.equal(await statesOf("OTHER"), null);
