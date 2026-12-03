@@ -3,7 +3,7 @@
     {
       "label": "Über",
       "href": "/about/",
-      "type": "Mega",
+      "type": "mega",
       "children": [
         {
           "label": "Über uns",
@@ -30,7 +30,7 @@
     {
       "label": "Behandlungen",
       "href": "/treatments/",
-      "type": "Mega",
+      "type": "mega",
       "children": [
         {
           "label": "Implantologie",

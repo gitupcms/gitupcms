@@ -3,7 +3,7 @@
     {
       "label": "Reparos de emergência",
       "href": "/services/",
-      "type": "emergência",
+      "type": "emergency",
       "children": [
         {
           "label": "Encanador de emergência",
@@ -34,7 +34,7 @@
     {
       "label": "Reparos e instalações",
       "href": "/services/",
-      "type": "reparos",
+      "type": "repairs",
       "children": [
         {
           "label": "Encanamento",
@@ -85,27 +85,27 @@
     {
       "label": "Renovações",
       "href": "/services/building/",
-      "type": "reformas"
+      "type": "renovations"
     },
     {
       "label": "Proprietários",
       "href": "/contact/",
-      "type": "proprietários"
+      "type": "landlords"
     },
     {
       "label": "Comercial",
       "href": "/contact/",
-      "type": "comercial"
+      "type": "commercial"
     },
     {
       "label": "Sobre nós",
       "href": "/about/",
-      "type": "sobre"
+      "type": "about"
     },
     {
       "label": "Todas as negociações",
       "href": "/services/",
-      "type": "todas as negociações"
+      "type": "allTrades"
     }
   ],
   "footer": [

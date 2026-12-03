@@ -3,7 +3,7 @@
     {
       "label": "Reparaciones de emergencia",
       "href": "/services/",
-      "type": "emergencia",
+      "type": "emergency",
       "children": [
         {
           "label": "fontanero de emergencia",
@@ -34,7 +34,7 @@
     {
       "label": "Reparaciones e instalaciones",
       "href": "/services/",
-      "type": "reparaciones",
+      "type": "repairs",
       "children": [
         {
           "label": "Plomería",
@@ -85,27 +85,27 @@
     {
       "label": "Renovaciones",
       "href": "/services/building/",
-      "type": "renovaciones"
+      "type": "renovations"
     },
     {
       "label": "Propietarios",
       "href": "/contact/",
-      "type": "propietarios"
+      "type": "landlords"
     },
     {
       "label": "Comercial",
       "href": "/contact/",
-      "type": "comercial"
+      "type": "commercial"
     },
     {
       "label": "Sobre nosotros",
       "href": "/about/",
-      "type": "acerca de"
+      "type": "about"
     },
     {
       "label": "Todos los oficios",
       "href": "/services/",
-      "type": "todos los intercambios"
+      "type": "allTrades"
     }
   ],
   "footer": [

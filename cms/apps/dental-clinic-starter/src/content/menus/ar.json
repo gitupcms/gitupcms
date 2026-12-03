@@ -3,7 +3,7 @@
     {
       "label": "حول",
       "href": "/about/",
-      "type": "ميجا",
+      "type": "mega",
       "children": [
         {
           "label": "عنا",
@@ -30,7 +30,7 @@
     {
       "label": "العلاجات",
       "href": "/treatments/",
-      "type": "ميجا",
+      "type": "mega",
       "children": [
         {
           "label": "زراعة الأسنان",

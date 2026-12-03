@@ -3,7 +3,7 @@
     {
       "label": "Riparazioni di emergenza",
       "href": "/services/",
-      "type": "emergenza",
+      "type": "emergency",
       "children": [
         {
           "label": "Idraulico di emergenza",
@@ -34,7 +34,7 @@
     {
       "label": "Riparazioni e installazioni",
       "href": "/services/",
-      "type": "riparazioni",
+      "type": "repairs",
       "children": [
         {
           "label": "Impianto idraulico",
@@ -85,22 +85,22 @@
     {
       "label": "Ristrutturazioni",
       "href": "/services/building/",
-      "type": "ristrutturazioni"
+      "type": "renovations"
     },
     {
       "label": "Proprietari",
       "href": "/contact/",
-      "type": "proprietari"
+      "type": "landlords"
     },
     {
       "label": "Commerciale",
       "href": "/contact/",
-      "type": "commerciale"
+      "type": "commercial"
     },
     {
       "label": "Chi siamo",
       "href": "/about/",
-      "type": "circa"
+      "type": "about"
     },
     {
       "label": "Tutti i mestieri",

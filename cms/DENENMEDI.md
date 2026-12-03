@@ -338,3 +338,8 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - Bir dilde yayında konum sayfası yoksa `/locations/` index'i üretilmiyor; o dilde mega menü ve footer'daki Konumlar linki gizleniyor, "Bölgeler" bandındaki link ve posta kodu formu iletişime gidiyor. aracc kopyasında derlendi: TR sayfalarda `/tr/bolgeler/` linki kalmadı, EN'de var.
 - CMS: Site koleksiyonu listesinde "[object Object]" görünüyordu: `z.record` alanı (`nav`) "string" sanılıp başlık seçiliyordu. `pickPrimary` artık örnek değeri metin olmayan alanı atlıyor (site → tagline). Test var.
 - Denenmedi / kalan: kırıntılardaki "Home", "Services" yazıları hâlâ İngilizce (site json'da anahtar yok); hizmet slug'ları çevrilmiyor (`/tr/hizmetler/carpentry/`); aracc gibi önceden oluşturulmuş siteler starter düzeltmelerini kendiliğinden almaz.
+
+## Menü üstüne gelince açılmıyordu (2026-12-03)
+- Repair starter menülerinde `type` alanı (header'ın mega paneli seçtiği anahtar) diğer dillerde çevrilmişti ("acil durum", "hakkında"…), bu yüzden EN dışındaki dillerde mega paneller hiç basılmıyordu. 7 dilde İngilizce anahtara döndü; dental starter'da da ar/de/fr "mega" çevrilmişti, düzeldi. Starter menülerinde `type`'ların EN ile aynı kalmasını bekleyen test eklendi.
+- aracc kopyasında TR menü düzeltilip derlendi, Hakkımızda üstüne gelince panel açıldı (Playwright).
+- Denenmedi: AI'ın yeni bir dile çeviri yaparken `type`'ı yeniden çevirmesini engelleyen bir kural yok; test sadece starter verisini koruyor.

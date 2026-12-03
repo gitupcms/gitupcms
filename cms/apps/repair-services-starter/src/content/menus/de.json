@@ -3,7 +3,7 @@
     {
       "label": "Notfallreparaturen",
       "href": "/services/",
-      "type": "Notfall",
+      "type": "emergency",
       "children": [
         {
           "label": "Notfall-Klempner",
@@ -34,7 +34,7 @@
     {
       "label": "Reparaturen und Installationen",
       "href": "/services/",
-      "type": "Reparaturen",
+      "type": "repairs",
       "children": [
         {
           "label": "Sanitär",
@@ -85,22 +85,22 @@
     {
       "label": "Renovierungen",
       "href": "/services/building/",
-      "type": "Renovierungen"
+      "type": "renovations"
     },
     {
       "label": "Vermieter",
       "href": "/contact/",
-      "type": "Vermieter"
+      "type": "landlords"
     },
     {
       "label": "Kommerziell",
       "href": "/contact/",
-      "type": "kommerziell"
+      "type": "commercial"
     },
     {
       "label": "Über uns",
       "href": "/about/",
-      "type": "ungefähr"
+      "type": "about"
     },
     {
       "label": "Alle Gewerke",

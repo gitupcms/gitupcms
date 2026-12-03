@@ -3,7 +3,7 @@
     {
       "label": "Acil Durum Onarımları",
       "href": "/services/",
-      "type": "acil durum",
+      "type": "emergency",
       "children": [
         {
           "label": "Acil tesisatçı",
@@ -34,7 +34,7 @@
     {
       "label": "Onarımlar ve Kurulumlar",
       "href": "/services/",
-      "type": "onarımlar",
+      "type": "repairs",
       "children": [
         {
           "label": "Sıhhi tesisat",
@@ -85,27 +85,27 @@
     {
       "label": "Tadilatlar",
       "href": "/services/building/",
-      "type": "tadilat"
+      "type": "renovations"
     },
     {
       "label": "Ev sahipleri",
       "href": "/contact/",
-      "type": "ev sahipleri"
+      "type": "landlords"
     },
     {
       "label": "Ticari",
       "href": "/contact/",
-      "type": "ticari"
+      "type": "commercial"
     },
     {
       "label": "Hakkımızda",
       "href": "/about/",
-      "type": "hakkında"
+      "type": "about"
     },
     {
       "label": "Tüm İşlemler",
       "href": "/services/",
-      "type": "tüm işlemler"
+      "type": "allTrades"
     }
   ],
   "footer": [

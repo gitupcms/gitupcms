@@ -3,7 +3,7 @@
     {
       "label": "إصلاحات الطوارئ",
       "href": "/services/",
-      "type": "الطوارئ",
+      "type": "emergency",
       "children": [
         {
           "label": "سباك الطوارئ",
@@ -34,7 +34,7 @@
     {
       "label": "الإصلاحات والتركيبات",
       "href": "/services/",
-      "type": "إصلاحات",
+      "type": "repairs",
       "children": [
         {
           "label": "السباكة",
@@ -85,22 +85,22 @@
     {
       "label": "التجديدات",
       "href": "/services/building/",
-      "type": "التجديدات"
+      "type": "renovations"
     },
     {
       "label": "الملاك",
       "href": "/contact/",
-      "type": "الملاك"
+      "type": "landlords"
     },
     {
       "label": "تجاري",
       "href": "/contact/",
-      "type": "تجاري"
+      "type": "commercial"
     },
     {
       "label": "عنا",
       "href": "/about/",
-      "type": "حول"
+      "type": "about"
     },
     {
       "label": "جميع الصفقات",

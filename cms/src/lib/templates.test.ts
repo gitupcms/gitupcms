@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -52,5 +52,16 @@ test("dropGeoPages off is fine when the folder is missing", () => {
     assert.equal(existsSync(join(dir, "src/content/locations")), false);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("starter menus keep the English `type` keys in every language (the header picks mega panels by them)", () => {
+  const types = (o: unknown, p = ""): [string, unknown][] =>
+    Array.isArray(o) ? o.flatMap((v, i) => types(v, `${p}[${i}]`)) : o && typeof o === "object" ? Object.entries(o).flatMap(([k, v]) => (k === "type" ? [[p, v] as [string, unknown]] : types(v, `${p}.${k}`))) : [];
+  for (const app of readdirSync("apps")) {
+    const dir = join("apps", app, "src/content/menus");
+    if (!existsSync(join(dir, "en.json"))) continue;
+    const en = Object.fromEntries(types(JSON.parse(readFileSync(join(dir, "en.json"), "utf8"))));
+    for (const file of readdirSync(dir)) for (const [path, type] of types(JSON.parse(readFileSync(join(dir, file), "utf8")))) assert.equal(type, en[path], `${app}/${file} ${path}`);
   }
 });

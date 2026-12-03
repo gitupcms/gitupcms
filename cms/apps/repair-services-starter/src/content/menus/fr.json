@@ -3,7 +3,7 @@
     {
       "label": "Réparations d'urgence",
       "href": "/services/",
-      "type": "urgence",
+      "type": "emergency",
       "children": [
         {
           "label": "Plombier d'urgence",
@@ -34,7 +34,7 @@
     {
       "label": "Réparations et installations",
       "href": "/services/",
-      "type": "réparations",
+      "type": "repairs",
       "children": [
         {
           "label": "Plomberie",
@@ -85,27 +85,27 @@
     {
       "label": "Rénovations",
       "href": "/services/building/",
-      "type": "rénovations"
+      "type": "renovations"
     },
     {
       "label": "Propriétaires",
       "href": "/contact/",
-      "type": "propriétaires"
+      "type": "landlords"
     },
     {
       "label": "Commercial",
       "href": "/contact/",
-      "type": "commerciale"
+      "type": "commercial"
     },
     {
       "label": "À propos de nous",
       "href": "/about/",
-      "type": "à propos"
+      "type": "about"
     },
     {
       "label": "Tous les métiers",
       "href": "/services/",
-      "type": "tous les métiers"
+      "type": "allTrades"
     }
   ],
   "footer": [
