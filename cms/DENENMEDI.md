@@ -321,3 +321,4 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - İl alanının solunda + ikonu (Ekle butonu kaldırıldı: combobox seçince zaten ekliyor). Çöp kutusu global `text-destructive` renginde.
 - Canlıda denendi: Ekle listeyi açıyor, London eklenince Aberdeen kapanıyor, London açık; ok ile aç/kapa çalışıyor; 42/42.
 - Denenmedi: klavyeyle aç/kapa, mobil genişlikte buton sığması.
+- (2026-12-03) Başlangıçta ilk il (Aberdeen, Adana…) artık kendiliğinden eklenmiyor: liste boş başlar, "en az bir yer seç" uyarısı görünür ve Kopya oluştur kapalı kalır. Canlıda denendi (US → Texas eklenince 0/1019, >100 olduğu için seçili gelmiyor).

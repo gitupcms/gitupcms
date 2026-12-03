@@ -833,12 +833,12 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
           );
           resetState();
           setMode("list");
-          // A new country starts with its first state; the same country (the step was toggled) keeps the picks.
+          // A new country starts empty (the owner adds provinces); the same country (the step was toggled) keeps the picks.
           if (groupsCountry !== cc) {
             groups.forEach((g) => g.remove());
             groups.clear();
             groupsCountry = cc;
-            addGroup(found[0].code);
+            syncRequired();
           }
         } catch {
           if (id === run) setMode("text", texts.geoLoadFailed);
