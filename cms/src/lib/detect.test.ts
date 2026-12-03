@@ -324,3 +324,16 @@ test("Markdown pages in src/pages become the astro-pages collection, without _ f
   assert.deepEqual(Object.keys(files).filter((p) => p.startsWith("src/pages/") && matchesPattern(pages.pattern, p.slice(10))), ["src/pages/about.md", "src/pages/docs/intro.mdx"]);
   assert.deepEqual(pages.fields.map((f) => f.name).filter((n) => n !== "body"), ["title"]);
 });
+
+test("an entry is not named by a field whose samples are objects (z.record reads as string)", async () => {
+  const files: Record<string, string> = {
+    "src/content.config.ts": `import { defineCollection } from "astro:content";
+import { glob } from "astro/loaders";
+import { z } from "astro/zod";
+const site = defineCollection({ loader: glob({ base: "./src/content/site", pattern: "*.json" }), schema: z.object({ nav: z.record(z.string(), z.string()).optional(), tagline: z.string() }) });
+export const collections = { site };`,
+    "src/content/site/en.json": '{ "nav": { "about": "About" }, "tagline": "Repairs in London" }',
+  };
+  const site = await detectSite(Object.keys(files).map(blob), async (p) => files[p] ?? null, parse);
+  assert.equal(site.collections.find((c) => c.name === "site")?.primary, "tagline");
+});

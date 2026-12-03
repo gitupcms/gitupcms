@@ -16,7 +16,8 @@ const places = (await entries("locations", locale)).filter((entry) => !entry.dat
 const footer = t.footer!;
 const columns = (footer.columns ?? []).map((column: any) => ({
   ...column,
-  links: column.links.map((link: any) => ({ ...link, href: menuHref(locale, link.href) })),
+  // No published area page in this language: its index isn't built, so drop links to it.
+  links: column.links.filter((link: any) => places.length || !String(link.href).startsWith("/locations/")).map((link: any) => ({ ...link, href: menuHref(locale, link.href) })),
 }));
 const year = new Date().getFullYear();
 const addressLines = String(footer.address ?? s.address).split("\n");

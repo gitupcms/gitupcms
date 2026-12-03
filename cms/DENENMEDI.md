@@ -332,3 +332,9 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - Mega menü (About us → Useful links) ve footer'daki "Locations" linki 8 dilde `/contact/` idi; artık `/locations/` (tr: `/tr/bolgeler/`). Build'de doğrulandı.
 - Geo-Pages kapalı kopyalanan sitede `dropGeoPages` artık `site/*.json` içindeki `/locations/…` linklerini de siliyor (yoksa 404 olurdu). Test var.
 - Denenmedi: canlı AI Editor'da tıklama; daha önce oluşturulmuş siteler (ör. arac) eski `/contact/` linkiyle kalır. Geo kapalıyken silinen site json yeniden 2 boşlukla yazılır (biçim değişebilir).
+
+## aracc'ta bulunan hatalar (2026-12-03)
+- Repair starter Hizmetler sayfasındaki kart linkleri dile çevrilmiyordu (`/services/carpentry/` → 404); artık `href(locale, …)` (`/tr/hizmetler/carpentry/`). "Explore" yazısı da site metninden (`services.explore`, TR "Keşfet").
+- Bir dilde yayında konum sayfası yoksa `/locations/` index'i üretilmiyor; o dilde mega menü ve footer'daki Konumlar linki gizleniyor, "Bölgeler" bandındaki link ve posta kodu formu iletişime gidiyor. aracc kopyasında derlendi: TR sayfalarda `/tr/bolgeler/` linki kalmadı, EN'de var.
+- CMS: Site koleksiyonu listesinde "[object Object]" görünüyordu: `z.record` alanı (`nav`) "string" sanılıp başlık seçiliyordu. `pickPrimary` artık örnek değeri metin olmayan alanı atlıyor (site → tagline). Test var.
+- Denenmedi / kalan: kırıntılardaki "Home", "Services" yazıları hâlâ İngilizce (site json'da anahtar yok); hizmet slug'ları çevrilmiyor (`/tr/hizmetler/carpentry/`); aracc gibi önceden oluşturulmuş siteler starter düzeltmelerini kendiliğinden almaz.

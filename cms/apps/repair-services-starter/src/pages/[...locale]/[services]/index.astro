@@ -12,7 +12,7 @@ const list = (await entries("services", locale)).sort((a, b) => (a.data.order ??
 const items = list.map((entry) => ({
   title: entry.data.title,
   description: entry.data.description,
-  href: `/services/${entry.slug}/`,
+  href: href(locale, `/services/${entry.slug}/`),
   label: entry.data.badge,
   meta: entry.data.duration,
   image: entry.data.image,

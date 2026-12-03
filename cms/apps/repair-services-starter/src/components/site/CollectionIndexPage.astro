@@ -2,7 +2,7 @@
 import { Icon } from "astro-icon/components";
 import SiteImage from "@/components/SiteImage.astro";
 import PageHero from "@/components/site/PageHero.astro";
-import { href } from "@/lib/i18n";
+import { href, siteText } from "@/lib/i18n";
 
 interface Props {
   locale: string;
@@ -19,6 +19,7 @@ interface Props {
 }
 
 const { locale, page, items, breadcrumbLabel } = Astro.props;
+const t = await siteText(locale);
 ---
 
 <PageHero
@@ -50,7 +51,7 @@ const { locale, page, items, breadcrumbLabel } = Astro.props;
           <p class="mt-3 text-[15px] leading-[1.65] text-muted">{item.description}</p>
           <div class="mt-auto flex items-center justify-between gap-4 pt-6">
             <a href={item.href} class="text-[15px] font-bold text-navy transition-colors hover:text-brand">
-              Explore {item.title}
+              {t.services?.explore ?? "Explore"} {item.title}
             </a>
             <a href={item.href} class="grid size-10 shrink-0 place-items-center rounded-full bg-indigo text-white" tabindex="-1" aria-hidden="true">
               <Icon name="lucide:arrow-up-right" class="size-4" />

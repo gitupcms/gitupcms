@@ -3,6 +3,7 @@ import { Icon } from "astro-icon/components";
 import MegaPanel from "@/components/site/mega/MegaPanel.astro";
 import SiteImage from "@/components/SiteImage.astro";
 import { href, siteText } from "@/lib/i18n";
+import { entries } from "@/lib/collections";
 
 interface Props {
   locale: string;
@@ -11,6 +12,9 @@ interface Props {
 const { locale } = Astro.props;
 const t = await siteText(locale);
 const data = t.mega!.about!;
+// No published area page in this language: its index isn't built, so drop links to it.
+const hasPlaces = (await entries("locations", locale)).some((entry) => !entry.data.draft);
+const links = data.links.filter((link: any) => hasPlaces || !String(link.href).startsWith("/locations/"));
 ---
 
 <MegaPanel>
@@ -29,7 +33,7 @@ const data = t.mega!.about!;
       <p class="eyebrow text-[12px]">{data.label}</p>
       <ul class="mt-4">
         {
-          data.links.map((link: any) => (
+          links.map((link: any) => (
             <li>
               <a
                 href={href(locale, link.href)}

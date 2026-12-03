@@ -4,6 +4,7 @@ import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
 import SiteImage from "@/components/SiteImage.astro";
 import { href, siteText } from "@/lib/i18n";
+import { entries } from "@/lib/collections";
 
 interface Props {
   locale: string;
@@ -12,6 +13,9 @@ interface Props {
 const { locale } = Astro.props;
 const t = await siteText(locale);
 const copy = t.locations!;
+// No published area page in this language: the areas index isn't built, so send visitors to contact instead.
+const hasPlaces = (await entries("locations", locale)).some((entry) => !entry.data.draft);
+const target = hasPlaces || !String(copy.linkHref).startsWith("/locations/") ? copy.linkHref : "/contact/";
 const [lineOne, lineTwo] = String(copy.wordmark ?? "").split("\n");
 ---
 
@@ -41,10 +45,10 @@ const [lineOne, lineTwo] = String(copy.wordmark ?? "").split("\n");
       </h2>
       <p class="mt-5 text-[16px] leading-[1.6] text-white/80">
         {copy.text}
-        <a href={href(locale, copy.linkHref)} class="link-underline font-semibold text-white">{copy.linkLabel}</a>
+        <a href={href(locale, target)} class="link-underline font-semibold text-white">{copy.linkLabel}</a>
       </p>
 
-      <form action={href(locale, copy.linkHref)} method="get" class="mt-7 flex items-center rounded-[12px] bg-white p-1.5">
+      <form action={href(locale, target)} method="get" class="mt-7 flex items-center rounded-[12px] bg-white p-1.5">
         <div class="flex flex-1 items-center gap-3 pl-4">
           <Icon name="lucide:map-pin" class="size-5 shrink-0 text-[#8b93a8]" aria-hidden="true" />
           <label for="postcode" class="sr-only">{copy.placeholder}</label>

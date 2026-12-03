@@ -556,8 +556,11 @@ export const mergeSampleFields = (declared: Field[], samples: Record<string, unk
 
 const labelize = (name: string) => name.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
-const pickPrimary = (fields: Field[]) =>
-  PRIMARY_CANDIDATES.find((c) => fields.some((f) => f.name === c)) ?? fields.find((f) => f.type === "string")?.name ?? "";
+/** The field that names an entry. Unknown zod helpers (`z.record`, `z.any`) read as "string", so the samples must agree. */
+const pickPrimary = (fields: Field[], samples: Record<string, unknown>[] = []) => {
+  const text = fields.filter((f) => samples.every((s) => s[f.name] == null || typeof s[f.name] === "string"));
+  return PRIMARY_CANDIDATES.find((c) => text.some((f) => f.name === c)) ?? text.find((f) => f.type === "string")?.name ?? "";
+};
 
 /** Files of a collection, in tree order. */
 export const collectionFiles = (tree: TreeEntry[], collection: Pick<Collection, "path" | "pattern">) => {
@@ -682,7 +685,7 @@ export const detectSite = async (
       extension,
       format,
       fields,
-      primary: pickPrimary(fields),
+      primary: pickPrimary(fields, samples),
       source: c.source,
     });
   }
@@ -709,7 +712,7 @@ export const detectSite = async (
       extension: extensionOf(d.file),
       format,
       fields,
-      primary: pickPrimary(fields.filter((f) => f.name !== "id")) || "id",
+      primary: pickPrimary(fields.filter((f) => f.name !== "id"), samples) || "id",
       source: "config",
       data,
     });
