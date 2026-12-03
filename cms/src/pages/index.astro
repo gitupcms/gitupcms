@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox";
 import {
   Dialog,
@@ -35,7 +36,7 @@ import { listMembers, listSites, managedWorkspaces, memberSites } from "@/lib/wo
 import { planOf } from "@/lib/plans";
 import { openPins } from "@/lib/feedback";
 import { lastRun, proposedCount } from "@/lib/seo/store";
-import { ChevronsUpDown, Languages, LayoutTemplate, MapPin, Search } from "@lucide/astro";
+import { ChevronRight, ChevronsUpDown, Languages, LayoutTemplate, MapPin, Plus, Search, Trash2 } from "@lucide/astro";
 
 const token = getGithubToken(Astro.locals.user!.id);
 let repos: Awaited<ReturnType<typeof listRepos>> = [];
@@ -357,8 +358,10 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
                           </div>
                           <div class="flex min-w-0 flex-col gap-1.5 text-sm font-medium" data-geo-state-box hidden>
                             <Label for={`geo-state-${tpl.id}`} data-geo-state-label>…</Label>
-                            <Combobox class="w-full" data-geo-state>
-                              <ComboboxInput id={`geo-state-${tpl.id}`} class="w-full" placeholder={t("home.geoAddState")} />
+                            <div class="flex gap-2">
+                            <Combobox class="relative min-w-0 flex-1" data-geo-state>
+                              <Plus class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2" aria-hidden="true" />
+                              <ComboboxInput id={`geo-state-${tpl.id}`} class="w-full [&_input]:pl-9!" placeholder={t("home.geoAddState")} />
                               <ComboboxContent align="start">
                                 <ComboboxList>
                                   <ComboboxEmpty>{t("collection.noMatches")}</ComboboxEmpty>
@@ -366,6 +369,8 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
                                 </ComboboxList>
                               </ComboboxContent>
                             </Combobox>
+                            <Button type="button" variant="outline" class="shrink-0" data-geo-state-add><Plus />{t("home.geoAdd")}</Button>
+                            </div>
                           </div>
                           <div class="flex flex-col gap-1.5 text-sm font-medium">
                             <div class="flex flex-col gap-1.5" data-geo-list hidden>
@@ -377,7 +382,24 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
                                 </span>
                               </div>
                               <div class="grid max-h-56 gap-x-4 gap-y-1.5 overflow-y-auto rounded-lg border p-3 sm:grid-cols-2 md:grid-cols-3" data-geo-checks></div>
-                              <div class="flex flex-col gap-3" data-geo-groups hidden></div>
+                              <div class="flex flex-col gap-2" data-geo-groups hidden></div>
+                              <template data-geo-group-template>
+                                <Collapsible open class="rounded-lg border" data-geo-group>
+                                  <div class="flex items-center gap-2 py-1.5 pr-1.5 pl-3">
+                                    <CollapsibleTrigger class="flex min-w-0 flex-1 items-center gap-2 text-left text-sm font-medium">
+                                      <ChevronRight class="text-muted-foreground size-4 shrink-0 transition-transform group-data-[state=open]/collapsible:rotate-90" />
+                                      <span class="truncate" data-geo-group-name></span>
+                                      <span class="text-muted-foreground text-xs font-normal tabular-nums" data-geo-group-count></span>
+                                    </CollapsibleTrigger>
+                                    <button type="button" class="text-xs font-normal underline-offset-4 hover:underline" data-geo-group-all hidden></button>
+                                    <Button type="button" variant="ghost" size="icon-sm" class="text-muted-foreground hover:text-destructive" data-geo-group-remove><Trash2 /></Button>
+                                  </div>
+                                  <CollapsibleContent>
+                                    <div class="grid max-h-40 gap-x-4 gap-y-1.5 overflow-y-auto border-t p-3 sm:grid-cols-2 md:grid-cols-3" data-geo-group-grid hidden></div>
+                                    <span class="text-muted-foreground block border-t px-3 py-2 text-xs font-normal" data-geo-group-note></span>
+                                  </CollapsibleContent>
+                                </Collapsible>
+                              </template>
                               <span class="text-destructive text-xs font-normal" data-geo-too-many hidden>{t("home.geoTooMany", { max: String(MAX_PLACES) })}</span>
                             </div>
                             <span class="text-muted-foreground text-xs font-normal" data-geo-status hidden></span>
@@ -449,6 +471,11 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
   <SettingsDialog />
 </Base>
 
+<script>
+  // Geo groups are added after load, so the Collapsible component's own binding never sees them.
+  import { createCollapsible } from "@data-slot/collapsible";
+  document.addEventListener("geo:collapsible", (e) => createCollapsible(e.target as Element));
+</script>
 <script define:vars={{ PER_ACCOUNT, lang, texts, GEO }}>
   // Set a Select whose items were replaced: the select keeps its old item list until opened, so it would show the raw value.
   const pick = (select, value) => {
@@ -647,7 +674,7 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
       geoCache.set(
         query,
         // v: bump when places.ts changes a list, browsers keep answers a day.
-        fetch(`/api/geo?${new URLSearchParams({ ...query, v: "4" })}`)
+        fetch(`/api/geo?${new URLSearchParams({ ...query, v: "5" })}`)
           .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
           .then((r) => r.data)
           .catch((e) => (geoCache.delete(query), Promise.reject(e))),
@@ -673,6 +700,12 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
       const checks = box.querySelector("[data-geo-checks]");
       // Area types with a city list: one group of checkboxes per picked state (province, county…).
       const groupsBox = box.querySelector("[data-geo-groups]");
+      const groupTemplate = box.querySelector("[data-geo-group-template]");
+      // The + button opens the province list, same as clicking the field.
+      box.querySelector("[data-geo-state-add]").addEventListener("click", () => {
+        state.querySelector("[data-slot=combobox-input]").focus();
+        state.dispatchEvent(new CustomEvent("combobox:set", { detail: { open: true } }));
+      });
       const groups = new Map();
       let groupsCountry = "";
       const all = box.querySelector("[data-geo-all]");
@@ -734,25 +767,19 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
         const cc = country.dataset.value;
         const s = states.find((x) => x.code === code);
         if (!s || groups.has(code)) return;
-        const el = (tag, props) => Object.assign(document.createElement(tag), props);
-        const group = el("div", { className: "flex flex-col gap-1.5" });
-        group.dataset.geoGroup = "";
+        // Markup from the server-rendered Bejamas Collapsible template; the new group opens, the others fold.
+        groups.forEach((g) => g.dispatchEvent(new CustomEvent("collapsible:set", { detail: { open: false } })));
+        const group = groupTemplate.content.firstElementChild.cloneNode(true);
         group.dataset.parent = s.name;
         group.dataset.loading = "";
-        const tally = el("span", { className: "text-muted-foreground tabular-nums" });
-        tally.dataset.geoGroupCount = "";
-        const every = el("button", { type: "button", className: "underline-offset-4 hover:underline", hidden: true });
-        every.dataset.geoGroupAll = "";
-        const remove = el("button", { type: "button", className: "text-muted-foreground hover:text-foreground rounded px-1 text-base leading-none", textContent: "×" });
+        group.querySelector("[data-geo-group-name]").textContent = s.name;
+        const every = group.querySelector("[data-geo-group-all]");
+        const remove = group.querySelector("[data-geo-group-remove]");
         remove.setAttribute("aria-label", texts.geoRemoveState.replace("{name}", s.name));
         remove.title = remove.getAttribute("aria-label");
-        const actions = el("span", { className: "flex shrink-0 items-center gap-3 text-xs font-normal" });
-        actions.append(tally, every, remove);
-        const head = el("div", { className: "flex items-center justify-between gap-3" });
-        head.append(el("span", { className: "truncate", textContent: s.name }), actions);
-        const grid = el("div", { className: "grid max-h-40 gap-x-4 gap-y-1.5 overflow-y-auto rounded-lg border p-3 sm:grid-cols-2 md:grid-cols-3", hidden: true });
-        const note = el("span", { className: "text-muted-foreground text-xs font-normal", textContent: texts.geoLoading });
-        group.append(head, grid, note);
+        const grid = group.querySelector("[data-geo-group-grid]");
+        const note = group.querySelector("[data-geo-group-note]");
+        note.textContent = texts.geoLoading;
         every.addEventListener("click", () => {
           const boxes = [...grid.querySelectorAll("input")];
           const allOn = boxes.every((i) => i.checked);
@@ -766,6 +793,7 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
         });
         groups.set(code, group);
         groupsBox.append(group);
+        group.dispatchEvent(new Event("geo:collapsible", { bubbles: true }));
         group.scrollIntoView({ block: "nearest" });
         syncRequired();
         try {
@@ -780,7 +808,7 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
         } catch {
           if (groups.get(code) !== group) return;
           note.textContent = texts.geoGroupFailed;
-          note.className = "text-destructive text-xs font-normal";
+          note.classList.replace("text-muted-foreground", "text-destructive");
         }
         delete group.dataset.loading;
         syncRequired();

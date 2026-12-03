@@ -29,6 +29,7 @@
     "@codemirror/language-data": "^6.5.2",
     "@countrystatecity/countries": "^3.0.1",
     "@data-slot/accordion": "^1.1.2",
+    "@data-slot/collapsible": "^1.1.3",
     "@data-slot/combobox": "^1.1.3",
     "@data-slot/dialog": "^1.1.2",
     "@data-slot/dropdown-menu": "^1.1.2",

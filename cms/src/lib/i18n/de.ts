@@ -211,6 +211,7 @@ export default {
   "home.geoLoading": "Orte werden geladen…",
   "home.geoLoadFailed": "Die Liste konnte nicht geladen werden. Geben Sie die Orte selbst ein.",
   "home.geoTooMany": "Höchstens {max} Orte. Wählen Sie weniger aus.",
+  "home.geoAdd": "Hinzufügen",
   "home.geoAddState": "Zum Hinzufügen suchen…",
   "home.geoRemoveState": "{name} entfernen",
   "home.geoGroupFailed": "Liste konnte nicht geladen werden. Entfernen Sie sie und versuchen Sie es erneut.",

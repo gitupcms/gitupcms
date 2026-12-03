@@ -315,3 +315,9 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - İngiltere listesinden England, Scotland, Wales, Northern Ireland satırları çıkarıldı (yer yoktu; altlarındaki council/district'ler zaten ayrı ayrı listede: Glasgow, Belfast…). /api/geo `v=4`.
 - Canlıda denendi (GB): Aberdeen (ilk il kendiliğinden) + Manchester + Liverpool → 73/73, × ile kaldırma, pencere 600px, Scotland artık listede yok.
 - Denenmedi: gerçek kopya oluşturma (dosyalar ve slug'lar sadece birim testte), MapsWizard/MapsChat (düz liste gönderiyor, değişmedi), AI ile yeniden yazımda farklı illerin istemi, klavyeyle ekleme.
+
+## İl grupları açılır-kapanır (2026-12-03)
+- Her il grubu Bejamas Collapsible (`ui/collapsible`, `@data-slot/collapsible`): başlıkta ok, il adı, n/toplam, Tümü/Hiçbiri, çöp kutusu. Yeni eklenen açık gelir, öncekiler kapanır. Gruplar sonradan eklendiği için index.astro'daki küçük modül script `geo:collapsible` olayıyla bağlıyor.
+- İl alanının solunda + ikonu, sağında "Ekle" butonu (listeyi açar); `home.geoAdd` 7 dilde.
+- Canlıda denendi: Ekle listeyi açıyor, London eklenince Aberdeen kapanıyor, London açık; ok ile aç/kapa çalışıyor; 42/42.
+- Denenmedi: klavyeyle aç/kapa, mobil genişlikte buton sığması.
