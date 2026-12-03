@@ -367,3 +367,9 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 ## Studio: kenar çubuğu ve sohbet daraltma (2026-12-03)
 - Canlıda denendi (1440px): sol site menüsü "Kenar çubuğunu gizle" ile 48px'lik şeride iner, sohbet "Sohbeti gizle" ile kapanır; önizleme 824px → 1392px. Yenileyince durum korunuyor (localStorage), geri açma düğmeleri çalışıyor.
 - Denenmedi: 1024–1100px arası dar masaüstü; mobilde (lg altı) sohbet daraltma düğmesi bilinçli olarak gizli.
+
+## repair-services-sited: TR mega menü açılmıyordu (2026-12-03)
+- Neden: site 3 Aralık 14:09'da, şablon düzeltmesinden (7b560b3, 16:22) önce oluşturuldu; `menus/tr.json` içindeki `type` anahtarları Türkçeye çevrilmişti ("hakkında" vb.), SiteHeader mega paneli İngilizce anahtarla eşliyor.
+- Düzeltme: sitede `type` değerleri İngilizceye döndürüldü (ed2c08a). Canlı önizlemede TR "Hakkımızda" mega paneli açıldı.
+- Aynı düzeltme yanlışlıkla eski klonla `repair-services-site` deposuna da gitti (50b727d); o sitede de aynı hata vardı, zararsız.
+- Denenmedi: 16:22'den önce oluşturulmuş başka siteler aynı sorunu taşır; şablon güncellemesi (PR) dosya elle değiştirilmediyse düzeltir.
