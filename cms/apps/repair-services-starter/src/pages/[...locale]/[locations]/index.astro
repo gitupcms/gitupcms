@@ -58,7 +58,7 @@ const provider = {
     title={t.locations.title}
     intro={t.locations.intro}
     breadcrumb={[
-      { label: "Home", href: href(locale, "/") },
+      { label: t.common?.home ?? "Home", href: href(locale, "/") },
       { label: t.locations.title, href: href(locale, "/locations/") },
     ]}
   />
@@ -81,7 +81,7 @@ const provider = {
               <h3 class="mt-2 text-[20px] font-bold leading-snug text-ink">{place.data.title}</h3>
               <p class="mt-3 text-[15px] leading-[1.6] text-muted">{place.data.description}</p>
               <span class="mt-auto flex items-center gap-2 pt-6 text-[14px] font-bold text-navy">
-                Repairs in {place.data.place}
+                {(t.common?.repairsIn ?? "Repairs in {place}").replace("{place}", place.data.place)}
                 <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" />
               </span>
             </a>
@@ -92,7 +92,7 @@ const provider = {
 
     <p class="mt-8 text-[15px] text-muted">
       <a href={href(locale, "/services/")} class="font-semibold text-navy underline underline-offset-4">
-        All our services
+        {t.common?.allOurServices ?? "All our services"}
       </a>
     </p>
   </section>

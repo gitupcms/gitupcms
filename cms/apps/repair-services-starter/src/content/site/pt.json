@@ -1161,5 +1161,19 @@
     "kindService": "Serviço",
     "kindArticle": "Artigo"
   },
-  "tagline": "A equipe confiável de reparos e manutenção de Londres."
+  "tagline": "A equipe confiável de reparos e manutenção de Londres.",
+  "common": {
+    "home": "Início",
+    "services": "Serviços",
+    "allServices": "Todos os serviços",
+    "allOurServices": "Todos os nossos serviços",
+    "repairsIn": "Reparações em {place}",
+    "inPlace": "em {place}",
+    "allOf": "Tudo de {service}",
+    "somethingElse": "Outra coisa",
+    "prevReviews": "Avaliações anteriores",
+    "nextReviews": "Próximas avaliações",
+    "rating": "{rating} de 5",
+    "serviceIn": "{service} em {place}"
+  }
 }

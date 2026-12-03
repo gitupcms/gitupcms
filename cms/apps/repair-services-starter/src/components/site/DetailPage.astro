@@ -79,7 +79,7 @@ const t = await siteText(locale);
             href={href(locale, "/services/")}
             class="text-center text-[14px] text-muted underline underline-offset-4"
           >
-            All services
+            {t.common?.allServices ?? "All services"}
           </a>
         </div>
       </div>

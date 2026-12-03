@@ -45,26 +45,104 @@ const uniqueSlugs = (places: GeoPlace[]) => {
   });
 };
 
-const page = ({ name: place, parent }: GeoPlace, order: number, geo: GeoPages) => {
+type PageCopy = { title: string; description: string; tldr: string; question: string; answer: string; body: string };
+
+/**
+ * Starter text for a draft area page, in the language of its folder. `{place}` is the area,
+ * `{where}` the area with its parent, `{level}` the area kind (English only; the others say "area").
+ * Turkish avoids case suffixes on the name, which would need vowel harmony.
+ */
+const PAGE_COPY: Record<string, PageCopy> = {
+  en: {
+    title: "Services in {place}",
+    description: "Services for customers in {where}.",
+    tldr: "We serve {where}.",
+    question: "What do you offer in {place}?",
+    answer: "We serve customers in {where}.",
+    body: "This page is a draft for {where}. Write why the business serves this {level}, the directions from a landmark there, and the local organisations it works with.",
+  },
+  tr: {
+    title: "{place} bölgesindeki hizmetlerimiz",
+    description: "{where} bölgesindeki müşterilerimize sunduğumuz hizmetler.",
+    tldr: "{where} bölgesine hizmet veriyoruz.",
+    question: "{place} bölgesinde neler sunuyorsunuz?",
+    answer: "{where} bölgesindeki müşterilerimize hizmet veriyoruz.",
+    body: "Bu sayfa {where} için bir taslak. İşletmenin bu bölgeye neden hizmet verdiğini, oradaki bilinen bir noktadan yol tarifini ve birlikte çalıştığı yerel kuruluşları yazın.",
+  },
+  de: {
+    title: "Leistungen in {place}",
+    description: "Leistungen für Kunden in {where}.",
+    tldr: "Wir sind in {where} für Sie da.",
+    question: "Was bieten Sie in {place} an?",
+    answer: "Wir betreuen Kunden in {where}.",
+    body: "Diese Seite ist ein Entwurf für {where}. Schreiben Sie, warum das Unternehmen diese Gegend bedient, den Weg von einem bekannten Ort dort und mit welchen lokalen Organisationen es zusammenarbeitet.",
+  },
+  fr: {
+    title: "Nos services à {place}",
+    description: "Services pour les clients à {where}.",
+    tldr: "Nous intervenons à {where}.",
+    question: "Que proposez-vous à {place} ?",
+    answer: "Nous servons les clients à {where}.",
+    body: "Cette page est un brouillon pour {where}. Expliquez pourquoi l'entreprise dessert ce secteur, l'itinéraire depuis un lieu connu et les organisations locales avec lesquelles elle travaille.",
+  },
+  es: {
+    title: "Servicios en {place}",
+    description: "Servicios para clientes en {where}.",
+    tldr: "Damos servicio en {where}.",
+    question: "¿Qué ofrecéis en {place}?",
+    answer: "Atendemos a clientes en {where}.",
+    body: "Esta página es un borrador para {where}. Escribe por qué la empresa da servicio en esta zona, cómo llegar desde un lugar conocido y con qué organizaciones locales trabaja.",
+  },
+  pt: {
+    title: "Serviços em {place}",
+    description: "Serviços para clientes em {where}.",
+    tldr: "Atendemos {where}.",
+    question: "O que oferecem em {place}?",
+    answer: "Atendemos clientes em {where}.",
+    body: "Esta página é um rascunho para {where}. Escreva por que a empresa atende esta zona, como chegar a partir de um local conhecido e com que organizações locais trabalha.",
+  },
+  it: {
+    title: "Servizi a {place}",
+    description: "Servizi per i clienti a {where}.",
+    tldr: "Serviamo {where}.",
+    question: "Cosa offrite a {place}?",
+    answer: "Serviamo i clienti a {where}.",
+    body: "Questa pagina è una bozza per {where}. Scrivi perché l'azienda serve questa zona, come arrivarci da un luogo noto e con quali organizzazioni locali collabora.",
+  },
+  ar: {
+    title: "خدماتنا في {place}",
+    description: "خدمات للعملاء في {where}.",
+    tldr: "نخدم {where}.",
+    question: "ماذا تقدمون في {place}؟",
+    answer: "نخدم العملاء في {where}.",
+    body: "هذه الصفحة مسودة لـ {where}. اكتب لماذا تخدم الشركة هذه المنطقة، وطريق الوصول من معلم معروف فيها، والجهات المحلية التي تعمل معها.",
+  },
+};
+
+export const pageCopy = (locale: string): PageCopy => PAGE_COPY[locale.toLowerCase().split(/[-_]/)[0]] ?? PAGE_COPY.en;
+
+const page = ({ name: place, parent }: GeoPlace, order: number, geo: GeoPages, locale = "en") => {
   const level = areaLevel(geo.country, geo.areaType);
   const where = parent ? `${place}, ${parent}` : place;
+  const copy = pageCopy(locale);
+  const fill = (text: string) => text.replaceAll("{place}", place).replaceAll("{where}", where).replaceAll("{level}", level?.name ?? "area");
   const lines = [
     "---",
-    `title: ${JSON.stringify(`Services in ${place}`)}`,
-    `description: ${JSON.stringify(`Services for customers in ${where}.`)}`,
+    `title: ${JSON.stringify(fill(copy.title))}`,
+    `description: ${JSON.stringify(fill(copy.description))}`,
     `place: ${JSON.stringify(place)}`,
-    `tldr: ${JSON.stringify(`We serve ${where}.`)}`,
+    `tldr: ${JSON.stringify(fill(copy.tldr))}`,
     `order: ${order}`,
     `areaType: ${geo.areaType}`,
     ...(parent ? [`parent: ${JSON.stringify(parent)}`] : []),
     `country: ${geo.country}`,
     "draft: true",
     "faqs:",
-    `  - question: ${JSON.stringify(`What do you offer in ${place}?`)}`,
-    `    answer: ${JSON.stringify(`We serve customers in ${where}.`)}`,
+    `  - question: ${JSON.stringify(fill(copy.question))}`,
+    `    answer: ${JSON.stringify(fill(copy.answer))}`,
     "---",
     "",
-    `This page is a draft for ${where}. Write why the business serves this ${level?.name ?? "area"}, the directions from a landmark there, and the local organisations it works with.`,
+    fill(copy.body),
     "",
   ];
   return lines.join("\n");
@@ -85,7 +163,7 @@ export const writeLocationPages = (dir: string, geo: GeoPages): string[] => {
     mkdirSync(localeDir, { recursive: true });
     places.forEach(({ place, slug }, index) => {
       const file = join(localeDir, `${slug}.md`);
-      writeFileSync(file, page(place, index + 1, geo));
+      writeFileSync(file, page(place, index + 1, geo, locale));
       written.push(file);
     });
   }

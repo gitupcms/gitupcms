@@ -29,7 +29,7 @@ const provider = {
 ---
 
 <Layout locale={locale}>
-<CollectionIndexPage locale={locale} page={t.pages!.services} items={items} breadcrumbLabel="Services">
+<CollectionIndexPage locale={locale} page={t.pages!.services} items={items} breadcrumbLabel={t.common?.services ?? "Services"}>
   <script
     is:inline
     type="application/ld+json"

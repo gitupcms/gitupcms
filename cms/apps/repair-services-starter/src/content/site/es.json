@@ -1161,5 +1161,19 @@
     "kindService": "Servicio",
     "kindArticle": "Artículo"
   },
-  "tagline": "El equipo de reparación y mantenimiento de confianza de Londres."
+  "tagline": "El equipo de reparación y mantenimiento de confianza de Londres.",
+  "common": {
+    "home": "Inicio",
+    "services": "Servicios",
+    "allServices": "Todos los servicios",
+    "allOurServices": "Todos nuestros servicios",
+    "repairsIn": "Reparaciones en {place}",
+    "inPlace": "en {place}",
+    "allOf": "Todo {service}",
+    "somethingElse": "Otra cosa",
+    "prevReviews": "Opiniones anteriores",
+    "nextReviews": "Opiniones siguientes",
+    "rating": "{rating} de 5",
+    "serviceIn": "{service} en {place}"
+  }
 }

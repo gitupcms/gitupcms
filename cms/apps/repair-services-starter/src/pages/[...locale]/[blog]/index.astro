@@ -20,7 +20,7 @@ const list = (await entries("posts", locale)).sort(
   title={page.title}
   intro={page.intro}
   breadcrumb={[
-    { label: "Home", href: href(locale, "/") },
+    { label: t.common?.home ?? "Home", href: href(locale, "/") },
     { label: page.title, href: href(locale, "/blog/") },
   ]}
 />

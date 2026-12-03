@@ -1161,5 +1161,19 @@
     "kindService": "Servizio",
     "kindArticle": "Articolo"
   },
-  "tagline": "Il fidato team di riparazione e manutenzione di Londra."
+  "tagline": "Il fidato team di riparazione e manutenzione di Londra.",
+  "common": {
+    "home": "Home",
+    "services": "Servizi",
+    "allServices": "Tutti i servizi",
+    "allOurServices": "Tutti i nostri servizi",
+    "repairsIn": "Riparazioni a {place}",
+    "inPlace": "a {place}",
+    "allOf": "Tutto {service}",
+    "somethingElse": "Altro",
+    "prevReviews": "Recensioni precedenti",
+    "nextReviews": "Recensioni successive",
+    "rating": "{rating} su 5",
+    "serviceIn": "{service} a {place}"
+  }
 }

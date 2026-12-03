@@ -76,7 +76,7 @@ const provider = {
     description={entry.data.description}
     label={`${t.locations.badge} · ${place}`}
     breadcrumb={[
-      { label: "Home", href: href(locale, "/") },
+      { label: t.common?.home ?? "Home", href: href(locale, "/") },
       { label: t.locations.title, href: href(locale, "/locations/") },
       { label: place, href: href(locale, `/locations/${entry.slug}/`) },
     ]}
@@ -101,7 +101,7 @@ const provider = {
                 >
                   <Icon name="lucide:circle-check" class="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
                   <span>
-                    {service.data.title} <span class="font-normal text-muted">in {place}</span>
+                    {service.data.title} <span class="font-normal text-muted">{(t.common?.inPlace ?? "in {place}").replace("{place}", place)}</span>
                   </span>
                 </a>
               </li>

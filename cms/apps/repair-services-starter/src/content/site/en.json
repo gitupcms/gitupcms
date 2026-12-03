@@ -1161,5 +1161,19 @@
     "kindService": "Service",
     "kindArticle": "Article"
   },
-  "tagline": "London's trusted repair and maintenance team."
+  "tagline": "London's trusted repair and maintenance team.",
+  "common": {
+    "home": "Home",
+    "services": "Services",
+    "allServices": "All services",
+    "allOurServices": "All our services",
+    "repairsIn": "Repairs in {place}",
+    "inPlace": "in {place}",
+    "allOf": "All {service}",
+    "somethingElse": "Something else",
+    "prevReviews": "Previous reviews",
+    "nextReviews": "Next reviews",
+    "rating": "{rating} out of 5",
+    "serviceIn": "{service} in {place}"
+  }
 }

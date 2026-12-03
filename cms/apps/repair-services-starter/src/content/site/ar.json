@@ -1161,5 +1161,19 @@
     "kindService": "الخدمة",
     "kindArticle": "مقالة"
   },
-  "tagline": "فريق الإصلاح والصيانة الموثوق به في لندن."
+  "tagline": "فريق الإصلاح والصيانة الموثوق به في لندن.",
+  "common": {
+    "home": "الرئيسية",
+    "services": "الخدمات",
+    "allServices": "كل الخدمات",
+    "allOurServices": "كل خدماتنا",
+    "repairsIn": "إصلاحات في {place}",
+    "inPlace": "في {place}",
+    "allOf": "كل {service}",
+    "somethingElse": "شيء آخر",
+    "prevReviews": "التقييمات السابقة",
+    "nextReviews": "التقييمات التالية",
+    "rating": "{rating} من 5",
+    "serviceIn": "{service} في {place}"
+  }
 }

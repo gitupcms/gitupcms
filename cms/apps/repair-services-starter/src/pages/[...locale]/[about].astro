@@ -17,7 +17,7 @@ const about = t.about!;
   title={page.title}
   intro={page.intro}
   breadcrumb={[
-    { label: "Home", href: href(locale, "/") },
+    { label: t.common?.home ?? "Home", href: href(locale, "/") },
     { label: page.title, href: href(locale, "/about/") },
   ]}
 />

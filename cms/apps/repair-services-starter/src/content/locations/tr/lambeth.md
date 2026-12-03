@@ -8,7 +8,7 @@ faqs:
   - question: "Lambeth'e ne kadar çabuk ulaşabilirsin?"
     answer: "Brixton, Stockwell ve Waterloo'ya genellikle bir saat içinde ulaşılır. Herne Hill ve West Norwood yoğun zamanlarda biraz daha uzun sürüyor."
   - question: "Lambeth'in her yerini kontrol ediyor musun?"
-    answer: "Evet. Streets around Brixton Market, Victorian terraces in Herne Hill and mansion blocks towards Waterloo are all covered, along with the streets around Brixton Market, Brockwell Park and Waterloo station. Posta kodunuz ilçe sınırındaysa, aradığınızda bize bildirin; biz de rezervasyon yapmadan önce varış saatini onaylayalım."
+    answer: "Evet. Brixton Market çevresindeki sokaklar, Herne Hill'deki Viktorya dönemi sıra evleri ve Waterloo'ya doğru uzanan apartman blokları, Brockwell Park ve Waterloo istasyonu çevresiyle birlikte kapsamımızda. Posta kodunuz ilçe sınırındaysa, aradığınızda bize bildirin; biz de rezervasyon yapmadan önce varış saatini onaylayalım."
   - question: "Lambeth'te aramanın maliyeti nedir?"
     answer: "Çağrı ve ilk saat, bir mühendis gönderilmeden önce telefonda bildirilir. Hafta sonu veya akşam ücreti yoktur ve size verilen fiyat faturadaki fiyattır."
 ---

@@ -29,7 +29,7 @@ const organization = { "@type": "Organization", name: s.brand, url: new URL(href
   meta={meta}
   image={entry.data.image}
   breadcrumb={[
-    { label: "Home", href: href(locale, "/") },
+    { label: t.common?.home ?? "Home", href: href(locale, "/") },
     { label: t.pages!.blog.title, href: href(locale, "/blog/") },
     { label: entry.data.title, href: href(locale, `/blog/${entry.slug}/`) },
   ]}

@@ -27,7 +27,7 @@ const t = await siteText(locale);
   title={page.title}
   intro={page.intro}
   breadcrumb={[
-    { label: "Home", href: href(locale, "/") },
+    { label: t.common?.home ?? "Home", href: href(locale, "/") },
     { label: breadcrumbLabel, href: href(locale, "/services/") },
   ]}
 />

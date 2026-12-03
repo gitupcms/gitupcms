@@ -348,3 +348,10 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
 - Dil değiştirici, sayfanın o dilde olmadığı (ya da taslak olduğu) durumda artık o dilin ana sayfasına gidiyor (önce `/tr/bolgeler/adalar/` gibi 404'e gidiyordu). `translations()` taslakları saymıyor. kit + 4 starter.
 - `cms/scripts/linkcheck.mjs`: build edilmiş sitedeki kırık iç linkleri listeler. 4 starter ve aracc: 0 kırık.
 - aracc yerel kopyası Playwright ile: EN adalar → TR tıklayınca /tr/, TR'de 7 mega panelin hepsi hover'da görünüyor.
+- (2026-12-03) Düzeltmeler aracc'a push edildi (ce6e99f) ve canlı AI Editor önizlemesinde Playwright ile denendi: TR'de 6 menü + Tüm İşlemler hover'da açılıyor; EN adalar'da TR seçilince /tr/'ye gidiyor; önizlemede /, /tr/, /en/'den başlayarak 44 iç sayfa tarandı, 404 yok (deneme için /tr/bolgeler/adalar/ 404 verdiği doğrulandı).
+
+## Repair starter: leftover English in other languages (2026-12-03)
+- Breadcrumb Home/Services, area card "Repairs in", "All our services", "All services", "All {service}" in the Repairs mega, "Something else", carousel buttons and the rating label now come from `site/<lang>.json` → `common` (8 languages, English fallback). Lambeth TR FAQ answer was half English; translated.
+- Geo-Pages drafts (`writeLocationPages`) are written in the folder's language (en, tr, de, fr, es, pt, it, ar; others English). Test in areas.test.ts.
+- aracc: same fixes pushed (5b2f2e3, b2d8474); 55 TR area drafts rewritten in Turkish. Service pages "X in area" label also translated (found by crawling the live preview).
+- Not checked: the other three starters may still have English breadcrumbs; the German/French/Italian copy was not reviewed by a native speaker; sites created before this keep English drafts in non-English folders.

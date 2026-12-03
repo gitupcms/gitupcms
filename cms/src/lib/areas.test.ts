@@ -87,7 +87,7 @@ test("writeLocationPages: each page has its own parent, the same name in two par
       const read = (slug: string) => readFileSync(join(dir, "src/content/locations", locale, `${slug}.md`), "utf8");
       assert.match(read("newtown"), /^parent: "Powys"$/m);
       assert.match(read("newtown-merseyside"), /^parent: "Merseyside"$/m);
-      assert.match(read("newtown-merseyside"), /We serve Newtown, Merseyside\./);
+      assert.match(read("newtown-merseyside"), locale === "en" ? /We serve Newtown, Merseyside\./ : /Wir sind in Newtown, Merseyside für Sie da\./);
       assert.match(read("bolton"), /^parent: "Greater Manchester"$/m);
     }
   } finally {
@@ -115,6 +115,22 @@ test("writeLocationPages replaces the sample pages with drafts in every kept loc
         assert.doesNotMatch(text, /Sample body/);
       }
     }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("writeLocationPages writes each draft in its folder's language, other languages fall back to English", () => {
+  const dir = site();
+  try {
+    for (const locale of ["tr", "pt-BR", "xx"]) mkdirSync(join(dir, "src/content/locations", locale), { recursive: true });
+    writeLocationPages(dir, { country: "TR", areaType: "ilce", places: [{ name: "Adalar", parent: "İstanbul" }] });
+    const read = (locale: string) => readFileSync(join(dir, "src/content/locations", locale, "adalar.md"), "utf8");
+    assert.match(read("tr"), /^title: "Adalar bölgesindeki hizmetlerimiz"$/m);
+    assert.match(read("tr"), /Bu sayfa Adalar, İstanbul için bir taslak\./);
+    assert.doesNotMatch(read("tr"), /Services|We serve|What do you/);
+    assert.match(read("pt-BR"), /^title: "Serviços em Adalar"$/m);
+    assert.match(read("xx"), /^title: "Services in Adalar"$/m);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

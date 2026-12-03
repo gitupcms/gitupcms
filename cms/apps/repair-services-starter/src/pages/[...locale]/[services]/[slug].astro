@@ -37,8 +37,8 @@ const provider = {
   image={entry.data.image}
   ctas={ctas}
   breadcrumb={[
-    { label: "Home", href: href(locale, "/") },
-    { label: "Services", href: href(locale, "/services/") },
+    { label: t.common?.home ?? "Home", href: href(locale, "/") },
+    { label: t.common?.services ?? "Services", href: href(locale, "/services/") },
     { label: entry.data.title, href: href(locale, `/services/${entry.slug}/`) },
   ]}
 >
@@ -67,7 +67,7 @@ const provider = {
                 href={href(locale, `/locations/${place.slug}/`)}
                 class="flex items-center justify-between gap-3 rounded-[12px] border border-hairline bg-white px-4 py-3.5 text-[15px] font-semibold text-ink !no-underline transition-colors hover:border-navy"
               >
-                {entry.data.title} in {place.data.place}
+                {(t.common?.serviceIn ?? "{service} in {place}").replace("{service}", entry.data.title).replace("{place}", place.data.place)}
                 <Icon name="lucide:arrow-up-right" class="size-4 shrink-0 text-navy" aria-hidden="true" />
               </a>
             </li>

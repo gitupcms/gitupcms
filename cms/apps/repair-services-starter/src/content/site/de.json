@@ -1161,5 +1161,19 @@
     "kindService": "Service",
     "kindArticle": "Artikel"
   },
-  "tagline": "Londons vertrauenswürdiges Reparatur- und Wartungsteam."
+  "tagline": "Londons vertrauenswürdiges Reparatur- und Wartungsteam.",
+  "common": {
+    "home": "Startseite",
+    "services": "Leistungen",
+    "allServices": "Alle Leistungen",
+    "allOurServices": "Alle unsere Leistungen",
+    "repairsIn": "Reparaturen in {place}",
+    "inPlace": "in {place}",
+    "allOf": "Alle {service}",
+    "somethingElse": "Etwas anderes",
+    "prevReviews": "Vorherige Bewertungen",
+    "nextReviews": "Nächste Bewertungen",
+    "rating": "{rating} von 5",
+    "serviceIn": "{service} in {place}"
+  }
 }

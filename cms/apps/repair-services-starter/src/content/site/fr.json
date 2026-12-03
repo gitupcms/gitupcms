@@ -1161,5 +1161,19 @@
     "kindService": "Service",
     "kindArticle": "Article"
   },
-  "tagline": "L'équipe de réparation et d'entretien de confiance de Londres."
+  "tagline": "L'équipe de réparation et d'entretien de confiance de Londres.",
+  "common": {
+    "home": "Accueil",
+    "services": "Services",
+    "allServices": "Tous les services",
+    "allOurServices": "Tous nos services",
+    "repairsIn": "Réparations à {place}",
+    "inPlace": "à {place}",
+    "allOf": "Tout {service}",
+    "somethingElse": "Autre chose",
+    "prevReviews": "Avis précédents",
+    "nextReviews": "Avis suivants",
+    "rating": "{rating} sur 5",
+    "serviceIn": "{service} à {place}"
+  }
 }

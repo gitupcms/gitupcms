@@ -1161,5 +1161,19 @@
     "kindService": "Hizmet",
     "kindArticle": "Makale"
   },
-  "tagline": "Londra'nın güvenilir tamir ve bakım ekibi."
+  "tagline": "Londra'nın güvenilir tamir ve bakım ekibi.",
+  "common": {
+    "home": "Ana sayfa",
+    "services": "Hizmetler",
+    "allServices": "Tüm hizmetler",
+    "allOurServices": "Tüm hizmetlerimiz",
+    "repairsIn": "{place} bölgesinde onarım",
+    "inPlace": "{place} bölgesinde",
+    "allOf": "Tüm {service} hizmetleri",
+    "somethingElse": "Başka bir şey",
+    "prevReviews": "Önceki yorumlar",
+    "nextReviews": "Sonraki yorumlar",
+    "rating": "5 üzerinden {rating}",
+    "serviceIn": "{place} bölgesinde {service}"
+  }
 }

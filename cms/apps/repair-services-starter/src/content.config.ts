@@ -116,6 +116,8 @@ const site = defineCollection({
       pages: z.record(z.string(), z.any()).optional(),
       footer: z.record(z.string(), z.any()).optional(),
       notFound: z.object({ title: z.string(), text: z.string(), home: z.string() }).optional(),
+      // Short labels used across pages (breadcrumbs, card links, carousel buttons).
+      common: z.record(z.string(), z.string()).optional(),
     })
     .passthrough(),
 });

@@ -27,15 +27,15 @@ const items = copy.items;
 
       <Carousel
         controls
-        labelPrev="Previous reviews"
-        labelNext="Next reviews"
+        labelPrev={t.common?.prevReviews ?? "Previous reviews"}
+        labelNext={t.common?.nextReviews ?? "Next reviews"}
         controlsClass="absolute right-0 top-0 z-10 hidden gap-4 -translate-y-[7.5rem] lg:flex"
         class="mt-8 gap-5 pb-2 lg:mt-10"
       >
         {items.map((item) => (
           <CarouselSlide class="w-[85vw] sm:w-[398px]">
             <article class="flex h-full min-h-[330px] flex-col rounded-[16px] bg-mist-deep p-7">
-              <div class="flex gap-0.5" aria-label={`${item.rating ?? 5} out of 5`}>
+              <div class="flex gap-0.5" aria-label={(t.common?.rating ?? "{rating} out of 5").replace("{rating}", String(item.rating ?? 5))}>
                 {Array.from({ length: 5 }).map(() => (
                   <span class="grid size-[22px] place-items-center bg-trust">
                     <svg viewBox="0 0 24 24" class="size-3.5 text-white" aria-hidden="true"><path fill="currentColor" d="M12 2.6l2.9 6.2 6.7.9-4.9 4.8 1.2 6.8-5.9-3.2-5.9 3.2 1.2-6.8L2.4 9.7l6.7-.9z" /></svg>
