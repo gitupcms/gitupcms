@@ -13,19 +13,20 @@ type Template = { id: string; name: string; thumbnail: string | null; lang: stri
 type Made = { state: "waiting" | "creating" | "done" | "failed"; name: string; url?: string; error?: string; notes?: string[] };
 // maps: the Google Maps paths (scraper set up, Agency plan); without it the chat only builds your own business's site.
 type Props = { templates: Template[]; accounts: string[]; workspace?: string | null; fromLink?: boolean; maps: boolean };
-type Stage = "start" | "choice" | "business" | "city" | "size" | "search" | "pick" | "services" | "template" | "languages" | "account" | "confirm" | "create";
+type Stage = "start" | "choice" | OwnStage | "city" | "size" | "search" | "pick" | "services" | "template" | "languages" | "account" | "confirm" | "create";
 
-// The business card's fields: the ManualBusiness key, its label, and whether it takes the whole row.
-const OWN_FIELDS: [keyof ManualBusiness, Key, boolean][] = [
-  ["name", "maps.ownName", false],
-  ["field", "maps.ownField", false],
-  ["services", "maps.ownServices", true],
-  ["description", "maps.ownDescription", true],
-  ["phone", "maps.ownPhone", false],
-  ["email", "maps.ownEmail", false],
-  ["address", "maps.ownAddress", true],
-];
-const CARDS: Stage[] = ["city", "size", "services", "template", "languages", "account"];
+// Your own business, one question card each: the ManualBusiness key it fills and the AI suggestions it offers.
+type OwnStage = "ownField" | "ownName" | "ownAbout" | "ownPhone" | "ownEmail" | "ownAddress";
+const OWN: Record<OwnStage, { key: keyof ManualBusiness; tips?: "fields" | "names" | "descriptions"; required?: boolean }> = {
+  ownField: { key: "field", tips: "fields", required: true },
+  ownName: { key: "name", tips: "names", required: true },
+  ownAbout: { key: "description", tips: "descriptions" },
+  ownPhone: { key: "phone" },
+  ownEmail: { key: "email" },
+  ownAddress: { key: "address" },
+};
+const isOwn = (s: string): s is OwnStage => s in OWN;
+const CARDS: Stage[] = ["ownField", "ownName", "city", "size", "services", "ownAbout", "ownPhone", "ownEmail", "ownAddress", "template", "languages", "account"];
 const SIZES = [
   { depth: 1, n: 20 },
   { depth: 2, n: 40 },
@@ -111,15 +112,20 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
   const end = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
 
-  const selected = places.filter((p) => picked.has(p.id));
+  // The typed-in business is the one place of the link path; null until it has a name and what it does.
+  // The browser's region, unless the browser speaks another language than the admin (an English browser in Turkey): then the admin's.
+  const [navLang, navRegion] = navigator.language.split("-");
+  const region = navLang === document.documentElement.lang ? navRegion || countryForLocale(navigator.language) : countryForLocale(document.documentElement.lang);
+  const ownPlace = manualPlace({ ...business, country: region === "OTHER" ? "" : region });
+  const selected = own ? (ownPlace ? [ownPlace] : []) : places.filter((p) => picked.has(p.id));
   const only = selected.length === 1 ? selected[0] : null;
   const chosen = templates.find((t) => t.id === template);
   // A multilingual template offers its own languages only.
   const available = chosen?.languages ?? null;
   // A message without a Maps link asks first: your own business's site, or a Maps search.
   const ask = maps && Boolean(first) && !link;
-  const found: Stage[] = own ? ["business"] : [...(link ? [] : (["city", "size"] as Stage[])), "search", "pick"];
-  const flow: Stage[] = [...(ask ? (["choice"] as Stage[]) : []), ...found, ...(only || own ? (["services"] as Stage[]) : []), "template", "languages", ...(accounts.length > 1 ? (["account"] as Stage[]) : []), "confirm", "create"];
+  const found: Stage[] = own ? ["ownField", "ownName"] : [...(link ? [] : (["city", "size"] as Stage[])), "search", "pick"];
+  const flow: Stage[] = [...(ask ? (["choice"] as Stage[]) : []), ...found, ...(only || own ? (["services"] as Stage[]) : []), ...(own ? (["ownAbout", "ownPhone", "ownEmail", "ownAddress"] as Stage[]) : []), "template", "languages", ...(accounts.length > 1 ? (["account"] as Stage[]) : []), "confirm", "create"];
   const at = flow.indexOf(stage);
   const cards = flow.filter((s) => CARDS.includes(s));
   const position = { index: Math.max(cards.indexOf(stage), 0), total: cards.length };
@@ -132,11 +138,10 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
     else setStage(flow[i]);
   };
 
-  // Coming back to the card keeps what was typed; the first time, the message says what the business does.
-  const startOwn = (message: string) => (setOwn(true), setBusiness((b) => ({ field: guessField(message), ...b })), setError(""), setStage("business"));
+  const startOwn = () => (setOwn(true), setError(""), setStage("ownField"));
   const begin = async (message: string) => {
     const url = message.match(MAPS_LINK)?.[0];
-    if (!maps) return startOwn(message);
+    if (!maps) return startOwn();
     if (!url) return setStage("choice");
     // One business by its Google Maps link; the browser's language and country say how Google lists it.
     setLink(url);
@@ -196,7 +201,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
   // The language AI suggestions are written in: the business's country when it names a language (TR → tr), else the browser's.
   const country = (city?.country || only?.country || "").toLowerCase();
   // A typed-in business is written in the language the owner typed it in: the admin's.
-  const guessLang = only?.manual ? document.documentElement.lang || navigator.language.split("-")[0] : country && languageName(country) !== country ? country : navigator.language.split("-")[0];
+  const guessLang = own || only?.manual ? document.documentElement.lang || navigator.language.split("-")[0] : country && languageName(country) !== country ? country : navigator.language.split("-")[0];
   useEffect(() => {
     if (stage !== "services" || !only || only.services?.length || suggested?.id === only.id) return;
     setSuggested({ id: only.id, list: [], busy: true });
@@ -205,6 +210,39 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
       () => setSuggested((c) => (c?.id === only.id ? { ...c, list: [], busy: false } : c)),
     );
   }, [stage, only?.id]);
+
+  // AI suggestions for your own business's cards: fields from the message, names from the field, descriptions from all of it.
+  const [tips, setTips] = useState<Record<string, { list: string[]; busy: boolean }>>({});
+  const ownServices = servicesText !== null ? splitList(servicesText) : [];
+  const tipsKey = isOwn(stage) && OWN[stage].tips ? JSON.stringify([OWN[stage].tips, first, business.field, business.name, ownServices]) : "";
+  useEffect(() => {
+    if (!isOwn(stage) || !tipsKey || tips[tipsKey]) return;
+    const kind = OWN[stage].tips!;
+    const name = kind === "fields" ? first : kind === "names" ? (business.field ?? "") : (business.name ?? "");
+    if (!name.trim()) return;
+    setTips((c) => ({ ...c, [tipsKey]: { list: [], busy: true } }));
+    post("/api/maps/services", { kind, name, categories: business.field ? [business.field] : [], services: ownServices, description: business.description ?? "", lang: guessLang }).then(
+      (r) => setTips((c) => ({ ...c, [tipsKey]: { list: r.services ?? [], busy: false } })),
+      () => setTips((c) => ({ ...c, [tipsKey]: { list: [], busy: false } })),
+    );
+  }, [tipsKey]);
+  const ownQuestion = (s: OwnStage): ClarifyingQuestion => {
+    const { key, tips: kind, required } = OWN[s];
+    const tip = tips[tipsKey];
+    const current = String(business[key] ?? "");
+    // The message itself says what the business does: that one first, then what was already answered (kept on Back), then the AI's.
+    const options = [...new Set([...(s === "ownField" && guessField(first) ? [guessField(first)] : []), ...(current ? [current] : []), ...(tip?.list ?? [])])];
+    return limitQuestion(
+      {
+        question: t(`maps.${s}Q` as Key),
+        why: kind && tip?.busy ? t("maps.ownSuggesting") : t(`maps.${s}Why` as Key),
+        placeholder: t(`maps.${s}Placeholder` as Key),
+        options: options.map((label, i) => ({ label, recommended: s === "ownField" && i === 0, selected: label === current || (!current && s === "ownField" && i === 0) })),
+        required,
+      },
+      kind === "descriptions" ? 3 : 5,
+    );
+  };
 
   useEffect(() => void end.current?.scrollIntoView({ block: "end", behavior: "smooth" }), [stage, job?.percent, made, suggested?.busy, error]);
 
@@ -230,25 +268,13 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
     setGeoParent("");
   };
 
-  // The typed-in business as the one place of the link path; null until it has a name and what it does (or services).
-  // The browser's region, unless the browser speaks another language than the admin (an English browser in Turkey): then the admin's.
-  const [navLang, navRegion] = navigator.language.split("-");
-  const region = navLang === document.documentElement.lang ? navRegion || countryForLocale(navigator.language) : countryForLocale(document.documentElement.lang);
-  const ownPlace = manualPlace({ ...business, country: region === "OTHER" ? "" : region });
-  const submitBusiness = () => {
-    if (!ownPlace) return;
-    setPlaces([ownPlace]);
-    setPicked(new Set([ownPlace.id]));
-    setServicesText(null);
-    setSuggested(null);
-    next();
-  };
 
   // The owner's Services list when Google has one (a place found by its link), else its categories.
   const googleServices = (p: Place) => (p.services?.length ? p.services : (p.categories ?? []));
   const servicesOf = (p: Place) => (selected.length === 1 && servicesText !== null ? splitList(servicesText) : googleServices(p));
 
   const questions: Partial<Record<Stage, ClarifyingQuestion>> = {
+    ...(isOwn(stage) ? { [stage]: ownQuestion(stage) } : {}),
     city: limitQuestion({
       question: t("maps.cityQ"),
       why: t("maps.cityWhy"),
@@ -274,7 +300,8 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
             : {
                 question: t("maps.servicesQ", { name: only.title }),
                 why: only.manual ? (suggested?.busy ? t("maps.ownServicesFinding") : t("maps.ownServicesSuggest")) : suggested?.busy ? t("maps.servicesFinding") : t("maps.servicesNone"),
-                options: (suggested?.list ?? []).map((s) => ({ label: s })),
+                // What was answered stays on Back, your own additions too.
+                options: [...new Set([...(suggested?.list ?? []), ...ownServices])].map((s) => ({ label: s, selected: ownServices.includes(s) })),
                 allow_multiple: true,
               },
           30,
@@ -316,7 +343,16 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
     ),
   };
 
+  const answerOwn = (s: OwnStage) => (a: QuestionAnswer) => {
+    const value = (a.custom.trim() || a.selected[0] || "").trim();
+    if (OWN[s].required && !value) return setError(t("maps.ownRequired"));
+    // Another field or name: the services suggested for the old one no longer fit.
+    if ((s === "ownField" || s === "ownName") && value !== (business[OWN[s].key] ?? "")) (setSuggested(null), setServicesText(null));
+    setBusiness((b) => ({ ...b, [OWN[s].key]: value }));
+    next();
+  };
   const answered: Partial<Record<Stage, (a: QuestionAnswer) => void | Promise<void>>> = {
+    ...(Object.fromEntries((Object.keys(OWN) as OwnStage[]).map((s) => [s, answerOwn(s)])) as Record<OwnStage, (a: QuestionAnswer) => void>),
     city: async (a) => {
       // Your own answer: its first match.
       const found = a.selected.length ? cities.find((c) => c.label === a.selected[0]) : (await api(`/api/maps/cities?q=${encodeURIComponent(a.custom.trim())}`).catch(() => []))[0];
@@ -408,7 +444,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
   // What a finished step leaves in the chat: the assistant's line and your answer.
   const done: Partial<Record<Stage, [string | null, string | null]>> = {
     choice: [t("maps.choiceQ", { what: first }), own ? t("maps.choiceOwn") : t("maps.choiceMaps")],
-    business: [t("maps.ownQ"), only ? [only.title, only.category].filter(Boolean).join(" · ") : ""],
+    ...(Object.fromEntries((Object.keys(OWN) as OwnStage[]).map((s) => [s, [t(`maps.${s}Q` as Key), String(business[OWN[s].key] ?? "") || null]])) as Record<OwnStage, [string, string | null]>),
     city: [t("maps.cityQ"), city?.label ?? ""],
     size: [t("maps.sizeQ"), t("maps.about", { n: SIZES.find((s) => s.depth === depth)?.n ?? 20 })],
     search: [link ? (places.length === 1 ? t("maps.foundOne") : t("maps.foundResults", { n: places.length })) : t("maps.foundBusinesses", { n: places.length }), null],
@@ -472,7 +508,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
               </button>
             </>
           )}
-          <button type="button" className={button("outline", "sm") + " rounded-full"} onClick={() => startOwn("")}>
+          <button type="button" className={button("outline", "sm") + " rounded-full"} onClick={startOwn}>
             <LayoutTemplate /> {t("maps.fromTemplate")}
           </button>
           {workspace && (
@@ -583,7 +619,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
             <section className="bg-card flex flex-col gap-3 rounded-xl border p-3 text-sm" aria-label={t("maps.choiceQ", { what: first })}>
               <p>{t("maps.choiceQ", { what: first })}</p>
               <div className="flex flex-wrap gap-2">
-                <button type="button" className={button("primary")} onClick={() => startOwn(first)}>
+                <button type="button" className={button("primary")} onClick={startOwn}>
                   <LayoutTemplate /> {t("maps.choiceOwn")}
                 </button>
                 <button type="button" className={button("outline")} onClick={() => (setOwn(false), setError(""), setStage("city"))}>
@@ -591,38 +627,6 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
                 </button>
               </div>
             </section>
-          )}
-
-          {stage === "business" && (
-            <form className="bg-card flex flex-col gap-3 rounded-xl border p-4 text-sm shadow-sm" aria-label={t("maps.ownQ")} onSubmit={(e) => (e.preventDefault(), submitBusiness())}>
-              <div className="flex flex-col gap-0.5">
-                <p className="font-medium">{t("maps.ownQ")}</p>
-                <p className="text-muted-foreground text-xs">{t("maps.ownWhy")}</p>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {OWN_FIELDS.map(([key, label, wide]) => {
-                  const props = { id: `own-${key}`, value: String(business[key] ?? ""), onChange: (e: { target: { value: string } }) => setBusiness((b) => ({ ...b, [key]: e.target.value })) };
-                  return (
-                    <div key={key} className={`flex flex-col gap-1.5 font-medium ${wide ? "sm:col-span-2" : ""}`}>
-                      <label htmlFor={props.id}>{t(label)}</label>
-                      {key === "services" || key === "description" ? (
-                        <textarea {...props} rows={3} maxLength={key === "services" ? 2000 : 1000} className={inputClass + " min-h-20 py-2"} />
-                      ) : (
-                        <input {...props} type={key === "email" ? "email" : key === "phone" ? "tel" : "text"} maxLength={200} autoFocus={key === "name"} placeholder={key === "field" ? t("maps.ownFieldPlaceholder") : undefined} className={inputClass + " h-9"} />
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="flex gap-2">
-                <button type="button" className={button("ghost") + " text-muted-foreground"} onClick={back}>
-                  {t("common.back")}
-                </button>
-                <button type="submit" className={button("primary") + " ml-auto"} disabled={!ownPlace}>
-                  {t("common.next")}
-                </button>
-              </div>
-            </form>
           )}
 
           {stage === "pick" && (

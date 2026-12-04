@@ -432,3 +432,18 @@ Denenmedi:
 - Maps kapalı ortamda sohbet.
 - Türkçe/İngilizce dışında `guessField`.
 - Mevcut bir siteyi baştan başka işe çevirme ("siteyi yeniden yaz") yok.
+
+### Sohbette adım adım işletme soruları (2026-12-04)
+
+Ne değişti: tek işletme formu kaldırıldı. Sırasıyla tek tek sorulan sorular: iş alanı → ad → hizmetler → kısa açıklama → telefon → e-posta → adres. Kartlar Maps'tekiyle aynı (ilerleme çubuğu, Geri/Atla/İleri). İş alanı, ad ve açıklama için AI önerisi geliyor: `/api/maps/services` uç noktasına `kind` alanı eklendi (`fields`, `names`, `descriptions`).
+
+Canlıda denendi: tüm akış, Geri, Atla. POST yakalandı, gövde doğruydu (`whatsapp` 90…, `country` tr).
+
+Düzeltilen:
+- İlk kartta öneriler İngilizce geliyordu; artık yönetim dili kullanılıyor.
+- Geri'ye basınca seçilen hizmetler, elle yazılan hizmetler ve ad kayboluyordu.
+- Tahmin edilen iş alanı artık seçili geliyor.
+
+Denenmedi:
+- Ad önerileri hizmet seçimine göre yeniden isteniyor; her Geri'de bir AI çağrısı daha yapılıyor.
+- Ad ve açıklama önerilerinin uydurma bilgi içermediği yalnızca birkaç örnekte kontrol edildi.
