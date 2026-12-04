@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { areaLevel, defaultAreaType, levelsFor, parseGeoPages, slugifyPlace, splitPlaces, AREA_COUNTRIES, COUNTRY_CODES } from "./areas.ts";
+import { areaLevel, defaultAreaType, geoPagesBody, levelsFor, parseGeoPages, slugifyPlace, splitPlaces, AREA_COUNTRIES, COUNTRY_CODES } from "./areas.ts";
 import { locationLocales, writeLocationPages } from "./geo.ts";
 import en from "./i18n/en.ts";
 
@@ -150,4 +150,11 @@ test("writeLocationPages is a no-op without places or a locations folder", () =>
   } finally {
     rmSync(empty, { recursive: true, force: true });
   }
+});
+
+test("the chat's location picks pass the API check: districts keep their province, typed places their parent", () => {
+  const grouped = parseGeoPages(geoPagesBody("TR", "ilce", [{ parent: "İstanbul", names: ["Kadıköy", "Üsküdar"] }, { parent: "Ankara", names: ["Çankaya"] }]));
+  assert.deepEqual("value" in grouped && grouped.value, { country: "TR", areaType: "ilce", parent: undefined, places: [{ name: "Kadıköy", parent: "İstanbul" }, { name: "Üsküdar", parent: "İstanbul" }, { name: "Çankaya", parent: "Ankara" }] });
+  const typed = parseGeoPages(geoPagesBody("OTHER", "city", ["Springfield"], " North "));
+  assert.deepEqual("value" in typed && typed.value, { country: "OTHER", areaType: "city", parent: "North", places: [{ name: "Springfield", parent: "North" }] });
 });

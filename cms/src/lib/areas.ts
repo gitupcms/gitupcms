@@ -170,6 +170,14 @@ export const normalizeGeoPlaces = (value: unknown, parent?: string): GeoPlace[] 
 
 export type GeoPages = { country: CountryCode; areaType: string; parent?: string; places: GeoPlace[] };
 
+/** A location picker's answer as the API's geoPages (as /sites sends it): plain names, or each name with the state it was picked under. */
+export const geoPagesBody = (country: string, areaType: string, places: (string | { parent: string; names: string[] })[], parent = "") => ({
+  country,
+  areaType,
+  ...(parent.trim() ? { parent: parent.trim() } : {}),
+  places: places.flatMap((p): (string | GeoPlace)[] => (typeof p === "string" ? [p] : p.names.map((name) => ({ name, parent: p.parent })))),
+});
+
 /** The old checkbox sent `true`; `false`/missing means no location pages. */
 export type GeoPagesChoice = false | true | GeoPages;
 

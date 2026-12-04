@@ -86,6 +86,9 @@ export const isAnswered = (answer: QuestionAnswer | undefined) => Boolean(answer
 export const selectedValues = (question: ClarifyingQuestion, answer: QuestionAnswer) =>
   answer.selected.map((label) => question.options?.find((o) => o.label === label)?.value ?? label);
 
+/** The one marked among the picked values (the default language): it stays while picked, else the first picked. */
+export const primaryOf = (values: string[], current: string) => (values.includes(current) ? current : (values[0] ?? current));
+
 /** "a, b; c" → ["a", "b", "c"]: several answers typed in one box. */
 export const splitList = (text: string) =>
   text

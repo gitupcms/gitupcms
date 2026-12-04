@@ -54,3 +54,10 @@ test("a multiple-choice question keeps the picks and your own answer together", 
   assert.deepEqual(splitList(a[0].custom), ["de", "fr"]);
   assert.equal(isAnswered({ question: "x", selected: [], custom: "  " }), false);
 });
+
+test("the default stays while picked, else moves to the first picked", async () => {
+  const { primaryOf } = await import("./questionnaire.ts");
+  assert.equal(primaryOf(["tr", "en"], "en"), "en");
+  assert.equal(primaryOf(["tr", "en"], "de"), "tr");
+  assert.equal(primaryOf([], "de"), "de");
+});

@@ -531,3 +531,24 @@ Denenmedi:
 - Adres il adını içermediğinde il kartının davranışı.
 - Mahalle düzeyi; burada liste yok, eski örnekler gösteriliyor.
 - "Hepsini seç" seçeneği yok; 39 ilçe tek tek işaretleniyor.
+
+### Sohbet: tek adımda konum sayfaları, dil kartında varsayılan, scroll (2026-12-05)
+
+Ne değişti:
+- Konum sayfaları tek kartta, /sites diyaloğundaki gibi: aç/kapa, ülke, alan türü, il grupları, 3 sütunlu liste, sayaç ve "Tümünü seç".
+- Dil kartında serbest metin kutusu yok. İşaretli her dilin satırında "Varsayılan" radio'su var; ayrı varsayılan dil kartı kaldırıldı.
+- İskelet satırlar görünürken serbest metin kutusu gizleniyor.
+- Scroll: `sr-only` input'lar konumlandırılmamış kaydırma kutusunun dışına taşıyor, pencereyi de kaydırıyordu. Kaydırma kutusuna `relative` eklendi; `scrollIntoView` yerine artık yalnız kaydırma kutusu kayıyor.
+
+Canlıda denendi (kendi işletme, "Kadıköy, İstanbul"):
+- Öneriler yüklenirken kartta metin kutusu çıkmadı.
+- Dil kartında kutu yok, 2 Varsayılan radio'su var. Geçmişte "Türkçe (varsayılan), İngilizce" yazıyor.
+- Pencere scroll'u bütün adımlarda 0 kaldı.
+- Konum kartında İstanbul baştan ekli geldi; 40 ilçe listelendi.
+- POST gövdesi `{name, parent}` biçiminde gitti. İstek engellendi, site oluşturulmadı.
+
+Denenmedi / bilinen:
+- 100 ve altındaki listeler tümü seçili başlıyor (/sites'taki gibi).
+- Veride "İstanbul" de İstanbul'un ilçesi olarak geçiyor.
+- Ülke seçici arama kutusu değil, liste.
+- Maps akışı, Türkiye dışındaki ülkeler ve mahalle düzeyi.

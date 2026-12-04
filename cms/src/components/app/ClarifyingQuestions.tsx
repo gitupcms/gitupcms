@@ -1,8 +1,8 @@
-import { useEffect, useId, useReducer, useRef, useState } from "react";
+import { useEffect, useId, useReducer, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Check, CircleHelp, LayoutTemplate, X } from "lucide-react";
 import { button, inputClass } from "@/components/ui/island";
 import { t } from "@/lib/i18n-react";
-import { createQuestionAnswers, isAnswered, setQuestionCustomAnswer, toggleQuestionOption, type ClarifyingQuestion, type QuestionAnswer } from "@/lib/questionnaire";
+import { createQuestionAnswers, isAnswered, primaryOf, selectedValues, setQuestionCustomAnswer, toggleQuestionOption, type ClarifyingQuestion, type QuestionAnswer } from "@/lib/questionnaire";
 
 type Props = {
   questions: ClarifyingQuestion[];
@@ -21,12 +21,17 @@ type Props = {
   loading?: boolean;
   title?: string;
   subtitle?: string;
+  /** One of the picked options marked as the main one (the default language): a radio on each picked row. */
+  primary?: { value: string; onChange: (value: string) => void; label: string };
+  /** A card's own fields under the question (the location pages picker), and whether Next is allowed (else: an answer is needed). */
+  children?: ReactNode;
+  ready?: boolean;
 };
 
 type Action = { type: "toggle"; index: number; option: string } | { type: "custom"; index: number; value: string } | { type: "preset"; index: number };
 
 /** A card of questions, one at a time: options (radio, or checkboxes when several fit), your own answer, Back / Skip / Next. */
-export default function ClarifyingQuestions({ questions, onSubmit, onDismiss, onBack, onCustomChange, position, error, busy = false, loading = false, title = t("questions.title"), subtitle = t("questions.subtitle") }: Props) {
+export default function ClarifyingQuestions({ questions, onSubmit, onDismiss, onBack, onCustomChange, position, error, busy = false, loading = false, title = t("questions.title"), subtitle = t("questions.subtitle"), primary, children, ready }: Props) {
   const reducer = (answers: QuestionAnswer[], a: Action) =>
     a.type === "toggle"
       ? toggleQuestionOption(answers, questions, a.index, a.option)
@@ -47,6 +52,11 @@ export default function ClarifyingQuestions({ questions, onSubmit, onDismiss, on
   const legend = useRef<HTMLLegendElement>(null);
   const id = useId();
   useEffect(() => void legend.current?.focus(), [current]);
+  // Unpicking the main option moves the mark to the first picked one.
+  const lead = primary && questions[current] && answers[current] ? primaryOf(selectedValues(questions[current], answers[current]), primary.value) : undefined;
+  useEffect(() => {
+    if (primary && lead !== undefined && lead !== primary.value) primary.onChange(lead);
+  }, [lead]);
 
   const question = questions[current];
   const answer = answers[current];
@@ -55,6 +65,7 @@ export default function ClarifyingQuestions({ questions, onSubmit, onDismiss, on
   const step = (position?.index ?? 0) + current;
   const total = position?.total ?? questions.length;
   const final = step === total - 1;
+  const canNext = ready ?? isAnswered(answer);
   // Skipping leaves the question unanswered: the flow uses its default.
   const next = (skip = false) => {
     const out = skip ? answers.map((a, i) => (i === current ? { ...a, selected: [], custom: "" } : a)) : answers;
@@ -102,12 +113,13 @@ export default function ClarifyingQuestions({ questions, onSubmit, onDismiss, on
         )}
         <div className="mt-2 flex flex-col gap-2">
           {question.options?.length ? (
-            <div className="flex max-h-80 flex-col gap-1 overflow-y-auto">
+            <div className="relative flex max-h-80 flex-col gap-1 overflow-y-auto">
               {question.options.map((option, i) => {
                 const checked = answer.selected.includes(option.label);
                 const oid = `${id}-${current}-${i}`;
-                return (
-                  <label key={option.label} className={`flex min-h-10 cursor-pointer items-start gap-2.5 rounded-lg px-2 py-2 text-sm transition-colors ${checked ? "bg-muted" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+                const value = option.value ?? option.label;
+                const row = (
+                  <label key={option.label} className={`${primary ? "min-w-0 flex-1 " : ""}flex min-h-10 cursor-pointer items-start gap-2.5 rounded-lg px-2 py-2 text-sm transition-colors ${checked ? "bg-muted" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
                     <input
                       type={question.allow_multiple ? "checkbox" : "radio"}
                       name={`${id}-${current}`}
@@ -145,6 +157,19 @@ export default function ClarifyingQuestions({ questions, onSubmit, onDismiss, on
                     </span>
                   </label>
                 );
+                return primary ? (
+                  <div key={option.label} className="flex items-center gap-1">
+                    {row}
+                    {checked && (
+                      <label className="text-muted-foreground flex shrink-0 cursor-pointer items-center gap-1.5 px-2 text-xs">
+                        <input type="radio" name={`${id}-primary`} checked={lead === value} disabled={busy} onChange={() => primary.onChange(value)} className="accent-primary size-3.5" />
+                        {primary.label}
+                      </label>
+                    )}
+                  </div>
+                ) : (
+                  row
+                );
               })}
             </div>
           ) : null}
@@ -159,12 +184,14 @@ export default function ClarifyingQuestions({ questions, onSubmit, onDismiss, on
               ))}
             </div>
           ) : null}
-          {question.allow_custom !== false && (
+          {children}
+          {/* Hidden while suggestions load: typing then would look like the only way to answer. */}
+          {question.allow_custom !== false && !loading && (
             <input
               type="text"
               value={answer.custom}
               onChange={(e) => (dispatch({ type: "custom", index: current, value: e.target.value }), onCustomChange?.(current, e.target.value))}
-              onKeyDown={(e) => e.key === "Enter" && isAnswered(answer) && (e.preventDefault(), next())}
+              onKeyDown={(e) => e.key === "Enter" && canNext && (e.preventDefault(), next())}
               disabled={busy}
               maxLength={1_000}
               placeholder={question.placeholder ?? (question.options?.length ? t("questions.addOwn") : t("questions.typeAnswer"))}
@@ -190,7 +217,7 @@ export default function ClarifyingQuestions({ questions, onSubmit, onDismiss, on
               {final ? t("questions.skipFinish") : t("questions.skip")}
             </button>
           )}
-          <button type="button" onClick={() => next()} disabled={busy || !isAnswered(answer)} className={button("primary")}>
+          <button type="button" onClick={() => next()} disabled={busy || !canNext} className={button("primary")}>
             {final ? (
               <>
                 <Check /> {t("questions.submit")}
