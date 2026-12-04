@@ -26,6 +26,8 @@ export type Business = {
   description?: string;
   /** Typed in by its owner (no Google listing): the prompts do not mention Google. */
   manual?: boolean;
+  /** An existing site rewritten for a new business: its testimonials may be real, so they stay. */
+  keepReviews?: boolean;
 };
 
 const languageName = (code: string) => {
@@ -53,7 +55,7 @@ export const goodReviews = (b: Business) => b.userReviews.filter((r) => r.rating
 
 /** The template's testimonials become the business's Google reviews (none: the section hides). */
 export const putReviews = (site: any, b: Business, labels?: { name?: string }[]) => {
-  if (!Array.isArray(site?.testimonials?.items)) return site;
+  if (!Array.isArray(site?.testimonials?.items) || b.keepReviews) return site;
   site.testimonials.items = goodReviews(b).map((r, i) => ({
     name: labels?.[i]?.name || site.testimonials.source || "Google",
     role: r.when,
@@ -84,7 +86,44 @@ The services the site names are the ones given in the business's ${b.manual ? "d
 Do not invent facts you were not given: no founding year, years of experience, team size, prices, awards, certificates or patient counts. ${b.manual ? "Where the layout needs numbers, use ones" : "For numbers use the Google rating and review count; where the layout needs other numbers, use ones"} that are not claims about the business (for example 7 days a week, 4 steps).
 Answer with the requested JSON only, no code fences.`;
 
-const parse = (text: string) => JSON.parse(text.replace(/^```\w*\n?|```$/g, "").trim());
+/**
+ * Fixes the two ways the AI breaks long JSON: a bare quote inside a text ("Buz "Doktor"") and a stray
+ * backslash. A quote counts as a string's end only when `,` `:` `}` or `]` follows it.
+ */
+export const repairJson = (text: string) => {
+  let out = "";
+  let inString = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inString && c === "\\") {
+      const next = text[i + 1] ?? "";
+      out += /["\\/bfnrtu]/.test(next) ? c + next : "\\\\" + next;
+      i++;
+    } else if (c === '"') {
+      if (!inString) inString = true;
+      else if (/^\s*($|[,:}\]])/.test(text.slice(i + 1, i + 20))) inString = false;
+      else {
+        out += '\\"';
+        continue;
+      }
+      out += c;
+    } else out += c;
+  }
+  return out;
+};
+
+const parse = (text: string) => {
+  const json = text.replace(/^```\w*\n?|```$/g, "").trim();
+  try {
+    return JSON.parse(json);
+  } catch (e) {
+    try {
+      return JSON.parse(repairJson(json));
+    } catch {
+      throw e;
+    }
+  }
+};
 
 /** The country as an AI prompt can name it. */
 const countryName = (code: string) => {
@@ -113,20 +152,43 @@ ${facts(b)}`,
   return places;
 };
 
+/** Top-level sections grouped into parts of about `max` characters of JSON (a bigger section stays whole). */
+export const splitTexts = (texts: Record<string, unknown>, max = 8000) => {
+  const parts: Record<string, unknown>[] = [];
+  let size = Infinity;
+  for (const [key, value] of Object.entries(texts)) {
+    const n = JSON.stringify(value).length;
+    if (size + n > max) parts.push({}), (size = 0);
+    parts[parts.length - 1][key] = value;
+    size += n;
+  }
+  return parts;
+};
+
 /** One locale's site texts: same JSON back, testimonials from the reviews. */
 const rewriteSite = async (file: string, lang: string, b: Business) => {
   const original = JSON.parse(readFileSync(file, "utf8"));
   const reviews = goodReviews(b).length;
-  const reply = parse(
-    await complete(
-      `You adapt a website template's texts to one real local business. You get the texts as JSON. Return the same JSON: the same keys, nesting, value types and array lengths, only the string values rewritten.
-${b.manual ? "testimonials.items: return an empty array (there are no real reviews yet)." : `testimonials.items: return exactly ${reviews} items whose "name" is how the site should name an anonymous Google reviewer (for example "Google user" in the site's language); the other fields are filled from the real reviews.`}
-${RULES(lang, b)}`,
-      `${facts(b)}\n\nTexts:\n${JSON.stringify(original)}`,
-      { timeoutMs: 240_000 },
-    ),
-  );
-  if (!sameShape(original, reply, ["testimonials.items"])) throw new Error("the AI changed the texts' layout");
+  const system = `You adapt a website template's texts to one real local business. You get the texts as JSON. Return the same JSON: the same keys, nesting, value types and array lengths, only the string values rewritten.
+${b.keepReviews ? "testimonials.items: return them unchanged." : b.manual ? "testimonials.items: return an empty array (there are no real reviews yet)." : `testimonials.items: return exactly ${reviews} items whose "name" is how the site should name an anonymous Google reviewer (for example "Google user" in the site's language); the other fields are filled from the real reviews.`}
+${RULES(lang, b)}`;
+  // A long reply (an existing site's 30+ KB of texts) often comes back as broken JSON, so the sections go in
+  // parallel parts; each part gets one retry, told what was wrong.
+  const part = async (texts: Record<string, unknown>) => {
+    let problem = "";
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const out = parse(await complete(system, `${facts(b)}\n\nTexts:\n${JSON.stringify(texts)}${problem ? `\n\nYour last reply was rejected (${problem}). Return valid JSON only, with every quote inside a string escaped.` : ""}`, { timeoutMs: 240_000 }));
+        if (!sameShape(texts, out, ["testimonials.items"])) throw new Error("the AI changed the texts' layout");
+        return out;
+      } catch (e: any) {
+        problem = e.message;
+      }
+    }
+    throw new Error(problem);
+  };
+  const reply: any = Object.assign({}, ...(await Promise.all(splitTexts(original).map(part))));
+  if (b.keepReviews && reply.testimonials) reply.testimonials.items = original.testimonials?.items;
   writeFileSync(file, `${JSON.stringify(putReviews(reply, b, reply.testimonials?.items), null, 2)}\n`);
 };
 
@@ -202,7 +264,7 @@ ${RULES(lang, b)}`,
  * adapted (the template's text stays there); the reviews go in even without AI. Location pages are
  * rewritten in their own calls, in every locale folder the template kept.
  */
-export const adaptToBusiness = async (dir: string, locales: string[], b: Business, geo?: GeoPages): Promise<string[]> => {
+export const adaptToBusiness = async (dir: string, locales: string[], b: Business, geo?: GeoPages, onProgress?: (done: number, total: number) => void): Promise<string[]> => {
   const content = join(dir, "src", "content");
   const locationRoot = join(content, "locations");
   const problems: string[] = [];
@@ -213,6 +275,12 @@ export const adaptToBusiness = async (dir: string, locales: string[], b: Busines
           .flatMap((d) => readdirSync(join(content, d.name, lang)).filter((f) => f.endsWith(".md")).map((f) => join(content, d.name, lang, f)))
       : [];
   const isLocation = (file: string) => file.startsWith(locationRoot);
+  // Progress counts AI calls: each locale's texts and entries, then location pages in batches of 8.
+  const ai = aiEnabled();
+  let done = 0;
+  const total = ai ? locales.reduce((n, lang) => n + (existsSync(join(content, "site", `${lang}.json`)) ? 2 : 1), 0) + locationLocales(dir).reduce((n, lang) => n + Math.ceil(markdown(lang).filter(isLocation).length / 8), 0) : 0;
+  const step = () => onProgress?.(++done, total);
+  onProgress?.(0, total);
   await Promise.all(
     locales.flatMap((lang) => {
       const site = join(content, "site", `${lang}.json`);
@@ -226,8 +294,8 @@ export const adaptToBusiness = async (dir: string, locales: string[], b: Busines
         existsSync(site) ? rewriteSite(site, lang, b).catch((e) => {
           writeFileSync(site, `${JSON.stringify(putReviews(JSON.parse(readFileSync(site, "utf8")), b), null, 2)}\n`);
           problems.push(`texts (${lang}): ${e.message}`);
-        }) : null,
-        rewriteEntries(markdown(lang).filter((f) => !isLocation(f)), lang, b).catch((e) => problems.push(`services and posts (${lang}): ${e.message}`)),
+        }).finally(step) : null,
+        rewriteEntries(markdown(lang).filter((f) => !isLocation(f)), lang, b).catch((e) => problems.push(`services and posts (${lang}): ${e.message}`)).finally(step),
       ];
     }),
   );
@@ -238,7 +306,7 @@ export const adaptToBusiness = async (dir: string, locales: string[], b: Busines
       locationLocales(dir).map(async (lang) => {
         const files = markdown(lang).filter(isLocation);
         for (let i = 0; i < files.length; i += 8)
-          await rewriteLocationEntries(files.slice(i, i + 8), lang, b, geo).catch((e) => problems.push(`location pages (${lang}): ${e.message}`));
+          await rewriteLocationEntries(files.slice(i, i + 8), lang, b, geo).catch((e) => problems.push(`location pages (${lang}): ${e.message}`)).finally(step);
       }),
     );
   }

@@ -1,0 +1,21 @@
+---
+import Repo from "@/layouts/Repo.astro";
+import SiteRewrite from "@/components/app/SiteRewrite";
+import { loadSitePage } from "@/lib/site";
+
+const { t } = Astro.locals;
+const site = await loadSitePage(Astro);
+if (site instanceof Response) return site;
+if (!site.canAdmin) return new Response(t("site.err.admin"), { status: 403 });
+const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
+---
+
+<Repo site={site} title={t("rewrite.title")} crumbs={[{ label: t("rewrite.title") }]}>
+  <div class="mx-auto flex max-w-3xl flex-col gap-4">
+    <div>
+      <h1 class="text-lg font-medium tracking-tight">{t("rewrite.title")}</h1>
+      <p class="text-muted-foreground text-sm">{t("rewrite.intro")}</p>
+    </div>
+    <SiteRewrite client:only="react" base={base} />
+  </div>
+</Repo>

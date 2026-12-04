@@ -2,10 +2,10 @@ import { expect, test } from "@playwright/test";
 import { langs, site } from "./site";
 
 // Raw dictionary keys look like "redirects.tab" or "site.err.admin": a missing translation shows up as one.
-const rawKey = /\b(?:redirects|site|editor|visual|review|actions|collection|members|nav|common)\.[a-zA-Z]+(?:\.[a-zA-Z]+)*\b(?!\()/;
+const rawKey = /\b(?:redirects|site|editor|visual|review|actions|collection|members|nav|common|rewrite)\.[a-zA-Z]+(?:\.[a-zA-Z]+)*\b(?!\()/;
 
 for (const lang of langs) {
-  for (const path of ["/redirects", "/plugins", "/seo", "/menus", "/reviews", "/actions", "/editor"]) {
+  for (const path of ["/redirects", "/plugins", "/seo", "/menus", "/reviews", "/actions", "/editor", "/rewrite"]) {
     test(`${path} in ${lang}: opens, no raw keys, no page errors`, async ({ page, context, baseURL }) => {
       await context.addCookies([{ name: "lang", value: lang, url: baseURL! }]);
       const errors: string[] = [];

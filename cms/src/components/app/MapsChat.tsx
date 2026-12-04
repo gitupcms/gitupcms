@@ -5,8 +5,8 @@ import ClarifyingQuestions from "@/components/app/ClarifyingQuestions";
 import { limitQuestion, selectedValues, splitList, type ClarifyingQuestion, type QuestionAnswer } from "@/lib/questionnaire";
 import { AREA_COUNTRIES, COUNTRY_CODES, countryCode, countryForLocale, defaultAreaType, levelsFor, placeExamples, splitPlaces } from "@/lib/areas";
 import { t, type Key } from "@/lib/i18n-react";
-import { type AllSuggestions } from "@/lib/suggestions";
-import { guessField, manualPlace, placeRepoName as repoName, placeSettings, type ManualBusiness, type Place } from "@/lib/place";
+import { manualPlace, placeRepoName as repoName, placeSettings, type Place } from "@/lib/place";
+import { adminRegion, isOwn, OWN, useOwnBusiness, type OwnStage } from "@/components/app/useOwnBusiness";
 
 type City = { label: string; lat: string; lon: string; country: string };
 type Template = { id: string; name: string; thumbnail: string | null; lang: string | null; languages: string[] | null; geoPages: boolean };
@@ -15,17 +15,6 @@ type Made = { state: "waiting" | "creating" | "done" | "failed"; name: string; u
 type Props = { templates: Template[]; accounts: string[]; workspace?: string | null; fromLink?: boolean; maps: boolean };
 type Stage = "start" | "choice" | OwnStage | "city" | "size" | "search" | "pick" | "services" | "template" | "languages" | GeoStage | "account" | "confirm" | "create";
 
-// Your own business, one question card each: the ManualBusiness key it fills and the AI suggestions it offers.
-type OwnStage = "ownField" | "ownName" | "ownAbout" | "ownPhone" | "ownEmail" | "ownAddress";
-const OWN: Record<OwnStage, { key: keyof ManualBusiness; tips?: "fields" | "names" | "descriptions"; required?: boolean }> = {
-  ownField: { key: "field", tips: "fields", required: true },
-  ownName: { key: "name", tips: "names", required: true },
-  ownAbout: { key: "description", tips: "descriptions" },
-  ownPhone: { key: "phone" },
-  ownEmail: { key: "email" },
-  ownAddress: { key: "address" },
-};
-const isOwn = (s: string): s is OwnStage => s in OWN;
 // Location pages, one card each: on or off, the country (when the business's is unknown), the level, the parent area, the places.
 type GeoStage = "geo" | "geoCountry" | "geoArea" | "geoParent" | "geoPlaces";
 const CARDS: Stage[] = ["ownField", "ownName", "city", "size", "services", "ownAbout", "ownPhone", "ownEmail", "ownAddress", "template", "languages", "geo", "geoCountry", "geoArea", "geoParent", "geoPlaces", "account"];
@@ -88,7 +77,6 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
   const [link, setLink] = useState<string | null>(null);
   // Your own business: typed into the business card, then the one-place path (services, template…) as for a Maps link.
   const [own, setOwn] = useState(false);
-  const [business, setBusiness] = useState<ManualBusiness>({});
   const [where, setWhere] = useState("");
   const [cities, setCities] = useState<City[]>([]);
   const [city, setCity] = useState<City | null>(null);
@@ -116,10 +104,14 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
   const end = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
 
+  // A message without a Maps link asks first: your own business's site, or a Maps search.
+  const ask = maps && Boolean(first) && !link;
+  // A typed-in business is written in the language the owner typed it in: the admin's.
+  const adminLang = document.documentElement.lang || navigator.language.split("-")[0];
+  // Every suggestion for your own business's cards in one AI call, asked for as soon as the message is there (the choice card too).
+  const { business, ownTip, servicesTip: ownServicesTip, ownQuestion, answerOwn: keepOwn } = useOwnBusiness({ first, enabled: own || ask, lang: adminLang });
   // The typed-in business is the one place of the link path; null until it has a name and what it does.
-  // The browser's region, unless the browser speaks another language than the admin (an English browser in Turkey): then the admin's.
-  const [navLang, navRegion] = navigator.language.split("-");
-  const region = navLang === document.documentElement.lang ? navRegion || countryForLocale(navigator.language) : countryForLocale(document.documentElement.lang);
+  const region = adminRegion();
   const ownPlace = manualPlace({ ...business, country: region === "OTHER" ? "" : region });
   const selected = own ? (ownPlace ? [ownPlace] : []) : places.filter((p) => picked.has(p.id));
   const only = selected.length === 1 ? selected[0] : null;
@@ -136,8 +128,6 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
   };
   const geoParentKey = parentKeyOf(geoAreaType);
   const geoFlow: Stage[] = chosen?.geoPages ? ["geo", ...(geoPages ? ([...(geoFound === "OTHER" ? ["geoCountry"] : []), "geoArea", ...(geoParentKey ? ["geoParent"] : []), "geoPlaces"] as Stage[]) : [])] : [];
-  // A message without a Maps link asks first: your own business's site, or a Maps search.
-  const ask = maps && Boolean(first) && !link;
   const found: Stage[] = own ? ["ownField", "ownName"] : [...(link ? [] : (["city", "size"] as Stage[])), "search", "pick"];
   const flow: Stage[] = [...(ask ? (["choice"] as Stage[]) : []), ...found, ...(only || own ? (["services"] as Stage[]) : []), ...(own ? (["ownAbout", "ownPhone", "ownEmail", "ownAddress"] as Stage[]) : []), "template", "languages", ...geoFlow, ...(accounts.length > 1 ? (["account"] as Stage[]) : []), "confirm", "create"];
   const at = flow.indexOf(stage);
@@ -214,8 +204,6 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
 
   // The language AI suggestions are written in: the business's country when it names a language (TR → tr), else the browser's.
   const country = (city?.country || only?.country || "").toLowerCase();
-  // A typed-in business is written in the language the owner typed it in: the admin's.
-  const adminLang = document.documentElement.lang || navigator.language.split("-")[0];
   const guessLang = own || only?.manual ? adminLang : country && languageName(country) !== country ? country : navigator.language.split("-")[0];
   // A Maps place's services are asked for when its card opens (your own business's come with the rest, below).
   const suggestFor = only?.id ?? "";
@@ -229,49 +217,9 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
     );
   }, [stage, suggestFor]);
 
-  // Every suggestion for your own business's cards in one AI call, asked for as soon as the message is there (the choice card too),
-  // so each card is ready when it opens. Only a field of your own (not the guess, not one suggested) asks once more, for it.
-  const [packs, setPacks] = useState<Record<string, { all: AllSuggestions | null; busy: boolean }>>({});
   const ownServices = servicesText !== null ? splitList(servicesText) : [];
-  const basePack = guessField(first) || first;
-  const packFor = business.field && business.field !== basePack && !packs[basePack]?.all?.fields.includes(business.field) ? business.field : basePack;
-  const pack = packs[packFor];
-  useEffect(() => {
-    if (!(own || ask) || !packFor.trim() || packs[packFor]) return;
-    const key = packFor;
-    setPacks((c) => ({ ...c, [key]: { all: null, busy: true } }));
-    post("/api/maps/services", { kind: "all", name: key, lang: adminLang }).then(
-      (r) => setPacks((c) => ({ ...c, [key]: { all: r.all ?? null, busy: false } })),
-      () => setPacks((c) => ({ ...c, [key]: { all: null, busy: false } })),
-    );
-  }, [own, ask, packFor]);
-  // The field card offers the message's suggestions; the others the current field's. Descriptions get the chosen name.
-  const ownTip = (s: OwnStage) => {
-    const p = s === "ownField" ? packs[basePack] : pack;
-    const kind = OWN[s].tips;
-    if (!kind) return undefined;
-    const list = p?.all?.[kind] ?? [];
-    return { busy: p ? p.busy : Boolean(first.trim()), list: kind === "descriptions" ? list.map((d) => d.replaceAll("{name}", business.name ?? "")) : list };
-  };
   // The services card: your own business's from its pack, a Maps place's asked for on their own.
-  const servicesTip = own ? { busy: pack ? pack.busy : Boolean(first.trim()), list: pack?.all?.services ?? [] } : { busy: Boolean(suggested?.busy), list: suggested?.list ?? [] };
-  const ownQuestion = (s: OwnStage): ClarifyingQuestion => {
-    const { key, tips: kind, required } = OWN[s];
-    const tip = ownTip(s);
-    const current = String(business[key] ?? "");
-    // The message itself says what the business does: that one first, then what was already answered (kept on Back), then the AI's.
-    const options = [...new Set([...(s === "ownField" && guessField(first) ? [guessField(first)] : []), ...(current ? [current] : []), ...(tip?.list ?? [])])];
-    return limitQuestion(
-      {
-        question: t(`maps.${s}Q` as Key),
-        why: kind && tip?.busy ? t("maps.ownSuggesting") : t(`maps.${s}Why` as Key),
-        placeholder: t(`maps.${s}Placeholder` as Key),
-        options: options.map((label, i) => ({ label, recommended: s === "ownField" && i === 0, selected: label === current || (!current && s === "ownField" && i === 0) })),
-        required,
-      },
-      kind === "descriptions" ? 3 : 5,
-    );
-  };
+  const servicesTip = own ? ownServicesTip : { busy: Boolean(suggested?.busy), list: suggested?.list ?? [] };
 
   useEffect(() => void end.current?.scrollIntoView({ block: "end", behavior: "smooth" }), [stage, job?.percent, made, suggested?.busy, error]);
 
@@ -416,11 +364,10 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
   };
 
   const answerOwn = (s: OwnStage) => (a: QuestionAnswer) => {
-    const value = (a.custom.trim() || a.selected[0] || "").trim();
-    if (OWN[s].required && !value) return setError(t("maps.ownRequired"));
+    const value = keepOwn(s, a);
+    if (value === null) return setError(t("maps.ownRequired"));
     // Another field: the services picked for the old one may not fit.
     if (s === "ownField" && value !== (business.field ?? "")) setServicesText(null);
-    setBusiness((b) => ({ ...b, [OWN[s].key]: value }));
     next();
   };
   const answered: Partial<Record<Stage, (a: QuestionAnswer) => void | Promise<void>>> = {

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-const { putReviews, sameShape } = await import("./sitecopy.ts");
+const { putReviews, sameShape, splitTexts, repairJson } = await import("./sitecopy.ts");
 
 test("the AI's texts must keep the template's layout", () => {
   const a = { hero: { title: "x" }, stats: [{ value: 12, label: "y" }], testimonials: { items: [{ name: "a" }] } };
@@ -16,6 +16,8 @@ test("testimonials become the business's good Google reviews", () => {
   const site = putReviews({ testimonials: { source: "Google yorumu", items: [{ name: "Elif" }] } }, b, [{ name: "Google kullanıcısı" }]);
   assert.deepEqual(site.testimonials.items, [{ name: "Google kullanıcısı", role: "2 ay önce", project: "Diş kliniği", quote: "Harika", rating: 5 }]);
   assert.deepEqual(putReviews({ testimonials: { source: "Google yorumu", items: [] } }, { ...b, userReviews: [] }).testimonials.items, []);
+  // An existing site rewritten for a new business keeps its own testimonials.
+  assert.deepEqual(putReviews({ testimonials: { items: [{ name: "Elif" }] } }, { ...b, userReviews: [], keepReviews: true }).testimonials.items, [{ name: "Elif" }]);
 });
 
 test("a typed-in business's prompt does not mention Google; a Maps one still does", async () => {
@@ -26,4 +28,19 @@ test("a typed-in business's prompt does not mention Google; a Maps one still doe
   const maps = { ...own, manual: undefined, rating: "4.8", reviews: "12" };
   assert.match(facts(maps), /Google rating: 4.8 from 12 reviews/);
   assert.match(RULES("tr", maps), /use the Google rating and review count/);
+});
+
+test("long site texts go to the AI in parts that join back in order", () => {
+  const texts = { hero: "a".repeat(30), nav: "b".repeat(30), faq: "c".repeat(100), footer: "d" };
+  const parts = splitTexts(texts, 70);
+  assert.deepEqual(parts.map(Object.keys), [["hero", "nav"], ["faq"], ["footer"]]);
+  assert.deepEqual(Object.keys(Object.assign({}, ...parts)), Object.keys(texts));
+  assert.deepEqual(splitTexts({}), []);
+});
+
+test("broken AI JSON: bare quotes inside texts and stray backslashes are repaired", () => {
+  assert.deepEqual(JSON.parse(repairJson('{"a": "Biz "Buz Doktor" ekibiyiz", "b": ["x"]}')), { a: 'Biz "Buz Doktor" ekibiyiz', b: ["x"] });
+  assert.deepEqual(JSON.parse(repairJson('{"p": "C:\\yol \\"ok\\" \\n"}')), { p: 'C:\\yol "ok" \n' });
+  const fine = '{"a": {"b": "c"}, "d": [1, "e"]}';
+  assert.equal(repairJson(fine), fine);
 });

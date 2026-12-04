@@ -486,3 +486,28 @@ Denenmedi:
 - Alan kartına bambaşka bir alan yazınca yeni istek atılması.
 - Maps hizmet kartında iskeletin elle eklenen seçeneklerin altında çıkması.
 - `pnpm mutate`.
+
+### Siteyi başka bir işe uyarla (2026-12-04)
+
+Ne değişti:
+- Yeni sayfa `/[owner]/[repo]/[branch]/rewrite` (yalnız admin). Girişi site ayarlarında, şablon güncelleme bandının altında.
+- Sohbetteki kendi işletme kartları ortak `useOwnBusiness` hook'una taşındı. İlk kartta yazarken (700 ms sonra) öneri paketi isteniyor.
+- `POST /api/.../rewrite`, `adaptToBusiness` ile metinleri, hizmetleri, blog yazılarını ve `settings/site.json`'ı yeniden yazıyor. Sonuç `gitupcms/rewrite/<ad>-<zaman>` dalına PR olarak gidiyor; ana dala yazılmıyor.
+- Yorumlar (`testimonials.items`) olduğu gibi kalıyor (`keepReviews`).
+- Site metinleri (`site/<dil>.json`, 30+ KB) AI'ya ~8 KB'lık parçalar halinde paralel gidiyor (`splitTexts`). Her parça bir kez yeniden deneniyor. Tek parça halindeyken tr metni iki denemede de bozuk JSON döndü.
+- Parçalar da bozuk gelirse `repairJson` metin içindeki çıplak tırnakları ve hatalı ters bölüleri onarıp yeniden ayrıştırıyor (yalnız JSON.parse başarısızsa).
+- Bekleme kartında yüzdeli ilerleme çubuğu var: %5 okuma, %5–90 yapay zekâ çağrıları (biten çağrı / toplam), %92 commit. Çubuk çağrı bittikçe adım adım ilerliyor, akıcı değil.
+
+Canlıda denendi (repair-services-sited, "buzdolabı tamiri"):
+- Kartlar ve öneriler çalıştı; ad kartı ~1,4 sn'de açıldı.
+- PR açıldı: marka, telefon, WhatsApp, adres, hizmetler, konumlar ve yazılar değişti.
+- Test PR'ları kapatıldı, dalları silindi.
+
+Bilinen sınırlar / denenmedi:
+- İşler bellekte tutuluyor; sunucu yeniden başlarsa iş ve ilerleme kaybolur.
+- Eski hizmet sayfaları (ör. tesisat) silinmiyor, yeni işe göre yeniden yazılıyor. Slug'lar eski kalıyor.
+- Konum sayfaları sorulmadan yeniden yazılıyor. Bir çalıştırmada en konumları "frontmatter değişti" diye eski kaldı.
+- Atlanan telefon, e-posta ve adres eski değerini koruyor.
+- Bir iş birkaç dakika sürüyor (bu testte ~8–10 dk).
+- `e2e/rewrite.spec.ts` canlıya karşı çalışıyor; yalnız 400/401/404 durumlarını deniyor.
+- Önizleme bağlantısı ve "İncele ve yayınla" tıklanmadı.

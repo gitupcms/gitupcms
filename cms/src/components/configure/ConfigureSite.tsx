@@ -337,6 +337,15 @@ function SiteSection({ api, draft, update }: SectionProps & { api: string }) {
   return (
     <>
       <TemplateUpdateBanner api={api} />
+      {/* Next to the template update: both rewrite the site through a pull request. */}
+      <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm">
+        <p className="max-w-2xl">
+          <strong>{t("rewrite.title")}.</strong> {t("rewrite.hint")}
+        </p>
+        <a href={`${api.replace(/^\/api/, "")}/rewrite`} className={button("outline", "sm")}>
+          <Sparkles /> {t("rewrite.open")}
+        </a>
+      </div>
       <Intro>{tx("configure.siteIntro", { site: <code>site</code> })}</Intro>
       <div className="overflow-hidden rounded-xl border">
         <div className="bg-muted/60 flex items-center gap-2 border-b px-3 py-2">
