@@ -23,7 +23,7 @@ import { adminScreen, adminScreens } from "@/lib/studio";
 import { managedWorkspaces } from "@/lib/workspaces";
 import { astroImports, bodyTag, insertComponent, missingProps, moveBlock, removeBlock, pageBlocks, setBlockProp, containerClass, pageComponent } from "@/lib/blocks";
 
-type Element = { html?: string; text?: string; source?: string; line?: number; position?: string; /** Our guess at its component when there is no source. */ likely?: string };
+type Element = { html?: string; text?: string; source?: string; line?: number; position?: string; context?: string[]; /** Our guess at its component when there is no source. */ likely?: string };
 type Attachment = { name?: string; data?: string };
 
 const MAX_IMAGE = 5 * 1024 * 1024;
@@ -180,10 +180,17 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   const route = await routeFile(site, page);
   if (route && elements.some((e) => !e.source)) {
     // No source attribute: the route's components that contain the element's tag go first.
-    const src = (await read(site, [route])).get(route) ?? "";
-    const imported = astroImports(route, src).filter((p) => site.sha(p));
-    const components = [...(await read(site, imported))].map(([p, c]) => [p, c ?? ""] as [string, string]);
-    elements.forEach((e) => !e.source && (e.likely = renderingComponents(components, str(e.html, 3000), str(e.text, 300))[0]));
+    // Imports of imports too: the footer is in the layout, the layout in the route. Three levels, at most 40 files.
+    const seen = new Map<string, string>();
+    let level = [route];
+    for (let depth = 0; depth < 4 && level.length && seen.size < 40; depth++) {
+      const got = await read(site, level.slice(0, 40 - seen.size));
+      for (const [p, c] of got) seen.set(p, c ?? "");
+      level = [...new Set([...got].flatMap(([p, c]) => astroImports(p, c ?? "")))].filter((p) => site.sha(p) && !seen.has(p));
+    }
+    seen.delete(route);
+    const components = [...seen];
+    elements.forEach((e) => !e.source && (e.likely = renderingComponents(components, str(e.html, 3000), str(e.text, 300), (Array.isArray(e.context) ? e.context : []).slice(0, 4).map((c) => str(c, 300)))[0]));
     paths.unshift(...new Set(elements.flatMap((e) => (e.likely && !paths.includes(e.likely) ? [e.likely] : []))));
   }
   // Components the user dropped on the chat: their files first.

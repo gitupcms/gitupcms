@@ -389,3 +389,20 @@ Her işin sonunda güncellenir. Biten madde silinir, tarih eski olan madde yenid
   - Görsel değiştir: /tr/ sayfasında varsayılan işaretli dosya en.json idi → sayfanın dilindeki dosya (tr.json) ve sayfanın girdisi önce.
   - Şablon (repair starter + iki site): iletişim formu "Phone number"/"Email address" her dilde İngilizceydi; `meta.locale` her dilde en_GB; de "Service" → "Leistung", it "Home" → "Pagina iniziale"; arama düğmesinin aria-label'ı kod parçası (`$<bdi …>{s.phone}</bdi>`) gösteriyordu; logo etiketi "home" İngilizceydi. englishcheck Phone/Email/Name/Message/Send/Submit kelimelerini de yakalıyor.
 - Denenmedi: "Yayına al" (Cloudflare deploy, gerçek yayın, bilerek basılmadı); bileşen sürükle-bırak (yalnız + ile ekleme denendi); yeni görsel yükleme (yalnız kütüphaneden seçme); diğer üç şablonun form etiketleri ve meta.locale'i; de/fr/es/pt/it/ar çevirileri anadil kontrolünden geçmedi.
+
+## Yapay zekâ editörü: paylaşılan bileşende seçili öğe (2026-12-04)
+
+Hata: /tr/hizmetler/cati-kaplama/ sayfasında footer'daki "Bize ulaşın" seçilip "ikon ekle" istenince yapay zekâ SiteFooter.astro'yu hiç görmedi ve "yapamadım" dedi. Önizlemede `data-astro-source-file` yok. Tahmin yalnızca rotanın doğrudan import'larına bakıyordu, oysa footer Layout'un içinde. Metin bir değişkenden geliyor (`{t.actions?.contact}`), bu yüzden metinle eşleşme de olmadı.
+
+Düzeltme:
+- import'lar 3 seviye derinliğe kadar taranıyor (en fazla 40 dosya);
+- bileşen, öğenin ve en yakın 4 atasının class listesiyle eşleştiriliyor (`renderingComponents`, `context`).
+
+Canlıda denendi:
+- footer "Bize ulaşın" → SiteFooter.astro'ya `lucide:phone` ikonu eklendi, önizlemede svg göründü, Geri al çalıştı;
+- üst çubuktaki telefon `<bdi>` (aynı işaretleme 8 dosyada var) → SiteHeader.astro'yu doğru satırda düzenledi; Vazgeç ile commit edilmedi.
+
+Denenmedi:
+- class'ı olmayan ve atalarının class'ları da başka bileşenlerle aynı olan öğe;
+- `@/` dışındaki import takma adları (çözülmüyor);
+- aracc sitesinde.

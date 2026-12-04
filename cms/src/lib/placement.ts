@@ -41,13 +41,21 @@ export const placementError = (originalHtml: string, newHtml: string, position: 
  * Without a source attribute (astro dev of Astro 7 does not add them): the imported components that can render
  * the selected element, i.e. that contain its tag; the ones with its text written out first, then the fewest such tags.
  */
-export const renderingComponents = (components: [path: string, src: string][], html: string, text: string) => {
+export const renderingComponents = (components: [path: string, src: string][], html: string, text: string, context: string[] = []) => {
   const tag = /^\s*<([a-z][a-z0-9-]*)/i.exec(html)?.[1]?.toLowerCase();
   if (!tag) return [];
   const count = (src: string) => src.match(new RegExp(`<${tag}[\\s>/]`, "gi"))?.length ?? 0;
   const has = (src: string) => Boolean(text.trim() && src.includes(text.trim()));
+  // Text from a variable ({t.actions?.contact}) is not in the source, but class lists usually are, word for word:
+  // the element's own, then its closest ancestors' (a bare <bdi>{s.phone}</bdi> is told apart by the link around it).
+  const clean = (c: string) => c.replace(/\bastro-[\w-]+/g, "").replace(/\s+/g, " ").trim();
+  const classes = [/^\s*<[^>]*?\sclass="([^"]+)"/i.exec(html)?.[1] ?? "", ...context].map(clean);
+  const styled = (src: string) => {
+    const flat = src.replace(/\s+/g, " ");
+    return classes.reduce((n, c, i) => n + (c.length >= 12 && flat.includes(c) ? 2 ** (classes.length - i) : 0), 0);
+  };
   return components
     .filter(([, src]) => count(src) > 0)
-    .sort(([, a], [, b]) => Number(has(b)) - Number(has(a)) || count(a) - count(b))
+    .sort(([, a], [, b]) => Number(has(b)) - Number(has(a)) || styled(b) - styled(a) || count(a) - count(b))
     .map(([path]) => path);
 };

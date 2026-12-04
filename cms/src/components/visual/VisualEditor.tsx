@@ -51,7 +51,7 @@ const MediaPicker = lazy(() => import("@/components/editor/EntryForm").then((m) 
 /** localPreview: with no preview URL the server runs `astro dev` for the repo itself. */
 type Props = { api: string; previewUrl: string | null; localPreview: boolean; /** Scripts run in the preview, on its own subdomain (src/lib/previewproxy.ts). */ livePreview?: boolean; routes: string[]; canEdit: boolean; canAdmin: boolean; /** Cloudflare deploy is set up on this server. */ deploy: boolean; ai: boolean; files: string[]; translatable: boolean; libraries: PickerLibrary[]; /** In the Studio: an Admin view shows the site's admin (adminUrl) in a frame. */ studio?: boolean; adminUrl?: string };
 
-type Pick = { id: number; el: Element; label: string; html: string; text: string; source?: string; /** Line of the tag in `source`. */ line?: number; /** Where an addition goes: picked by the user, or "" to let the request say (after by default). */ position: "" | "before" | "after" };
+type Pick = { id: number; el: Element; label: string; html: string; text: string; source?: string; /** Line of the tag in `source`. */ line?: number; /** Class lists of the closest ancestors, to find the component without a source. */ context?: string[]; /** Where an addition goes: picked by the user, or "" to let the request say (after by default). */ position: "" | "before" | "after" };
 type TextEdit = { el: HTMLElement; page: string; from: string; to: string; source?: string; error?: string };
 type Proposal = {
   summary: string;
@@ -187,7 +187,9 @@ const describe = (el: Element): Pick => {
   const text = norm(textOf(el));
   const alt = el.getAttribute("alt") || el.getAttribute("aria-label") || "";
   const line = Number(el.closest("[data-astro-source-loc]")?.getAttribute("data-astro-source-loc")?.split(":")[0]) || undefined;
-  return { id: ++pickId, el, html: clone.outerHTML.slice(0, 3000), text: text.slice(0, 300), source: sourceOf(el), line, label: `${el.tagName.toLowerCase()} · ${(text || alt || t("visual.noText")).slice(0, 60)}`, position: "" };
+  const context: string[] = [];
+  for (let a = el.parentElement; a && a.tagName !== "BODY" && context.length < 4; a = a.parentElement) if (a.getAttribute("class")) context.push(a.getAttribute("class")!.slice(0, 300));
+  return { id: ++pickId, el, html: clone.outerHTML.slice(0, 3000), text: text.slice(0, 300), source: sourceOf(el), line, context, label: `${el.tagName.toLowerCase()} · ${(text || alt || t("visual.noText")).slice(0, 60)}`, position: "" };
 };
 
 const post = async (url: string, body: unknown, method = "POST") => {
@@ -742,7 +744,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
           action: "ai",
           instruction: text,
           page: state.current.path,
-          elements: picked.map(({ html, text, source, line, position }) => ({ html, text, source, line, position })),
+          elements: picked.map(({ html, text, source, line, position, context }) => ({ html, text, source, line, position, context })),
           attachments: images,
           components: files,
           translate,
