@@ -511,3 +511,23 @@ Bilinen sınırlar / denenmedi:
 - Bir iş birkaç dakika sürüyor (bu testte ~8–10 dk).
 - `e2e/rewrite.spec.ts` canlıya karşı çalışıyor; yalnız 400/401/404 durumlarını deniyor.
 - Önizleme bağlantısı ve "İncele ve yayınla" tıklanmadı.
+
+### Sohbet: tüm ilçeler listede, varsayılan dil sorulur (2026-12-05)
+
+Ne değişti:
+- Konum kartlarında yerler artık `/api/geo` verisinden geliyor (sites sayfasındaki eski Geo-Pages listesiyle aynı kaynak).
+- "Hangi il?" kartı ülkenin tüm illerini listeliyor. İşletmenin adresindeki il önerilen olarak üstte ve seçili geliyor.
+- İlçe düzeyinde "Hangi yerler?" kartı o ilin tüm ilçelerini listeliyor; il düzeyinde tüm illeri. En fazla 100 seçenek.
+- Birden fazla dil seçilince yeni "Varsayılan dil hangisi?" kartı çıkıyor.
+
+Canlıda denendi (kendi işletme, "Kadıköy, İstanbul"):
+- İstanbul önerilen olarak seçili geldi.
+- İstanbul'un 39 ilçesi listelendi.
+- Varsayılan dil İngilizce seçildi ve POST gövdesine `defaultLocale: "en"` olarak gitti.
+- POST isteği engellendi; gerçek site oluşturulmadı.
+
+Denenmedi:
+- Maps akışı (çok işletmeli) ve Türkiye dışındaki ülkeler.
+- Adres il adını içermediğinde il kartının davranışı.
+- Mahalle düzeyi; burada liste yok, eski örnekler gösteriliyor.
+- "Hepsini seç" seçeneği yok; 39 ilçe tek tek işaretleniyor.

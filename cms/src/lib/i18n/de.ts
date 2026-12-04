@@ -1615,6 +1615,8 @@ export default {
   "maps.geoAreaQ": "Seiten für welche Ebene?",
   "maps.geoAreaWhy": "Eine Seite pro Gebiet dieser Ebene in {country}.",
   "maps.geoParentPlaceholder": "z. B. {example}",
+  "maps.defaultLangQ": "Welche Sprache ist die Standardsprache?",
+  "maps.defaultLangWhy": "Sie öffnet sich unter der Hauptadresse; die anderen bekommen ein Präfix wie /en/.",
   "maps.geoPlacesQ": "Welche Orte?",
   "maps.geoPlacesPlaceholder": "Weitere Orte, durch Kommas getrennt",
   "maps.geoPlacesAuto": "Die KI wählt fünf in der Nähe der Adresse",

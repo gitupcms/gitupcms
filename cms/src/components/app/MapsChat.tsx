@@ -13,11 +13,11 @@ type Template = { id: string; name: string; thumbnail: string | null; lang: stri
 type Made = { state: "waiting" | "creating" | "done" | "failed"; name: string; url?: string; error?: string; notes?: string[] };
 // maps: the Google Maps paths (scraper set up, Agency plan); without it the chat only builds your own business's site.
 type Props = { templates: Template[]; accounts: string[]; workspace?: string | null; fromLink?: boolean; maps: boolean };
-type Stage = "start" | "choice" | OwnStage | "city" | "size" | "search" | "pick" | "services" | "template" | "languages" | GeoStage | "account" | "confirm" | "create";
+type Stage = "start" | "choice" | OwnStage | "city" | "size" | "search" | "pick" | "services" | "template" | "languages" | "defaultLang" | GeoStage | "account" | "confirm" | "create";
 
 // Location pages, one card each: on or off, the country (when the business's is unknown), the level, the parent area, the places.
 type GeoStage = "geo" | "geoCountry" | "geoArea" | "geoParent" | "geoPlaces";
-const CARDS: Stage[] = ["ownField", "ownName", "city", "size", "services", "ownAbout", "ownPhone", "ownEmail", "ownAddress", "template", "languages", "geo", "geoCountry", "geoArea", "geoParent", "geoPlaces", "account"];
+const CARDS: Stage[] = ["ownField", "ownName", "city", "size", "services", "ownAbout", "ownPhone", "ownEmail", "ownAddress", "template", "languages", "defaultLang", "geo", "geoCountry", "geoArea", "geoParent", "geoPlaces", "account"];
 const SIZES = [
   { depth: 1, n: 20 },
   { depth: 2, n: 40 },
@@ -127,9 +127,34 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
     return i > 0 ? geoLevels[i - 1].labelKey : null;
   };
   const geoParentKey = parentKeyOf(geoAreaType);
+  // The country's states (provinces, Länder…) and the cities of the picked one, from /api/geo as on /sites.
+  const geoData = geoLevels.find((l) => l.key === geoAreaType)?.data;
+  const [geoStates, setGeoStates] = useState<{ country: string; list: { code: string; name: string }[] } | null>(null);
+  const [geoCities, setGeoCities] = useState<{ key: string; list: string[] | null } | null>(null);
+  const statesHere = geoStates?.country === geoCountry ? geoStates.list : [];
+  const parentCode = statesHere.find((st) => st.name.toLocaleLowerCase() === geoParent.trim().toLocaleLowerCase())?.code;
+  const citiesKey = geoData === "city" && parentCode ? `${geoCountry}/${parentCode}` : "";
+  useEffect(() => {
+    if (!geoPages || geoCountry === "OTHER" || geoStates?.country === geoCountry) return;
+    api(`/api/geo?${new URLSearchParams({ country: geoCountry, v: "5" })}`).then((list) => setGeoStates({ country: geoCountry, list }), () => setGeoStates({ country: geoCountry, list: [] }));
+  }, [geoPages, geoCountry]);
+  useEffect(() => {
+    if (!citiesKey || geoCities?.key === citiesKey) return;
+    setGeoCities({ key: citiesKey, list: null });
+    api(`/api/geo?${new URLSearchParams({ country: geoCountry, state: parentCode!, v: "5" })}`).then(
+      (list) => setGeoCities((c) => (c?.key === citiesKey ? { key: citiesKey, list } : c)),
+      () => setGeoCities((c) => (c?.key === citiesKey ? { key: citiesKey, list: [] } : c)),
+    );
+  }, [citiesKey]);
+  // The state the business is in, by its address or searched city (İstanbul in "Kadıköy, İstanbul").
+  const businessAt = `${only?.address ?? ""} ${city?.label ?? ""}`.toLocaleLowerCase();
+  const near = (name: string) => businessAt.includes(name.toLocaleLowerCase());
+  // Every place of the picked level when the data has them (all of İstanbul's districts), else a few examples.
+  const geoChoices = geoData === "state" && statesHere.length ? statesHere.map((st) => st.name) : citiesKey && geoCities?.key === citiesKey && geoCities.list?.length ? geoCities.list : placeExamples(geoCountry, geoAreaType);
+  const geoChoicesBusy = Boolean(citiesKey) && geoCities?.key === citiesKey && geoCities.list === null;
   const geoFlow: Stage[] = chosen?.geoPages ? ["geo", ...(geoPages ? ([...(geoFound === "OTHER" ? ["geoCountry"] : []), "geoArea", ...(geoParentKey ? ["geoParent"] : []), "geoPlaces"] as Stage[]) : [])] : [];
   const found: Stage[] = own ? ["ownField", "ownName"] : [...(link ? [] : (["city", "size"] as Stage[])), "search", "pick"];
-  const flow: Stage[] = [...(ask ? (["choice"] as Stage[]) : []), ...found, ...(only || own ? (["services"] as Stage[]) : []), ...(own ? (["ownAbout", "ownPhone", "ownEmail", "ownAddress"] as Stage[]) : []), "template", "languages", ...geoFlow, ...(accounts.length > 1 ? (["account"] as Stage[]) : []), "confirm", "create"];
+  const flow: Stage[] = [...(ask ? (["choice"] as Stage[]) : []), ...found, ...(only || own ? (["services"] as Stage[]) : []), ...(own ? (["ownAbout", "ownPhone", "ownEmail", "ownAddress"] as Stage[]) : []), "template", "languages", ...(locales.length > 1 ? (["defaultLang"] as Stage[]) : []), ...geoFlow, ...(accounts.length > 1 ? (["account"] as Stage[]) : []), "confirm", "create"];
   const at = flow.indexOf(stage);
   const cards = flow.filter((s) => CARDS.includes(s));
   const position = { index: Math.max(cards.indexOf(stage), 0), total: cards.length };
@@ -300,6 +325,13 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
       },
       50,
     ),
+    defaultLang: {
+      question: t("maps.defaultLangQ"),
+      why: t("maps.defaultLangWhy"),
+      options: locales.map((l) => ({ label: `${languageName(l)} (${l})`, value: l, selected: l === def, recommended: l === startLang(chosen) })),
+      allow_custom: false,
+      required: true,
+    },
     geo: {
       question: t("maps.geoQ"),
       why: t("home.geoPagesHint"),
@@ -337,7 +369,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
             // Mid-sentence the level is lower case ("Hangi il?"); German nouns keep theirs.
             question: t("home.geoParentFor", { area: document.documentElement.lang === "de" ? t(geoParentKey as Key) : t(geoParentKey as Key).toLocaleLowerCase(document.documentElement.lang || undefined) }),
             // What was answered stays on Back.
-            options: geoParent.trim() ? [{ label: geoParent.trim(), selected: true }] : undefined,
+            options: statesHere.length && geoData === "city" ? [...statesHere].sort((x, y) => Number(near(y.name)) - Number(near(x.name))).map((st) => ({ label: st.name, selected: geoParent.trim() ? st.name === geoParent.trim() : near(st.name), recommended: near(st.name) })) : geoParent.trim() ? [{ label: geoParent.trim(), selected: true }] : undefined,
             placeholder: t("maps.geoParentPlaceholder", { example: placeExamples(geoCountry, geoLevels[geoLevels.findIndex((l) => l.key === geoAreaType) - 1]?.key)[0] ?? "" }),
           },
         }
@@ -346,7 +378,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
       {
         question: t("maps.geoPlacesQ"),
         why: t("home.geoPlacesEmpty"),
-        options: [...splitPlaces(geoPlaces).map((p) => ({ label: p, selected: true })), ...placeExamples(geoCountry, geoAreaType).map((p) => ({ label: p }))],
+        options: [...splitPlaces(geoPlaces).map((p) => ({ label: p, selected: true })), ...geoChoices.map((p) => ({ label: p }))],
         placeholder: t("maps.geoPlacesPlaceholder"),
         allow_multiple: true,
       },
@@ -423,9 +455,12 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
       }
       const list = codes.length ? codes : [start];
       setLocales(list);
-      setDef(list.includes(start) ? start : list[0]);
-      next();
+      if (!list.includes(def)) setDef(list.includes(start) ? start : list[0]);
+      // The flow above still has the old language count: the default is asked only for more than one.
+      setError("");
+      setStage(list.length > 1 ? "defaultLang" : (flow.slice(at + 1).find((s) => s !== "defaultLang") ?? "confirm"));
     },
+    defaultLang: (a) => (setDef(selectedValues(questions.defaultLang!, a)[0] ?? def), next()),
     // On: the country's cards, which were not in the flow yet. Off: past them.
     geo: (a) => {
       const on = a.selected[0] === t("maps.geoYes");
@@ -496,6 +531,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
     services: [t("maps.servicesShort"), servicesText ?? (only?.manual ? (only.services ?? []).join(", ") : t("maps.googleList"))],
     template: [t("maps.templateShort"), chosen?.name ?? ""],
     languages: [t("maps.languagesShort"), langs],
+    defaultLang: [t("maps.defaultLangQ"), languageName(def)],
     geo: [t("maps.geoQ"), geoPages ? t("maps.geoYes") : t("maps.geoNo")],
     geoCountry: [t("maps.geoCountryQ"), regionName(geoCountry)],
     geoArea: [t("maps.geoAreaQ"), t((geoLevels.find((l) => l.key === geoAreaType)?.labelKey ?? "") as Key)],
@@ -612,7 +648,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
               questions={[card]}
               position={position}
               error={error}
-              loading={stage === "services" ? servicesTip.busy : isOwn(stage) && ownTip(stage)?.busy}
+              loading={stage === "services" ? servicesTip.busy : stage === "geoPlaces" ? geoChoicesBusy : isOwn(stage) && ownTip(stage)?.busy}
               onSubmit={(a) => answered[stage]?.(a[0])}
               onBack={back}
               onDismiss={() => restart("")}

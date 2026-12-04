@@ -1615,6 +1615,8 @@ export default {
   "maps.geoAreaQ": "Pages for which level?",
   "maps.geoAreaWhy": "One page per area at this level in {country}.",
   "maps.geoParentPlaceholder": "e.g. {example}",
+  "maps.defaultLangQ": "Which language is the default?",
+  "maps.defaultLangWhy": "It opens at the main address; the others get a prefix such as /de/.",
   "maps.geoPlacesQ": "Which places?",
   "maps.geoPlacesPlaceholder": "Other places, separated by commas",
   "maps.geoPlacesAuto": "AI picks five near the address",

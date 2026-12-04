@@ -1615,6 +1615,8 @@ export default {
   "maps.geoAreaQ": "Hangi düzeyde sayfalar açılsın?",
   "maps.geoAreaWhy": "{country} için bu düzeydeki her yere bir sayfa.",
   "maps.geoParentPlaceholder": "örn. {example}",
+  "maps.defaultLangQ": "Varsayılan dil hangisi?",
+  "maps.defaultLangWhy": "Ana adreste bu dil açılır; diğerleri /en/ gibi bir önekle açılır.",
   "maps.geoPlacesQ": "Hangi yerler?",
   "maps.geoPlacesPlaceholder": "Başka yerler, virgülle ayırın",
   "maps.geoPlacesAuto": "AI adrese yakın beş yer seçer",

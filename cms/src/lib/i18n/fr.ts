@@ -1615,6 +1615,8 @@ export default {
   "maps.geoAreaQ": "Des pages pour quel niveau ?",
   "maps.geoAreaWhy": "Une page par zone de ce niveau en {country}.",
   "maps.geoParentPlaceholder": "ex. {example}",
+  "maps.defaultLangQ": "Quelle langue par défaut ?",
+  "maps.defaultLangWhy": "Elle s'ouvre à l'adresse principale ; les autres ont un préfixe comme /en/.",
   "maps.geoPlacesQ": "Quels lieux ?",
   "maps.geoPlacesPlaceholder": "Autres lieux, séparés par des virgules",
   "maps.geoPlacesAuto": "L'IA en choisit cinq près de l'adresse",
