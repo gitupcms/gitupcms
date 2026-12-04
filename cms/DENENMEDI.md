@@ -447,3 +447,28 @@ Düzeltilen:
 Denenmedi:
 - Ad önerileri hizmet seçimine göre yeniden isteniyor; her Geri'de bir AI çağrısı daha yapılıyor.
 - Ad ve açıklama önerilerinin uydurma bilgi içermediği yalnızca birkaç örnekte kontrol edildi.
+
+### Sohbet: öneriler önceden, konum sayfaları soru kartı (2026-12-04)
+
+Ne değişti:
+- İş alanı, ad, hizmet ve açıklama önerileri kart açılmadan isteniyor.
+- Öneriler henüz gelmediyse kartta soluk, yükleniyor görünümlü satırlar çıkıyor (`ClarifyingQuestions` `loading`).
+- Konum sayfalarındaki eski form kaldırıldı. Yerine soru kartları geldi:
+  - eklensin mi;
+  - ülke (yalnız bilinmiyorsa);
+  - düzey;
+  - üst bölge;
+  - yerler.
+
+Canlıda denendi:
+- Alan, ad ve açıklama kartlarında seçenekler anında geliyor. Hizmetler yaklaşık 2 sn sürüyor, bu sürede yükleniyor satırları görünüyor.
+- Geo kartlarında Evet → İlçe → "Hangi il?" İstanbul → yerler (Kadıköy + elle yazılan Moda, Fenerbahçe) seçildi. POST gövdesi `{country:"TR", areaType:"ilce", parent:"İstanbul", places:[…]}` geldi.
+- Hayır → onay ekranı; Geri'ye basınca Hayır seçili kalıyor.
+
+Düzeltilen: "Hangi İl?" büyük harfle yazıyordu, artık "Hangi il?" (Almanca hariç küçük harf).
+
+Denenmedi:
+- Maps (çok işletmeli) akışında geo kartları.
+- Ülkenin bilinmediği durumdaki ülke kartı.
+- Açıklama önerileri artık hizmetler seçilmeden, yalnızca ad ve alanla isteniyor; seçilen hizmetlere daha az değinebilirler.
+- Geo kartı sorulana kadar ilerleme sayısı 10/10 gösteriyor, Evet denince 13'e çıkıyor.

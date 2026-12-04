@@ -17,17 +17,32 @@ type Props = {
   position?: { index: number; total: number };
   error?: string;
   busy?: boolean;
+  /** Options still on their way (AI suggestions): placeholder rows while the card has none. */
+  loading?: boolean;
   title?: string;
   subtitle?: string;
 };
 
-type Action = { type: "toggle"; index: number; option: string } | { type: "custom"; index: number; value: string };
+type Action = { type: "toggle"; index: number; option: string } | { type: "custom"; index: number; value: string } | { type: "preset"; index: number };
 
 /** A card of questions, one at a time: options (radio, or checkboxes when several fit), your own answer, Back / Skip / Next. */
-export default function ClarifyingQuestions({ questions, onSubmit, onDismiss, onBack, onCustomChange, position, error, busy = false, title = t("questions.title"), subtitle = t("questions.subtitle") }: Props) {
+export default function ClarifyingQuestions({ questions, onSubmit, onDismiss, onBack, onCustomChange, position, error, busy = false, loading = false, title = t("questions.title"), subtitle = t("questions.subtitle") }: Props) {
   const reducer = (answers: QuestionAnswer[], a: Action) =>
-    a.type === "toggle" ? toggleQuestionOption(answers, questions, a.index, a.option) : setQuestionCustomAnswer(answers, questions, a.index, a.value);
+    a.type === "toggle"
+      ? toggleQuestionOption(answers, questions, a.index, a.option)
+      : a.type === "custom"
+        ? setQuestionCustomAnswer(answers, questions, a.index, a.value)
+        : // Options that arrived after the card opened: their picks, unless you already answered.
+          answers.map((x, i) => (i === a.index && !x.selected.length && !x.custom.trim() ? createQuestionAnswers([questions[i]])[0] : x));
   const [answers, dispatch] = useReducer(reducer, questions, createQuestionAnswers);
+  const hadOptions = useRef(questions.map((q) => Boolean(q.options?.length)));
+  useEffect(() => {
+    questions.forEach((q, i) => {
+      if (hadOptions.current[i] || !q.options?.length) return;
+      hadOptions.current[i] = true;
+      dispatch({ type: "preset", index: i });
+    });
+  }, [questions.map((q) => q.options?.length ?? 0).join()]);
   const [current, setCurrent] = useState(0);
   const legend = useRef<HTMLLegendElement>(null);
   const id = useId();
@@ -131,6 +146,15 @@ export default function ClarifyingQuestions({ questions, onSubmit, onDismiss, on
                   </label>
                 );
               })}
+            </div>
+          ) : loading ? (
+            <div className="flex flex-col gap-1" aria-hidden="true">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="flex min-h-10 items-center gap-2.5 px-2 py-2">
+                  <span className={`bg-muted size-4 shrink-0 animate-pulse ${question.allow_multiple ? "rounded-sm" : "rounded-full"}`} />
+                  <span className="bg-muted h-3.5 animate-pulse rounded" style={{ width: `${60 - i * 12}%` }} />
+                </div>
+              ))}
             </div>
           ) : null}
           {question.allow_custom !== false && (
