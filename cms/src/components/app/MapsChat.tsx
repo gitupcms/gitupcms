@@ -5,6 +5,7 @@ import ClarifyingQuestions from "@/components/app/ClarifyingQuestions";
 import { limitQuestion, selectedValues, splitList, type ClarifyingQuestion, type QuestionAnswer } from "@/lib/questionnaire";
 import { AREA_COUNTRIES, COUNTRY_CODES, countryCode, countryForLocale, defaultAreaType, levelsFor, placeExamples, splitPlaces } from "@/lib/areas";
 import { t, type Key } from "@/lib/i18n-react";
+import { type AllSuggestions } from "@/lib/suggestions";
 import { guessField, manualPlace, placeRepoName as repoName, placeSettings, type ManualBusiness, type Place } from "@/lib/place";
 
 type City = { label: string; lat: string; lon: string; country: string };
@@ -214,12 +215,12 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
   // The language AI suggestions are written in: the business's country when it names a language (TR → tr), else the browser's.
   const country = (city?.country || only?.country || "").toLowerCase();
   // A typed-in business is written in the language the owner typed it in: the admin's.
-  const guessLang = own || only?.manual ? document.documentElement.lang || navigator.language.split("-")[0] : country && languageName(country) !== country ? country : navigator.language.split("-")[0];
-  // Your own business's services are asked for as soon as it has a name, before its card opens; a Maps place's when its card opens.
-  // A typed-in business is always "manual": its name and field tell an old answer's suggestions from a new one's.
-  const suggestFor = only ? (only.manual ? JSON.stringify([only.title, only.category]) : only.id) : "";
+  const adminLang = document.documentElement.lang || navigator.language.split("-")[0];
+  const guessLang = own || only?.manual ? adminLang : country && languageName(country) !== country ? country : navigator.language.split("-")[0];
+  // A Maps place's services are asked for when its card opens (your own business's come with the rest, below).
+  const suggestFor = only?.id ?? "";
   useEffect(() => {
-    if ((stage !== "services" && !own) || !only || only.services?.length || suggested?.id === suggestFor) return;
+    if (own || stage !== "services" || !only || only.services?.length || suggested?.id === suggestFor) return;
     const id = suggestFor;
     setSuggested({ id, list: [], busy: true });
     post("/api/maps/services", { name: only.title, categories: only.categories, description: only.description, lang: guessLang }).then(
@@ -228,34 +229,32 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
     );
   }, [stage, suggestFor]);
 
-  // AI suggestions for your own business's cards, asked for as soon as their input is known so they are there when the card opens:
-  // fields from the message, names from the field (or the message's guess), descriptions from the name and field (from the services card on).
-  const [tips, setTips] = useState<Record<string, { list: string[]; busy: boolean }>>({});
+  // Every suggestion for your own business's cards in one AI call, asked for as soon as the message is there (the choice card too),
+  // so each card is ready when it opens. Only a field of your own (not the guess, not one suggested) asks once more, for it.
+  const [packs, setPacks] = useState<Record<string, { all: AllSuggestions | null; busy: boolean }>>({});
   const ownServices = servicesText !== null ? splitList(servicesText) : [];
-  const fieldGuess = business.field || guessField(first);
-  const tipKeys = {
-    fields: JSON.stringify(["fields", first]),
-    names: JSON.stringify(["names", fieldGuess]),
-    descriptions: JSON.stringify(["descriptions", business.name ?? "", business.field ?? ""]),
-  };
-  const wanted = [
-    ...(own || ask ? [{ kind: "fields", name: first }] : []),
-    ...(own ? [{ kind: "names", name: fieldGuess }] : []),
-    ...(own && (stage === "services" || stage === "ownAbout") ? [{ kind: "descriptions", name: business.name ?? "" }] : []),
-  ] as { kind: keyof typeof tipKeys; name: string }[];
+  const basePack = guessField(first) || first;
+  const packFor = business.field && business.field !== basePack && !packs[basePack]?.all?.fields.includes(business.field) ? business.field : basePack;
+  const pack = packs[packFor];
   useEffect(() => {
-    for (const { kind, name } of wanted) {
-      const key = tipKeys[kind];
-      if (tips[key] || !name.trim()) continue;
-      setTips((c) => ({ ...c, [key]: { list: [], busy: true } }));
-      // The services go along for the descriptions, but a new pick does not ask again.
-      post("/api/maps/services", { kind, name, categories: kind !== "fields" && fieldGuess ? [fieldGuess] : [], services: kind === "descriptions" ? ownServices : [], description: business.description ?? "", lang: guessLang }).then(
-        (r) => setTips((c) => ({ ...c, [key]: { list: r.services ?? [], busy: false } })),
-        () => setTips((c) => ({ ...c, [key]: { list: [], busy: false } })),
-      );
-    }
-  }, [wanted.map((w) => tipKeys[w.kind]).join()]);
-  const ownTip = (s: OwnStage) => (OWN[s].tips ? tips[tipKeys[OWN[s].tips!]] : undefined);
+    if (!(own || ask) || !packFor.trim() || packs[packFor]) return;
+    const key = packFor;
+    setPacks((c) => ({ ...c, [key]: { all: null, busy: true } }));
+    post("/api/maps/services", { kind: "all", name: key, lang: adminLang }).then(
+      (r) => setPacks((c) => ({ ...c, [key]: { all: r.all ?? null, busy: false } })),
+      () => setPacks((c) => ({ ...c, [key]: { all: null, busy: false } })),
+    );
+  }, [own, ask, packFor]);
+  // The field card offers the message's suggestions; the others the current field's. Descriptions get the chosen name.
+  const ownTip = (s: OwnStage) => {
+    const p = s === "ownField" ? packs[basePack] : pack;
+    const kind = OWN[s].tips;
+    if (!kind) return undefined;
+    const list = p?.all?.[kind] ?? [];
+    return { busy: p ? p.busy : Boolean(first.trim()), list: kind === "descriptions" ? list.map((d) => d.replaceAll("{name}", business.name ?? "")) : list };
+  };
+  // The services card: your own business's from its pack, a Maps place's asked for on their own.
+  const servicesTip = own ? { busy: pack ? pack.busy : Boolean(first.trim()), list: pack?.all?.services ?? [] } : { busy: Boolean(suggested?.busy), list: suggested?.list ?? [] };
   const ownQuestion = (s: OwnStage): ClarifyingQuestion => {
     const { key, tips: kind, required } = OWN[s];
     const tip = ownTip(s);
@@ -320,9 +319,9 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
               }
             : {
                 question: t("maps.servicesQ", { name: only.title }),
-                why: only.manual ? (suggested?.busy ? t("maps.ownServicesFinding") : t("maps.ownServicesSuggest")) : suggested?.busy ? t("maps.servicesFinding") : t("maps.servicesNone"),
+                why: only.manual ? (servicesTip.busy ? t("maps.ownServicesFinding") : t("maps.ownServicesSuggest")) : servicesTip.busy ? t("maps.servicesFinding") : t("maps.servicesNone"),
                 // What was answered stays on Back, your own additions too.
-                options: [...new Set([...(suggested?.list ?? []), ...ownServices])].map((s) => ({ label: s, selected: ownServices.includes(s) })),
+                options: [...new Set([...servicesTip.list, ...ownServices])].map((s) => ({ label: s, selected: ownServices.includes(s) })),
                 allow_multiple: true,
               },
           30,
@@ -419,8 +418,8 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
   const answerOwn = (s: OwnStage) => (a: QuestionAnswer) => {
     const value = (a.custom.trim() || a.selected[0] || "").trim();
     if (OWN[s].required && !value) return setError(t("maps.ownRequired"));
-    // Another field or name: the services suggested for the old one no longer fit.
-    if ((s === "ownField" || s === "ownName") && value !== (business[OWN[s].key] ?? "")) (setSuggested(null), setServicesText(null));
+    // Another field: the services picked for the old one may not fit.
+    if (s === "ownField" && value !== (business.field ?? "")) setServicesText(null);
     setBusiness((b) => ({ ...b, [OWN[s].key]: value }));
     next();
   };
@@ -666,7 +665,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
               questions={[card]}
               position={position}
               error={error}
-              loading={stage === "services" ? suggested?.busy : isOwn(stage) && ownTip(stage)?.busy}
+              loading={stage === "services" ? servicesTip.busy : isOwn(stage) && ownTip(stage)?.busy}
               onSubmit={(a) => answered[stage]?.(a[0])}
               onBack={back}
               onDismiss={() => restart("")}

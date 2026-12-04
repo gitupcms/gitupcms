@@ -472,3 +472,17 @@ Denenmedi:
 - Ülkenin bilinmediği durumdaki ülke kartı.
 - Açıklama önerileri artık hizmetler seçilmeden, yalnızca ad ve alanla isteniyor; seçilen hizmetlere daha az değinebilirler.
 - Geo kartı sorulana kadar ilerleme sayısı 10/10 gösteriyor, Evet denince 13'e çıkıyor.
+
+### Sohbet: tüm öneriler tek istekte (2026-12-04)
+
+Ne değişti: `/api/maps/services` uç noktasına `kind: "all"` eklendi. Tek AI çağrısı alanları, adları, hizmetleri ve açıklamaları birlikte getiriyor (`src/lib/suggestions.ts`, testli). İstek mesaj yazılır yazılmaz, seçim kartı ekrandayken atılıyor. Açıklamalardaki `{name}`, seçilen adla değiştiriliyor.
+
+Canlıda denendi ("laptop tamir"):
+- İlk kartın seçenekleri, tıklamadan yaklaşık 2,5 sn sonra geldi.
+- Ad, hizmet ve açıklama kartları 0 sn'de açıldı, iskelet satır çıkmadı.
+- Açıklamada seçilen ad (PcFix) yerine oturdu.
+
+Denenmedi:
+- Alan kartına bambaşka bir alan yazınca yeni istek atılması.
+- Maps hizmet kartında iskeletin elle eklenen seçeneklerin altında çıkması.
+- `pnpm mutate`.

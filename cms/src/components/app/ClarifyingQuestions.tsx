@@ -147,7 +147,9 @@ export default function ClarifyingQuestions({ questions, onSubmit, onDismiss, on
                 );
               })}
             </div>
-          ) : loading ? (
+          ) : null}
+          {/* Under the options too: a guess shown while the rest is still coming. */}
+          {loading ? (
             <div className="flex flex-col gap-1" aria-hidden="true">
               {[0, 1, 2].map((i) => (
                 <div key={i} className="flex min-h-10 items-center gap-2.5 px-2 py-2">

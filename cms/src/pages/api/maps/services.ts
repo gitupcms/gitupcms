@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { json } from "@/lib/api";
 import { aiEnabled, complete } from "@/lib/ai";
 import { HttpError } from "@/lib/github";
+import { parseAllSuggestions } from "@/lib/suggestions";
 
 // What each kind of suggestion asks the AI for; all of them return a JSON array of strings.
 const KINDS = {
@@ -11,16 +12,22 @@ const KINDS = {
   descriptions: "one-sentence descriptions of a local business for its website. Return only a JSON array of 3 different descriptions (at most 25 words each) built from what you were given. No founding year, prices, awards or other facts you were not given.",
 } as const;
 
+// Every card of the own-business chat at once, so each is ready when it opens.
+const ALL =
+  'everything a new local business\'s website needs, from what the owner typed. Return only a JSON object: {"fields": 4 short names for the business\'s field (2-4 words, as a customer would search for it, the closest first), "names": 5 short, memorable brand names (1-3 words) that fit the field, "services": 8 to 10 short service names (2-4 words, most typical first, inside the field), "descriptions": 3 different one-sentence descriptions (at most 25 words each) that write the brand name exactly as {name}}. No founding year, prices, awards or other facts you were not given.';
+
 /**
  * AI suggestions for a business, for when Google has no list or the owner types the business in:
- * { kind?: "services" | "fields" | "names" | "descriptions", name, categories, services?, description, lang } → { services } (the list, whatever the kind).
+ * { kind?: "services" | "fields" | "names" | "descriptions", name, categories, services?, description, lang } → { services } (the list, whatever the kind);
+ * { kind: "all", … } → { all: { fields, names, services, descriptions } } in one AI call (descriptions say {name} for the brand).
  * AI only, so it works without the Maps scraper and on any plan (own sites from a template use it too).
  */
 export const POST: APIRoute = ({ request }) =>
   json(async () => {
-    if (!aiEnabled()) return { services: [] };
     const { kind, name, categories, services, description, lang } = await request.json().catch(() => ({}));
-    const ask = KINDS[(typeof kind === "string" && kind in KINDS ? kind : "services") as keyof typeof KINDS];
+    const all = kind === "all";
+    if (!aiEnabled()) return all ? { all: parseAllSuggestions("") } : { services: [] };
+    const ask = all ? ALL : KINDS[(typeof kind === "string" && kind in KINDS ? kind : "services") as keyof typeof KINDS];
     if (typeof name !== "string" || !name.trim() || name.length > 200) throw new HttpError("Say which business.", 400);
     const list = (v: unknown) => (Array.isArray(v) ? v.filter((c): c is string => typeof c === "string").slice(0, 12).map((c) => c.slice(0, 100)) : []);
     const cats = list(categories);
@@ -32,6 +39,7 @@ export const POST: APIRoute = ({ request }) =>
       `Business: ${name}\nField: ${cats.join(", ") || "unknown"}${offered.length ? `\nServices: ${offered.join(", ")}` : ""}${about ? `\nDescription: ${about}` : ""}`,
       { timeoutMs: 60_000 },
     );
+    if (all) return { all: parseAllSuggestions(reply) };
     const out = JSON.parse(reply.replace(/^```\w*\n?|```$/g, "").trim());
     return { services: Array.isArray(out) ? [...new Set(out.filter((x: unknown): x is string => typeof x === "string").map((x: string) => x.trim()).filter(Boolean))].slice(0, 12) : [] };
   });
