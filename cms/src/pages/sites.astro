@@ -36,7 +36,7 @@ import { listMembers, listSites, managedWorkspaces, memberSites } from "@/lib/wo
 import { planOf } from "@/lib/plans";
 import { openPins } from "@/lib/feedback";
 import { lastRun, proposedCount } from "@/lib/seo/store";
-import { ChevronRight, ChevronsUpDown, Languages, LayoutTemplate, MapPin, Plus, Search, Trash2 } from "@lucide/astro";
+import { ChevronRight, ChevronsUpDown, Languages, LayoutTemplate, MapPin, Plus, Search, Sparkles, Store, Trash2 } from "@lucide/astro";
 
 const token = getGithubToken(Astro.locals.user!.id);
 let repos: Awaited<ReturnType<typeof listRepos>> = [];
@@ -101,6 +101,9 @@ const texts = {
   geoRemoveState: t("home.geoRemoveState"),
   geoGroupFailed: t("home.geoGroupFailed"),
   noMatches: t("collection.noMatches"),
+  suggesting: t("home.suggesting"),
+  noSuggestions: t("home.noSuggestions"),
+  needName: t("home.needName"),
 };
 // The country/level table, with its labels in the admin's language, for the client script (other countries use OTHER).
 const GEO = {
@@ -234,6 +237,7 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
                       <nav class="flex gap-1 overflow-x-auto p-2 md:flex-col" aria-label={t("home.copyTemplate")}>
                         {[
                           { id: "site", icon: LayoutTemplate, color: "text-sky-500" },
+                          { id: "business", icon: Store, color: "text-amber-500" },
                           { id: "languages", icon: Languages, color: "text-violet-500" },
                           ...(tpl.geoPages ? [{ id: "geo", icon: MapPin, color: "text-emerald-500" }] : []),
                         ].map((step, i) => (
@@ -265,6 +269,44 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
                             <Label for={`name-${tpl.id}`} class="h-9 justify-end">{t("general.name")}</Label>
                             <div class="col-span-3">
                               <Input id={`name-${tpl.id}`} name="name" required value={tpl.suggested} pattern="[A-Za-z0-9._\-]{1,100}" />
+                            </div>
+                          </div>
+                        </section>
+                        <section class="grid gap-4" data-step="business" hidden data-business>
+                          <h3 class="text-lg font-semibold">{t("home.step.business")}</h3>
+                          <p class="text-muted-foreground -mt-2 text-sm">{t("home.businessHint")}</p>
+                          <div class="grid gap-4 sm:grid-cols-2">
+                            <div class="flex flex-col gap-1.5 text-sm font-medium">
+                              <Label for={`biz-name-${tpl.id}`}>{t("maps.ownName")}</Label>
+                              <Input id={`biz-name-${tpl.id}`} name="bizName" maxlength="200" />
+                            </div>
+                            <div class="flex flex-col gap-1.5 text-sm font-medium">
+                              <Label for={`biz-field-${tpl.id}`}>{t("maps.ownField")}</Label>
+                              <Input id={`biz-field-${tpl.id}`} name="bizField" maxlength="200" placeholder={t("maps.ownFieldPlaceholder")} />
+                            </div>
+                            <div class="flex flex-col gap-1.5 text-sm font-medium sm:col-span-2">
+                              <div class="flex items-center justify-between gap-3">
+                                <Label for={`biz-services-${tpl.id}`}>{t("maps.ownServices")}</Label>
+                                <Button type="button" variant="outline" size="sm" data-suggest><Sparkles /> {t("home.suggestServices")}</Button>
+                              </div>
+                              <Textarea id={`biz-services-${tpl.id}`} name="bizServices" rows="4" maxlength="2000" class="min-h-24" data-services />
+                              <span class="text-muted-foreground text-xs font-normal" data-suggest-status hidden></span>
+                            </div>
+                            <div class="flex flex-col gap-1.5 text-sm font-medium sm:col-span-2">
+                              <Label for={`biz-description-${tpl.id}`}>{t("maps.ownDescription")}</Label>
+                              <Textarea id={`biz-description-${tpl.id}`} name="bizDescription" rows="2" maxlength="1000" class="min-h-16" />
+                            </div>
+                            <div class="flex flex-col gap-1.5 text-sm font-medium">
+                              <Label for={`biz-phone-${tpl.id}`}>{t("maps.ownPhone")}</Label>
+                              <Input id={`biz-phone-${tpl.id}`} name="bizPhone" type="tel" maxlength="200" />
+                            </div>
+                            <div class="flex flex-col gap-1.5 text-sm font-medium">
+                              <Label for={`biz-email-${tpl.id}`}>{t("maps.ownEmail")}</Label>
+                              <Input id={`biz-email-${tpl.id}`} name="bizEmail" type="email" maxlength="200" />
+                            </div>
+                            <div class="flex flex-col gap-1.5 text-sm font-medium sm:col-span-2">
+                              <Label for={`biz-address-${tpl.id}`}>{t("maps.ownAddress")}</Label>
+                              <Input id={`biz-address-${tpl.id}`} name="bizAddress" maxlength="300" />
                             </div>
                           </div>
                         </section>
@@ -473,7 +515,13 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
 <script>
   // Geo groups are added after load, so the Collapsible component's own binding never sees them.
   import { createCollapsible } from "@data-slot/collapsible";
+  import { manualPlace, placeSettings, type ManualBusiness } from "@/lib/place";
   document.addEventListener("geo:collapsible", (e) => createCollapsible(e.target as Element));
+  // The inline script below can't import: it builds the create request's business part with this (the chat's rule and Place, see MapsChat).
+  (window as any).businessBody = (b: ManualBusiness) => {
+    const p = manualPlace(b);
+    return p ? { settings: placeSettings(p, p.country ?? ""), business: p } : {};
+  };
 </script>
 <script define:vars={{ PER_ACCOUNT, lang, texts, GEO }}>
   // Set a Select whose items were replaced: the select keeps its old item list until opened, so it would show the raw value.
@@ -992,6 +1040,35 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
     go(panels[0].dataset.step);
   });
 
+  // "Suggest services": AI suggestions for the typed-in business, added to the services box.
+  document.querySelectorAll("[data-template-form]").forEach((form) => {
+    const box = form.querySelector("[data-business]");
+    const button = box.querySelector("[data-suggest]");
+    const status = box.querySelector("[data-suggest-status]");
+    const services = box.querySelector("[data-services]");
+    const say = (text) => ((status.textContent = text), (status.hidden = !text));
+    button.addEventListener("click", async () => {
+      const name = form.elements.bizName.value.trim();
+      if (!name) return say(texts.needName);
+      const field = form.elements.bizField.value.trim();
+      button.disabled = true;
+      say(texts.suggesting);
+      const res = await fetch("/api/maps/services", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, categories: field ? [field] : [], description: form.elements.bizDescription.value, lang: document.documentElement.lang || languages(form).defaultLocale.split("-")[0] }),
+      }).catch(() => null);
+      const json = await res?.json().catch(() => null);
+      button.disabled = false;
+      const list = json?.data?.services ?? [];
+      if (!res?.ok) return say(json?.error ?? texts.unexpected);
+      if (!list.length) return say(texts.noSuggestions);
+      const have = services.value.split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean);
+      services.value = [...new Set([...have, ...list])].join("\n");
+      say("");
+    });
+  });
+
   // Create from a template.
   document.querySelectorAll("[data-template-form]").forEach((form) =>
     form.addEventListener("submit", async (event) => {
@@ -1015,7 +1092,8 @@ const flag = (code: string) => `/flags/${code.toLowerCase()}.svg`;
       const res = await fetch("/api/templates", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ template: form.dataset.template, owner: data.owner, name: data.name, i18n: languages(form), geoPages: geoPages(form) }),
+        // An empty business step copies the template as it is; a name with what it does (or services) adapts it.
+        body: JSON.stringify({ template: form.dataset.template, owner: data.owner, name: data.name, i18n: languages(form), geoPages: geoPages(form), ...window.businessBody({ name: data.bizName, field: data.bizField, services: data.bizServices, description: data.bizDescription, phone: data.bizPhone, email: data.bizEmail, address: data.bizAddress, country: GEO.localeCountry[languages(form).defaultLocale] ?? navigator.language.split("-")[1] ?? "" }) }),
       });
       const json = await res.json().catch(() => ({ error: texts.unexpected }));
       if (res.ok) {

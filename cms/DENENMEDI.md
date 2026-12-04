@@ -406,3 +406,29 @@ Denenmedi:
 - class'ı olmayan ve atalarının class'ları da başka bileşenlerle aynı olan öğe;
 - `@/` dışındaki import takma adları (çözülmüyor);
 - aracc sitesinde.
+
+## Kendi işletmen için şablondan site (2026-12-04)
+
+Ne değişti:
+- `/` sohbeti Maps bağlantısı olmayan mesajda önce soruyor: "Bu iş için site kur" mu, "Google Maps'te bu tür işletmeleri bul" mu. Alt çiplere "Şablondan site oluştur" eklendi.
+- "Site kur" yolu: işletme kartı → hizmetler (AI önerisi) → şablon → diller → onay. Maps'in tek işletmelik yolunu kullanıyor (`manualPlace`).
+- `/sites` şablon diyaloğunda isteğe bağlı "İşletme" adımı var, "Hizmetleri öner" düğmesiyle.
+- Elle girilen işletmede AI istemi "Google" demiyor, puan uydurmuyor.
+- `/api/maps/services` uç noktasındaki Ajans planı şartı kaldırıldı (kendi siteni kuran herkes kullanıyor; AI maliyeti).
+- Sohbet artık Maps kapalıyken de açılıyor; Maps seçenekleri yalnız `mapsEnabled() && plan.clients` ise görünüyor.
+
+Canlıda denendi (/api/templates POST'u tarayıcıda yakalandı, gerçek depo açılmadı):
+- sohbet: "buzdolabı tamirci web sitesi oluştur" → seçim → işletme kartı (iş alanı "buzdolabı tamirci" önceden dolu) → Türkçe hizmet önerileri → Repair Services Starter → Türkçe önerildi → onay. Gövdede `business.manual: true`, `settings` doğru.
+- diyalog: İşletme adımı, Türkçe "Hizmetleri öner", Kopya oluştur. Gövde doğru.
+
+Düzeltilen:
+- hizmet önerileri İngilizce geliyordu (tarayıcı dili kullanılıyordu); artık yönetim dili kullanılıyor;
+- İngilizce tarayıcıda ülke yanlış tahmin ediliyordu; artık yönetim dilinin ülkesi kullanılıyor;
+- soru metinleri tekil/çoğul nötr yapıldı.
+
+Denenmedi:
+- AI'nın elle girilen işletmeyle şablonu gerçekten yeniden yazması: gerçek depo açılmadı.
+- WhatsApp ülke kodu telefonun "+" ile başlamadığı durumda tahmine dayanıyor. Diyalogda site dili İngilizce bırakılırsa Türk numarasına 1 eklenir.
+- Maps kapalı ortamda sohbet.
+- Türkçe/İngilizce dışında `guessField`.
+- Mevcut bir siteyi baştan başka işe çevirme ("siteyi yeniden yaz") yok.

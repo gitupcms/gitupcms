@@ -1,4 +1,5 @@
 /** A Google Maps place, and what a client site takes from it. No server imports: the Maps wizard uses these too. */
+import { splitList } from "./questionnaire.ts";
 
 export type Place = {
   id: string;
@@ -24,6 +25,8 @@ export type Place = {
   kgmid?: string;
   /** ISO country code of the business itself (a place found by its link); a Maps search uses the searched city's. */
   country?: string;
+  /** Typed in by its owner, not found on Google: no rating or reviews, and the AI prompt does not mention Google. */
+  manual?: boolean;
 };
 export type Review = { rating: number; when: string; text: string };
 
@@ -51,6 +54,49 @@ export const placeSettings = (p: Place, country: string) => ({
   ...(p.reviewsLink && { googleReviewsUrl: p.reviewsLink }),
   ...(Number(p.rating) > 0 && { googleRating: Number(p.rating).toFixed(1) }),
 });
+
+/** A business as its owner types it (the template dialog, the chat's business card). Services: a list, or text with one per line or comma. */
+export type ManualBusiness = { name?: string; field?: string; services?: string | string[]; description?: string; phone?: string; email?: string; address?: string; country?: string };
+
+/** A typed-in business as a Place, so placeSettings() and the template's AI rewrite take it as they take a Google one; null without a name, or without what it does and its services. */
+export const manualPlace = (b: ManualBusiness): Place | null => {
+  const s = (v?: string) => (v ?? "").trim();
+  const services = Array.isArray(b.services) ? b.services.map((x) => x.trim()).filter(Boolean) : splitList(b.services ?? "");
+  if (!s(b.name) || (!s(b.field) && !services.length)) return null;
+  return {
+    id: "manual",
+    title: s(b.name),
+    category: s(b.field),
+    categories: s(b.field) ? [s(b.field)] : [],
+    services,
+    description: s(b.description),
+    address: s(b.address),
+    phone: s(b.phone),
+    emails: s(b.email),
+    website: "",
+    rating: "",
+    reviews: "",
+    reviewsLink: "",
+    link: "",
+    userReviews: [],
+    country: s(b.country).toLowerCase(),
+    manual: true,
+  };
+};
+
+// shortcut: only English and Turkish request words ("create a website for", "web sitesi oluştur") are dropped; add languages as needed.
+const REQUEST_WORDS = new Set("a an the my our me please create build make new website web site page for i want need bir benim bana için lütfen oluştur oluşturun kur kurun yap yapın yeni istiyorum sitesi websitesi sayfası".split(" "));
+
+/** What a business does, from a chat message like "buzdolabı tamirci web sitesi oluştur" → "buzdolabı tamirci"; "" for a link. */
+export const guessField = (message: string) =>
+  /https?:\/\//i.test(message)
+    ? ""
+    : message
+        .split(/\s+/)
+        .filter((w) => w && !REQUEST_WORDS.has(w.toLocaleLowerCase("tr").replace(/[.,!?:;]+$/, "")))
+        .join(" ")
+        .replace(/[.,!?:;]+$/, "")
+        .slice(0, 80);
 
 /** A repository name for a place: "Kadıköy Diş Kliniği" -> "kadikoy-dis-klinigi". */
 export const placeRepoName = (title: string) =>

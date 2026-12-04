@@ -24,6 +24,8 @@ export type Business = {
   services?: string[];
   /** The owner's own description on Google. */
   description?: string;
+  /** Typed in by its owner (no Google listing): the prompts do not mention Google. */
+  manual?: boolean;
 };
 
 const languageName = (code: string) => {
@@ -62,12 +64,12 @@ export const putReviews = (site: any, b: Business, labels?: { name?: string }[])
   return site;
 };
 
-const facts = (b: Business) =>
+export const facts = (b: Business) =>
   [
     `Business: ${b.name}`,
     b.category && `Field: ${b.category}`,
-    b.services?.length ? `Services it offers (the site's services are these): ${b.services.join(", ")}` : b.categories && b.categories.length > 1 && `Fields it lists on Google: ${b.categories.join(", ")}`,
-    b.description && `Its own description on Google: ${b.description}`,
+    b.services?.length ? `Services it offers (the site's services are these): ${b.services.join(", ")}` : b.categories && b.categories.length > 1 && `Fields it lists${b.manual ? "" : " on Google"}: ${b.categories.join(", ")}`,
+    b.description && `Its own description${b.manual ? "" : " on Google"}: ${b.description}`,
     b.address && `Address: ${b.address}`,
     b.rating && `Google rating: ${b.rating} from ${b.reviews || "some"} reviews`,
     goodReviews(b).length && `What customers say on Google:\n${goodReviews(b).map((r) => `- (${r.rating}★) ${r.text}`).join("\n")}`,
@@ -75,11 +77,11 @@ const facts = (b: Business) =>
     .filter(Boolean)
     .join("\n");
 
-const RULES = (lang: string) => `Write in ${languageName(lang)} (${lang}), natural and plain, as the business would talk to its customers.
+export const RULES = (lang: string, b: Business) => `Write in ${languageName(lang)} (${lang}), natural and plain, as the business would talk to its customers.
 Rewrite every text for this business and its field: its services, its customers (patients, guests, clients…), how it works with them. A dental clinic talks about treatments, check-ups and appointments, not projects, quotes or consulting.
 Keep each text about as long as the original. Keep link paths, image paths, file names and slugs exactly as they are.
-The services the site names are the ones given in the business's Google details (its fields and description); with fewer of them than the template has service pages, split them into the parts a customer would ask for, and never add a service outside that field.
-Do not invent facts you were not given: no founding year, years of experience, team size, prices, awards, certificates or patient counts. For numbers use the Google rating and review count; where the layout needs other numbers, use ones that are not claims about the business (for example 7 days a week, 4 steps).
+The services the site names are the ones given in the business's ${b.manual ? "details" : "Google details"} (its fields and description); with fewer of them than the template has service pages, split them into the parts a customer would ask for, and never add a service outside that field.
+Do not invent facts you were not given: no founding year, years of experience, team size, prices, awards, certificates or patient counts. ${b.manual ? "Where the layout needs numbers, use ones" : "For numbers use the Google rating and review count; where the layout needs other numbers, use ones"} that are not claims about the business (for example 7 days a week, 4 steps).
 Answer with the requested JSON only, no code fences.`;
 
 const parse = (text: string) => JSON.parse(text.replace(/^```\w*\n?|```$/g, "").trim());
@@ -118,8 +120,8 @@ const rewriteSite = async (file: string, lang: string, b: Business) => {
   const reply = parse(
     await complete(
       `You adapt a website template's texts to one real local business. You get the texts as JSON. Return the same JSON: the same keys, nesting, value types and array lengths, only the string values rewritten.
-testimonials.items: return exactly ${reviews} items whose "name" is how the site should name an anonymous Google reviewer (for example "Google user" in the site's language); the other fields are filled from the real reviews.
-${RULES(lang)}`,
+${b.manual ? "testimonials.items: return an empty array (there are no real reviews yet)." : `testimonials.items: return exactly ${reviews} items whose "name" is how the site should name an anonymous Google reviewer (for example "Google user" in the site's language); the other fields are filled from the real reviews.`}
+${RULES(lang, b)}`,
       `${facts(b)}\n\nTexts:\n${JSON.stringify(original)}`,
       { timeoutMs: 240_000 },
     ),
@@ -153,7 +155,7 @@ const rewriteEntries = async (files: string[], lang: string, b: Business) => {
   const reply = parse(
     await complete(
       `You adapt a website template's Markdown pages (services and blog posts) to one real local business. You get them as a JSON object of file name to file content. Return the same object: the same file names, each a whole Markdown file with the same frontmatter keys and value types (keep "order", "image", dates and slugs as they are), the title, description, lists and body rewritten. Each service page becomes a different one of this business's real services, so that together the pages cover the services listed for it; a blog post becomes a short, useful article for its customers.
-${RULES(lang)}`,
+${RULES(lang, b)}`,
       `${facts(b)}\n\nFiles:\n${JSON.stringify(names)}`,
       { timeoutMs: 240_000 },
     ),
@@ -183,7 +185,7 @@ const rewriteLocationEntries = async (files: string[], lang: string, b: Business
       `You write the location pages of one real local business's website. You get them as a JSON object of file name to file content. Return the same object: the same file names, each a whole Markdown file with the same frontmatter keys and value types.
 ${area}
 Each page must be unique for the place in its "place" field: why the business serves that place, real landmarks and specific directions, local organisations or jobs nearby, and FAQ questions that name the place. The title is the service plus the place in the page's language. Never copy another page and swap the name. Keep "areaType", "parent" and "country" as they are, and set "draft" to false.
-${RULES(lang)}`,
+${RULES(lang, b)}`,
       `${facts(b)}\n\nFiles:\n${JSON.stringify(names)}`,
       { timeoutMs: 240_000 },
     ),

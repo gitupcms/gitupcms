@@ -2,12 +2,10 @@ import type { APIRoute } from "astro";
 import { json } from "@/lib/api";
 import { aiEnabled, complete } from "@/lib/ai";
 import { HttpError } from "@/lib/github";
-import { planOf, upgradeMessage } from "@/lib/plans";
 
-/** Services a business like this could offer, for when Google has no Services list: { name, categories, description, lang } → { services }. */
-export const POST: APIRoute = ({ locals, request }) =>
+/** Services a business like this could offer, for when Google has no Services list or the owner typed none: { name, categories, description, lang } → { services }. AI only, so it works without the Maps scraper and on any plan (own sites from a template use it too). */
+export const POST: APIRoute = ({ request }) =>
   json(async () => {
-    if (!planOf(locals.user!.id).clients) throw new HttpError(upgradeMessage("Creating client sites from Google Maps", "agency"), 402);
     if (!aiEnabled()) return { services: [] };
     const { name, categories, description, lang } = await request.json().catch(() => ({}));
     if (typeof name !== "string" || !name.trim() || name.length > 200) throw new HttpError("Say which business.", 400);

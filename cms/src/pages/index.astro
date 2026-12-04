@@ -1,5 +1,5 @@
 ---
-/** Studio home: the chat that creates sites. The workspace dashboard is at /sites. */
+/** Studio home: the chat that creates sites (your own business from a template, or Google Maps businesses). The workspace dashboard is at /sites. */
 import Studio from "@/layouts/Studio.astro";
 import MapsChat from "@/components/app/MapsChat";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,9 @@ import { listTemplates } from "@/lib/templates";
 const user = Astro.locals.user!;
 const token = getGithubToken(user.id);
 const plan = planOf(user.id);
-const ready = Boolean(token) && mapsEnabled() && plan.clients;
+// Your own business's site needs only GitHub; the Google Maps paths need the scraper and the Agency plan.
+const ready = Boolean(token);
+const maps = mapsEnabled() && plan.clients;
 const accounts = ready ? (await listAccounts(createOctokit(token!))).map((a) => a.login) : [];
 const templates = listTemplates().map(({ id, name, thumbnail, lang, languages, geoPages }) => ({ id, name, thumbnail, lang, languages, geoPages }));
 // The old "From a Maps link" menu item still links here with ?from=link: the chat then asks for a link.
@@ -25,14 +27,13 @@ const workspace = Astro.url.searchParams.get("workspace");
   {
     ready ? (
       <div class="h-[calc(100dvh-3.5rem)] md:h-dvh">
-        <MapsChat client:only="react" templates={templates} accounts={accounts} workspace={workspace} fromLink={fromLink} />
+        <MapsChat client:only="react" templates={templates} accounts={accounts} workspace={workspace} fromLink={fromLink} maps={maps} />
       </div>
     ) : (
       <div class="mx-auto grid max-w-xl gap-3 p-6 text-sm md:pt-16">
-        <p class="bg-muted rounded-lg p-3">{!token ? t("studio.pickSite") : !mapsEnabled() ? t("clientsNew.noScraper") : t("clientsNew.agency")}</p>
+        <p class="bg-muted rounded-lg p-3">{t("studio.pickSite")}</p>
         <div class="flex gap-2">
           <Button as="a" href="/sites" size="sm">{t("studio.allSites")}</Button>
-          {token && mapsEnabled() && <Button as="a" href="/?settings=plan" variant="outline" size="sm">{t("clientsNew.pickPlan")}</Button>}
         </div>
       </div>
     )

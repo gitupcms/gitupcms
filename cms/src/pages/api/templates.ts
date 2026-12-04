@@ -25,7 +25,7 @@ const parseI18n = (v: any): TemplateI18n | null => {
   return { locales, defaultLocale, prefixDefaultLocale: Boolean(v.prefixDefaultLocale) };
 };
 
-/** A Google Maps business (the Maps wizard): plain text, capped, at most 5 reviews. */
+/** A Google Maps business (the Maps wizard) or one its owner typed in (manual): plain text, capped, at most 5 reviews. */
 const parseBusiness = (v: any): Business | undefined => {
   if (!v || typeof v !== "object") return undefined;
   const text = (x: unknown, max = 300) => (typeof x === "string" ? x.slice(0, max) : "");
@@ -40,6 +40,7 @@ const parseBusiness = (v: any): Business | undefined => {
     services: Array.isArray(v.services) ? v.services.slice(0, 30).map((c: unknown) => text(c, 100)).filter(Boolean) : [],
     description: text(v.description, 1000),
     userReviews: reviews.map((r: any) => ({ rating: Math.min(5, Math.max(1, Math.round(Number(r?.rating) || 0))), when: text(r?.when, 60), text: text(r?.text, 1500) })).filter((r: any) => r.text),
+    ...(v.manual === true && { manual: true }),
   };
 };
 
