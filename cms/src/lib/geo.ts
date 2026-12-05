@@ -32,6 +32,11 @@ export const locationLocales = (dir: string): string[] => {
   return existsSync(root) ? readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort() : [];
 };
 
+/** Creates `src/content/locations/<locale>/` for each of the site's languages (folders already there stay as they are). */
+export const addLocationLocales = (dir: string, locales: string[]) => {
+  for (const locale of locales.filter((l) => /^[\w-]+$/.test(l))) mkdirSync(join(dir, LOCATIONS, locale), { recursive: true });
+};
+
 /** Same name in two parents: the second gets the parent in its slug (`newtown-kent`), then a number. */
 const uniqueSlugs = (places: GeoPlace[]) => {
   const used = new Set<string>();
@@ -150,22 +155,25 @@ const page = ({ name: place, parent }: GeoPlace, order: number, geo: GeoPages, l
 
 /**
  * Replaces the template's sample pages with one draft page per place, in every locale folder the
- * template has left after the language pick. Returns the files it wrote.
+ * template has left after the language pick. Returns the files it wrote. `keep` (pages added to a built
+ * site): the pages already there stay, a place whose file exists is skipped, the new ones are ordered after them.
  */
-export const writeLocationPages = (dir: string, geo: GeoPages): string[] => {
+export const writeLocationPages = (dir: string, geo: GeoPages, { keep = false }: { keep?: boolean } = {}): string[] => {
   const root = join(dir, LOCATIONS);
   if (!existsSync(root) || !geo.places.length) return [];
   const places = uniqueSlugs(normalizeGeoPlaces(geo.places));
   const written: string[] = [];
   for (const locale of locationLocales(dir)) {
     const localeDir = join(root, locale);
-    for (const file of readdirSync(localeDir)) if (file.endsWith(".md")) rmSync(join(localeDir, file), { force: true });
-    mkdirSync(localeDir, { recursive: true });
-    places.forEach(({ place, slug }, index) => {
+    const existing = readdirSync(localeDir).filter((file) => file.endsWith(".md"));
+    if (!keep) for (const file of existing) rmSync(join(localeDir, file), { force: true });
+    let order = keep ? existing.length : 0;
+    for (const { place, slug } of places) {
       const file = join(localeDir, `${slug}.md`);
-      writeFileSync(file, page(place, index + 1, geo, locale));
+      if (keep && existsSync(file)) continue;
+      writeFileSync(file, page(place, ++order, geo, locale));
       written.push(file);
-    });
+    }
   }
   return written;
 };

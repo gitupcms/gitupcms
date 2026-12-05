@@ -1,0 +1,21 @@
+---
+import Repo from "@/layouts/Repo.astro";
+import SiteLocations from "@/components/app/SiteLocations";
+import { loadSitePage } from "@/lib/site";
+
+const { t } = Astro.locals;
+const site = await loadSitePage(Astro);
+if (site instanceof Response) return site;
+if (!site.canAdmin) return new Response(t("site.err.admin"), { status: 403 });
+const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
+---
+
+<Repo site={site} title={t("locations.title")} crumbs={[{ label: t("locations.title") }]}>
+  <div class="mx-auto flex max-w-3xl flex-col gap-4">
+    <div>
+      <h1 class="text-lg font-medium tracking-tight">{t("locations.title")}</h1>
+      <p class="text-muted-foreground text-sm">{t("locations.intro")}</p>
+    </div>
+    <SiteLocations client:only="react" base={base} />
+  </div>
+</Repo>

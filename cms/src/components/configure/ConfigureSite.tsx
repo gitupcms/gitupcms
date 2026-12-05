@@ -14,6 +14,7 @@ import {
   Languages,
   Link2,
   Loader2,
+  MapPin,
   Plus,
   Rocket,
   Search,
@@ -346,6 +347,7 @@ function SiteSection({ api, draft, update }: SectionProps & { api: string }) {
           <Sparkles /> {t("rewrite.open")}
         </a>
       </div>
+      <LocationsBanner api={api} />
       <Intro>{tx("configure.siteIntro", { site: <code>site</code> })}</Intro>
       <div className="overflow-hidden rounded-xl border">
         <div className="bg-muted/60 flex items-center gap-2 border-b px-3 py-2">
@@ -389,6 +391,28 @@ function SiteSection({ api, draft, update }: SectionProps & { api: string }) {
 const isEdit = (s: { reason: string }) => s.reason !== "already in the site";
 
 /** A newer version of the template the site was made from: opens the pull request that brings it in. */
+/** "Add location pages", only when the site's template has a locations collection and route (asked from the endpoint). */
+function LocationsBanner({ api }: { api: string }) {
+  const [supported, setSupported] = useState(false);
+  useEffect(() => {
+    fetch(`${api}/locations`)
+      .then((r) => r.json())
+      .then((j) => setSupported(Boolean(j.data?.supported)))
+      .catch(() => {});
+  }, [api]);
+  if (!supported) return null;
+  return (
+    <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm">
+      <p className="max-w-2xl">
+        <strong>{t("locations.title")}.</strong> {t("locations.hint")}
+      </p>
+      <a href={`${api.replace(/^\/api/, "")}/locations`} className={button("outline", "sm")}>
+        <MapPin /> {t("locations.open")}
+      </a>
+    </div>
+  );
+}
+
 function TemplateUpdateBanner({ api }: { api: string }) {
   const [info, setInfo] = useState<{ template: string; to: string; update: string[]; add: string[]; remove: string[]; skipped: { path: string; reason: string }[] } | null>(null);
   const [state, setState] = useState<{ busy?: boolean; error?: string; pr?: { number: number; url: string } }>({});

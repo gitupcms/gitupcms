@@ -591,3 +591,12 @@ Denenmedi:
 - AI'nın dil eşleştirmesini her zaman doğru yapıp yapmadığı (tek başarılı kurulum), yeniden deneme sıklığı.
 - Çok dilli kurulum bir AI çağrısı kadar uzadı.
 - Arapça başlıklarda URL slug'ı Latin (tr) kalıyor; alt hizmet anchor'ları sub-n.
+
+## Add location pages to a built site (Dec 6, 2026)
+Tried live on beta-bilgisayar-servisi (tr + ar, 3 Istanbul districts): the card, percent progress, a pull request (#1) with 6 pages, menu and footer links under About. Not tried:
+- Merging the pull request and the site build/preview with the new pages (the PR was not merged).
+- The "add more places" case on a site that already has location pages (only the unit test covers keep/skip).
+- A template without a footer `columns` (astro-tailwind-business-starter): the link only goes under the Company menu.
+- Chat location card after it moved into GeoPagesCard (only seen through the new page, the chat itself not clicked again).
+- Same-name places in different provinces: the second is skipped (slug clash).
+- Jobs live in memory: a server restart loses a running one and leaves its branch without a pull request.

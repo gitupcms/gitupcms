@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, Check, ExternalLink, Globe, LayoutTemplate, Link, Loader2, MapPin, Plus, Star, Trash2, UserPlus, X } from "lucide-react";
+import { ArrowUp, Check, ExternalLink, Globe, LayoutTemplate, Link, Loader2, MapPin, Plus, Star, UserPlus, X } from "lucide-react";
 import { button, inputClass, tabList, tabTrigger } from "@/components/ui/island";
-import { Select } from "@/components/ui/select/react";
+import { useGeoPages } from "@/components/app/GeoPagesCard";
 import ClarifyingQuestions from "@/components/app/ClarifyingQuestions";
 import { limitQuestion, primaryOf, selectedValues, splitList, type ClarifyingQuestion, type QuestionAnswer } from "@/lib/questionnaire";
-import { COUNTRY_CODES, MAX_PLACES, countryCode, countryForLocale, defaultAreaType, geoPagesBody, levelsFor, placeExamples, splitPlaces } from "@/lib/areas";
+import { countryCode, countryForLocale } from "@/lib/areas";
 import { t, type Key } from "@/lib/i18n-react";
 import type { CreateStep } from "@/lib/createprogress";
 import { manualPlace, placeRepoName as repoName, placeSettings, type Place } from "@/lib/place";
@@ -18,7 +18,6 @@ const STEP: Record<CreateStep, Key> = { repo: "maps.stepRepo", copy: "maps.stepC
 type Props = { templates: Template[]; accounts: string[]; workspace?: string | null; fromLink?: boolean; maps: boolean };
 // geo: the location pages on one card, as in the /sites dialog (on or off, country, level, places). subs: every service's sub-services on one card.
 type Stage = "start" | "choice" | OwnStage | "city" | "size" | "search" | "pick" | "services" | "template" | "subs" | "languages" | "geo" | "account" | "confirm" | "create";
-type GeoState = { code: string; name: string };
 const CARDS: Stage[] = ["ownField", "ownName", "city", "size", "services", "ownAbout", "ownPhone", "ownEmail", "ownAddress", "template", "subs", "languages", "geo", "account"];
 const SIZES = [
   { depth: 1, n: 20 },
@@ -38,14 +37,6 @@ const languageName = (code: string) => {
     return code;
   }
 };
-const regionName = (code: string) => {
-  if (code === "OTHER") return t("home.geoCountryOther");
-  try {
-    return new Intl.DisplayNames([document.documentElement.lang || "en"], { type: "region" }).of(code) ?? code;
-  } catch {
-    return code;
-  }
-};
 
 const host = (url: string) => {
   try {
@@ -61,13 +52,6 @@ const api = async (url: string, init?: RequestInit) => {
   return body.data;
 };
 const post = (url: string, body: unknown) => api(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-// A country's states, or one state's cities, from /api/geo: one request per list per page load, as on /sites (v: bump with places.ts).
-const geoCache = new Map<string, Promise<(GeoState | string)[]>>();
-const geoList = (country: string, state?: string) => {
-  const query = new URLSearchParams({ country, ...(state ? { state } : {}), v: "5" }).toString();
-  if (!geoCache.has(query)) geoCache.set(query, api(`/api/geo?${query}`).catch((e) => (geoCache.delete(query), Promise.reject(e))));
-  return geoCache.get(query)!;
-};
 
 /** Sites as a chat: your own business typed in, or Google Maps (a link or a kind of business), then question cards, then the sites. */
 export default function MapsChat(props: Props) {
@@ -97,16 +81,6 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
   const [template, setTemplate] = useState(templates[0]?.id ?? "");
   const [locales, setLocales] = useState<string[]>([]);
   const [def, setDef] = useState("");
-  const [geoPages, setGeoPages] = useState(false);
-  const [geoCountry, setGeoCountry] = useState("OTHER");
-  const [geoAreaType, setGeoAreaType] = useState("city");
-  const [geoParent, setGeoParent] = useState("");
-  const [geoPlaces, setGeoPlaces] = useState("");
-  // /api/geo lists by "TR" (its states) or "TR/34" (that state's cities): undefined while loading, null when it failed.
-  const [geoLists, setGeoLists] = useState<Record<string, (GeoState | string)[] | null | undefined>>({});
-  // The names picked in each list, and the states added on a city level (one country's at a time).
-  const [geoPicks, setGeoPicks] = useState<Record<string, string[]>>({});
-  const [geoGroups, setGeoGroups] = useState<{ country: string; codes: string[] } | null>(null);
   // Sub-services card: lists asked for on their own (services the "all" suggestions didn't cover), the picks per
   // service (none yet: all of its list), the owner's own additions, and what each group's add field holds.
   const [subFetched, setSubFetched] = useState<Record<string, string[]>>({});
@@ -134,46 +108,8 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
   const chosen = templates.find((t) => t.id === template);
   // A multilingual template offers its own languages only.
   const available = chosen?.languages ?? null;
-  // Location pages: the country's own levels, its lists from /api/geo when it has them, else typed places.
-  // The business's country, else the site's language (TR → TR, en → US…).
-  const geoFound = countryCode(only?.country || city?.country || "") ?? countryForLocale(chosen?.lang ?? def);
-  const geoLevels = levelsFor(geoCountry);
-  const geoIndex = geoLevels.findIndex((l) => l.key === geoAreaType);
-  const geoData = geoLevels[geoIndex]?.data;
-  const geoParentKey = geoIndex > 0 ? geoLevels[geoIndex - 1].labelKey : null;
-  const statesList = geoLists[geoCountry] as GeoState[] | null | undefined;
-  const geoMode = geoCountry === "OTHER" || !geoData ? "text" : statesList === undefined ? "loading" : statesList?.length ? "list" : "text";
-  // The state the business is in, by its address or searched city (İstanbul in "Kadıköy, İstanbul"), starts added.
-  const businessAt = `${only?.address ?? ""} ${city?.label ?? ""}`.toLocaleLowerCase();
-  const near = (name: string) => businessAt.includes(name.toLocaleLowerCase());
-  const stateCodes = geoData !== "city" ? [] : geoGroups?.country === geoCountry ? geoGroups.codes : (statesList ?? []).filter((st) => near(st.name)).slice(0, 1).map((st) => st.code);
-  const groups = stateCodes.map((code) => {
-    const key = `${geoCountry}/${code}`;
-    return { code, key, parent: statesList?.find((st) => st.code === code)?.name ?? code, list: geoLists[key] as string[] | null | undefined, names: geoPicks[key] ?? [] };
-  });
-  const geoWanted = geoPages && geoCountry !== "OTHER" && geoData ? [geoCountry, ...groups.map((g) => g.key)] : [];
-  useEffect(() => {
-    for (const key of geoWanted) {
-      if (key in geoLists) continue;
-      setGeoLists((l) => ({ ...l, [key]: undefined }));
-      const [country, state] = key.split("/");
-      geoList(country, state).then(
-        (list) => {
-          setGeoLists((l) => ({ ...l, [key]: list }));
-          // A big list starts unchecked: the owner picks from it (as on /sites).
-          const names = list.map((x) => (typeof x === "string" ? x : x.name));
-          setGeoPicks((p) => (key in p ? p : { ...p, [key]: names.length <= MAX_PLACES ? names : [] }));
-        },
-        () => setGeoLists((l) => ({ ...l, [key]: null })),
-      );
-    }
-  }, [geoWanted.join()]);
-  const stateNames = (statesList ?? []).map((st) => st.name);
-  const geoBody = geoPagesBody(geoCountry, geoAreaType, geoMode !== "list" ? splitPlaces(geoPlaces) : geoData === "state" ? (geoPicks[geoCountry] ?? []) : groups, geoMode === "text" && geoParentKey ? geoParent : "");
-  const geoTotal = geoData === "state" ? stateNames.length : groups.reduce((n, g) => n + (g.list?.length ?? 0), 0);
-  const geoBusy = geoMode === "loading" || (geoMode === "list" && groups.some((g) => g.list === undefined));
-  const geoOver = geoMode === "list" && geoBody.places.length > MAX_PLACES;
-  const geoReady = !geoPages || (!geoBusy && !geoOver && geoBody.places.length > 0);
+  // Location pages: the business's country, else the site's language (TR → TR, en → US…); its state starts added by its address or searched city.
+  const geo = useGeoPages({ found: countryCode(only?.country || city?.country || "") ?? countryForLocale(chosen?.lang ?? def), near: `${only?.address ?? ""} ${city?.label ?? ""}` });
   const geoFlow: Stage[] = chosen?.geoPages ? ["geo"] : [];
   // The template's service pages have sub-services (detected from its code): one card for one business's services.
   const subsFlow: Stage[] = chosen?.subServices && only ? ["subs"] : [];
@@ -280,14 +216,6 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
   };
   // As on the home page: null leaves a single-language template as it is; a multilingual one keeps only the picked language(s).
   const i18n = !available && locales.length < 2 ? null : { locales, defaultLocale: def, prefixDefaultLocale: false };
-  const pickGeoCountry = (value: string) => (setGeoCountry(value), setGeoAreaType(defaultAreaType(value)), setGeoParent(""));
-  // Picks keep the list's order; `names` turn on or off.
-  const pickPlaces = (key: string, list: string[], names: string[], on: boolean) => setGeoPicks((p) => ({ ...p, [key]: list.filter((n) => (names.includes(n) ? on : (p[key] ?? []).includes(n))) }));
-  // Switching on starts from the business's country.
-  const toggleGeo = (on: boolean) => {
-    setGeoPages(on);
-    if (on) pickGeoCountry(geoFound);
-  };
 
   // The owner's Services list when Google has one (a place found by its link), else its categories.
   const googleServices = (p: Place) => (p.services?.length ? p.services : (p.categories ?? []));
@@ -390,7 +318,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
       },
       50,
     ),
-    // Its fields are the card's own (geoFields below), as are the sub-services card's (subsFields).
+    // Its fields are the card's own (useGeoPages), as are the sub-services card's (subsFields).
     geo: { question: t("maps.geoQ"), allow_custom: false, required: true },
     subs: { question: t("maps.subsQ"), why: subsLoading ? t("maps.subsFinding") : t("maps.subsWhy"), allow_custom: false, required: true },
     account: limitQuestion(
@@ -444,7 +372,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
       setTemplate(id);
       setLocales([start]);
       setDef(start);
-      setGeoPages(false);
+      geo.reset();
       next();
     },
     languages: (a) => {
@@ -480,7 +408,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
           .catch(() => {});
       }, 2000);
       try {
-        const site = await post("/api/templates", { progressId, template, owner, name, preview: false, settings: placeSettings(p, p.country || city?.country || ""), business: { ...p, services: servicesOf(p), ...(subBody && { subServices: subBody }) }, i18n, geoPages: geoPages ? geoBody : false });
+        const site = await post("/api/templates", { progressId, template, owner, name, preview: false, settings: placeSettings(p, p.country || city?.country || ""), business: { ...p, services: servicesOf(p), ...(subBody && { subServices: subBody }) }, i18n, geoPages: geo.on ? geo.body : false });
         setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "done", url: `/${site.owner}/${site.repo}?to=editor`, notes: site.notes } }));
       } catch (e: any) {
         setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "failed", error: e.message } }));
@@ -497,11 +425,6 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
   const toggle = (ids: string[], on: boolean) => setPicked((s) => new Set(on ? [...s, ...ids] : [...s].filter((id) => !ids.includes(id))));
   const langs = (i18n?.locales ?? [def]).map((l) => (l === def && locales.length > 1 ? t("pages.defaultLang", { name: languageName(l) }) : languageName(l))).join(", ");
   const few = (list: string[]) => (list.length > 6 ? t("maps.namesMore", { names: list.slice(0, 6).join(", "), n: list.length - 6 }) : list.join(", "));
-  const geoSummary = !geoPages
-    ? t("maps.geoNo")
-    : geoMode === "list" && geoData === "city"
-      ? groups.filter((g) => g.names.length).map((g) => `${g.parent} — ${few(g.names)}`).join("; ")
-      : (geoBody.parent ? `${geoBody.parent} — ` : "") + few(geoBody.places as string[]);
   const sites = t(selected.length === 1 ? "maps.site" : "maps.sites", { n: selected.length });
   const names = selected.length > 3 ? t("maps.namesMore", { names: selected.slice(0, 3).map((p) => p.title).join(", "), n: selected.length - 3 }) : selected.map((p) => p.title).join(", ");
 
@@ -517,7 +440,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
     template: [t("maps.templateShort"), chosen?.name ?? ""],
     subs: [t("maps.subsShort"), subServices.map((s) => `${s}: ${subPicked(s).length ? few(subPicked(s)) : t("maps.subsNone")}`).join("\n")],
     languages: [t("maps.languagesShort"), langs],
-    geo: [t("home.step.geo"), geoSummary],
+    geo: [t("home.step.geo"), geo.summary],
     account: [t("maps.accountShort"), owner],
     confirm: [null, t("maps.create", { sites })],
   };
@@ -593,126 +516,6 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
   );
   const assistant = (node: React.ReactNode) => <div className="text-sm">{node}</div>;
   const card = questions[stage];
-
-  // The location pages card: the /sites dialog's "Location pages" step (see its inline script).
-  const field = "flex flex-col gap-1.5 text-sm font-medium";
-  const countries = COUNTRY_CODES.map((c) => ({ value: c, label: c === "OTHER" ? regionName(c) : `${regionName(c)} (${c})`, icon: c === "OTHER" ? undefined : <img src={`/flags/${c.toLowerCase()}.svg`} alt="" loading="lazy" className="h-3 w-4 shrink-0 rounded-[2px] object-cover" /> })).sort((x, y) => +(x.value === "OTHER") - +(y.value === "OTHER") || x.label.localeCompare(y.label, document.documentElement.lang || undefined));
-  const every = (key: string, list: string[], picks: string[]) => (
-    <button type="button" className="font-normal underline-offset-4 hover:underline" onClick={() => pickPlaces(key, list, list, picks.length !== list.length)}>
-      {picks.length === list.length ? t("home.geoSelectNone") : t("home.geoSelectAll")}
-    </button>
-  );
-  const checks = (key: string, list: string[], picks: string[], className: string) => (
-    <div className={`grid gap-x-4 gap-y-1.5 overflow-y-auto p-3 sm:grid-cols-2 md:grid-cols-3 ${className}`}>
-      {list.map((name) => (
-        <label key={name} className="flex min-w-0 cursor-pointer items-center gap-2 text-sm font-normal">
-          <input type="checkbox" checked={picks.includes(name)} onChange={(e) => pickPlaces(key, list, [name], e.target.checked)} className="accent-primary size-4 shrink-0" />
-          <span className="truncate" title={name}>
-            {name}
-          </span>
-        </label>
-      ))}
-    </div>
-  );
-  const geoFields = (
-    <div className="flex flex-col gap-3">
-      <label className="flex items-start gap-3 text-sm">
-        <input type="checkbox" className="accent-primary mt-0.5 size-4" checked={geoPages} onChange={(e) => toggleGeo(e.target.checked)} />
-        <span className="flex flex-col gap-0.5">
-          <span className="font-medium">{t("home.geoPages")}</span>
-          <span className="text-muted-foreground text-xs">{t("home.geoPagesHint")}</span>
-        </span>
-      </label>
-      {geoPages && (
-        <div className="flex flex-col gap-4 rounded-xl border p-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className={field}>
-              <label htmlFor="chat-geo-country">{t("home.geoCountry")}</label>
-              <Select id="chat-geo-country" value={geoCountry} onChange={pickGeoCountry} options={countries} className="w-full" />
-            </div>
-            <div className={field}>
-              <label htmlFor="chat-geo-area">{t("home.geoAreaType")}</label>
-              <Select id="chat-geo-area" value={geoAreaType} onChange={(v) => (setGeoAreaType(v), setGeoParent(""))} options={geoLevels.map((l) => ({ value: l.key, label: t(l.labelKey as Key) }))} className="w-full" />
-            </div>
-          </div>
-          {geoMode === "loading" && <span className="text-muted-foreground text-xs">{t("home.geoLoading")}</span>}
-          {geoMode === "list" && geoData === "city" && (
-            <div className={field}>
-              <label htmlFor="chat-geo-state">{t(geoLevels[0].labelKey as Key)}</label>
-              <Select
-                id="chat-geo-state"
-                value=""
-                placeholder={t("home.geoAddState")}
-                onChange={(code) => setGeoGroups({ country: geoCountry, codes: [...stateCodes, code] })}
-                options={(statesList ?? []).filter((st) => !stateCodes.includes(st.code)).map((st) => ({ value: st.code, label: st.name }))}
-                className="w-full"
-              />
-            </div>
-          )}
-          {geoMode === "list" && (
-            <div className={field}>
-              <div className="flex items-center justify-between gap-2">
-                <span>{t("home.step.geo.sub")}</span>
-                <span className="text-muted-foreground flex items-center gap-3 text-xs font-normal">
-                  <span className="tabular-nums">{t("home.geoSelected", { n: geoBody.places.length, total: geoTotal })}</span>
-                  {geoData === "state" && every(geoCountry, stateNames, geoPicks[geoCountry] ?? [])}
-                </span>
-              </div>
-              {geoData === "state"
-                ? checks(geoCountry, stateNames, geoPicks[geoCountry] ?? [], "max-h-56 rounded-lg border")
-                : groups.map((g) => (
-                    <div key={g.code} className="rounded-lg border">
-                      <div className="flex items-center gap-2 py-1 ps-3 pe-1">
-                        <span className="truncate">{g.parent}</span>
-                        {g.list?.length ? (
-                          <span className="text-muted-foreground text-xs font-normal tabular-nums">
-                            {g.names.length} / {g.list.length}
-                          </span>
-                        ) : null}
-                        <span className="ms-auto flex items-center gap-2 text-xs">
-                          {g.list?.length ? every(g.key, g.list, g.names) : null}
-                          <button
-                            type="button"
-                            className={button("ghost", "icon") + " text-destructive"}
-                            aria-label={t("home.geoRemoveState", { name: g.parent })}
-                            title={t("home.geoRemoveState", { name: g.parent })}
-                            onClick={() => setGeoGroups({ country: geoCountry, codes: stateCodes.filter((c) => c !== g.code) })}
-                          >
-                            <Trash2 />
-                          </button>
-                        </span>
-                      </div>
-                      {g.list?.length ? (
-                        checks(g.key, g.list, g.names, "max-h-40 border-t")
-                      ) : g.list === undefined || g.list === null ? (
-                        <span className={`block border-t px-3 py-2 text-xs font-normal ${g.list === null ? "text-destructive" : "text-muted-foreground"}`}>{g.list === null ? t("home.geoGroupFailed") : t("home.geoLoading")}</span>
-                      ) : null}
-                    </div>
-                  ))}
-              {geoOver && <span className="text-destructive text-xs font-normal">{t("home.geoTooMany", { max: String(MAX_PLACES) })}</span>}
-            </div>
-          )}
-          {geoMode === "text" && (
-            <>
-              {statesList === null && <span className="text-muted-foreground text-xs">{t("home.geoLoadFailed")}</span>}
-              {geoParentKey && (
-                <div className={field}>
-                  <label htmlFor="chat-geo-parent">{t("home.geoParentFor", { area: t(geoParentKey as Key) })}</label>
-                  <input id="chat-geo-parent" className={inputClass + " h-9"} maxLength={80} value={geoParent} onChange={(e) => setGeoParent(e.target.value)} />
-                </div>
-              )}
-              <div className={field}>
-                <label htmlFor="chat-geo-places">{t("home.geoPlaces")}</label>
-                <textarea id="chat-geo-places" rows={3} className={inputClass + " min-h-20 py-2"} value={geoPlaces} onChange={(e) => setGeoPlaces(e.target.value)} placeholder={placeExamples(geoCountry, geoAreaType).join("\n")} />
-                <span className="text-muted-foreground text-xs font-normal">{t("home.geoPlacesHint")}</span>
-              </div>
-            </>
-          )}
-          {!geoBusy && !geoBody.places.length && <span className="text-destructive text-xs">{t("home.geoPlacesRequired")}</span>}
-        </div>
-      )}
-    </div>
-  );
 
   // The sub-services card: a group per service, as the location card's province groups.
   const subsFields = (
@@ -813,9 +616,9 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
               title={stage === "city" ? t("maps.finding", { what: first }) : t("maps.fewQuestions")}
               subtitle={t("maps.subtitle")}
               primary={stage === "languages" ? { value: def, onChange: setDef, label: t("configure.default") } : undefined}
-              ready={stage === "geo" ? geoReady : stage === "subs" ? true : undefined}
+              ready={stage === "geo" ? geo.ready : stage === "subs" ? true : undefined}
             >
-              {stage === "geo" && geoFields}
+              {stage === "geo" && geo.fields}
               {stage === "subs" && subsFields}
             </ClarifyingQuestions>
           )}

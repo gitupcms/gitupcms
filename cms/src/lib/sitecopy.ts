@@ -299,7 +299,7 @@ ${RULES(lang, b)}`,
 const setDraft = (md: string) => (/^draft:\s*(true|false)\s*$/m.test(md) ? md.replace(/^draft:\s*(true|false)\s*$/m, "draft: false") : md);
 
 /** Location pages: their own calls, at most 8 files each, so one bad answer doesn't take services or posts with it. */
-const rewriteLocationEntries = async (files: string[], lang: string, b: Business, geo?: GeoPages) => {
+export const rewriteLocationEntries = async (files: string[], lang: string, b: Business, geo?: GeoPages) => {
   if (!files.length) return;
   const original = Object.fromEntries(files.map((f) => [f, readFileSync(f, "utf8")]));
   const names = Object.fromEntries(files.map((f, i) => [`${i + 1}.md`, original[f]]));
