@@ -8,6 +8,16 @@ icon: "lucide:droplets"
 image: "/repair/service-plumbing.webp"
 duration: "Same day"
 order: 2
+subs:
+  - "Damp & leak detection"
+  - "Bathroom leak detection"
+  - "Blocked showers"
+  - "Blocked sinks"
+  - "Blocked toilets"
+  - "Plumbing installations"
+  - "Pre-purchase plumbing survey"
+  - "Plumbing repairs"
+  - "Tap repairs"
 ---
 Water finds the easiest path, which is rarely the path you expect. By the time a ceiling stains, the leak may have been running for weeks. We trace the source before we start cutting, using moisture readings and thermal imaging where the pipework is hidden.
 

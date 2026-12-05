@@ -12,20 +12,35 @@ type MenuFile = { path: string; name: string; sha: string | null; menus: Record<
  * into the key the theme reads (menulocations.ts). `sha` null: the file isn't in the repo yet.
  */
 type Props = { api: string; files: MenuFile[]; links: string[]; locations: { path: string; theme: boolean; sha: string | null; value: Locations }; autoAdd: { sha: string | null; value: string[] } };
-/** A menu as a flat list: depth 1 items are submenu links of the depth 0 item above them. */
-type Row = { item: Item; depth: 0 | 1; id: number };
+/** A menu as a flat list: a row is a submenu link of the nearest row above it one level up (three levels at most). */
+type Depth = 0 | 1 | 2;
+type Row = { item: Item; depth: Depth; id: number };
+const MAX_DEPTH = 2;
 
 let ids = 0;
-const flatten = (items: Item[]): Row[] =>
-  items.flatMap(({ children, ...item }) => [{ item: item as Item, depth: 0 as const, id: ids++ }, ...(children ?? []).map((c) => ({ item: c, depth: 1 as const, id: ids++ }))]);
+const flatten = (items: Item[], depth: Depth = 0): Row[] =>
+  items.flatMap(({ children, ...item }) => [{ item: item as Item, depth, id: ids++ }, ...(depth < MAX_DEPTH ? flatten(children ?? [], (depth + 1) as Depth) : [])]);
 const nest = (rows: Row[]): Item[] => {
   const out: Item[] = [];
+  // The last item at each level, where a deeper row goes.
+  const last: Item[] = [];
   for (const { item, depth } of rows) {
-    const parent = out.at(-1);
-    if (depth === 1 && parent) parent.children = [...(parent.children ?? []), item];
-    else out.push({ ...item });
+    const copy = { ...item };
+    const parent = depth ? last[depth - 1] : undefined;
+    if (parent) parent.children = [...(parent.children ?? []), copy];
+    else out.push(copy);
+    last[parent ? depth : 0] = copy;
+    last.length = (parent ? depth : 0) + 1;
   }
   return out;
+};
+/** No row deeper than one level below the row above it (the first row is top level). */
+const fixDepths = (rows: Row[]) => rows.map((r, i, all) => (i === 0 ? (r.depth ? { ...r, depth: 0 as Depth } : r) : r.depth > all[i - 1].depth + 1 ? { ...r, depth: (all[i - 1].depth + 1) as Depth } : r));
+/** How many rows from `i` belong to its block: the row and its submenu links. */
+const blockSize = (rows: Row[], i: number) => {
+  let size = 1;
+  while (rows[i + size] && rows[i + size].depth > rows[i].depth) size++;
+  return size;
 };
 
 const KEY = /^[A-Za-z][\w-]{0,40}$/;
@@ -146,26 +161,25 @@ export default function MenusEditor({ api, files: initial, links, locations: ini
   const move = (i: number, by: -1 | 1) => {
     const next = [...rows];
     [next[i], next[i + by]] = [next[i + by], next[i]];
-    // The first link can't be a submenu link.
-    if (next[0].depth) next[0] = { ...next[0], depth: 0 };
-    setRows(next);
+    // The first link can't be a submenu link, nor one skip a level.
+    setRows(fixDepths(next));
   };
   /** Puts a copy of the row (with its submenu links) right after it. */
   const duplicate = (i: number) => {
-    let size = 1;
-    if (!rows[i].depth) while (rows[i + size]?.depth) size++;
+    const size = blockSize(rows, i);
     const copy = rows.slice(i, i + size).map((r) => ({ ...r, item: structuredClone(r.item), id: ids++ }));
     setRows([...rows.slice(0, i + size), ...copy, ...rows.slice(i + size)]);
   };
   /** Removes rows; submenu links of a removed item move up a level. */
   const removeRows = (gone: Set<number>) => {
-    let parentGone = false;
+    // Depths of the removed rows above the current one, still open.
+    const removed: number[] = [];
     const next = rows.flatMap((r) => {
-      if (!r.depth) parentGone = gone.has(r.id);
-      return gone.has(r.id) ? [] : [r.depth && parentGone ? { ...r, depth: 0 as const } : r];
+      while (removed.length && removed.at(-1)! >= r.depth) removed.pop();
+      if (gone.has(r.id)) return removed.push(r.depth), [];
+      return [{ ...r, depth: Math.max(0, r.depth - removed.length) as Depth }];
     });
-    if (next[0]?.depth) next[0] = { ...next[0], depth: 0 };
-    setRows(next);
+    setRows(fixDepths(next));
     setPicked((p) => p && new Set([...p].filter((id) => !gone.has(id))));
   };
   /** Save menu / Save locations: everything changed (the menu file, Auto add pages, the locations) in one commit. */
@@ -221,15 +235,12 @@ export default function MenusEditor({ api, files: initial, links, locations: ini
     const from = rows.findIndex((r) => r.id === dragId);
     setDragId(null);
     if (from < 0 || from === to) return;
-    let size = 1;
-    if (!rows[from].depth) while (rows[from + size]?.depth) size++;
+    const size = blockSize(rows, from);
     if (to > from && to < from + size) return;
     const block = rows.slice(from, from + size);
     const rest = [...rows.slice(0, from), ...rows.slice(from + size)];
     const at = to > from ? to - size + 1 : to;
-    const next = [...rest.slice(0, at), ...block, ...rest.slice(at)];
-    if (next[0].depth) next[0] = { ...next[0], depth: 0 };
-    setRows(next);
+    setRows(fixDepths([...rest.slice(0, at), ...block, ...rest.slice(at)]));
   };
 
   const locationsList = (
@@ -319,7 +330,7 @@ export default function MenusEditor({ api, files: initial, links, locations: ini
                     onDragEnd={() => (setDragId(null), setGrabbed(null), setOver(null))}
                     onDragOver={(e) => dragId !== null && (e.preventDefault(), setOver(r.id))}
                     onDrop={(e) => (e.preventDefault(), setOver(null), drop(i))}
-                    className={`bg-muted/40 hover:bg-muted/60 rounded-lg transition-colors ${r.depth ? "ml-8" : ""} ${dragId === r.id ? "opacity-50" : ""} ${over === r.id && dragId !== r.id ? "ring-primary ring-2" : ""}`}
+                    className={`bg-muted/40 hover:bg-muted/60 rounded-lg transition-colors ${["", "ml-8", "ml-16"][r.depth]} ${dragId === r.id ? "opacity-50" : ""} ${over === r.id && dragId !== r.id ? "ring-primary ring-2" : ""}`}
                   >
                     <div className="flex items-center gap-2 px-2 py-2">
                       {picked && (
@@ -360,10 +371,11 @@ export default function MenusEditor({ api, files: initial, links, locations: ini
                         <div className="flex flex-wrap items-center gap-1">
                           <button type="button" aria-label={t("menus.moveUp")} disabled={i === 0} className={MOVE} onClick={() => move(i, -1)}><ArrowUp /></button>
                           <button type="button" aria-label={t("menus.moveDown")} disabled={i === rows.length - 1} className={MOVE} onClick={() => move(i, 1)}><ArrowDown /></button>
-                          {r.depth ? (
-                            <button type="button" className={`${button("ghost", "sm")} text-muted-foreground hover:text-foreground`} onClick={() => update(i, { depth: 0 })}><IndentDecrease /> {t("menus.outOfSubmenu")}</button>
-                          ) : (
-                            <button type="button" disabled={i === 0} className={`${button("ghost", "sm")} text-muted-foreground hover:text-foreground`} onClick={() => update(i, { depth: 1 })}><IndentIncrease /> {t("menus.submenu")}</button>
+                          {r.depth > 0 && (
+                            <button type="button" className={`${button("ghost", "sm")} text-muted-foreground hover:text-foreground`} onClick={() => setRows(fixDepths(rows.map((x, j) => (j === i ? { ...x, depth: (x.depth - 1) as Depth } : x))))}><IndentDecrease /> {t("menus.outOfSubmenu")}</button>
+                          )}
+                          {r.depth < MAX_DEPTH && (
+                            <button type="button" disabled={i === 0 || rows[i - 1].depth < r.depth} className={`${button("ghost", "sm")} text-muted-foreground hover:text-foreground`} onClick={() => update(i, { depth: (r.depth + 1) as Depth })}><IndentIncrease /> {t("menus.submenu")}</button>
                           )}
                           <button type="button" className={`${button("ghost", "sm")} ${DELETE} ml-auto`} onClick={() => removeRows(new Set([r.id]))}><Trash2 /> {t("configure.remove")}</button>
                         </div>

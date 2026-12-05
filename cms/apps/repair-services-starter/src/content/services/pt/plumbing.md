@@ -9,6 +9,16 @@ icon: "lucide:droplets"
 image: "/repair/service-plumbing.webp"
 duration: "Mesmo dia"
 order: 2
+subs:
+  - "Detecção de umidade e vazamento"
+  - "Detecção de vazamento no banheiro"
+  - "Chuveiros bloqueados"
+  - "Pias bloqueadas"
+  - "Banheiros bloqueados"
+  - "Instalações de encanamento"
+  - "Pesquisa de encanamento pré-compra"
+  - "Reparos de encanamento"
+  - "Reparos de torneiras"
 ---
 A água encontra o caminho mais fácil, que raramente é o caminho que você espera. No momento em que o teto fica manchado, o vazamento pode estar ocorrendo há semanas. Rastreamos a fonte antes de iniciar o corte, usando leituras de umidade e imagens térmicas onde a tubulação está escondida.
 

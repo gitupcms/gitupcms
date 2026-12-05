@@ -9,6 +9,13 @@ icon: "lucide:flame"
 image: "/repair/service-heating.webp"
 duration: "el mismo dia"
 order: 1
+subs:
+  - "Reparaciones de calderas"
+  - "mantenimiento de calderas"
+  - "Reparaciones de radiadores"
+  - "lavado de energía"
+  - "Termostatos y controles"
+  - "Servicio de bomba de calor"
 ---
 Una casa fría no es un pequeño inconveniente. Es un riesgo de rotura de tubería, un riesgo para la salud y, si tiene niños o un residente anciano, una emergencia. Nuestros ingenieros de calefacción cubren averías de calderas, pérdidas de presión, válvulas defectuosas, radiadores fríos y controles que ya no se comunican entre sí.
 

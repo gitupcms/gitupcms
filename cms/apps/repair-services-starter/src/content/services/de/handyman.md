@@ -9,6 +9,13 @@ icon: "lucide:wrench"
 image: "/repair/service-handyman.webp"
 duration: "Gebuchter Slot"
 order: 11
+subs:
+  - "Regale und Spiegel"
+  - "Flat-Pack-Montage"
+  - "TV-Montage"
+  - "Abdichten und abdichten"
+  - "Türanpassungen"
+  - "Halbtags-Joblisten"
 ---
 Manche Jobs sind zu klein für einen Spezialisten und zu umständlich, um Spaß zu haben. Dafür gibt es unseren Handwerkerservice: ein kompetentes Paar für einen halben Tag, gebucht in einem Besuch.
 

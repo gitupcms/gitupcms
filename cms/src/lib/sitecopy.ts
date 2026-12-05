@@ -10,6 +10,7 @@ import { aiEnabled, complete } from "./ai.ts";
 import { areaLevel, normalizePlaces, type GeoPages } from "./areas.ts";
 import { hasDraftLocations, locationLocales } from "./geo.ts";
 import type { Review } from "./place.ts";
+import { readSubs, renameServices, syncNavigation, writeSubs } from "./servicemenu.ts";
 
 export type Business = {
   name: string;
@@ -28,6 +29,8 @@ export type Business = {
   manual?: boolean;
   /** An existing site rewritten for a new business: its testimonials may be real, so they stay. */
   keepReviews?: boolean;
+  /** Service name (one of `services`) → its sub-services, as the owner picked them: written as the page's `subs`, never changed by the AI. */
+  subServices?: Record<string, string[]>;
 };
 
 const languageName = (code: string) => {
@@ -209,16 +212,41 @@ const addServicePages = (dir: string, services: string[] = []) => {
 /** Frontmatter keys in order, to catch an AI answer that changed the page's shape. */
 const frontmatterKeys = (md: string) => md.match(/^---\n([\s\S]*?)\n---/)?.[1].match(/^[\w-]+(?=:)/gm)?.join() ?? null;
 
+const isService = (file: string) => /[\\/]services[\\/][^\\/]+[\\/][^\\/]+\.mdx?$/.test(file);
+
+/**
+ * The business service each service page becomes: the i-th page (by file name, the same in every language) is the
+ * i-th service; pages beyond the list are left to the AI. Pinned so every language's page is the same service.
+ */
+export const pinServices = (files: string[], services: string[] = []) =>
+  new Map(files.filter(isService).sort((a, b) => a.split(/[\\/]/).pop()!.localeCompare(b.split(/[\\/]/).pop()!)).slice(0, services.length).map((f, i) => [f, services[i]]));
+
+/** The owner's sub-services of `service`, matched loosely (case, spaces). */
+export const subsFor = (b: Business, service: string | undefined) => {
+  const key = service?.trim().toLowerCase();
+  const found = key ? Object.entries(b.subServices ?? {}).find(([name]) => name.trim().toLowerCase() === key) : undefined;
+  return found?.[1].length ? found[1] : undefined;
+};
+
 /** One locale's Markdown entries (services, posts): same files back, rewritten. Locations have their own call below. */
-const rewriteEntries = async (files: string[], lang: string, b: Business) => {
+const rewriteEntries = async (files: string[], lang: string, b: Business, defaultLocale: string) => {
   if (!files.length) return;
+  const pinned = pinServices(files, b.services);
+  // The owner's sub-services go in before the AI reads the page, so it writes about them.
+  for (const [f, service] of pinned) {
+    const subs = subsFor(b, service);
+    if (subs) writeFileSync(f, writeSubs(readFileSync(f, "utf8"), subs));
+  }
   const original = Object.fromEntries(files.map((f) => [f, readFileSync(f, "utf8")]));
   const names = Object.fromEntries(files.map((f, i) => [`${i + 1}.md`, original[f]]));
+  const withSubs = files.some((f) => isService(f) && /^subs:/m.test(original[f]));
+  const assigned = files.flatMap((f, i) => (pinned.has(f) ? [`${i + 1}.md is the page of "${pinned.get(f)}"${subsFor(b, pinned.get(f)) ? " (its subs are the owner's: keep them)" : ""}`] : []));
   const reply = parse(
     await complete(
-      `You adapt a website template's Markdown pages (services and blog posts) to one real local business. You get them as a JSON object of file name to file content. Return the same object: the same file names, each a whole Markdown file with the same frontmatter keys and value types (keep "order", "image", dates and slugs as they are), the title, description, lists and body rewritten. Each service page becomes a different one of this business's real services, so that together the pages cover the services listed for it; a blog post becomes a short, useful article for its customers.
+      `You adapt a website template's Markdown pages (services and blog posts) to one real local business. You get them as a JSON object of file name to file content. Return the same object: the same file names, each a whole Markdown file with the same frontmatter keys and value types (keep "order", "image", dates and slugs as they are), the title, description, lists and body rewritten. Each service page becomes a different one of this business's real services, so that together the pages cover the services listed for it; a blog post becomes a short, useful article for its customers.${withSubs ? `
+A service page's "subs" list is its sub-services, shown in the site's menu and on the page. Where the owner gave them, keep the same items in the same order (translated into ${languageName(lang)} if they are in another language) and write the page about them; elsewhere write 4 to 8 short sub-services (2-4 words each) of that page's service, inside the business's field.` : ""}
 ${RULES(lang, b)}`,
-      `${facts(b)}\n\nFiles:\n${JSON.stringify(names)}`,
+      `${facts(b)}${assigned.length ? `\n\nService pages: ${assigned.join("; ")}.` : ""}\n\nFiles:\n${JSON.stringify(names)}`,
       { timeoutMs: 240_000 },
     ),
   );
@@ -226,7 +254,13 @@ ${RULES(lang, b)}`,
     const md = reply[`${i + 1}.md`];
     if (typeof md !== "string" || frontmatterKeys(md) !== frontmatterKeys(original[f])) throw new Error("the AI changed a page's frontmatter");
   });
-  files.forEach((f, i) => writeFileSync(f, reply[`${i + 1}.md`].replace(/\n*$/, "\n")));
+  files.forEach((f, i) => {
+    let md: string = reply[`${i + 1}.md`].replace(/\n*$/, "\n");
+    // The AI cannot change the owner's list: in the default language it is put back as given, elsewhere when the count differs.
+    const subs = subsFor(b, pinned.get(f));
+    if (subs && (lang === defaultLocale || readSubs(md).length !== subs.length)) md = writeSubs(md, subs);
+    writeFileSync(f, md);
+  });
 };
 
 const setDraft = (md: string) => (/^draft:\s*(true|false)\s*$/m.test(md) ? md.replace(/^draft:\s*(true|false)\s*$/m, "draft: false") : md);
@@ -264,7 +298,15 @@ ${RULES(lang, b)}`,
  * adapted (the template's text stays there); the reviews go in even without AI. Location pages are
  * rewritten in their own calls, in every locale folder the template kept.
  */
-export const adaptToBusiness = async (dir: string, locales: string[], b: Business, geo?: GeoPages, onProgress?: (done: number, total: number) => void): Promise<string[]> => {
+export const adaptToBusiness = async (
+  dir: string,
+  locales: string[],
+  b: Business,
+  geo?: GeoPages,
+  onProgress?: (done: number, total: number) => void,
+  // rebuild: a new site, whose service ids and menus follow the business (see servicemenu.ts); an existing site keeps its URLs.
+  { defaultLocale = locales[0], rebuild = false }: { defaultLocale?: string; rebuild?: boolean } = {},
+): Promise<string[]> => {
   const content = join(dir, "src", "content");
   const locationRoot = join(content, "locations");
   const problems: string[] = [];
@@ -295,13 +337,22 @@ export const adaptToBusiness = async (dir: string, locales: string[], b: Busines
           writeFileSync(site, `${JSON.stringify(putReviews(JSON.parse(readFileSync(site, "utf8")), b), null, 2)}\n`);
           problems.push(`texts (${lang}): ${e.message}`);
         }).finally(step) : null,
-        rewriteEntries(markdown(lang).filter((f) => !isLocation(f)), lang, b).catch((e) => problems.push(`services and posts (${lang}): ${e.message}`)).finally(step),
+        rewriteEntries(markdown(lang).filter((f) => !isLocation(f)), lang, b, defaultLocale).catch((e) => problems.push(`services and posts (${lang}): ${e.message}`)).finally(step),
       ];
     }),
   );
   if (!aiEnabled()) {
     if (hasDraftLocations(dir)) problems.push("Location pages are drafts: write their text, then set draft to false");
   } else {
+    // Before the location pages: they are written with the services' new links.
+    if (rebuild) {
+      try {
+        renameServices(dir, defaultLocale);
+        syncNavigation(dir, locales);
+      } catch (e: any) {
+        problems.push(`menus: ${e.message}`);
+      }
+    }
     await Promise.all(
       locationLocales(dir).map(async (lang) => {
         const files = markdown(lang).filter(isLocation);

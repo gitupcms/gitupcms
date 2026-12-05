@@ -9,6 +9,13 @@ icon: "lucide:flame"
 image: "/repair/service-heating.webp"
 duration: "Am selben Tag"
 order: 1
+subs:
+  - "Kesselreparaturen"
+  - "Kesselwartung"
+  - "Kühlerreparaturen"
+  - "Kraftspülung"
+  - "Thermostate und Steuerungen"
+  - "Wartung der Wärmepumpe"
 ---
 Ein kaltes Haus ist keine kleine Unannehmlichkeit. Es besteht die Gefahr eines Rohrbruchs, ein Gesundheitsrisiko und, wenn Sie Kinder oder einen älteren Bewohner haben, ein Notfall. Unsere Heizungsbauer kümmern sich um Kesselausfälle, Druckverluste, defekte Ventile, kalte Heizkörper und Steuerungen, die nicht mehr miteinander kommunizieren.
 

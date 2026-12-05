@@ -9,6 +9,13 @@ icon: "lucide:hammer"
 image: "/repair/service-carpentry.webp"
 duration: "Slot reservado"
 order: 5
+subs:
+  - "Portas e forros"
+  - "Pisos"
+  - "Peças de escada"
+  - "Roupeiros embutidos"
+  - "Prateleiras e alcovas"
+  - "Rodapé e acabamento"
 ---
 A maioria das reclamações de carpintaria são, na verdade, reclamações de medição. Uma porta que emperra, um chão com borda visível, uma prateleira que cede: tudo isso vem de uma dimensão que foi assumida e não verificada. Medimos no local, na sala, contra as próprias paredes.
 

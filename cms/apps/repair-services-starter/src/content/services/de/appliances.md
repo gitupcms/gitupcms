@@ -9,6 +9,13 @@ icon: "lucide:washing-machine"
 image: "/repair/service-appliances.webp"
 duration: "Am selben Tag"
 order: 9
+subs:
+  - "Waschmaschinen"
+  - "Geschirrspüler"
+  - "Öfen und Kochfelder"
+  - "Kühl-Gefrierkombinationen"
+  - "Abluftventilatoren"
+  - "Gerätereparaturen"
 ---
 Die meisten Gerätefehler sind auf die Installation zurückzuführen: eine Waschmaschine auf einem unebenen Boden, ein Geschirrspüler, dessen Abfluss in den falschen Siphon läuft, ein Ofen, der an einen Stromkreis angeschlossen ist, der nie dafür ausgelegt ist. Wir prüfen die Einrichtung, nicht nur das Gerät.
 

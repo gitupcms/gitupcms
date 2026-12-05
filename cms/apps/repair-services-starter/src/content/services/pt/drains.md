@@ -9,6 +9,13 @@ icon: "lucide:waves"
 image: "/repair/service-drains.webp"
 duration: "Dentro de 1 hora"
 order: 4
+subs:
+  - "Drenos bloqueados"
+  - "Pesquisas de drenagem CCTV"
+  - "Jateamento de alta pressão"
+  - "Remoção de raiz"
+  - "Reparos de drenagem"
+  - "Soakaways e fossas sépticas"
 ---
 Um ralo entupido raramente é apenas um bloqueio. Gordura, raízes, uma junta quebrada ou uma queda feia no cano, todos parecem iguais vistos de fora e precisam de uma solução diferente. Nós inspecionamos a linha com CCTV antes de desmontá-la, para que você pague pelo reparo correto em vez de uma visita repetida.
 

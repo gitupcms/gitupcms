@@ -8,6 +8,13 @@ icon: "lucide:flame"
 image: "/repair/service-heating.webp"
 duration: "Same day"
 order: 1
+subs:
+  - "Boiler repairs"
+  - "Boiler servicing"
+  - "Radiator repairs"
+  - "Power flushing"
+  - "Thermostats & controls"
+  - "Heat pump servicing"
 ---
 A cold house is not a small inconvenience. It is a burst-pipe risk, a health risk and, if you have children or an elderly resident, an emergency. Our heating engineers cover boiler breakdowns, pressure loss, faulty valves, cold radiators and controls that no longer talk to each other.
 

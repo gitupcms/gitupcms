@@ -9,6 +9,13 @@ icon: "lucide:wind"
 image: "/repair/service-air-conditioning.webp"
 duration: "Encuesta, luego instala"
 order: 8
+subs:
+  - "Sistemas divididos"
+  - "Unidades multihabitación"
+  - "Servicio anual"
+  - "Reparaciones"
+  - "Bombas de calor"
+  - "Refrigeración comercial"
 ---
 El aire acondicionado es tan bueno como lo indica la encuesta. El tamaño de la unidad, las rutas de las tuberías, el drenaje de condensado y el ruido deben decidirse antes de realizar el pedido, no después de que lleguen las cajas.
 

@@ -9,6 +9,13 @@ icon: "lucide:home"
 image: "/repair/service-roofing.webp"
 duration: "Dans 1 heure"
 order: 6
+subs:
+  - "Réparations de fuites"
+  - "Remplacement de carrelage"
+  - "Toits plats"
+  - "Solin de cheminée"
+  - "Réparations de gouttières"
+  - "Dommages causés par la tempête"
 ---
 Les travaux de toiture sont le métier le plus facile à vendre deux fois. Un tube de scellant arrêtera une fuite pendant un hiver et échouera le lendemain, après quoi les solives seront mouillées. Nous trouvons le point d’entrée, le photographions et réparons la cause.
 

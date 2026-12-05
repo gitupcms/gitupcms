@@ -9,6 +9,13 @@ icon: "lucide:waves"
 image: "/repair/service-drains.webp"
 duration: "Innerhalb von 1 Stunde"
 order: 4
+subs:
+  - "Verstopfte Abflüsse"
+  - "CCTV-Abflussuntersuchungen"
+  - "Hochdruckstrahlen"
+  - "Wurzelentfernung"
+  - "Reparaturen von Abflüssen"
+  - "Sickergruben und Klärgruben"
 ---
 Ein verstopfter Abfluss ist selten nur eine Verstopfung. Fett, Wurzeln, eine kollabierte Verbindung oder ein schlimmer Sturz im Rohr sehen von außen alle gleich aus und müssen alle anders repariert werden. Wir überwachen die Leitung mit Videoüberwachung, bevor wir sie in Betrieb nehmen, sodass Sie für die richtige Reparatur zahlen und nicht für einen erneuten Besuch.
 

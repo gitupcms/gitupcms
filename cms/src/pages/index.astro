@@ -16,7 +16,7 @@ const plan = planOf(user.id);
 const ready = Boolean(token);
 const maps = mapsEnabled() && plan.clients;
 const accounts = ready ? (await listAccounts(createOctokit(token!))).map((a) => a.login) : [];
-const templates = listTemplates().map(({ id, name, thumbnail, lang, languages, geoPages }) => ({ id, name, thumbnail, lang, languages, geoPages }));
+const templates = listTemplates().map(({ id, name, thumbnail, lang, languages, geoPages, subServices }) => ({ id, name, thumbnail, lang, languages, geoPages, subServices }));
 // The old "From a Maps link" menu item still links here with ?from=link: the chat then asks for a link.
 const fromLink = Astro.url.searchParams.get("from") === "link";
 const t = Astro.locals.t;

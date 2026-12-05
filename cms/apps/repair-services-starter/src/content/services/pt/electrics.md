@@ -9,6 +9,13 @@ icon: "lucide:zap"
 image: "/repair/service-electrics.webp"
 duration: "Mesmo dia"
 order: 3
+subs:
+  - "Detecção de falhas"
+  - "Tomadas e interruptores"
+  - "Atualizações de unidades consumidoras"
+  - "Instalação do carregador EV"
+  - "Instalação de iluminação"
+  - "EICR e certificação"
 ---
 A eletricidade é o único comércio em que um trabalho de aparência organizada ainda pode ser perigoso. Nossos eletricistas são aprovados pela NICEIC e testam todos os circuitos que tocam, não apenas aquele pelo qual foram chamados.
 

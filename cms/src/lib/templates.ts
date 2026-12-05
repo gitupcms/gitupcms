@@ -15,6 +15,7 @@ import { dropGeoPages, hasDraftLocations, writeLocationPages } from "./geo";
 import { HttpError } from "./github";
 import { applyI18nKit } from "./i18nkit";
 import { adaptToBusiness, suggestPlaces, type Business } from "./sitecopy";
+import { hasSubServices } from "./servicemenu";
 import { aiEnabled } from "./ai";
 import type { GeoPagesChoice } from "./areas";
 import { COMPONENT_PATH, componentSource, ensureSite } from "@/plugins/comments/lib/comments";
@@ -31,7 +32,7 @@ const run = promisify(execFile);
  * `lang`: the language the template is written in, the default locale to offer.
  * `languages`: the locales a multilingual template has content for (its astro.config `i18n.locales`); null: any language.
  */
-export type Template = { id: string; name: string; suggested: string; thumbnail: string | null; lang: string | null; languages: string[] | null; geoPages: boolean };
+export type Template = { id: string; name: string; suggested: string; thumbnail: string | null; lang: string | null; languages: string[] | null; geoPages: boolean; subServices: boolean };
 export type TemplateI18n = { locales: string[]; defaultLocale: string; prefixDefaultLocale: boolean };
 
 /** .astro files under src/, as repo-relative paths. */
@@ -103,6 +104,7 @@ export const listTemplates = (): Template[] => {
         lang: i18n?.defaultLocale || templateLang(join(ROOT, d.name)),
         languages: i18n?.locales ?? null,
         geoPages: existsSync(join(ROOT, d.name, "src/content/locations")),
+        subServices: hasSubServices(join(ROOT, d.name)),
       };
     });
 };
@@ -191,7 +193,7 @@ export const createFromTemplate = async (
       writeFileSync(settings, `${JSON.stringify(current, null, 2)}\n`);
     }
     // ...and the texts written for its field, with its own Google reviews.
-    if (params.business) notes = [...notes, ...(await adaptToBusiness(dir, params.i18n?.locales ?? [template.lang ?? "en"], params.business, typeof geoPages === "object" ? geoPages : undefined, (done, total) => onProgress?.(createPercent("writing", done, total), "writing")))];
+    if (params.business) notes = [...notes, ...(await adaptToBusiness(dir, params.i18n?.locales ?? [template.lang ?? "en"], params.business, typeof geoPages === "object" ? geoPages : undefined, (done, total) => onProgress?.(createPercent("writing", done, total), "writing"), { defaultLocale: params.i18n?.defaultLocale ?? template.lang ?? "en", rebuild: true }))];
     // A plain template dialog never writes location text: say what is left to do. AI failures note themselves.
     if (hasDraftLocations(dir) && !notes.some((note) => note.startsWith("Location pages are drafts") || note.startsWith("location pages (")))
       notes.push("Location pages are drafts: write their text, then set draft to false");

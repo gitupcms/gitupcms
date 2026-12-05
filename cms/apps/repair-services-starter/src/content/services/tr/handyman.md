@@ -9,6 +9,13 @@ icon: "lucide:wrench"
 image: "/repair/service-handyman.webp"
 duration: "Rezerve edilen slot"
 order: 11
+subs:
+  - "Raflar ve aynalar"
+  - "Düz paket montajı"
+  - "TV montajı"
+  - "Sızdırmazlık ve doldurma"
+  - "Kapı ayarları"
+  - "Yarım günlük iş listeleri"
 ---
 Bazı işler bir uzman için çok küçük ve keyif alınamayacak kadar karmaşıktır. Tamirci hizmetimizin amacı da budur: yarım günlük, tek ziyarette görevlendirilen yetkin bir çift el.
 

@@ -22,3 +22,13 @@ export const entryPaths = async (collection: LocalizedCollection) => {
     )
   ).flat();
 };
+
+/** Services in their `order`. */
+export const services = async (locale: string) => (await entries("services", locale)).sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0) || a.slug.localeCompare(b.slug));
+
+/** The service file a menu link points to (`/services/heating/#boiler` → heating). */
+export const serviceId = (path: string | undefined) => /^\/services\/([^/#?]+)/.exec(path ?? "")?.[1];
+
+/** A sub-service's anchor on its service page (`#boiler-repairs`); Gitupcms's menu builder writes the same ids. */
+export const subId = (name: string, index: number) =>
+  name.toLowerCase().replace(/ı/g, "i").replace(/ß/g, "ss").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60).replace(/-$/, "") || `sub-${index + 1}`;

@@ -9,6 +9,13 @@ icon: "lucide:waves"
 image: "/repair/service-drains.webp"
 duration: "1 saat içinde"
 order: 4
+subs:
+  - "Tıkanmış kanalizasyonlar"
+  - "CCTV drenaj araştırmaları"
+  - "Yüksek basınçlı püskürtme"
+  - "Kök kaldırma"
+  - "Drenaj onarımları"
+  - "Soğutucular ve septik tanklar"
 ---
 Tıkalı bir drenaj nadiren sadece bir tıkanıklıktır. Yağ, kökler, çökmüş bir eklem veya borudaki kötü bir düşüş, hepsi dışarıdan aynı görünür ve hepsinin farklı bir düzeltmeye ihtiyacı vardır. Hattı, uçmadan önce CCTV ile inceliyoruz, böylece tekrar ziyaret etmek yerine doğru onarım için ödeme yaparsınız.
 

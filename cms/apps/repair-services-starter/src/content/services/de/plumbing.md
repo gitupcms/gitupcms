@@ -9,6 +9,16 @@ icon: "lucide:droplets"
 image: "/repair/service-plumbing.webp"
 duration: "Am selben Tag"
 order: 2
+subs:
+  - "Erkennung von Feuchtigkeit und Lecks"
+  - "Lecksuche im Badezimmer"
+  - "Verstopfte Duschen"
+  - "Verstopfte Waschbecken"
+  - "Verstopfte Toiletten"
+  - "Sanitärinstallationen"
+  - "Sanitäruntersuchung vor dem Kauf"
+  - "Sanitärreparaturen"
+  - "Tippen Sie auf Reparaturen"
 ---
 Wasser findet den einfachsten Weg, der selten der Weg ist, den man erwartet. Wenn eine Decke Flecken bekommt, kann es sein, dass das Leck schon seit Wochen besteht. Wir verfolgen die Quelle, bevor wir mit dem Schneiden beginnen, indem wir Feuchtigkeitsmessungen und Wärmebilder an den Stellen verwenden, an denen die Rohrleitungen verborgen sind.
 

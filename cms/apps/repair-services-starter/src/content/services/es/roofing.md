@@ -9,6 +9,13 @@ icon: "lucide:home"
 image: "/repair/service-roofing.webp"
 duration: "Dentro de 1 hora"
 order: 6
+subs:
+  - "Reparaciones de fugas"
+  - "Reemplazo de azulejos"
+  - "Techos planos"
+  - "Parpadeo de chimenea"
+  - "Reparaciones de canalones"
+  - "Daños por tormenta"
 ---
 El trabajo de techos es el oficio más fácil de vender dos veces. Un tubo de sellador detendrá una fuga durante un invierno y fallará el siguiente, momento en el que las vigas estarán mojadas. Encontramos el punto de entrada, lo fotografiamos y reparamos la causa.
 

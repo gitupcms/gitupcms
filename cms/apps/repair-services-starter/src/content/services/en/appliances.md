@@ -8,6 +8,13 @@ icon: "lucide:washing-machine"
 image: "/repair/service-appliances.webp"
 duration: "Same day"
 order: 9
+subs:
+  - "Washing machines"
+  - "Dishwashers"
+  - "Ovens & hobs"
+  - "Fridge freezers"
+  - "Extractor fans"
+  - "Appliance repairs"
 ---
 Most appliance faults come down to installation: a washer on an uneven floor, a dishwasher draining into the wrong trap, an oven wired to a circuit that was never rated for it. We check the setup, not just the appliance.
 

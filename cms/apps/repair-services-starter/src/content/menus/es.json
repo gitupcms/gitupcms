@@ -37,48 +37,346 @@
       "type": "repairs",
       "children": [
         {
-          "label": "Plomería",
-          "href": "/services/plumbing/"
+          "label": "Calefacción",
+          "href": "/services/heating/",
+          "children": [
+            {
+              "label": "Reparaciones de calderas",
+              "href": "/services/heating/#reparaciones-de-calderas"
+            },
+            {
+              "label": "mantenimiento de calderas",
+              "href": "/services/heating/#mantenimiento-de-calderas"
+            },
+            {
+              "label": "Reparaciones de radiadores",
+              "href": "/services/heating/#reparaciones-de-radiadores"
+            },
+            {
+              "label": "lavado de energía",
+              "href": "/services/heating/#lavado-de-energia"
+            },
+            {
+              "label": "Termostatos y controles",
+              "href": "/services/heating/#termostatos-y-controles"
+            },
+            {
+              "label": "Servicio de bomba de calor",
+              "href": "/services/heating/#servicio-de-bomba-de-calor"
+            }
+          ]
         },
         {
-          "label": "Calefacción",
-          "href": "/services/heating/"
+          "label": "Plomería",
+          "href": "/services/plumbing/",
+          "children": [
+            {
+              "label": "Detección de humedad y fugas",
+              "href": "/services/plumbing/#deteccion-de-humedad-y-fugas"
+            },
+            {
+              "label": "Detección de fugas en el baño",
+              "href": "/services/plumbing/#deteccion-de-fugas-en-el-bano"
+            },
+            {
+              "label": "Duchas bloqueadas",
+              "href": "/services/plumbing/#duchas-bloqueadas"
+            },
+            {
+              "label": "Fregaderos bloqueados",
+              "href": "/services/plumbing/#fregaderos-bloqueados"
+            },
+            {
+              "label": "Baños bloqueados",
+              "href": "/services/plumbing/#banos-bloqueados"
+            },
+            {
+              "label": "Instalaciones de fontanería",
+              "href": "/services/plumbing/#instalaciones-de-fontaneria"
+            },
+            {
+              "label": "Encuesta de fontanería previa a la compra",
+              "href": "/services/plumbing/#encuesta-de-fontaneria-previa-a-la-compra"
+            },
+            {
+              "label": "Reparaciones de fontanería",
+              "href": "/services/plumbing/#reparaciones-de-fontaneria"
+            },
+            {
+              "label": "reparaciones de grifos",
+              "href": "/services/plumbing/#reparaciones-de-grifos"
+            }
+          ]
         },
         {
           "label": "Electricidad",
-          "href": "/services/electrics/"
+          "href": "/services/electrics/",
+          "children": [
+            {
+              "label": "Localización de fallos",
+              "href": "/services/electrics/#localizacion-de-fallos"
+            },
+            {
+              "label": "Enchufes e interruptores",
+              "href": "/services/electrics/#enchufes-e-interruptores"
+            },
+            {
+              "label": "Actualizaciones de unidades de consumo",
+              "href": "/services/electrics/#actualizaciones-de-unidades-de-consumo"
+            },
+            {
+              "label": "instalación del cargador de vehículos eléctricos",
+              "href": "/services/electrics/#instalacion-del-cargador-de-vehiculos-electricos"
+            },
+            {
+              "label": "Instalación de iluminación",
+              "href": "/services/electrics/#instalacion-de-iluminacion"
+            },
+            {
+              "label": "EICR y certificación",
+              "href": "/services/electrics/#eicr-y-certificacion"
+            }
+          ]
         },
         {
-          "label": "Drenaje",
-          "href": "/services/drains/"
+          "label": "Drenajes",
+          "href": "/services/drains/",
+          "children": [
+            {
+              "label": "Drenajes bloqueados",
+              "href": "/services/drains/#drenajes-bloqueados"
+            },
+            {
+              "label": "Encuestas de drenaje de CCTV",
+              "href": "/services/drains/#encuestas-de-drenaje-de-cctv"
+            },
+            {
+              "label": "Chorro a alta presión",
+              "href": "/services/drains/#chorro-a-alta-presion"
+            },
+            {
+              "label": "Eliminación de raíces",
+              "href": "/services/drains/#eliminacion-de-raices"
+            },
+            {
+              "label": "Reparaciones de drenaje",
+              "href": "/services/drains/#reparaciones-de-drenaje"
+            },
+            {
+              "label": "Sumideros y fosas sépticas",
+              "href": "/services/drains/#sumideros-y-fosas-septicas"
+            }
+          ]
         },
         {
           "label": "carpintería",
-          "href": "/services/carpentry/"
+          "href": "/services/carpentry/",
+          "children": [
+            {
+              "label": "Puertas y revestimientos",
+              "href": "/services/carpentry/#puertas-y-revestimientos"
+            },
+            {
+              "label": "Pisos",
+              "href": "/services/carpentry/#pisos"
+            },
+            {
+              "label": "Partes de escalera",
+              "href": "/services/carpentry/#partes-de-escalera"
+            },
+            {
+              "label": "Armarios empotrados",
+              "href": "/services/carpentry/#armarios-empotrados"
+            },
+            {
+              "label": "Estanterías y alcobas",
+              "href": "/services/carpentry/#estanterias-y-alcobas"
+            },
+            {
+              "label": "Rodapiés y molduras",
+              "href": "/services/carpentry/#rodapies-y-molduras"
+            }
+          ]
         },
         {
           "label": "techado",
-          "href": "/services/roofing/"
+          "href": "/services/roofing/",
+          "children": [
+            {
+              "label": "Reparaciones de fugas",
+              "href": "/services/roofing/#reparaciones-de-fugas"
+            },
+            {
+              "label": "Reemplazo de azulejos",
+              "href": "/services/roofing/#reemplazo-de-azulejos"
+            },
+            {
+              "label": "Techos planos",
+              "href": "/services/roofing/#techos-planos"
+            },
+            {
+              "label": "Parpadeo de chimenea",
+              "href": "/services/roofing/#parpadeo-de-chimenea"
+            },
+            {
+              "label": "Reparaciones de canalones",
+              "href": "/services/roofing/#reparaciones-de-canalones"
+            },
+            {
+              "label": "Daños por tormenta",
+              "href": "/services/roofing/#danos-por-tormenta"
+            }
+          ]
         },
         {
           "label": "edificio",
-          "href": "/services/building/"
+          "href": "/services/building/",
+          "children": [
+            {
+              "label": "Yeso y renderizado",
+              "href": "/services/building/#yeso-y-renderizado"
+            },
+            {
+              "label": "Pintura y decoración",
+              "href": "/services/building/#pintura-y-decoracion"
+            },
+            {
+              "label": "mosaico",
+              "href": "/services/building/#mosaico"
+            },
+            {
+              "label": "Extensiones",
+              "href": "/services/building/#extensiones"
+            },
+            {
+              "label": "Conversiones de loft",
+              "href": "/services/building/#conversiones-de-loft"
+            },
+            {
+              "label": "Aberturas estructurales",
+              "href": "/services/building/#aberturas-estructurales"
+            }
+          ]
         },
         {
-          "label": "Aire acondicionado",
-          "href": "/services/air-conditioning/"
+          "label": "Aire Acondicionado",
+          "href": "/services/air-conditioning/",
+          "children": [
+            {
+              "label": "Sistemas divididos",
+              "href": "/services/air-conditioning/#sistemas-divididos"
+            },
+            {
+              "label": "Unidades multihabitación",
+              "href": "/services/air-conditioning/#unidades-multihabitacion"
+            },
+            {
+              "label": "Servicio anual",
+              "href": "/services/air-conditioning/#servicio-anual"
+            },
+            {
+              "label": "Reparaciones",
+              "href": "/services/air-conditioning/#reparaciones"
+            },
+            {
+              "label": "Bombas de calor",
+              "href": "/services/air-conditioning/#bombas-de-calor"
+            },
+            {
+              "label": "Refrigeración comercial",
+              "href": "/services/air-conditioning/#refrigeracion-comercial"
+            }
+          ]
         },
         {
           "label": "Electrodomésticos",
-          "href": "/services/appliances/"
+          "href": "/services/appliances/",
+          "children": [
+            {
+              "label": "Lavadoras",
+              "href": "/services/appliances/#lavadoras"
+            },
+            {
+              "label": "Lavavajillas",
+              "href": "/services/appliances/#lavavajillas"
+            },
+            {
+              "label": "Hornos y placas",
+              "href": "/services/appliances/#hornos-y-placas"
+            },
+            {
+              "label": "Frigoríficos-congeladores",
+              "href": "/services/appliances/#frigorificos-congeladores"
+            },
+            {
+              "label": "Extractores de aire",
+              "href": "/services/appliances/#extractores-de-aire"
+            },
+            {
+              "label": "Reparaciones de electrodomésticos",
+              "href": "/services/appliances/#reparaciones-de-electrodomesticos"
+            }
+          ]
+        },
+        {
+          "label": "Control de plagas",
+          "href": "/services/pest-control/",
+          "children": [
+            {
+              "label": "ratas y ratones",
+              "href": "/services/pest-control/#ratas-y-ratones"
+            },
+            {
+              "label": "Avispas y avispones",
+              "href": "/services/pest-control/#avispas-y-avispones"
+            },
+            {
+              "label": "chinches",
+              "href": "/services/pest-control/#chinches"
+            },
+            {
+              "label": "Pulgas",
+              "href": "/services/pest-control/#pulgas"
+            },
+            {
+              "label": "Ardillas y pájaros",
+              "href": "/services/pest-control/#ardillas-y-pajaros"
+            },
+            {
+              "label": "Revisión y seguimiento",
+              "href": "/services/pest-control/#revision-y-seguimiento"
+            }
+          ]
         },
         {
           "label": "manitas",
-          "href": "/services/handyman/"
-        },
-        {
-          "label": "control de plagas",
-          "href": "/services/pest-control/"
+          "href": "/services/handyman/",
+          "children": [
+            {
+              "label": "Estantes y espejos",
+              "href": "/services/handyman/#estantes-y-espejos"
+            },
+            {
+              "label": "Montaje en paquete plano",
+              "href": "/services/handyman/#montaje-en-paquete-plano"
+            },
+            {
+              "label": "montaje de televisión",
+              "href": "/services/handyman/#montaje-de-television"
+            },
+            {
+              "label": "Sellado y calafateo",
+              "href": "/services/handyman/#sellado-y-calafateo"
+            },
+            {
+              "label": "Ajustes de puerta",
+              "href": "/services/handyman/#ajustes-de-puerta"
+            },
+            {
+              "label": "Listas de trabajos de media jornada",
+              "href": "/services/handyman/#listas-de-trabajos-de-media-jornada"
+            }
+          ]
         }
       ]
     },
@@ -100,7 +398,25 @@
     {
       "label": "Sobre nosotros",
       "href": "/about/",
-      "type": "about"
+      "type": "about",
+      "children": [
+        {
+          "label": "Contáctenos",
+          "href": "/contact/"
+        },
+        {
+          "label": "Ubicaciones",
+          "href": "/locations/"
+        },
+        {
+          "label": "Sobre nosotros",
+          "href": "/about/"
+        },
+        {
+          "label": "Noticias y actualizaciones",
+          "href": "/blog/"
+        }
+      ]
     },
     {
       "label": "Todos los oficios",

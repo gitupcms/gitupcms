@@ -9,6 +9,13 @@ icon: "lucide:bug"
 image: "/repair/service-pest-control.webp"
 duration: "el mismo dia"
 order: 10
+subs:
+  - "ratas y ratones"
+  - "Avispas y avispones"
+  - "chinches"
+  - "Pulgas"
+  - "Ardillas y pájaros"
+  - "Revisión y seguimiento"
 ---
 Las plagas rara vez se anuncian. Lo que se nota es el ruido, los excrementos o las picaduras, y para entonces la colonia ya está establecida. Examinamos la propiedad, identificamos las especies y tratamos el problema real en lugar del síntoma.
 

@@ -9,6 +9,13 @@ icon: "lucide:wrench"
 image: "/repair/service-handyman.webp"
 duration: "Slot reservado"
 order: 11
+subs:
+  - "Prateleiras e espelhos"
+  - "Montagem de embalagem plana"
+  - "Montagem de TV"
+  - "Vedação e calafetagem"
+  - "Ajustes de porta"
+  - "Listas de empregos de meio dia"
 ---
 Alguns trabalhos são pequenos demais para um especialista e complicados demais para serem desfrutados. É para isso que serve o nosso serviço de faz-tudo: um par de mãos competentes para meio dia, reservado numa só visita.
 

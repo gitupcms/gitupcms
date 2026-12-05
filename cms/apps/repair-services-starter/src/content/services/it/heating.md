@@ -9,6 +9,13 @@ icon: "lucide:flame"
 image: "/repair/service-heating.webp"
 duration: "Lo stesso giorno"
 order: 1
+subs:
+  - "Riparazioni caldaie"
+  - "Assistenza caldaia"
+  - "Riparazioni radiatori"
+  - "Lavaggio elettrico"
+  - "Termostati e controlli"
+  - "Assistenza pompe di calore"
 ---
 Una casa fredda non è un inconveniente da poco. È un rischio di rottura dei tubi, un rischio per la salute e, se si hanno bambini o un residente anziano, un'emergenza. I nostri tecnici del riscaldamento si occupano di guasti alla caldaia, perdita di pressione, valvole difettose, radiatori freddi e controlli che non comunicano più tra loro.
 

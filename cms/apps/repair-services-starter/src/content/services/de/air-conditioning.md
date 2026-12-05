@@ -9,6 +9,13 @@ icon: "lucide:wind"
 image: "/repair/service-air-conditioning.webp"
 duration: "Umfrage, dann installieren"
 order: 8
+subs:
+  - "Geteilte Systeme"
+  - "Mehrraumeinheiten"
+  - "Jährliche Wartung"
+  - "Reparaturen"
+  - "Wärmepumpen"
+  - "Gewerbliche Kühlung"
 ---
 Eine Klimaanlage ist nur so gut wie ihr Überblick. Gerätegröße, Leitungsführung, Kondensatableitung und Lärm müssen vor der Bestellung festgelegt werden, nicht erst, nachdem die Kartons eingetroffen sind.
 

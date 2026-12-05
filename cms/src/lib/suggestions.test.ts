@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseAllSuggestions } from "./suggestions.ts";
+import { parseAllSuggestions, parseSubServices } from "./suggestions.ts";
 
 const empty = { fields: [], names: [], services: [], descriptions: [] };
 
@@ -23,4 +23,12 @@ test("suggestions: lists are capped", () => {
   const many = Array.from({ length: 20 }, (_, i) => `x${i}`);
   const got = parseAllSuggestions(JSON.stringify({ fields: many, names: many, services: many, descriptions: many }));
   assert.deepEqual([got.fields.length, got.names.length, got.services.length, got.descriptions.length], [4, 5, 12, 3]);
+});
+
+test("sub-services are read wrapped or bare, deduped, capped at 8, and broken JSON gives nothing", () => {
+  const many = Array.from({ length: 10 }, (_, i) => `s${i}`);
+  assert.deepEqual(parseSubServices('```json\n{"subServices":{" Plumbing ":["Leaks"," Leaks",1,""],"Empty":[]}}\n```'), { Plumbing: ["Leaks"] });
+  assert.deepEqual(parseSubServices(JSON.stringify({ Heating: many })), { Heating: many.slice(0, 8) });
+  assert.deepEqual(parseSubServices("not json"), {});
+  assert.deepEqual(parseSubServices("[1,2]"), {});
 });

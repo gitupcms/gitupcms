@@ -9,6 +9,13 @@ icon: "lucide:hammer"
 image: "/repair/service-carpentry.webp"
 duration: "Gebuchter Slot"
 order: 5
+subs:
+  - "Türen und Verkleidungen"
+  - "Bodenbelag"
+  - "Treppenteile"
+  - "Einbauschränke"
+  - "Regale und Nischen"
+  - "Sockelleisten und Zierleisten"
 ---
 Bei den meisten Tischlerbeschwerden handelt es sich in Wirklichkeit um Messbeschwerden. Eine Tür, die klemmt, ein Boden mit sichtbarer Kante, ein Regal, das durchhängt: Sie alle stammen aus einer Dimension, die angenommen und nicht überprüft wurde. Wir messen vor Ort, im Raum, an den tatsächlichen Wänden.
 

@@ -9,6 +9,13 @@ icon: "lucide:wind"
 image: "/repair/service-air-conditioning.webp"
 duration: "Sondaggio, quindi installazione"
 order: 8
+subs:
+  - "Sistemi divisi"
+  - "Unità multilocale"
+  - "Manutenzione annuale"
+  - "Riparazioni"
+  - "Pompe di calore"
+  - "Raffreddamento commerciale"
 ---
 L'aria condizionata è buona quanto il suo sondaggio. Le dimensioni dell'unità, i percorsi dei tubi, il drenaggio della condensa e il rumore devono essere decisi prima che venga ordinato qualsiasi cosa, non dopo l'arrivo delle scatole.
 

@@ -30,7 +30,7 @@ export const adminRegion = () => {
  */
 export function useOwnBusiness({ first, enabled, lang }: { first: string; enabled: boolean; lang: string }) {
   const [business, setBusiness] = useState<ManualBusiness>({});
-  const [packs, setPacks] = useState<Record<string, { all: AllSuggestions | null; busy: boolean }>>({});
+  const [packs, setPacks] = useState<Record<string, { all: AllSuggestions | null; subServices?: Record<string, string[]>; busy: boolean }>>({});
   const basePack = guessField(first) || first;
   const packFor = business.field && business.field !== basePack && !packs[basePack]?.all?.fields.includes(business.field) ? business.field : basePack;
   const pack = packs[packFor];
@@ -45,7 +45,7 @@ export function useOwnBusiness({ first, enabled, lang }: { first: string; enable
         return body.data;
       })
       .then(
-        (r) => setPacks((c) => ({ ...c, [key]: { all: r.all ?? null, busy: false } })),
+        (r) => setPacks((c) => ({ ...c, [key]: { all: r.all ?? null, subServices: r.subServices ?? {}, busy: false } })),
         () => setPacks((c) => ({ ...c, [key]: { all: null, busy: false } })),
       );
   }, [enabled, packFor]);
@@ -59,6 +59,8 @@ export function useOwnBusiness({ first, enabled, lang }: { first: string; enable
   };
   // The services card's suggestions, from the same pack.
   const servicesTip = { busy: pack ? pack.busy : Boolean(first.trim()), list: pack?.all?.services ?? [] };
+  // ...and the sub-services card's, per suggested service.
+  const subsTip = { busy: pack ? pack.busy : Boolean(first.trim()), map: pack?.subServices ?? {} };
   const ownQuestion = (s: OwnStage): ClarifyingQuestion => {
     const { key, tips: kind, required } = OWN[s];
     const tip = ownTip(s);
@@ -83,5 +85,5 @@ export function useOwnBusiness({ first, enabled, lang }: { first: string; enable
     setBusiness((b) => ({ ...b, [OWN[s].key]: value }));
     return value;
   };
-  return { business, ownTip, servicesTip, ownQuestion, answerOwn };
+  return { business, ownTip, servicesTip, subsTip, ownQuestion, answerOwn };
 }

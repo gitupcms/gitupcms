@@ -9,6 +9,13 @@ icon: "lucide:zap"
 image: "/repair/service-electrics.webp"
 duration: "Le même jour"
 order: 3
+subs:
+  - "Recherche de panne"
+  - "Prises et interrupteurs"
+  - "Mises à niveau des unités de consommation"
+  - "Installation de chargeur de VE"
+  - "Pose d'éclairage"
+  - "IEC et certification"
 ---
 L'électricité est le seul métier où un travail soigné peut encore s'avérer dangereux. Nos électriciens sont agréés NICEIC et testent chaque circuit qu'ils touchent, pas seulement celui pour lequel ils ont été appelés.
 

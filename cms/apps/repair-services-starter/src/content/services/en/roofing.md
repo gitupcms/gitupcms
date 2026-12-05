@@ -8,6 +8,13 @@ icon: "lucide:home"
 image: "/repair/service-roofing.webp"
 duration: "Within 1 hour"
 order: 6
+subs:
+  - "Leak repairs"
+  - "Tile replacement"
+  - "Flat roofs"
+  - "Chimney flashing"
+  - "Gutter repairs"
+  - "Storm damage"
 ---
 Roof work is the easiest trade to sell twice. A tube of sealant will stop a leak for one winter and fail the next, by which time the joists are wet. We find the entry point, photograph it, and repair the cause.
 

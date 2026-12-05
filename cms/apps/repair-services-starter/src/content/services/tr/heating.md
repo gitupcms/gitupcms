@@ -9,6 +9,13 @@ icon: "lucide:flame"
 image: "/repair/service-heating.webp"
 duration: "Aynı gün"
 order: 1
+subs:
+  - "Kazan onarımları"
+  - "Kazan servisi"
+  - "Radyatör onarımları"
+  - "Güçle yıkama"
+  - "Termostatlar ve kontroller"
+  - "Isı pompası servisi"
 ---
 Soğuk bir ev küçük bir rahatsızlık değildir. Bu bir boru patlaması riskidir, sağlık riskidir ve çocuklarınız veya yaşlı bir sakininiz varsa acil bir durumdur. Isıtma mühendislerimiz kombi arızalarını, basınç kayıplarını, arızalı vanaları, soğuk radyatörleri ve artık birbirleriyle konuşmayan kontrolleri kapsar.
 

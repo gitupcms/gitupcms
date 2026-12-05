@@ -9,6 +9,13 @@ icon: "lucide:hammer"
 image: "/repair/service-carpentry.webp"
 duration: "Emplacement réservé"
 order: 5
+subs:
+  - "Portes et revêtements"
+  - "Revêtement de sol"
+  - "Pièces d'escalier"
+  - "Armoires encastrées"
+  - "Etagères & alcôves"
+  - "Plinthes et garnitures"
 ---
 La plupart des plaintes concernant la menuiserie sont en réalité des plaintes de mesure. Une porte qui colle, un sol avec un rebord apparent, une étagère qui s'affaisse : tous sont issus d'une dimension assumée plutôt que contrôlée. Nous mesurons sur place, dans la pièce, par rapport aux murs réels.
 

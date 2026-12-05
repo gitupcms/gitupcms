@@ -9,6 +9,13 @@ icon: "lucide:hammer"
 image: "/repair/service-carpentry.webp"
 duration: "Espacio reservado"
 order: 5
+subs:
+  - "Puertas y revestimientos"
+  - "Pisos"
+  - "Partes de escalera"
+  - "Armarios empotrados"
+  - "Estanterías y alcobas"
+  - "Rodapiés y molduras"
 ---
 La mayoría de las quejas sobre carpintería son en realidad quejas de medición. Una puerta que se pega, un suelo con un borde visible, un estante que se hunde: todos ellos provienen de una dimensión que se asumió en lugar de comprobarse. Medimos in situ, en la habitación, contra las paredes reales.
 

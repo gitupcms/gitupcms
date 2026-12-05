@@ -9,6 +9,13 @@ icon: "lucide:zap"
 image: "/repair/service-electrics.webp"
 duration: "Aynı gün"
 order: 3
+subs:
+  - "Arıza bulma"
+  - "Soketler ve anahtarlar"
+  - "Tüketici birimi yükseltmeleri"
+  - "EV şarj cihazı kurulumu"
+  - "Aydınlatma kurulumu"
+  - "EICR ve sertifikasyon"
 ---
 Elektrik, düzenli görünen bir işin hâlâ tehlikeli olabileceği tek meslektir. Elektrikçilerimiz NICEIC onaylıdır ve yalnızca çağrıldıkları devreyi değil, dokundukları her devreyi test ederler.
 

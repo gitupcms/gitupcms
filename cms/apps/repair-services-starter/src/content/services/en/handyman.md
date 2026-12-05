@@ -8,6 +8,13 @@ icon: "lucide:wrench"
 image: "/repair/service-handyman.webp"
 duration: "Booked slot"
 order: 11
+subs:
+  - "Shelves & mirrors"
+  - "Flat-pack assembly"
+  - "TV mounting"
+  - "Sealing & caulking"
+  - "Door adjustments"
+  - "Half-day job lists"
 ---
 Some jobs are too small for a specialist and too fiddly to enjoy. That is what our handyman service is for: a competent pair of hands for a half-day, booked in one visit.
 

@@ -9,6 +9,13 @@ icon: "lucide:washing-machine"
 image: "/repair/service-appliances.webp"
 duration: "Mesmo dia"
 order: 9
+subs:
+  - "Máquinas de lavar"
+  - "Máquinas de lavar louça"
+  - "Fornos e fogões"
+  - "Geladeiras Freezer"
+  - "Ventiladores extratores"
+  - "Consertos de eletrodomésticos"
 ---
 A maioria das falhas dos eletrodomésticos se resume à instalação: uma lavadora em um piso irregular, uma máquina de lavar louça drenando para o sifão errado, um forno conectado a um circuito que nunca foi classificado para isso. Verificamos a configuração, não apenas o aparelho.
 

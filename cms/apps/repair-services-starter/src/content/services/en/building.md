@@ -8,6 +8,13 @@ icon: "lucide:building-2"
 image: "/repair/service-building.webp"
 duration: "Project planned"
 order: 7
+subs:
+  - "Plastering & rendering"
+  - "Painting & decorating"
+  - "Tiling"
+  - "Extensions"
+  - "Loft conversions"
+  - "Structural openings"
 ---
 Building work goes wrong when nobody owns the join between trades. The plasterer blames the electrician, the electrician blames the plans, and the customer is left holding a half-finished room. We run the whole job under one project manager so there is one person to call.
 

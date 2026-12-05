@@ -2,6 +2,7 @@
 import { Icon } from "astro-icon/components";
 import MegaPanel from "@/components/site/mega/MegaPanel.astro";
 import { href, phoneHref, settings } from "@/lib/i18n";
+import { services } from "@/lib/collections";
 
 interface Props {
   locale: string;
@@ -10,6 +11,8 @@ interface Props {
 
 const { locale, data } = Astro.props;
 const s = await settings();
+// Core services: every service page.
+const corelinks = (await services(locale)).map((entry) => ({ label: entry.data.title, href: `/services/${entry.slug}/` }));
 ---
 
 <MegaPanel>
@@ -56,7 +59,7 @@ const s = await settings();
       <p class="eyebrow text-[12px]">{data.coreLabel}</p>
       <ul class="mt-4">
         {
-          data.corelinks.map((link: any) => (
+          corelinks.map((link) => (
             <li>
               <a
                 href={href(locale, link.href)}

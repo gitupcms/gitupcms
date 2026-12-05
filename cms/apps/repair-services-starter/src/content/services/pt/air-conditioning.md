@@ -9,6 +9,13 @@ icon: "lucide:wind"
 image: "/repair/service-air-conditioning.webp"
 duration: "Pesquise e instale"
 order: 8
+subs:
+  - "Sistemas divididos"
+  - "Unidades com vários ambientes"
+  - "Manutenção anual"
+  - "Reparos"
+  - "Bombas de calor"
+  - "Resfriamento comercial"
 ---
 O ar condicionado é tão bom quanto a sua pesquisa. O tamanho da unidade, as rotas dos tubos, a drenagem de condensado e o ruído precisam ser decididos antes de qualquer pedido ser encomendado, e não depois da chegada das caixas.
 

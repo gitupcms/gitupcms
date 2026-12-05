@@ -568,3 +568,15 @@ Denenmedi / bilinen:
 - İlk istekler %0 gösterebilir.
 - Her şablonun tek görüntüsü var.
 - Bayraklar lazy yüklendiği için liste ilk açılışta bir an bayraksız görünebilir.
+
+## Alt hizmetler, hizmet URL'leri ve tek kaynaklı menü (2026-12-06)
+- Şablon destekliyorsa sohbette "Alt hizmetler" kartı çıkıyor; POST gövdesine `business.subServices` gidiyor.
+- Builder: hizmet dosya adı ve her dildeki URL'si yeni başlıktan üretiliyor, menü hizmetlerden yeniden kuruluyor, boş paneller kaldırılıyor. Menü editörü 3 düzey. repair-services-starter derleniyor.
+
+Canlıda denendi: kart açıldı, öneriler geldi, geçmişte özet göründü, POST'ta alt hizmetler vardı (istek engellendi, repo açılmadı).
+
+Denenmedi:
+- Gerçek AI ile uçtan uca site kurulumu (yeniden adlandırma + menü senkronu).
+- Kartın tam görünümü ve alt hizmet ekleme, Maps akışı, 3 düzeyli menü editörü, AI Editor önizlemesi.
+- Arapça gibi Latin olmayan başlıklarda slug okunur olmaz; dosya adı korunur.
+- Eski sitelere (ör. lapfix) geriye dönük uygulanmadı.

@@ -8,6 +8,13 @@ icon: "lucide:zap"
 image: "/repair/service-electrics.webp"
 duration: "Same day"
 order: 3
+subs:
+  - "Fault finding"
+  - "Sockets & switches"
+  - "Consumer unit upgrades"
+  - "EV charger installation"
+  - "Lighting installation"
+  - "EICR & certification"
 ---
 Electricity is the one trade where a tidy-looking job can still be dangerous. Our electricians are NICEIC approved and test every circuit they touch, not just the one they were called about.
 

@@ -9,6 +9,16 @@ icon: "lucide:droplets"
 image: "/repair/service-plumbing.webp"
 duration: "Lo stesso giorno"
 order: 2
+subs:
+  - "Rilevamento di umidità e perdite"
+  - "Rilevamento perdite nel bagno"
+  - "Docce bloccate"
+  - "Lavandini ostruiti"
+  - "Servizi igienici bloccati"
+  - "Impianti idraulici"
+  - "Perizia idraulica pre-acquisto"
+  - "Riparazioni idrauliche"
+  - "Tocca riparazioni"
 ---
 L'acqua trova il percorso più semplice, che raramente è il percorso che ti aspetti. Quando il soffitto si macchia, la perdita potrebbe essere già iniziata da settimane. Tracciamo la fonte prima di iniziare il taglio, utilizzando letture di umidità e immagini termiche dove sono nascoste le tubazioni.
 

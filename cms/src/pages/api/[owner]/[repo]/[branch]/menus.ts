@@ -20,8 +20,9 @@ const item = (v: any, depth: number): any => {
   if (!v || typeof v !== "object") throw new HttpError("Invalid menu item.", 400);
   const out = { ...v, label: text(v.label, "label", 200), href: link(v.href) };
   if (v.children === undefined) return out;
-  if (depth > 0 || !Array.isArray(v.children)) throw new HttpError("Submenus go one level deep.", 400);
-  out.children = v.children.map((c: unknown) => item(c, 1));
+  // Three levels: a service menu's services carry their sub-services.
+  if (depth > 1 || !Array.isArray(v.children)) throw new HttpError("Submenus go two levels deep.", 400);
+  out.children = v.children.map((c: unknown) => item(c, depth + 1));
   if (!out.children.length) delete out.children;
   return out;
 };

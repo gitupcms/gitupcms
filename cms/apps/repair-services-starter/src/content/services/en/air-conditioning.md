@@ -8,6 +8,13 @@ icon: "lucide:wind"
 image: "/repair/service-air-conditioning.webp"
 duration: "Survey, then install"
 order: 8
+subs:
+  - "Split systems"
+  - "Multi-room units"
+  - "Annual servicing"
+  - "Repairs"
+  - "Heat pumps"
+  - "Commercial cooling"
 ---
 Air conditioning is only as good as its survey. Unit size, pipe routes, condensate drainage and noise all need deciding before anything is ordered, not after the boxes arrive.
 

@@ -9,6 +9,13 @@ icon: "lucide:wind"
 image: "/repair/service-air-conditioning.webp"
 duration: "Enquêter, puis installer"
 order: 8
+subs:
+  - "Systèmes divisés"
+  - "Unités multipièces"
+  - "Entretien annuel"
+  - "Réparations"
+  - "Pompes à chaleur"
+  - "Refroidissement commercial"
 ---
 La qualité de la climatisation dépend de son enquête. La taille de l'unité, le tracé des canalisations, l'évacuation des condensats et le bruit doivent tous être décidés avant que quoi que ce soit ne soit commandé, et non après l'arrivée des cartons.
 

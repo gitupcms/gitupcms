@@ -9,6 +9,13 @@ icon: "lucide:zap"
 image: "/repair/service-electrics.webp"
 duration: "Am selben Tag"
 order: 3
+subs:
+  - "Fehlersuche"
+  - "Steckdosen und Schalter"
+  - "Upgrades der Verbrauchereinheit"
+  - "Installation eines Elektrofahrzeug-Ladegeräts"
+  - "Beleuchtungsinstallation"
+  - "EICR & Zertifizierung"
 ---
 Elektrizität ist der einzige Beruf, in dem ein sauber aussehender Job immer noch gefährlich sein kann. Unsere Elektriker sind NICEIC-zugelassen und testen jeden Stromkreis, den sie berühren, nicht nur den, wegen dem sie angerufen wurden.
 

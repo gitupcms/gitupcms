@@ -2,30 +2,35 @@
 import { Icon } from "astro-icon/components";
 import MegaPanel from "@/components/site/mega/MegaPanel.astro";
 import SiteImage from "@/components/SiteImage.astro";
-import { href, phoneHref, settings, siteText } from "@/lib/i18n";
+import { phoneHref, settings, siteText } from "@/lib/i18n";
+import { serviceId, services } from "@/lib/collections";
 
 interface Props {
   locale: string;
+  /** The menu item's links (Menus), each with `path` as the menu has it. */
+  items: { label: string; href: string; path?: string }[];
 }
 
-const { locale } = Astro.props;
+const { locale, items } = Astro.props;
 const t = await siteText(locale);
 const s = await settings();
 const data = t.mega!.emergency!;
+// Each link's icon is its service's.
+const icons = new Map((await services(locale)).map((entry) => [entry.slug, entry.data.icon]));
 ---
 
 <MegaPanel>
   <div class="grid gap-2 p-2 lg:grid-cols-[minmax(0,440px)_1fr]">
     <ul class="py-5">
       {
-        data.items.map((item: any) => (
+        items.map((item) => (
           <li>
             <a
-              href={href(locale, item.href)}
+              href={item.href}
               class="flex items-center gap-4 rounded-lg px-5 py-2.5 transition-colors hover:bg-mist"
             >
               <span class="grid size-[46px] shrink-0 place-items-center rounded-full bg-navy text-white">
-                <Icon name={item.icon ?? "lucide:wrench"} class="size-5" aria-hidden="true" />
+                <Icon name={icons.get(serviceId(item.path) ?? "") ?? "lucide:wrench"} class="size-5" aria-hidden="true" />
               </span>
               <span class="text-[16px] font-medium text-ink">{item.label}</span>
               <Icon name="lucide:chevron-right" class="ml-auto size-4 text-navy" aria-hidden="true" />

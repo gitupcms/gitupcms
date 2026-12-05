@@ -9,6 +9,13 @@ icon: "lucide:washing-machine"
 image: "/repair/service-appliances.webp"
 duration: "Lo stesso giorno"
 order: 9
+subs:
+  - "Lavatrici"
+  - "Lavastoviglie"
+  - "Forni e piani cottura"
+  - "Congelatori per frigoriferi"
+  - "Ventilatori estrattori"
+  - "Riparazioni elettrodomestici"
 ---
 La maggior parte dei guasti degli elettrodomestici sono dovuti all'installazione: una lavatrice su un pavimento irregolare, una lavastoviglie che scarica nel sifone sbagliato, un forno collegato a un circuito che non è mai stato progettato per questo. Controlliamo l'installazione, non solo l'apparecchio.
 

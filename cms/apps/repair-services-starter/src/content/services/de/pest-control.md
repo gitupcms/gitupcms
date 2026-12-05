@@ -9,6 +9,13 @@ icon: "lucide:bug"
 image: "/repair/service-pest-control.webp"
 duration: "Am selben Tag"
 order: 10
+subs:
+  - "Ratten und Mäuse"
+  - "Wespen und Hornissen"
+  - "Bettwanzen"
+  - "Flöhe"
+  - "Eichhörnchen und Vögel"
+  - "Korrekturen und Nachverfolgungen"
 ---
 Schädlinge melden sich selten. Was Sie bemerken, ist der Lärm, der Kot oder die Bisse, und dann ist die Kolonie etabliert. Wir untersuchen das Grundstück, identifizieren die Arten und behandeln das eigentliche Problem und nicht das Symptom.
 

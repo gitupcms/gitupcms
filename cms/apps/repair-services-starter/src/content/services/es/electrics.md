@@ -9,6 +9,13 @@ icon: "lucide:zap"
 image: "/repair/service-electrics.webp"
 duration: "el mismo dia"
 order: 3
+subs:
+  - "Localización de fallos"
+  - "Enchufes e interruptores"
+  - "Actualizaciones de unidades de consumo"
+  - "instalación del cargador de vehículos eléctricos"
+  - "Instalación de iluminación"
+  - "EICR y certificación"
 ---
 La electricidad es el único sector en el que un trabajo que parezca ordenado todavía puede ser peligroso. Nuestros electricistas están aprobados por NICEIC y prueban cada circuito que tocan, no solo aquel por el que fueron llamados.
 

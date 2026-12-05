@@ -9,6 +9,13 @@ icon: "lucide:wind"
 image: "/repair/service-air-conditioning.webp"
 duration: "İnceleyin ve ardından yükleyin"
 order: 8
+subs:
+  - "Bölünmüş sistemler"
+  - "Çok odalı üniteler"
+  - "Yıllık servis"
+  - "Onarımlar"
+  - "Isı pompaları"
+  - "Ticari soğutma"
 ---
 Kliması ancak muayenesi kadar iyidir. Ünite boyutu, boru yolları, yoğuşma suyu drenajı ve gürültü gibi hususların tümüne, kutular geldikten sonra değil, herhangi bir şey sipariş edilmeden önce karar verilmesi gerekir.
 

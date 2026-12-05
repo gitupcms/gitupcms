@@ -26,6 +26,18 @@ const parseI18n = (v: any): TemplateI18n | null => {
   return { locales, defaultLocale, prefixDefaultLocale: Boolean(v.prefixDefaultLocale) };
 };
 
+/** Service name → its sub-services (the chat's sub-services card): plain text, capped; undefined when there are none. */
+const subServices = (v: unknown): Record<string, string[]> | undefined => {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return undefined;
+  const out = Object.fromEntries(
+    Object.entries(v)
+      .slice(0, 30)
+      .map(([name, list]) => [name.slice(0, 100).trim(), Array.isArray(list) ? [...new Set(list.filter((x): x is string => typeof x === "string").map((x) => x.slice(0, 100).trim()).filter(Boolean))].slice(0, 12) : []] as const)
+      .filter(([name, list]) => name && list.length),
+  );
+  return Object.keys(out).length ? out : undefined;
+};
+
 /** A Google Maps business (the Maps wizard) or one its owner typed in (manual): plain text, capped, at most 5 reviews. */
 const parseBusiness = (v: any): Business | undefined => {
   if (!v || typeof v !== "object") return undefined;
@@ -42,6 +54,7 @@ const parseBusiness = (v: any): Business | undefined => {
     description: text(v.description, 1000),
     userReviews: reviews.map((r: any) => ({ rating: Math.min(5, Math.max(1, Math.round(Number(r?.rating) || 0))), when: text(r?.when, 60), text: text(r?.text, 1500) })).filter((r: any) => r.text),
     ...(v.manual === true && { manual: true }),
+    ...(subServices(v.subServices) && { subServices: subServices(v.subServices) }),
   };
 };
 

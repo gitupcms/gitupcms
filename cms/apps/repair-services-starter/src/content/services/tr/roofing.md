@@ -9,6 +9,13 @@ icon: "lucide:home"
 image: "/repair/service-roofing.webp"
 duration: "1 saat içinde"
 order: 6
+subs:
+  - "Sızıntı onarımı"
+  - "Fayans değişimi"
+  - "Düz çatılar"
+  - "Baca yanıp sönüyor"
+  - "Oluk onarımları"
+  - "Fırtına hasarı"
 ---
 Çatı işi iki kez satılması en kolay ticarettir. Bir tüp dolgu macunu bir kış boyunca sızıntıyı durduracak ve bir sonraki kış başarısız olacak, bu sırada kirişler ıslanacaktır. Giriş noktasını buluyoruz, fotoğrafını çekiyoruz ve sebebini onarıyoruz.
 

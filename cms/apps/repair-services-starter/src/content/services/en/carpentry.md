@@ -8,6 +8,13 @@ icon: "lucide:hammer"
 image: "/repair/service-carpentry.webp"
 duration: "Booked slot"
 order: 5
+subs:
+  - "Doors & linings"
+  - "Flooring"
+  - "Stair parts"
+  - "Fitted wardrobes"
+  - "Shelving & alcoves"
+  - "Skirting & trim"
 ---
 Most carpentry complaints are really measuring complaints. A door that sticks, a floor with a visible lip, a shelf that sags: all of them come from a dimension that was assumed rather than checked. We measure on site, in the room, against the actual walls.
 

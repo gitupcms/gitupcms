@@ -9,6 +9,13 @@ icon: "lucide:wrench"
 image: "/repair/service-handyman.webp"
 duration: "Emplacement réservé"
 order: 11
+subs:
+  - "Etagères et miroirs"
+  - "Assemblage à plat"
+  - "Montage TV"
+  - "Scellement et calfeutrage"
+  - "Ajustements de porte"
+  - "Listes d'emplois d'une demi-journée"
 ---
 Certains travaux sont trop petits pour un spécialiste et trop délicats à réaliser. C'est à cela que sert notre service bricoleur : un duo de mains compétents pour une demi-journée, réservée en une seule visite.
 

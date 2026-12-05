@@ -9,6 +9,13 @@ icon: "lucide:waves"
 image: "/repair/service-drains.webp"
 duration: "Dans 1 heure"
 order: 4
+subs:
+  - "Canalisations bouchées"
+  - "Enquêtes de drainage par vidéosurveillance"
+  - "Jet haute pression"
+  - "Suppression des racines"
+  - "Réparations de canalisations"
+  - "Puits profonds et fosses septiques"
 ---
 Une canalisation bouchée est rarement simplement un blocage. De la graisse, des racines, un joint effondré ou une mauvaise chute dans le tuyau se ressemblent tous de l'extérieur et nécessitent tous une réparation différente. Nous surveillons la ligne avec CCTV avant de la lancer, vous payez donc pour la bonne réparation plutôt que pour une nouvelle visite.
 

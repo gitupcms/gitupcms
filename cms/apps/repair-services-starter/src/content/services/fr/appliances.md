@@ -9,6 +9,13 @@ icon: "lucide:washing-machine"
 image: "/repair/service-appliances.webp"
 duration: "Le même jour"
 order: 9
+subs:
+  - "Machines à laver"
+  - "Lave-vaisselle"
+  - "Fours et plaques de cuisson"
+  - "Réfrigérateurs-congélateurs"
+  - "Ventilateurs extracteurs"
+  - "Réparations d'électroménagers"
 ---
 La plupart des défauts d'appareils électroménagers sont dus à l'installation : une laveuse sur un sol irrégulier, un lave-vaisselle s'écoulant dans le mauvais siphon, un four branché à un circuit qui n'a jamais été conçu pour cela. Nous vérifions la configuration, pas seulement l'appareil.
 

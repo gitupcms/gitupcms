@@ -37,48 +37,346 @@
       "type": "repairs",
       "children": [
         {
-          "label": "السباكة",
-          "href": "/services/plumbing/"
+          "label": "التدفئة",
+          "href": "/services/heating/",
+          "children": [
+            {
+              "label": "إصلاحات الغلايات",
+              "href": "/services/heating/#sub-1"
+            },
+            {
+              "label": "خدمة الغلايات",
+              "href": "/services/heating/#sub-2"
+            },
+            {
+              "label": "إصلاحات الرادياتير",
+              "href": "/services/heating/#sub-3"
+            },
+            {
+              "label": "شطف الطاقة",
+              "href": "/services/heating/#sub-4"
+            },
+            {
+              "label": "منظمات الحرارة والتحكم",
+              "href": "/services/heating/#sub-5"
+            },
+            {
+              "label": "خدمة المضخات الحرارية",
+              "href": "/services/heating/#sub-6"
+            }
+          ]
         },
         {
-          "label": "التدفئة",
-          "href": "/services/heating/"
+          "label": "السباكة",
+          "href": "/services/plumbing/",
+          "children": [
+            {
+              "label": "كشف الرطوبة والتسرب",
+              "href": "/services/plumbing/#sub-1"
+            },
+            {
+              "label": "كشف تسربات الحمامات",
+              "href": "/services/plumbing/#sub-2"
+            },
+            {
+              "label": "الاستحمام المحظورة",
+              "href": "/services/plumbing/#sub-3"
+            },
+            {
+              "label": "المصارف المسدودة",
+              "href": "/services/plumbing/#sub-4"
+            },
+            {
+              "label": "المراحيض المسدودة",
+              "href": "/services/plumbing/#sub-5"
+            },
+            {
+              "label": "تركيبات السباكة",
+              "href": "/services/plumbing/#sub-6"
+            },
+            {
+              "label": "مسح السباكة قبل الشراء",
+              "href": "/services/plumbing/#sub-7"
+            },
+            {
+              "label": "إصلاحات السباكة",
+              "href": "/services/plumbing/#sub-8"
+            },
+            {
+              "label": "اضغط على الإصلاحات",
+              "href": "/services/plumbing/#sub-9"
+            }
+          ]
         },
         {
           "label": "كهرباء",
-          "href": "/services/electrics/"
+          "href": "/services/electrics/",
+          "children": [
+            {
+              "label": "اكتشاف الخطأ",
+              "href": "/services/electrics/#sub-1"
+            },
+            {
+              "label": "المقابس والمفاتيح",
+              "href": "/services/electrics/#sub-2"
+            },
+            {
+              "label": "ترقيات وحدة المستهلك",
+              "href": "/services/electrics/#sub-3"
+            },
+            {
+              "label": "تركيب شاحن EV",
+              "href": "/services/electrics/#ev"
+            },
+            {
+              "label": "تركيب الإضاءة",
+              "href": "/services/electrics/#sub-5"
+            },
+            {
+              "label": "EICR والشهادة",
+              "href": "/services/electrics/#eicr"
+            }
+          ]
         },
         {
-          "label": "الصرف الصحي",
-          "href": "/services/drains/"
+          "label": "المصارف",
+          "href": "/services/drains/",
+          "children": [
+            {
+              "label": "المصارف المسدودة",
+              "href": "/services/drains/#sub-1"
+            },
+            {
+              "label": "مسوحات استنزاف الدوائر التلفزيونية المغلقة",
+              "href": "/services/drains/#sub-2"
+            },
+            {
+              "label": "النفث عالي الضغط",
+              "href": "/services/drains/#sub-3"
+            },
+            {
+              "label": "إزالة الجذر",
+              "href": "/services/drains/#sub-4"
+            },
+            {
+              "label": "إصلاحات التصريف",
+              "href": "/services/drains/#sub-5"
+            },
+            {
+              "label": "Soakaways وخزانات الصرف الصحي",
+              "href": "/services/drains/#soakaways"
+            }
+          ]
         },
         {
           "label": "نجارة",
-          "href": "/services/carpentry/"
+          "href": "/services/carpentry/",
+          "children": [
+            {
+              "label": "أبواب وبطانات",
+              "href": "/services/carpentry/#sub-1"
+            },
+            {
+              "label": "الأرضيات",
+              "href": "/services/carpentry/#sub-2"
+            },
+            {
+              "label": "أجزاء الدرج",
+              "href": "/services/carpentry/#sub-3"
+            },
+            {
+              "label": "خزائن مجهزة",
+              "href": "/services/carpentry/#sub-4"
+            },
+            {
+              "label": "رفوف وتجويفات",
+              "href": "/services/carpentry/#sub-5"
+            },
+            {
+              "label": "التفاف وتقليم",
+              "href": "/services/carpentry/#sub-6"
+            }
+          ]
         },
         {
           "label": "تسقيف",
-          "href": "/services/roofing/"
+          "href": "/services/roofing/",
+          "children": [
+            {
+              "label": "إصلاحات التسرب",
+              "href": "/services/roofing/#sub-1"
+            },
+            {
+              "label": "استبدال البلاط",
+              "href": "/services/roofing/#sub-2"
+            },
+            {
+              "label": "أسطح مسطحة",
+              "href": "/services/roofing/#sub-3"
+            },
+            {
+              "label": "تومض المدخنة",
+              "href": "/services/roofing/#sub-4"
+            },
+            {
+              "label": "إصلاحات الميزاب",
+              "href": "/services/roofing/#sub-5"
+            },
+            {
+              "label": "أضرار العاصفة",
+              "href": "/services/roofing/#sub-6"
+            }
+          ]
         },
         {
           "label": "بناء",
-          "href": "/services/building/"
+          "href": "/services/building/",
+          "children": [
+            {
+              "label": "التجصيص والتقديم",
+              "href": "/services/building/#sub-1"
+            },
+            {
+              "label": "الرسم والديكور",
+              "href": "/services/building/#sub-2"
+            },
+            {
+              "label": "تبليط",
+              "href": "/services/building/#sub-3"
+            },
+            {
+              "label": "ملحقات",
+              "href": "/services/building/#sub-4"
+            },
+            {
+              "label": "تحويلات دور علوي",
+              "href": "/services/building/#sub-5"
+            },
+            {
+              "label": "الفتحات الهيكلية",
+              "href": "/services/building/#sub-6"
+            }
+          ]
         },
         {
           "label": "تكييف الهواء",
-          "href": "/services/air-conditioning/"
+          "href": "/services/air-conditioning/",
+          "children": [
+            {
+              "label": "أنظمة الانقسام",
+              "href": "/services/air-conditioning/#sub-1"
+            },
+            {
+              "label": "وحدات متعددة الغرف",
+              "href": "/services/air-conditioning/#sub-2"
+            },
+            {
+              "label": "الخدمة السنوية",
+              "href": "/services/air-conditioning/#sub-3"
+            },
+            {
+              "label": "الإصلاحات",
+              "href": "/services/air-conditioning/#sub-4"
+            },
+            {
+              "label": "مضخات حرارية",
+              "href": "/services/air-conditioning/#sub-5"
+            },
+            {
+              "label": "التبريد التجاري",
+              "href": "/services/air-conditioning/#sub-6"
+            }
+          ]
         },
         {
           "label": "الأجهزة",
-          "href": "/services/appliances/"
-        },
-        {
-          "label": "بارع",
-          "href": "/services/handyman/"
+          "href": "/services/appliances/",
+          "children": [
+            {
+              "label": "الغسالات",
+              "href": "/services/appliances/#sub-1"
+            },
+            {
+              "label": "غسالات الصحون",
+              "href": "/services/appliances/#sub-2"
+            },
+            {
+              "label": "أفران ومواقد",
+              "href": "/services/appliances/#sub-3"
+            },
+            {
+              "label": "ثلاجات مجمدات",
+              "href": "/services/appliances/#sub-4"
+            },
+            {
+              "label": "مراوح النازع",
+              "href": "/services/appliances/#sub-5"
+            },
+            {
+              "label": "إصلاحات الأجهزة",
+              "href": "/services/appliances/#sub-6"
+            }
+          ]
         },
         {
           "label": "مكافحة الآفات",
-          "href": "/services/pest-control/"
+          "href": "/services/pest-control/",
+          "children": [
+            {
+              "label": "الجرذان والفئران",
+              "href": "/services/pest-control/#sub-1"
+            },
+            {
+              "label": "الدبابير والدبابير",
+              "href": "/services/pest-control/#sub-2"
+            },
+            {
+              "label": "بق الفراش",
+              "href": "/services/pest-control/#sub-3"
+            },
+            {
+              "label": "البراغيث",
+              "href": "/services/pest-control/#sub-4"
+            },
+            {
+              "label": "السناجب والطيور",
+              "href": "/services/pest-control/#sub-5"
+            },
+            {
+              "label": "التدقيق والمتابعات",
+              "href": "/services/pest-control/#sub-6"
+            }
+          ]
+        },
+        {
+          "label": "بارع",
+          "href": "/services/handyman/",
+          "children": [
+            {
+              "label": "أرفف ومرايا",
+              "href": "/services/handyman/#sub-1"
+            },
+            {
+              "label": "تجميع العبوة المسطحة",
+              "href": "/services/handyman/#sub-2"
+            },
+            {
+              "label": "تركيب تلفزيون",
+              "href": "/services/handyman/#sub-3"
+            },
+            {
+              "label": "الختم والسد",
+              "href": "/services/handyman/#sub-4"
+            },
+            {
+              "label": "تعديلات الباب",
+              "href": "/services/handyman/#sub-5"
+            },
+            {
+              "label": "قوائم الوظائف لنصف يوم",
+              "href": "/services/handyman/#sub-6"
+            }
+          ]
         }
       ]
     },
@@ -100,7 +398,25 @@
     {
       "label": "عنا",
       "href": "/about/",
-      "type": "about"
+      "type": "about",
+      "children": [
+        {
+          "label": "اتصل بنا",
+          "href": "/contact/"
+        },
+        {
+          "label": "المواقع",
+          "href": "/locations/"
+        },
+        {
+          "label": "معلومات عنا",
+          "href": "/about/"
+        },
+        {
+          "label": "الأخبار والمستجدات",
+          "href": "/blog/"
+        }
+      ]
     },
     {
       "label": "جميع الصفقات",

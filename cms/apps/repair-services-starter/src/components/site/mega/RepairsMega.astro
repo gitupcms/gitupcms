@@ -2,17 +2,21 @@
 import { Icon } from "astro-icon/components";
 import MegaPanel from "@/components/site/mega/MegaPanel.astro";
 import SiteImage from "@/components/SiteImage.astro";
-import { href, phoneHref, settings, siteText } from "@/lib/i18n";
+import { phoneHref, settings, siteText } from "@/lib/i18n";
+import { serviceId, services as serviceEntries } from "@/lib/collections";
 
 interface Props {
   locale: string;
+  /** The menu item's links (Menus): its services, each with its sub-services as `children`. */
+  items: { label: string; href: string; path?: string; children?: { label: string; href: string }[] }[];
 }
 
-const { locale } = Astro.props;
+const { locale, items: services } = Astro.props;
 const t = await siteText(locale);
 const s = await settings();
-const data = t.mega!.repairs!;
-const services = data.services as any[];
+const data = t.mega?.repairs ?? {};
+// The photo of each link is its service page's image.
+const images = new Map((await serviceEntries(locale)).map((entry) => [entry.slug, entry.data.image]));
 
 // Each core service carries its own sub-panel and photo, absolutely placed over the two right-hand
 // columns. Because both live inside the row, moving the pointer from the row into them keeps the row
@@ -48,13 +52,13 @@ const swapCss = `
       <p class="eyebrow px-6 text-[12px]">{data.label}</p>
       <ul class="mt-3">
         {
-          services.map((service: any, index: number) => (
+          services.map((service, index: number) => (
             <li data-core={index} class="transition-colors hover:bg-mist">
               <a
-                href={href(locale, service.href)}
+                href={service.href}
                 class="flex items-center justify-between gap-4 rounded-lg px-6 py-3 text-[16px] font-medium text-ink"
               >
-                {service.title}
+                {service.label}
                 <Icon name="lucide:chevron-right" class="size-4 text-navy" aria-hidden="true" />
               </a>
 
@@ -63,19 +67,19 @@ const swapCss = `
                 class="absolute bottom-2 left-[calc(var(--core-w)+16px)] top-2 hidden w-[var(--sub-w)] flex-col rounded-[16px] bg-mist p-8"
               >
                 <a
-                  href={href(locale, service.href)}
+                  href={service.href}
                   class="flex items-center gap-2.5 text-[20px] font-bold text-indigo"
                 >
-                  {(t.common?.allOf ?? "All {service}").replace("{service}", service.title)}
+                  {(t.common?.allOf ?? "All {service}").replace("{service}", service.label)}
                   <span class="grid size-6 shrink-0 place-items-center rounded-full bg-indigo text-white">
                     <Icon name="lucide:chevron-right" class="size-3.5" aria-hidden="true" />
                   </span>
                 </a>
                 <ul class="mt-5">
-                  {service.subs.map((sub: any) => (
+                  {(service.children ?? []).map((sub) => (
                     <li>
                       <a
-                        href={href(locale, sub.href)}
+                        href={sub.href}
                         class="flex items-center justify-between gap-3 rounded px-2 py-2 text-[15px] text-ink transition-colors hover:text-indigo"
                       >
                         {sub.label}
@@ -102,7 +106,7 @@ const swapCss = `
                 class="absolute bottom-2 right-2 top-2 left-[calc(var(--core-w)+var(--sub-w)+24px)] hidden overflow-hidden rounded-[16px] lg:block"
               >
                 <SiteImage
-                  src={service.image}
+                  src={images.get(serviceId(service.path) ?? "")}
                   alt=""
                   widths={[420, 640, 900]}
                   sizes="480px"

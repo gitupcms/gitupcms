@@ -9,6 +9,16 @@ icon: "lucide:droplets"
 image: "/repair/service-plumbing.webp"
 duration: "Aynı gün"
 order: 2
+subs:
+  - "Nem ve sızıntı tespiti"
+  - "Banyo sızıntısı tespiti"
+  - "Engellenen duşlar"
+  - "Tıkanmış lavabolar"
+  - "Engellenen tuvaletler"
+  - "Sıhhi tesisat kurulumları"
+  - "Satın alma öncesi sıhhi tesisat araştırması"
+  - "Sıhhi tesisat onarımı"
+  - "Onarımlara dokunun"
 ---
 Su en kolay yolu bulur ki bu nadiren beklediğiniz yoldur. Tavan lekelendiğinde sızıntı haftalardır devam ediyor olabilir. Kesime başlamadan önce nem okumalarını ve boruların gizlendiği yerlerdeki termal görüntülemeyi kullanarak kaynağın izini sürüyoruz.
 

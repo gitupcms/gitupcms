@@ -9,6 +9,13 @@ icon: "lucide:waves"
 image: "/repair/service-drains.webp"
 duration: "Dentro de 1 hora"
 order: 4
+subs:
+  - "Drenajes bloqueados"
+  - "Encuestas de drenaje de CCTV"
+  - "Chorro a alta presión"
+  - "Eliminación de raíces"
+  - "Reparaciones de drenaje"
+  - "Sumideros y fosas sépticas"
 ---
 Un drenaje bloqueado rara vez es solo una obstrucción. La grasa, las raíces, una junta colapsada o una mala caída de la tubería tienen el mismo aspecto desde fuera y necesitan una solución diferente. Inspeccionamos la línea con CCTV antes de inyectarla, para que usted pague por la reparación correcta en lugar de repetir la visita.
 

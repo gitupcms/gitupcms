@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, Check, ExternalLink, Globe, LayoutTemplate, Link, Loader2, MapPin, Star, Trash2, UserPlus, X } from "lucide-react";
+import { ArrowUp, Check, ExternalLink, Globe, LayoutTemplate, Link, Loader2, MapPin, Plus, Star, Trash2, UserPlus, X } from "lucide-react";
 import { button, inputClass, tabList, tabTrigger } from "@/components/ui/island";
 import { Select } from "@/components/ui/select/react";
 import ClarifyingQuestions from "@/components/app/ClarifyingQuestions";
@@ -11,15 +11,15 @@ import { manualPlace, placeRepoName as repoName, placeSettings, type Place } fro
 import { adminRegion, isOwn, OWN, useOwnBusiness, type OwnStage } from "@/components/app/useOwnBusiness";
 
 type City = { label: string; lat: string; lon: string; country: string };
-type Template = { id: string; name: string; thumbnail: string | null; lang: string | null; languages: string[] | null; geoPages: boolean };
+type Template = { id: string; name: string; thumbnail: string | null; lang: string | null; languages: string[] | null; geoPages: boolean; subServices: boolean };
 type Made = { state: "waiting" | "creating" | "done" | "failed"; name: string; url?: string; error?: string; notes?: string[]; percent?: number; step?: CreateStep };
 const STEP: Record<CreateStep, Key> = { repo: "maps.stepRepo", copy: "maps.stepCopy", writing: "maps.writing", upload: "maps.stepUpload" };
 // maps: the Google Maps paths (scraper set up, Agency plan); without it the chat only builds your own business's site.
 type Props = { templates: Template[]; accounts: string[]; workspace?: string | null; fromLink?: boolean; maps: boolean };
-// geo: the location pages on one card, as in the /sites dialog (on or off, country, level, places).
-type Stage = "start" | "choice" | OwnStage | "city" | "size" | "search" | "pick" | "services" | "template" | "languages" | "geo" | "account" | "confirm" | "create";
+// geo: the location pages on one card, as in the /sites dialog (on or off, country, level, places). subs: every service's sub-services on one card.
+type Stage = "start" | "choice" | OwnStage | "city" | "size" | "search" | "pick" | "services" | "template" | "subs" | "languages" | "geo" | "account" | "confirm" | "create";
 type GeoState = { code: string; name: string };
-const CARDS: Stage[] = ["ownField", "ownName", "city", "size", "services", "ownAbout", "ownPhone", "ownEmail", "ownAddress", "template", "languages", "geo", "account"];
+const CARDS: Stage[] = ["ownField", "ownName", "city", "size", "services", "ownAbout", "ownPhone", "ownEmail", "ownAddress", "template", "subs", "languages", "geo", "account"];
 const SIZES = [
   { depth: 1, n: 20 },
   { depth: 2, n: 40 },
@@ -107,6 +107,13 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
   // The names picked in each list, and the states added on a city level (one country's at a time).
   const [geoPicks, setGeoPicks] = useState<Record<string, string[]>>({});
   const [geoGroups, setGeoGroups] = useState<{ country: string; codes: string[] } | null>(null);
+  // Sub-services card: lists asked for on their own (services the "all" suggestions didn't cover), the picks per
+  // service (none yet: all of its list), the owner's own additions, and what each group's add field holds.
+  const [subFetched, setSubFetched] = useState<Record<string, string[]>>({});
+  const [subBusy, setSubBusy] = useState(false);
+  const [subPicks, setSubPicks] = useState<Record<string, string[]>>({});
+  const [subExtra, setSubExtra] = useState<Record<string, string[]>>({});
+  const [subDraft, setSubDraft] = useState<Record<string, string>>({});
   const [owner, setOwner] = useState(accounts[0] ?? "");
   const [made, setMade] = useState<Record<string, Made>>({});
   const [error, setError] = useState("");
@@ -118,7 +125,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
   // A typed-in business is written in the language the owner typed it in: the admin's.
   const adminLang = document.documentElement.lang || navigator.language.split("-")[0];
   // Every suggestion for your own business's cards in one AI call, asked for as soon as the message is there (the choice card too).
-  const { business, ownTip, servicesTip: ownServicesTip, ownQuestion, answerOwn: keepOwn } = useOwnBusiness({ first, enabled: own || ask, lang: adminLang });
+  const { business, ownTip, servicesTip: ownServicesTip, subsTip, ownQuestion, answerOwn: keepOwn } = useOwnBusiness({ first, enabled: own || ask, lang: adminLang });
   // The typed-in business is the one place of the link path; null until it has a name and what it does.
   const region = adminRegion();
   const ownPlace = manualPlace({ ...business, country: region === "OTHER" ? "" : region });
@@ -168,8 +175,10 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
   const geoOver = geoMode === "list" && geoBody.places.length > MAX_PLACES;
   const geoReady = !geoPages || (!geoBusy && !geoOver && geoBody.places.length > 0);
   const geoFlow: Stage[] = chosen?.geoPages ? ["geo"] : [];
+  // The template's service pages have sub-services (detected from its code): one card for one business's services.
+  const subsFlow: Stage[] = chosen?.subServices && only ? ["subs"] : [];
   const found: Stage[] = own ? ["ownField", "ownName"] : [...(link ? [] : (["city", "size"] as Stage[])), "search", "pick"];
-  const flow: Stage[] = [...(ask ? (["choice"] as Stage[]) : []), ...found, ...(only || own ? (["services"] as Stage[]) : []), ...(own ? (["ownAbout", "ownPhone", "ownEmail", "ownAddress"] as Stage[]) : []), "template", "languages", ...geoFlow, ...(accounts.length > 1 ? (["account"] as Stage[]) : []), "confirm", "create"];
+  const flow: Stage[] = [...(ask ? (["choice"] as Stage[]) : []), ...found, ...(only || own ? (["services"] as Stage[]) : []), ...(own ? (["ownAbout", "ownPhone", "ownEmail", "ownAddress"] as Stage[]) : []), "template", ...subsFlow, "languages", ...geoFlow, ...(accounts.length > 1 ? (["account"] as Stage[]) : []), "confirm", "create"];
   const at = flow.indexOf(stage);
   const cards = flow.filter((s) => CARDS.includes(s));
   const position = { index: Math.max(cards.indexOf(stage), 0), total: cards.length };
@@ -284,6 +293,44 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
   const googleServices = (p: Place) => (p.services?.length ? p.services : (p.categories ?? []));
   const servicesOf = (p: Place) => (selected.length === 1 && servicesText !== null ? splitList(servicesText) : googleServices(p));
 
+  // Sub-services: your own business's come with its first suggestions; the rest are asked for when the card opens.
+  const subServices = subsFlow.length && only ? servicesOf(only) : [];
+  const suggestedSubs = (service: string) => {
+    const key = service.trim().toLowerCase();
+    return (own ? Object.entries(subsTip.map).find(([name]) => name.trim().toLowerCase() === key)?.[1] : undefined) ?? subFetched[service] ?? [];
+  };
+  const subList = (service: string) => [...new Set([...suggestedSubs(service), ...(subExtra[service] ?? [])])];
+  const subPicked = (service: string) => subPicks[service] ?? subList(service);
+  const subsLoading = subBusy || (own && subsTip.busy);
+  const subMissing = subServices.filter((s) => !(s in subFetched) && !(own && suggestedSubs(s).length));
+  useEffect(() => {
+    if (stage !== "subs" || subBusy || (own && subsTip.busy) || !only || !subMissing.length) return;
+    const asked = subMissing;
+    setSubBusy(true);
+    post("/api/maps/services", { kind: "subServices", name: only.title, categories: only.categories, services: asked, description: only.description, lang: guessLang })
+      .then(
+        (r) => r.subServices ?? {},
+        () => ({}),
+      )
+      .then((found: Record<string, string[]>) => {
+        // Matched loosely: the AI may change a name's case. A service it skipped gets an empty list (asked once).
+        const byKey = new Map(Object.entries(found).map(([name, list]) => [name.trim().toLowerCase(), list]));
+        setSubFetched((f) => ({ ...f, ...Object.fromEntries(asked.map((s) => [s, byKey.get(s.trim().toLowerCase()) ?? []])) }));
+        setSubBusy(false);
+      });
+  }, [stage, subMissing.join("\n"), subsTip.busy]);
+  const pickSubs = (service: string, names: string[], on: boolean) =>
+    setSubPicks((p) => ({ ...p, [service]: subList(service).filter((n) => (names.includes(n) ? on : subPicked(service).includes(n))) }));
+  const addSub = (service: string) => {
+    const added = splitList(subDraft[service] ?? "").filter((n) => !subList(service).includes(n));
+    setSubDraft((d) => ({ ...d, [service]: "" }));
+    if (!added.length) return;
+    setSubExtra((e) => ({ ...e, [service]: [...(e[service] ?? []), ...added] }));
+    // Your own additions start ticked.
+    setSubPicks((p) => (service in p ? { ...p, [service]: [...p[service], ...added] } : p));
+  };
+  const subBody = subServices.length ? Object.fromEntries(subServices.map((s) => [s, subPicked(s)]).filter(([, list]) => list.length)) : undefined;
+
   const questions: Partial<Record<Stage, ClarifyingQuestion>> = {
     ...(isOwn(stage) ? { [stage]: ownQuestion(stage) } : {}),
     city: limitQuestion({
@@ -343,8 +390,9 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
       },
       50,
     ),
-    // Its fields are the card's own (geoFields below).
+    // Its fields are the card's own (geoFields below), as are the sub-services card's (subsFields).
     geo: { question: t("maps.geoQ"), allow_custom: false, required: true },
+    subs: { question: t("maps.subsQ"), why: subsLoading ? t("maps.subsFinding") : t("maps.subsWhy"), allow_custom: false, required: true },
     account: limitQuestion(
       {
         question: t("maps.accountQ"),
@@ -407,6 +455,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
       next();
     },
     geo: () => next(),
+    subs: () => next(),
     account: (a) => (setOwner(a.selected[0] ?? owner), next()),
   };
 
@@ -431,7 +480,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
           .catch(() => {});
       }, 2000);
       try {
-        const site = await post("/api/templates", { progressId, template, owner, name, preview: false, settings: placeSettings(p, p.country || city?.country || ""), business: { ...p, services: servicesOf(p) }, i18n, geoPages: geoPages ? geoBody : false });
+        const site = await post("/api/templates", { progressId, template, owner, name, preview: false, settings: placeSettings(p, p.country || city?.country || ""), business: { ...p, services: servicesOf(p), ...(subBody && { subServices: subBody }) }, i18n, geoPages: geoPages ? geoBody : false });
         setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "done", url: `/${site.owner}/${site.repo}?to=editor`, notes: site.notes } }));
       } catch (e: any) {
         setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "failed", error: e.message } }));
@@ -466,6 +515,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
     pick: [null, names],
     services: [t("maps.servicesShort"), servicesText ?? (only?.manual ? (only.services ?? []).join(", ") : t("maps.googleList"))],
     template: [t("maps.templateShort"), chosen?.name ?? ""],
+    subs: [t("maps.subsShort"), subServices.map((s) => `${s}: ${subPicked(s).length ? few(subPicked(s)) : t("maps.subsNone")}`).join("\n")],
     languages: [t("maps.languagesShort"), langs],
     geo: [t("home.step.geo"), geoSummary],
     account: [t("maps.accountShort"), owner],
@@ -664,6 +714,61 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
     </div>
   );
 
+  // The sub-services card: a group per service, as the location card's province groups.
+  const subsFields = (
+    <div className="flex flex-col gap-3">
+      {subServices.map((service) => {
+        const list = subList(service);
+        const picks = subPicked(service);
+        return (
+          <div key={service} className="rounded-lg border text-sm">
+            <div className="flex items-center gap-2 py-1 ps-3 pe-1">
+              <span className="truncate font-medium">{service}</span>
+              {list.length > 0 && (
+                <span className="text-muted-foreground text-xs font-normal tabular-nums">
+                  {picks.length} / {list.length}
+                </span>
+              )}
+              {list.length > 0 && (
+                <button type="button" className="ms-auto py-1.5 text-xs font-normal underline-offset-4 hover:underline" onClick={() => pickSubs(service, list, picks.length !== list.length)}>
+                  {picks.length === list.length ? t("home.geoSelectNone") : t("home.geoSelectAll")}
+                </button>
+              )}
+            </div>
+            {list.length > 0 ? (
+              <div className="grid gap-x-4 gap-y-1.5 border-t p-3 sm:grid-cols-2 md:grid-cols-3">
+                {list.map((name) => (
+                  <label key={name} className="flex min-w-0 cursor-pointer items-center gap-2 font-normal">
+                    <input type="checkbox" checked={picks.includes(name)} onChange={(e) => pickSubs(service, [name], e.target.checked)} className="accent-primary size-4 shrink-0" />
+                    <span className="truncate" title={name}>
+                      {name}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            ) : (
+              subsLoading && <span className="text-muted-foreground block border-t px-3 py-2 text-xs">{t("maps.subsFinding")}</span>
+            )}
+            <div className="flex items-center gap-2 border-t p-2">
+              <input
+                aria-label={t("maps.subsAddTo", { name: service })}
+                placeholder={t("maps.subsAddPlaceholder")}
+                maxLength={200}
+                className={inputClass + " h-8 flex-1"}
+                value={subDraft[service] ?? ""}
+                onChange={(e) => setSubDraft((d) => ({ ...d, [service]: e.target.value }))}
+                onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && (e.preventDefault(), addSub(service))}
+              />
+              <button type="button" className={button("outline", "sm")} disabled={!(subDraft[service] ?? "").trim()} onClick={() => addSub(service)}>
+                <Plus /> {t("maps.subsAdd")}
+              </button>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       {/* relative: the cards' sr-only inputs are positioned in here, not in the page (where they made it scroll). */}
@@ -700,7 +805,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
               questions={[card]}
               position={position}
               error={error}
-              loading={stage === "services" ? servicesTip.busy : isOwn(stage) && ownTip(stage)?.busy}
+              loading={stage === "services" ? servicesTip.busy : stage === "subs" ? subsLoading : isOwn(stage) && ownTip(stage)?.busy}
               onSubmit={(a) => answered[stage]?.(a[0])}
               onBack={back}
               onDismiss={() => restart("")}
@@ -708,9 +813,10 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
               title={stage === "city" ? t("maps.finding", { what: first }) : t("maps.fewQuestions")}
               subtitle={t("maps.subtitle")}
               primary={stage === "languages" ? { value: def, onChange: setDef, label: t("configure.default") } : undefined}
-              ready={stage === "geo" ? geoReady : undefined}
+              ready={stage === "geo" ? geoReady : stage === "subs" ? true : undefined}
             >
               {stage === "geo" && geoFields}
+              {stage === "subs" && subsFields}
             </ClarifyingQuestions>
           )}
 

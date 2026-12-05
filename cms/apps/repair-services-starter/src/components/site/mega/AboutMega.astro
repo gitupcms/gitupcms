@@ -7,14 +7,16 @@ import { entries } from "@/lib/collections";
 
 interface Props {
   locale: string;
+  /** The menu item's links (Menus), each with `path` as the menu has it. */
+  items: { label: string; href: string; path?: string }[];
 }
 
-const { locale } = Astro.props;
+const { locale, items } = Astro.props;
 const t = await siteText(locale);
 const data = t.mega!.about!;
 // No published area page in this language: its index isn't built, so drop links to it.
 const hasPlaces = (await entries("locations", locale)).some((entry) => !entry.data.draft);
-const links = data.links.filter((link: any) => hasPlaces || !String(link.href).startsWith("/locations/"));
+const links = items.filter((link) => hasPlaces || !String(link.path).startsWith("/locations/"));
 ---
 
 <MegaPanel>
@@ -33,10 +35,10 @@ const links = data.links.filter((link: any) => hasPlaces || !String(link.href).s
       <p class="eyebrow text-[12px]">{data.label}</p>
       <ul class="mt-4">
         {
-          links.map((link: any) => (
+          links.map((link) => (
             <li>
               <a
-                href={href(locale, link.href)}
+                href={link.href}
                 class="flex items-center gap-2 rounded px-2 py-2.5 text-[15px] text-ink transition-colors hover:text-indigo"
               >
                 {link.label}

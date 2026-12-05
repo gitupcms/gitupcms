@@ -37,48 +37,346 @@
       "type": "repairs",
       "children": [
         {
-          "label": "Sanitär",
-          "href": "/services/plumbing/"
+          "label": "Heizung",
+          "href": "/services/heating/",
+          "children": [
+            {
+              "label": "Kesselreparaturen",
+              "href": "/services/heating/#kesselreparaturen"
+            },
+            {
+              "label": "Kesselwartung",
+              "href": "/services/heating/#kesselwartung"
+            },
+            {
+              "label": "Kühlerreparaturen",
+              "href": "/services/heating/#kuhlerreparaturen"
+            },
+            {
+              "label": "Kraftspülung",
+              "href": "/services/heating/#kraftspulung"
+            },
+            {
+              "label": "Thermostate und Steuerungen",
+              "href": "/services/heating/#thermostate-und-steuerungen"
+            },
+            {
+              "label": "Wartung der Wärmepumpe",
+              "href": "/services/heating/#wartung-der-warmepumpe"
+            }
+          ]
         },
         {
-          "label": "Heizung",
-          "href": "/services/heating/"
+          "label": "Sanitär",
+          "href": "/services/plumbing/",
+          "children": [
+            {
+              "label": "Erkennung von Feuchtigkeit und Lecks",
+              "href": "/services/plumbing/#erkennung-von-feuchtigkeit-und-lecks"
+            },
+            {
+              "label": "Lecksuche im Badezimmer",
+              "href": "/services/plumbing/#lecksuche-im-badezimmer"
+            },
+            {
+              "label": "Verstopfte Duschen",
+              "href": "/services/plumbing/#verstopfte-duschen"
+            },
+            {
+              "label": "Verstopfte Waschbecken",
+              "href": "/services/plumbing/#verstopfte-waschbecken"
+            },
+            {
+              "label": "Verstopfte Toiletten",
+              "href": "/services/plumbing/#verstopfte-toiletten"
+            },
+            {
+              "label": "Sanitärinstallationen",
+              "href": "/services/plumbing/#sanitarinstallationen"
+            },
+            {
+              "label": "Sanitäruntersuchung vor dem Kauf",
+              "href": "/services/plumbing/#sanitaruntersuchung-vor-dem-kauf"
+            },
+            {
+              "label": "Sanitärreparaturen",
+              "href": "/services/plumbing/#sanitarreparaturen"
+            },
+            {
+              "label": "Tippen Sie auf Reparaturen",
+              "href": "/services/plumbing/#tippen-sie-auf-reparaturen"
+            }
+          ]
         },
         {
           "label": "Elektrik",
-          "href": "/services/electrics/"
+          "href": "/services/electrics/",
+          "children": [
+            {
+              "label": "Fehlersuche",
+              "href": "/services/electrics/#fehlersuche"
+            },
+            {
+              "label": "Steckdosen und Schalter",
+              "href": "/services/electrics/#steckdosen-und-schalter"
+            },
+            {
+              "label": "Upgrades der Verbrauchereinheit",
+              "href": "/services/electrics/#upgrades-der-verbrauchereinheit"
+            },
+            {
+              "label": "Installation eines Elektrofahrzeug-Ladegeräts",
+              "href": "/services/electrics/#installation-eines-elektrofahrzeug-ladegerats"
+            },
+            {
+              "label": "Beleuchtungsinstallation",
+              "href": "/services/electrics/#beleuchtungsinstallation"
+            },
+            {
+              "label": "EICR & Zertifizierung",
+              "href": "/services/electrics/#eicr-zertifizierung"
+            }
+          ]
         },
         {
-          "label": "Entwässerung",
-          "href": "/services/drains/"
+          "label": "Abflüsse",
+          "href": "/services/drains/",
+          "children": [
+            {
+              "label": "Verstopfte Abflüsse",
+              "href": "/services/drains/#verstopfte-abflusse"
+            },
+            {
+              "label": "CCTV-Abflussuntersuchungen",
+              "href": "/services/drains/#cctv-abflussuntersuchungen"
+            },
+            {
+              "label": "Hochdruckstrahlen",
+              "href": "/services/drains/#hochdruckstrahlen"
+            },
+            {
+              "label": "Wurzelentfernung",
+              "href": "/services/drains/#wurzelentfernung"
+            },
+            {
+              "label": "Reparaturen von Abflüssen",
+              "href": "/services/drains/#reparaturen-von-abflussen"
+            },
+            {
+              "label": "Sickergruben und Klärgruben",
+              "href": "/services/drains/#sickergruben-und-klargruben"
+            }
+          ]
         },
         {
           "label": "Zimmerei",
-          "href": "/services/carpentry/"
+          "href": "/services/carpentry/",
+          "children": [
+            {
+              "label": "Türen und Verkleidungen",
+              "href": "/services/carpentry/#turen-und-verkleidungen"
+            },
+            {
+              "label": "Bodenbelag",
+              "href": "/services/carpentry/#bodenbelag"
+            },
+            {
+              "label": "Treppenteile",
+              "href": "/services/carpentry/#treppenteile"
+            },
+            {
+              "label": "Einbauschränke",
+              "href": "/services/carpentry/#einbauschranke"
+            },
+            {
+              "label": "Regale und Nischen",
+              "href": "/services/carpentry/#regale-und-nischen"
+            },
+            {
+              "label": "Sockelleisten und Zierleisten",
+              "href": "/services/carpentry/#sockelleisten-und-zierleisten"
+            }
+          ]
         },
         {
           "label": "Überdachung",
-          "href": "/services/roofing/"
+          "href": "/services/roofing/",
+          "children": [
+            {
+              "label": "Leckreparaturen",
+              "href": "/services/roofing/#leckreparaturen"
+            },
+            {
+              "label": "Fliesenaustausch",
+              "href": "/services/roofing/#fliesenaustausch"
+            },
+            {
+              "label": "Flachdächer",
+              "href": "/services/roofing/#flachdacher"
+            },
+            {
+              "label": "Schornstein blinkt",
+              "href": "/services/roofing/#schornstein-blinkt"
+            },
+            {
+              "label": "Dachrinnenreparaturen",
+              "href": "/services/roofing/#dachrinnenreparaturen"
+            },
+            {
+              "label": "Sturmschäden",
+              "href": "/services/roofing/#sturmschaden"
+            }
+          ]
         },
         {
           "label": "Gebäude",
-          "href": "/services/building/"
+          "href": "/services/building/",
+          "children": [
+            {
+              "label": "Verputzen und Verputzen",
+              "href": "/services/building/#verputzen-und-verputzen"
+            },
+            {
+              "label": "Malen und Dekorieren",
+              "href": "/services/building/#malen-und-dekorieren"
+            },
+            {
+              "label": "Fliesen",
+              "href": "/services/building/#fliesen"
+            },
+            {
+              "label": "Erweiterungen",
+              "href": "/services/building/#erweiterungen"
+            },
+            {
+              "label": "Loft-Umbauten",
+              "href": "/services/building/#loft-umbauten"
+            },
+            {
+              "label": "Strukturelle Öffnungen",
+              "href": "/services/building/#strukturelle-offnungen"
+            }
+          ]
         },
         {
           "label": "Klimaanlage",
-          "href": "/services/air-conditioning/"
+          "href": "/services/air-conditioning/",
+          "children": [
+            {
+              "label": "Geteilte Systeme",
+              "href": "/services/air-conditioning/#geteilte-systeme"
+            },
+            {
+              "label": "Mehrraumeinheiten",
+              "href": "/services/air-conditioning/#mehrraumeinheiten"
+            },
+            {
+              "label": "Jährliche Wartung",
+              "href": "/services/air-conditioning/#jahrliche-wartung"
+            },
+            {
+              "label": "Reparaturen",
+              "href": "/services/air-conditioning/#reparaturen"
+            },
+            {
+              "label": "Wärmepumpen",
+              "href": "/services/air-conditioning/#warmepumpen"
+            },
+            {
+              "label": "Gewerbliche Kühlung",
+              "href": "/services/air-conditioning/#gewerbliche-kuhlung"
+            }
+          ]
         },
         {
           "label": "Haushaltsgeräte",
-          "href": "/services/appliances/"
-        },
-        {
-          "label": "Handwerker",
-          "href": "/services/handyman/"
+          "href": "/services/appliances/",
+          "children": [
+            {
+              "label": "Waschmaschinen",
+              "href": "/services/appliances/#waschmaschinen"
+            },
+            {
+              "label": "Geschirrspüler",
+              "href": "/services/appliances/#geschirrspuler"
+            },
+            {
+              "label": "Öfen und Kochfelder",
+              "href": "/services/appliances/#ofen-und-kochfelder"
+            },
+            {
+              "label": "Kühl-Gefrierkombinationen",
+              "href": "/services/appliances/#kuhl-gefrierkombinationen"
+            },
+            {
+              "label": "Abluftventilatoren",
+              "href": "/services/appliances/#abluftventilatoren"
+            },
+            {
+              "label": "Gerätereparaturen",
+              "href": "/services/appliances/#geratereparaturen"
+            }
+          ]
         },
         {
           "label": "Schädlingsbekämpfung",
-          "href": "/services/pest-control/"
+          "href": "/services/pest-control/",
+          "children": [
+            {
+              "label": "Ratten und Mäuse",
+              "href": "/services/pest-control/#ratten-und-mause"
+            },
+            {
+              "label": "Wespen und Hornissen",
+              "href": "/services/pest-control/#wespen-und-hornissen"
+            },
+            {
+              "label": "Bettwanzen",
+              "href": "/services/pest-control/#bettwanzen"
+            },
+            {
+              "label": "Flöhe",
+              "href": "/services/pest-control/#flohe"
+            },
+            {
+              "label": "Eichhörnchen und Vögel",
+              "href": "/services/pest-control/#eichhornchen-und-vogel"
+            },
+            {
+              "label": "Korrekturen und Nachverfolgungen",
+              "href": "/services/pest-control/#korrekturen-und-nachverfolgungen"
+            }
+          ]
+        },
+        {
+          "label": "Handwerker",
+          "href": "/services/handyman/",
+          "children": [
+            {
+              "label": "Regale und Spiegel",
+              "href": "/services/handyman/#regale-und-spiegel"
+            },
+            {
+              "label": "Flat-Pack-Montage",
+              "href": "/services/handyman/#flat-pack-montage"
+            },
+            {
+              "label": "TV-Montage",
+              "href": "/services/handyman/#tv-montage"
+            },
+            {
+              "label": "Abdichten und abdichten",
+              "href": "/services/handyman/#abdichten-und-abdichten"
+            },
+            {
+              "label": "Türanpassungen",
+              "href": "/services/handyman/#turanpassungen"
+            },
+            {
+              "label": "Halbtags-Joblisten",
+              "href": "/services/handyman/#halbtags-joblisten"
+            }
+          ]
         }
       ]
     },
@@ -100,7 +398,25 @@
     {
       "label": "Über uns",
       "href": "/about/",
-      "type": "about"
+      "type": "about",
+      "children": [
+        {
+          "label": "Kontaktieren Sie uns",
+          "href": "/contact/"
+        },
+        {
+          "label": "Standorte",
+          "href": "/locations/"
+        },
+        {
+          "label": "Über uns",
+          "href": "/about/"
+        },
+        {
+          "label": "Neuigkeiten und Updates",
+          "href": "/blog/"
+        }
+      ]
     },
     {
       "label": "Alle Gewerke",

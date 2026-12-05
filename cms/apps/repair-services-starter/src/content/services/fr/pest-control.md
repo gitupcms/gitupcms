@@ -9,6 +9,13 @@ icon: "lucide:bug"
 image: "/repair/service-pest-control.webp"
 duration: "Le même jour"
 order: 10
+subs:
+  - "Rats et souris"
+  - "Guêpes et frelons"
+  - "Punaises de lit"
+  - "Puces"
+  - "Écureuils et oiseaux"
+  - "Vérification et suivis"
 ---
 Les parasites s'annoncent rarement. Ce que vous remarquez, c'est le bruit, les excréments ou les morsures, et la colonie est alors établie. Nous inspectons la propriété, identifions les espèces et traitons le problème réel plutôt que le symptôme.
 

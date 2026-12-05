@@ -9,6 +9,13 @@ icon: "lucide:bug"
 image: "/repair/service-pest-control.webp"
 duration: "Mesmo dia"
 order: 10
+subs:
+  - "Ratos e camundongos"
+  - "Vespas e vespas"
+  - "Percevejos"
+  - "Pulgas"
+  - "Esquilos e pássaros"
+  - "Revisão e acompanhamento"
 ---
 As pragas raramente se anunciam. O que você percebe é o barulho, os excrementos ou as mordidas, e aí a colônia está estabelecida. Levantamos a propriedade, identificamos as espécies e tratamos o problema real e não o sintoma.
 

@@ -9,6 +9,13 @@ icon: "lucide:flame"
 image: "/repair/service-heating.webp"
 duration: "Le même jour"
 order: 1
+subs:
+  - "Réparations de chaudière"
+  - "Entretien de chaudière"
+  - "Réparations de radiateur"
+  - "Rinçage puissant"
+  - "Thermostats et commandes"
+  - "Entretien de pompe à chaleur"
 ---
 Une maison froide n’est pas un petit inconvénient. Il s'agit d'un risque d'éclatement de canalisation, d'un risque sanitaire et, si vous avez des enfants ou d'un résident âgé, d'une urgence. Nos chauffagistes couvrent les pannes de chaudières, les pertes de charge, les vannes défectueuses, les radiateurs froids et les commandes qui ne communiquent plus entre elles.
 

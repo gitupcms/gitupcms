@@ -9,6 +9,13 @@ icon: "lucide:hammer"
 image: "/repair/service-carpentry.webp"
 duration: "Rezerve edilen slot"
 order: 5
+subs:
+  - "Kapılar ve kaplamalar"
+  - "Döşeme"
+  - "Merdiven parçaları"
+  - "Gömme dolaplar"
+  - "Raflar ve girintiler"
+  - "Süpürgelik ve döşeme"
 ---
 Marangozluk şikayetlerinin çoğu aslında şikayetleri ölçüyor. Yapışan bir kapı, görünür kenarı olan bir zemin, sarkan bir raf: bunların hepsi kontrol edilmek yerine varsayılan bir boyuttan geliyor. Sahada, odanın içinde, gerçek duvarlara göre ölçüm yapıyoruz.
 

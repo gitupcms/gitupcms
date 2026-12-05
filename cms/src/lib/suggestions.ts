@@ -16,3 +16,23 @@ export function parseAllSuggestions(reply: string): AllSuggestions {
     Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string").map((x) => x.trim().slice(0, 300)).filter(Boolean))].slice(0, n) : [];
   return Object.fromEntries(Object.entries(SIZES).map(([k, n]) => [k, list(obj[k], n)])) as AllSuggestions;
 }
+
+/**
+ * Sub-services per service from an AI reply: `{"subServices": {"Screen repair": ["…"]}}` (or that object alone).
+ * Each list trimmed, deduplicated, at most 8; empty lists and a reply that is no object give {}.
+ */
+export function parseSubServices(reply: string): Record<string, string[]> {
+  let out: unknown;
+  try {
+    out = JSON.parse(reply.trim().replace(/^```\w*\n?|```$/g, "").trim());
+  } catch {
+    return {};
+  }
+  const obj = out && typeof out === "object" && !Array.isArray(out) ? (out as Record<string, unknown>) : {};
+  const source = obj.subServices && typeof obj.subServices === "object" && !Array.isArray(obj.subServices) ? (obj.subServices as Record<string, unknown>) : obj;
+  const entries = Object.entries(source)
+    .slice(0, 30)
+    .map(([name, v]) => [name.trim(), Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string").map((x) => x.trim().slice(0, 100)).filter(Boolean))].slice(0, 8) : []] as const)
+    .filter(([name, list]) => name && list.length);
+  return Object.fromEntries(entries);
+}

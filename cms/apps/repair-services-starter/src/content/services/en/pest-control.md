@@ -8,6 +8,13 @@ icon: "lucide:bug"
 image: "/repair/service-pest-control.webp"
 duration: "Same day"
 order: 10
+subs:
+  - "Rats & mice"
+  - "Wasps & hornets"
+  - "Bed bugs"
+  - "Fleas"
+  - "Squirrels & birds"
+  - "Proofing & follow-ups"
 ---
 Pests rarely announce themselves. What you notice is the noise, the droppings or the bites, and by then the colony is established. We survey the property, identify the species and treat the actual problem rather than the symptom.
 

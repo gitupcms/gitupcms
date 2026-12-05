@@ -9,6 +9,13 @@ icon: "lucide:wrench"
 image: "/repair/service-handyman.webp"
 duration: "Espacio reservado"
 order: 11
+subs:
+  - "Estantes y espejos"
+  - "Montaje en paquete plano"
+  - "montaje de televisión"
+  - "Sellado y calafateo"
+  - "Ajustes de puerta"
+  - "Listas de trabajos de media jornada"
 ---
 Algunos trabajos son demasiado pequeños para un especialista y demasiado complicados para disfrutarlos. Para eso está nuestro servicio de manitas: unas manos competentes para medio día, reservadas en una sola visita.
 

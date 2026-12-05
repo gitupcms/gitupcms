@@ -2,6 +2,7 @@
 import { Icon } from "astro-icon/components";
 import MegaPanel from "@/components/site/mega/MegaPanel.astro";
 import { href, siteText } from "@/lib/i18n";
+import { services } from "@/lib/collections";
 
 interface Props {
   locale: string;
@@ -10,6 +11,8 @@ interface Props {
 const { locale } = Astro.props;
 const t = await siteText(locale);
 const data = t.mega!.allTrades!;
+// Every service page, from the services collection.
+const items = (await services(locale)).map((entry) => ({ label: entry.data.title, href: `/services/${entry.slug}/`, icon: entry.data.icon }));
 ---
 
 <MegaPanel>
@@ -30,7 +33,7 @@ const data = t.mega!.allTrades!;
 
     <ul class="mt-7 grid gap-1 sm:grid-cols-2 lg:grid-cols-4">
       {
-        data.items.map((item: any) => (
+        items.map((item) => (
           <li>
             <a
               href={href(locale, item.href)}

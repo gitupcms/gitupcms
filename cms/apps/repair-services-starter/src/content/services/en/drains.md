@@ -8,6 +8,13 @@ icon: "lucide:waves"
 image: "/repair/service-drains.webp"
 duration: "Within 1 hour"
 order: 4
+subs:
+  - "Blocked drains"
+  - "CCTV drain surveys"
+  - "High-pressure jetting"
+  - "Root removal"
+  - "Drain repairs"
+  - "Soakaways & septic tanks"
 ---
 A blocked drain is rarely just a blockage. Fat, roots, a collapsed joint or a bad fall in the pipe all look the same from the outside, and all need a different fix. We survey the line with CCTV before we jet it, so you pay for the right repair rather than a repeat visit.
 

@@ -9,6 +9,13 @@ icon: "lucide:bug"
 image: "/repair/service-pest-control.webp"
 duration: "Lo stesso giorno"
 order: 10
+subs:
+  - "Ratti e topi"
+  - "Vespe e calabroni"
+  - "Cimici dei letti"
+  - "Pulci"
+  - "Scoiattoli e uccelli"
+  - "Prove e follow-up"
 ---
 I parassiti raramente si annunciano. Ciò che noti è il rumore, gli escrementi o i morsi, e a quel punto la colonia si è stabilita. Esaminiamo la proprietà, identifichiamo la specie e trattiamo il problema reale piuttosto che il sintomo.
 

@@ -9,6 +9,13 @@ icon: "lucide:home"
 image: "/repair/service-roofing.webp"
 duration: "Dentro de 1 hora"
 order: 6
+subs:
+  - "Reparos de vazamentos"
+  - "Substituição de ladrilho"
+  - "Telhados planos"
+  - "Chaminé piscando"
+  - "Reparos em calhas"
+  - "Danos da tempestade"
 ---
 O trabalho no telhado é o comércio mais fácil de vender duas vezes. Um tubo de selante irá estancar um vazamento durante um inverno e falhar no próximo, quando as vigas estarão molhadas. Encontramos o ponto de entrada, fotografamos e reparamos a causa.
 

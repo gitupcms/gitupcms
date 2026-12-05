@@ -9,6 +9,13 @@ icon: "lucide:building-2"
 image: "/repair/service-building.webp"
 duration: "Progetto pianificato"
 order: 7
+subs:
+  - "Intonacatura e rendering"
+  - "Pittura e decorazione"
+  - "Piastrellatura"
+  - "Estensioni"
+  - "Conversioni del soppalco"
+  - "Aperture strutturali"
 ---
 I lavori di costruzione vanno male quando nessuno possiede l’unione tra i mestieri. Lo stuccatore incolpa l'elettricista, l'elettricista incolpa i progetti e il cliente si ritrova con la stanza incompiuta. Eseguiamo l'intero lavoro sotto un unico project manager, quindi c'è una persona da chiamare.
 

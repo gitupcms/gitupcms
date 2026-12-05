@@ -153,6 +153,8 @@ const services = defineCollection({
     image: z.string().optional(),
     duration: z.string().optional(),
     order: z.number().default(0),
+    // Sub-services: listed on the page (each with an `#id`) and under the service in the header menu.
+    subs: z.array(z.string()).optional(),
   }),
 });
 
@@ -190,11 +192,13 @@ const posts = defineCollection({
 });
 
 const menuLink = z.object({ label: z.string(), href: z.string() });
+// Three levels: "Repairs" → its services → their sub-services.
+const menuChild = menuLink.extend({ children: z.array(menuLink).optional() });
 const menus = defineCollection({
   loader: glob({ base: "./src/content/menus", pattern: "*.json" }),
   schema: z.record(
     z.string(),
-    z.array(menuLink.extend({ type: z.string().optional(), children: z.array(menuLink).optional() })),
+    z.array(menuLink.extend({ type: z.string().optional(), children: z.array(menuChild).optional() })),
   ),
 });
 

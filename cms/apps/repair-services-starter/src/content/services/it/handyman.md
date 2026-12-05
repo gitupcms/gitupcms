@@ -9,6 +9,13 @@ icon: "lucide:wrench"
 image: "/repair/service-handyman.webp"
 duration: "Posto prenotato"
 order: 11
+subs:
+  - "Mensole e specchi"
+  - "Assemblaggio in confezione piatta"
+  - "Montaggio televisore"
+  - "Sigillatura e calafataggio"
+  - "Regolazioni della porta"
+  - "Elenchi di lavoro di mezza giornata"
 ---
 Alcuni lavori sono troppo piccoli per uno specialista e troppo complicati per goderseli. A questo serve il nostro servizio tuttofare: un paio di mani competenti per mezza giornata, prenotate in una sola visita.
 

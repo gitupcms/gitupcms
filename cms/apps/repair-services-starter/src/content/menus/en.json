@@ -37,48 +37,346 @@
       "type": "repairs",
       "children": [
         {
-          "label": "Plumbing",
-          "href": "/services/plumbing/"
+          "label": "Heating",
+          "href": "/services/heating/",
+          "children": [
+            {
+              "label": "Boiler repairs",
+              "href": "/services/heating/#boiler-repairs"
+            },
+            {
+              "label": "Boiler servicing",
+              "href": "/services/heating/#boiler-servicing"
+            },
+            {
+              "label": "Radiator repairs",
+              "href": "/services/heating/#radiator-repairs"
+            },
+            {
+              "label": "Power flushing",
+              "href": "/services/heating/#power-flushing"
+            },
+            {
+              "label": "Thermostats & controls",
+              "href": "/services/heating/#thermostats-controls"
+            },
+            {
+              "label": "Heat pump servicing",
+              "href": "/services/heating/#heat-pump-servicing"
+            }
+          ]
         },
         {
-          "label": "Heating",
-          "href": "/services/heating/"
+          "label": "Plumbing",
+          "href": "/services/plumbing/",
+          "children": [
+            {
+              "label": "Damp & leak detection",
+              "href": "/services/plumbing/#damp-leak-detection"
+            },
+            {
+              "label": "Bathroom leak detection",
+              "href": "/services/plumbing/#bathroom-leak-detection"
+            },
+            {
+              "label": "Blocked showers",
+              "href": "/services/plumbing/#blocked-showers"
+            },
+            {
+              "label": "Blocked sinks",
+              "href": "/services/plumbing/#blocked-sinks"
+            },
+            {
+              "label": "Blocked toilets",
+              "href": "/services/plumbing/#blocked-toilets"
+            },
+            {
+              "label": "Plumbing installations",
+              "href": "/services/plumbing/#plumbing-installations"
+            },
+            {
+              "label": "Pre-purchase plumbing survey",
+              "href": "/services/plumbing/#pre-purchase-plumbing-survey"
+            },
+            {
+              "label": "Plumbing repairs",
+              "href": "/services/plumbing/#plumbing-repairs"
+            },
+            {
+              "label": "Tap repairs",
+              "href": "/services/plumbing/#tap-repairs"
+            }
+          ]
         },
         {
           "label": "Electrics",
-          "href": "/services/electrics/"
+          "href": "/services/electrics/",
+          "children": [
+            {
+              "label": "Fault finding",
+              "href": "/services/electrics/#fault-finding"
+            },
+            {
+              "label": "Sockets & switches",
+              "href": "/services/electrics/#sockets-switches"
+            },
+            {
+              "label": "Consumer unit upgrades",
+              "href": "/services/electrics/#consumer-unit-upgrades"
+            },
+            {
+              "label": "EV charger installation",
+              "href": "/services/electrics/#ev-charger-installation"
+            },
+            {
+              "label": "Lighting installation",
+              "href": "/services/electrics/#lighting-installation"
+            },
+            {
+              "label": "EICR & certification",
+              "href": "/services/electrics/#eicr-certification"
+            }
+          ]
         },
         {
-          "label": "Drainage",
-          "href": "/services/drains/"
+          "label": "Drains",
+          "href": "/services/drains/",
+          "children": [
+            {
+              "label": "Blocked drains",
+              "href": "/services/drains/#blocked-drains"
+            },
+            {
+              "label": "CCTV drain surveys",
+              "href": "/services/drains/#cctv-drain-surveys"
+            },
+            {
+              "label": "High-pressure jetting",
+              "href": "/services/drains/#high-pressure-jetting"
+            },
+            {
+              "label": "Root removal",
+              "href": "/services/drains/#root-removal"
+            },
+            {
+              "label": "Drain repairs",
+              "href": "/services/drains/#drain-repairs"
+            },
+            {
+              "label": "Soakaways & septic tanks",
+              "href": "/services/drains/#soakaways-septic-tanks"
+            }
+          ]
         },
         {
           "label": "Carpentry",
-          "href": "/services/carpentry/"
+          "href": "/services/carpentry/",
+          "children": [
+            {
+              "label": "Doors & linings",
+              "href": "/services/carpentry/#doors-linings"
+            },
+            {
+              "label": "Flooring",
+              "href": "/services/carpentry/#flooring"
+            },
+            {
+              "label": "Stair parts",
+              "href": "/services/carpentry/#stair-parts"
+            },
+            {
+              "label": "Fitted wardrobes",
+              "href": "/services/carpentry/#fitted-wardrobes"
+            },
+            {
+              "label": "Shelving & alcoves",
+              "href": "/services/carpentry/#shelving-alcoves"
+            },
+            {
+              "label": "Skirting & trim",
+              "href": "/services/carpentry/#skirting-trim"
+            }
+          ]
         },
         {
           "label": "Roofing",
-          "href": "/services/roofing/"
+          "href": "/services/roofing/",
+          "children": [
+            {
+              "label": "Leak repairs",
+              "href": "/services/roofing/#leak-repairs"
+            },
+            {
+              "label": "Tile replacement",
+              "href": "/services/roofing/#tile-replacement"
+            },
+            {
+              "label": "Flat roofs",
+              "href": "/services/roofing/#flat-roofs"
+            },
+            {
+              "label": "Chimney flashing",
+              "href": "/services/roofing/#chimney-flashing"
+            },
+            {
+              "label": "Gutter repairs",
+              "href": "/services/roofing/#gutter-repairs"
+            },
+            {
+              "label": "Storm damage",
+              "href": "/services/roofing/#storm-damage"
+            }
+          ]
         },
         {
           "label": "Building",
-          "href": "/services/building/"
+          "href": "/services/building/",
+          "children": [
+            {
+              "label": "Plastering & rendering",
+              "href": "/services/building/#plastering-rendering"
+            },
+            {
+              "label": "Painting & decorating",
+              "href": "/services/building/#painting-decorating"
+            },
+            {
+              "label": "Tiling",
+              "href": "/services/building/#tiling"
+            },
+            {
+              "label": "Extensions",
+              "href": "/services/building/#extensions"
+            },
+            {
+              "label": "Loft conversions",
+              "href": "/services/building/#loft-conversions"
+            },
+            {
+              "label": "Structural openings",
+              "href": "/services/building/#structural-openings"
+            }
+          ]
         },
         {
-          "label": "Air conditioning",
-          "href": "/services/air-conditioning/"
+          "label": "Air Conditioning",
+          "href": "/services/air-conditioning/",
+          "children": [
+            {
+              "label": "Split systems",
+              "href": "/services/air-conditioning/#split-systems"
+            },
+            {
+              "label": "Multi-room units",
+              "href": "/services/air-conditioning/#multi-room-units"
+            },
+            {
+              "label": "Annual servicing",
+              "href": "/services/air-conditioning/#annual-servicing"
+            },
+            {
+              "label": "Repairs",
+              "href": "/services/air-conditioning/#repairs"
+            },
+            {
+              "label": "Heat pumps",
+              "href": "/services/air-conditioning/#heat-pumps"
+            },
+            {
+              "label": "Commercial cooling",
+              "href": "/services/air-conditioning/#commercial-cooling"
+            }
+          ]
         },
         {
           "label": "Appliances",
-          "href": "/services/appliances/"
+          "href": "/services/appliances/",
+          "children": [
+            {
+              "label": "Washing machines",
+              "href": "/services/appliances/#washing-machines"
+            },
+            {
+              "label": "Dishwashers",
+              "href": "/services/appliances/#dishwashers"
+            },
+            {
+              "label": "Ovens & hobs",
+              "href": "/services/appliances/#ovens-hobs"
+            },
+            {
+              "label": "Fridge freezers",
+              "href": "/services/appliances/#fridge-freezers"
+            },
+            {
+              "label": "Extractor fans",
+              "href": "/services/appliances/#extractor-fans"
+            },
+            {
+              "label": "Appliance repairs",
+              "href": "/services/appliances/#appliance-repairs"
+            }
+          ]
+        },
+        {
+          "label": "Pest Control",
+          "href": "/services/pest-control/",
+          "children": [
+            {
+              "label": "Rats & mice",
+              "href": "/services/pest-control/#rats-mice"
+            },
+            {
+              "label": "Wasps & hornets",
+              "href": "/services/pest-control/#wasps-hornets"
+            },
+            {
+              "label": "Bed bugs",
+              "href": "/services/pest-control/#bed-bugs"
+            },
+            {
+              "label": "Fleas",
+              "href": "/services/pest-control/#fleas"
+            },
+            {
+              "label": "Squirrels & birds",
+              "href": "/services/pest-control/#squirrels-birds"
+            },
+            {
+              "label": "Proofing & follow-ups",
+              "href": "/services/pest-control/#proofing-follow-ups"
+            }
+          ]
         },
         {
           "label": "Handyman",
-          "href": "/services/handyman/"
-        },
-        {
-          "label": "Pest control",
-          "href": "/services/pest-control/"
+          "href": "/services/handyman/",
+          "children": [
+            {
+              "label": "Shelves & mirrors",
+              "href": "/services/handyman/#shelves-mirrors"
+            },
+            {
+              "label": "Flat-pack assembly",
+              "href": "/services/handyman/#flat-pack-assembly"
+            },
+            {
+              "label": "TV mounting",
+              "href": "/services/handyman/#tv-mounting"
+            },
+            {
+              "label": "Sealing & caulking",
+              "href": "/services/handyman/#sealing-caulking"
+            },
+            {
+              "label": "Door adjustments",
+              "href": "/services/handyman/#door-adjustments"
+            },
+            {
+              "label": "Half-day job lists",
+              "href": "/services/handyman/#half-day-job-lists"
+            }
+          ]
         }
       ]
     },
@@ -100,7 +398,25 @@
     {
       "label": "About us",
       "href": "/about/",
-      "type": "about"
+      "type": "about",
+      "children": [
+        {
+          "label": "Contact Us",
+          "href": "/contact/"
+        },
+        {
+          "label": "Locations",
+          "href": "/locations/"
+        },
+        {
+          "label": "About Us",
+          "href": "/about/"
+        },
+        {
+          "label": "News & Updates",
+          "href": "/blog/"
+        }
+      ]
     },
     {
       "label": "All Trades",

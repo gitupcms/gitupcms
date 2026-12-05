@@ -2,7 +2,7 @@
 import { render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import DetailPage from "@/components/site/DetailPage.astro";
-import { entries, entryPaths } from "@/lib/collections";
+import { entries, entryPaths, subId } from "@/lib/collections";
 import { Icon } from "astro-icon/components";
 import { href, settings, siteText, translations } from '@/lib/i18n';
 import { imageUrl, ldJson } from "@/lib/schema";
@@ -55,6 +55,21 @@ const provider = {
     })}
   />
   <Content />
+
+  {
+    entry.data.subs?.length ? (
+      <div class="mt-12">
+        <h2>{(t.common?.allOf ?? "All {service}").replace("{service}", entry.data.title)}</h2>
+        <ul>
+          {entry.data.subs.map((name: string, index: number) => (
+            <li id={subId(name, index)} class="scroll-mt-24">
+              {name}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ) : null
+  }
 
   {
     places.length > 0 && (

@@ -9,6 +9,13 @@ icon: "lucide:building-2"
 image: "/repair/service-building.webp"
 duration: "Projet prévu"
 order: 7
+subs:
+  - "Plâtrage et enduit"
+  - "Peinture & décoration"
+  - "Carrelage"
+  - "Rallonges"
+  - "Transformations de combles"
+  - "Ouvertures structurelles"
 ---
 Les travaux de construction tournent mal lorsque personne n'est propriétaire de la jonction entre les corps de métier. Le plâtrier blâme l'électricien, l'électricien blâme les plans et le client se retrouve avec une pièce à moitié finie. Nous gérons l'ensemble du travail sous la direction d'un seul chef de projet, il n'y a donc qu'une seule personne à appeler.
 

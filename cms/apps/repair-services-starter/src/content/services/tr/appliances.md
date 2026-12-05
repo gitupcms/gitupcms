@@ -9,6 +9,13 @@ icon: "lucide:washing-machine"
 image: "/repair/service-appliances.webp"
 duration: "Aynı gün"
 order: 9
+subs:
+  - "Çamaşır makineleri"
+  - "Bulaşık makineleri"
+  - "Fırınlar ve ocaklar"
+  - "Buzdolabı dondurucuları"
+  - "Aspiratör fanları"
+  - "Cihaz onarımı"
 ---
 Çoğu cihaz arızası kurulumdan kaynaklanmaktadır: düz olmayan bir zemin üzerinde bulunan bir çamaşır makinesi, yanlış kapana akan bir bulaşık makinesi, hiçbir zaman uygun olmayan bir devreye bağlanmış bir fırın. Sadece cihazı değil kurulumu da kontrol ediyoruz.
 

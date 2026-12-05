@@ -9,6 +9,13 @@ icon: "lucide:building-2"
 image: "/repair/service-building.webp"
 duration: "Projeto planejado"
 order: 7
+subs:
+  - "Reboco e renderização"
+  - "Pintura e decoração"
+  - "Ladrilho"
+  - "Extensões"
+  - "Conversões de loft"
+  - "Aberturas estruturais"
 ---
 O trabalho de construção dá errado quando ninguém é dono da junção entre as negociações. O estucador culpa o eletricista, o eletricista culpa os planos e o cliente fica com uma sala inacabada. Executamos todo o trabalho sob a responsabilidade de um gerente de projeto, portanto, há uma pessoa para quem ligar.
 

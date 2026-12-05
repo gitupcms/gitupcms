@@ -37,48 +37,346 @@
       "type": "repairs",
       "children": [
         {
-          "label": "Sıhhi tesisat",
-          "href": "/services/plumbing/"
+          "label": "Isıtma",
+          "href": "/services/heating/",
+          "children": [
+            {
+              "label": "Kazan onarımları",
+              "href": "/services/heating/#kazan-onarimlari"
+            },
+            {
+              "label": "Kazan servisi",
+              "href": "/services/heating/#kazan-servisi"
+            },
+            {
+              "label": "Radyatör onarımları",
+              "href": "/services/heating/#radyator-onarimlari"
+            },
+            {
+              "label": "Güçle yıkama",
+              "href": "/services/heating/#gucle-yikama"
+            },
+            {
+              "label": "Termostatlar ve kontroller",
+              "href": "/services/heating/#termostatlar-ve-kontroller"
+            },
+            {
+              "label": "Isı pompası servisi",
+              "href": "/services/heating/#isi-pompasi-servisi"
+            }
+          ]
         },
         {
-          "label": "Isıtma",
-          "href": "/services/heating/"
+          "label": "Sıhhi tesisat",
+          "href": "/services/plumbing/",
+          "children": [
+            {
+              "label": "Nem ve sızıntı tespiti",
+              "href": "/services/plumbing/#nem-ve-sizinti-tespiti"
+            },
+            {
+              "label": "Banyo sızıntısı tespiti",
+              "href": "/services/plumbing/#banyo-sizintisi-tespiti"
+            },
+            {
+              "label": "Engellenen duşlar",
+              "href": "/services/plumbing/#engellenen-duslar"
+            },
+            {
+              "label": "Tıkanmış lavabolar",
+              "href": "/services/plumbing/#tikanmis-lavabolar"
+            },
+            {
+              "label": "Engellenen tuvaletler",
+              "href": "/services/plumbing/#engellenen-tuvaletler"
+            },
+            {
+              "label": "Sıhhi tesisat kurulumları",
+              "href": "/services/plumbing/#sihhi-tesisat-kurulumlari"
+            },
+            {
+              "label": "Satın alma öncesi sıhhi tesisat araştırması",
+              "href": "/services/plumbing/#satin-alma-oncesi-sihhi-tesisat-arastirmasi"
+            },
+            {
+              "label": "Sıhhi tesisat onarımı",
+              "href": "/services/plumbing/#sihhi-tesisat-onarimi"
+            },
+            {
+              "label": "Onarımlara dokunun",
+              "href": "/services/plumbing/#onarimlara-dokunun"
+            }
+          ]
         },
         {
           "label": "Elektrik",
-          "href": "/services/electrics/"
+          "href": "/services/electrics/",
+          "children": [
+            {
+              "label": "Arıza bulma",
+              "href": "/services/electrics/#ariza-bulma"
+            },
+            {
+              "label": "Soketler ve anahtarlar",
+              "href": "/services/electrics/#soketler-ve-anahtarlar"
+            },
+            {
+              "label": "Tüketici birimi yükseltmeleri",
+              "href": "/services/electrics/#tuketici-birimi-yukseltmeleri"
+            },
+            {
+              "label": "EV şarj cihazı kurulumu",
+              "href": "/services/electrics/#ev-sarj-cihazi-kurulumu"
+            },
+            {
+              "label": "Aydınlatma kurulumu",
+              "href": "/services/electrics/#aydinlatma-kurulumu"
+            },
+            {
+              "label": "EICR ve sertifikasyon",
+              "href": "/services/electrics/#eicr-ve-sertifikasyon"
+            }
+          ]
         },
         {
-          "label": "Drenaj",
-          "href": "/services/drains/"
+          "label": "Kanalizasyonlar",
+          "href": "/services/drains/",
+          "children": [
+            {
+              "label": "Tıkanmış kanalizasyonlar",
+              "href": "/services/drains/#tikanmis-kanalizasyonlar"
+            },
+            {
+              "label": "CCTV drenaj araştırmaları",
+              "href": "/services/drains/#cctv-drenaj-arastirmalari"
+            },
+            {
+              "label": "Yüksek basınçlı püskürtme",
+              "href": "/services/drains/#yuksek-basincli-puskurtme"
+            },
+            {
+              "label": "Kök kaldırma",
+              "href": "/services/drains/#kok-kaldirma"
+            },
+            {
+              "label": "Drenaj onarımları",
+              "href": "/services/drains/#drenaj-onarimlari"
+            },
+            {
+              "label": "Soğutucular ve septik tanklar",
+              "href": "/services/drains/#sogutucular-ve-septik-tanklar"
+            }
+          ]
         },
         {
           "label": "Marangozluk",
-          "href": "/services/carpentry/"
+          "href": "/services/carpentry/",
+          "children": [
+            {
+              "label": "Kapılar ve kaplamalar",
+              "href": "/services/carpentry/#kapilar-ve-kaplamalar"
+            },
+            {
+              "label": "Döşeme",
+              "href": "/services/carpentry/#doseme"
+            },
+            {
+              "label": "Merdiven parçaları",
+              "href": "/services/carpentry/#merdiven-parcalari"
+            },
+            {
+              "label": "Gömme dolaplar",
+              "href": "/services/carpentry/#gomme-dolaplar"
+            },
+            {
+              "label": "Raflar ve girintiler",
+              "href": "/services/carpentry/#raflar-ve-girintiler"
+            },
+            {
+              "label": "Süpürgelik ve döşeme",
+              "href": "/services/carpentry/#supurgelik-ve-doseme"
+            }
+          ]
         },
         {
           "label": "Çatı kaplama",
-          "href": "/services/roofing/"
+          "href": "/services/roofing/",
+          "children": [
+            {
+              "label": "Sızıntı onarımı",
+              "href": "/services/roofing/#sizinti-onarimi"
+            },
+            {
+              "label": "Fayans değişimi",
+              "href": "/services/roofing/#fayans-degisimi"
+            },
+            {
+              "label": "Düz çatılar",
+              "href": "/services/roofing/#duz-catilar"
+            },
+            {
+              "label": "Baca yanıp sönüyor",
+              "href": "/services/roofing/#baca-yanip-sonuyor"
+            },
+            {
+              "label": "Oluk onarımları",
+              "href": "/services/roofing/#oluk-onarimlari"
+            },
+            {
+              "label": "Fırtına hasarı",
+              "href": "/services/roofing/#firtina-hasari"
+            }
+          ]
         },
         {
           "label": "Bina",
-          "href": "/services/building/"
+          "href": "/services/building/",
+          "children": [
+            {
+              "label": "Sıva ve sıvama",
+              "href": "/services/building/#siva-ve-sivama"
+            },
+            {
+              "label": "Boyama ve dekorasyon",
+              "href": "/services/building/#boyama-ve-dekorasyon"
+            },
+            {
+              "label": "Döşeme",
+              "href": "/services/building/#doseme"
+            },
+            {
+              "label": "Uzantılar",
+              "href": "/services/building/#uzantilar"
+            },
+            {
+              "label": "Çatı katı dönüşümleri",
+              "href": "/services/building/#cati-kati-donusumleri"
+            },
+            {
+              "label": "Yapısal açıklıklar",
+              "href": "/services/building/#yapisal-acikliklar"
+            }
+          ]
         },
         {
           "label": "Klima",
-          "href": "/services/air-conditioning/"
+          "href": "/services/air-conditioning/",
+          "children": [
+            {
+              "label": "Bölünmüş sistemler",
+              "href": "/services/air-conditioning/#bolunmus-sistemler"
+            },
+            {
+              "label": "Çok odalı üniteler",
+              "href": "/services/air-conditioning/#cok-odali-uniteler"
+            },
+            {
+              "label": "Yıllık servis",
+              "href": "/services/air-conditioning/#yillik-servis"
+            },
+            {
+              "label": "Onarımlar",
+              "href": "/services/air-conditioning/#onarimlar"
+            },
+            {
+              "label": "Isı pompaları",
+              "href": "/services/air-conditioning/#isi-pompalari"
+            },
+            {
+              "label": "Ticari soğutma",
+              "href": "/services/air-conditioning/#ticari-sogutma"
+            }
+          ]
         },
         {
           "label": "Aletler",
-          "href": "/services/appliances/"
+          "href": "/services/appliances/",
+          "children": [
+            {
+              "label": "Çamaşır makineleri",
+              "href": "/services/appliances/#camasir-makineleri"
+            },
+            {
+              "label": "Bulaşık makineleri",
+              "href": "/services/appliances/#bulasik-makineleri"
+            },
+            {
+              "label": "Fırınlar ve ocaklar",
+              "href": "/services/appliances/#firinlar-ve-ocaklar"
+            },
+            {
+              "label": "Buzdolabı dondurucuları",
+              "href": "/services/appliances/#buzdolabi-donduruculari"
+            },
+            {
+              "label": "Aspiratör fanları",
+              "href": "/services/appliances/#aspirator-fanlari"
+            },
+            {
+              "label": "Cihaz onarımı",
+              "href": "/services/appliances/#cihaz-onarimi"
+            }
+          ]
+        },
+        {
+          "label": "Haşere Kontrolü",
+          "href": "/services/pest-control/",
+          "children": [
+            {
+              "label": "Sıçanlar ve fareler",
+              "href": "/services/pest-control/#sicanlar-ve-fareler"
+            },
+            {
+              "label": "Yaban arıları ve eşekarısı",
+              "href": "/services/pest-control/#yaban-arilari-ve-esekarisi"
+            },
+            {
+              "label": "Yatak hataları",
+              "href": "/services/pest-control/#yatak-hatalari"
+            },
+            {
+              "label": "Pireler",
+              "href": "/services/pest-control/#pireler"
+            },
+            {
+              "label": "Sincaplar ve kuşlar",
+              "href": "/services/pest-control/#sincaplar-ve-kuslar"
+            },
+            {
+              "label": "Prova ve takipler",
+              "href": "/services/pest-control/#prova-ve-takipler"
+            }
+          ]
         },
         {
           "label": "Tamirci",
-          "href": "/services/handyman/"
-        },
-        {
-          "label": "Haşere kontrolü",
-          "href": "/services/pest-control/"
+          "href": "/services/handyman/",
+          "children": [
+            {
+              "label": "Raflar ve aynalar",
+              "href": "/services/handyman/#raflar-ve-aynalar"
+            },
+            {
+              "label": "Düz paket montajı",
+              "href": "/services/handyman/#duz-paket-montaji"
+            },
+            {
+              "label": "TV montajı",
+              "href": "/services/handyman/#tv-montaji"
+            },
+            {
+              "label": "Sızdırmazlık ve doldurma",
+              "href": "/services/handyman/#sizdirmazlik-ve-doldurma"
+            },
+            {
+              "label": "Kapı ayarları",
+              "href": "/services/handyman/#kapi-ayarlari"
+            },
+            {
+              "label": "Yarım günlük iş listeleri",
+              "href": "/services/handyman/#yarim-gunluk-is-listeleri"
+            }
+          ]
         }
       ]
     },
@@ -100,7 +398,25 @@
     {
       "label": "Hakkımızda",
       "href": "/about/",
-      "type": "about"
+      "type": "about",
+      "children": [
+        {
+          "label": "Bize Ulaşın",
+          "href": "/contact/"
+        },
+        {
+          "label": "Konumlar",
+          "href": "/locations/"
+        },
+        {
+          "label": "Hakkımızda",
+          "href": "/about/"
+        },
+        {
+          "label": "Haberler ve Güncellemeler",
+          "href": "/blog/"
+        }
+      ]
     },
     {
       "label": "Tüm İşlemler",

@@ -9,6 +9,16 @@ icon: "lucide:droplets"
 image: "/repair/service-plumbing.webp"
 duration: "Le même jour"
 order: 2
+subs:
+  - "Détection d'humidité et de fuite"
+  - "Détection de fuite dans la salle de bain"
+  - "Douches bloquées"
+  - "Éviers bouchés"
+  - "Toilettes bloquées"
+  - "Installations de plomberie"
+  - "Enquête de plomberie avant achat"
+  - "Réparations de plomberie"
+  - "Réparations de robinetterie"
 ---
 L’eau trouve le chemin le plus facile, qui est rarement celui auquel on s’attend. Au moment où un plafond tache, la fuite peut avoir duré plusieurs semaines. Nous traçons la source avant de commencer la découpe, à l'aide de relevés d'humidité et d'imagerie thermique là où la tuyauterie est cachée.
 

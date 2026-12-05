@@ -9,6 +9,16 @@ icon: "lucide:droplets"
 image: "/repair/service-plumbing.webp"
 duration: "el mismo dia"
 order: 2
+subs:
+  - "Detección de humedad y fugas"
+  - "Detección de fugas en el baño"
+  - "Duchas bloqueadas"
+  - "Fregaderos bloqueados"
+  - "Baños bloqueados"
+  - "Instalaciones de fontanería"
+  - "Encuesta de fontanería previa a la compra"
+  - "Reparaciones de fontanería"
+  - "reparaciones de grifos"
 ---
 El agua encuentra el camino más fácil, que rara vez es el camino que esperas. Cuando el techo se mancha, es posible que la fuga haya estado funcionando durante semanas. Rastreamos la fuente antes de comenzar a cortar, utilizando lecturas de humedad e imágenes térmicas donde están ocultas las tuberías.
 

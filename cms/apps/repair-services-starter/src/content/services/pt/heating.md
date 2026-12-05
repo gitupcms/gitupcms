@@ -9,6 +9,13 @@ icon: "lucide:flame"
 image: "/repair/service-heating.webp"
 duration: "Mesmo dia"
 order: 1
+subs:
+  - "Reparos de caldeiras"
+  - "Manutenção de caldeiras"
+  - "Reparos de radiador"
+  - "Lavagem de energia"
+  - "Termostatos e controles"
+  - "Manutenção em bombas de calor"
 ---
 Uma casa fria não é um pequeno inconveniente. É um risco de rebentamento de cano, um risco para a saúde e, se tiver filhos ou um residente idoso, uma emergência. Nossos engenheiros de aquecimento cobrem quebras de caldeiras, perda de pressão, válvulas defeituosas, radiadores frios e controles que não conversam mais entre si.
 

@@ -9,6 +9,13 @@ icon: "lucide:home"
 image: "/repair/service-roofing.webp"
 duration: "Entro 1 ora"
 order: 6
+subs:
+  - "Riparazioni delle perdite"
+  - "Sostituzione piastrelle"
+  - "Tetti piani"
+  - "Camino lampeggiante"
+  - "Riparazioni di grondaie"
+  - "Danni da tempesta"
 ---
 Il lavoro sul tetto è il mestiere più semplice da vendere due volte. Un tubo di sigillante fermerà una perdita per un inverno e fallirà il successivo, quando ormai i travetti saranno bagnati. Troviamo il punto di ingresso, lo fotografiamo e ripariamo la causa.
 

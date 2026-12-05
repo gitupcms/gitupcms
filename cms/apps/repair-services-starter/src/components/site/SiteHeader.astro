@@ -23,11 +23,28 @@ const s = await settings();
 const nav = t.nav ?? {};
 const promo = t.promo;
 const mega = t.mega ?? {};
+// `path`: the link as the menu has it (`/services/heating/`), for panels that look up the service behind it.
 const navItems = (await menu(locale, "header")).map((item) => ({
   ...item,
   href: menuHref(locale, item.href),
-  children: item.children?.map((child) => ({ ...child, href: menuHref(locale, child.href) })),
+  children: item.children?.map((child) => ({
+    ...child,
+    path: child.href,
+    href: menuHref(locale, child.href),
+    children: child.children?.map((sub) => ({ ...sub, href: menuHref(locale, sub.href) })),
+  })),
 }));
+type NavItem = (typeof navItems)[number];
+// A panel shows only when its data is there: links from the menu, texts from site.json's `mega`. Without it the item is a plain link.
+const hasPanel = (item: NavItem) =>
+  ({
+    emergency: Boolean(mega.emergency && item.children?.length),
+    repairs: Boolean(item.children?.length),
+    renovations: Boolean(mega.renovations?.items?.length),
+    landlords: Boolean(mega.landlords),
+    commercial: Boolean(mega.commercial),
+    about: Boolean(mega.about),
+  })[item.type ?? ""] ?? false;
 const allTradesItem = navItems.find((item) => item.type === "allTrades") ?? navItems[navItems.length - 1];
 const primary = navItems.filter((item) => item !== allTradesItem);
 const contactHref = href(locale, "/contact/");
@@ -176,23 +193,25 @@ const searchHref = href(locale, "/search/");
               <li class="group static">
                 <a
                   href={item.href}
-                  aria-haspopup="true"
+                  aria-haspopup={hasPanel(item) ? "true" : undefined}
                   class="flex h-[72px] items-center gap-1.5 text-[15px] font-semibold text-ink transition-colors group-hover:text-navy 2xl:text-[16px]"
                 >
                   {item.label}
-                  <Icon
-                    name="lucide:chevron-down"
-                    class="size-4 text-navy transition-transform duration-150 group-hover:rotate-180"
-                    aria-hidden="true"
-                  />
+                  {hasPanel(item) && (
+                    <Icon
+                      name="lucide:chevron-down"
+                      class="size-4 text-navy transition-transform duration-150 group-hover:rotate-180"
+                      aria-hidden="true"
+                    />
+                  )}
                 </a>
 
-                {item.type === "emergency" && <EmergencyMega locale={locale} />}
-                {item.type === "repairs" && <RepairsMega locale={locale} />}
-                {item.type === "renovations" && <RenovationsMega locale={locale} />}
-                {item.type === "landlords" && <ServicesMega locale={locale} data={mega.landlords} />}
-                {item.type === "commercial" && <ServicesMega locale={locale} data={mega.commercial} />}
-                {item.type === "about" && <AboutMega locale={locale} />}
+                {hasPanel(item) && item.type === "emergency" && <EmergencyMega locale={locale} items={item.children ?? []} />}
+                {hasPanel(item) && item.type === "repairs" && <RepairsMega locale={locale} items={item.children ?? []} />}
+                {hasPanel(item) && item.type === "renovations" && <RenovationsMega locale={locale} />}
+                {hasPanel(item) && item.type === "landlords" && <ServicesMega locale={locale} data={mega.landlords} />}
+                {hasPanel(item) && item.type === "commercial" && <ServicesMega locale={locale} data={mega.commercial} />}
+                {hasPanel(item) && item.type === "about" && <AboutMega locale={locale} items={item.children ?? []} />}
               </li>
             ))
           }
@@ -205,17 +224,19 @@ const searchHref = href(locale, "/search/");
             <div class="group static flex items-center gap-6">
               <a
                 href={allTradesItem.href}
-                aria-haspopup="true"
+                aria-haspopup={mega.allTrades ? "true" : undefined}
                 class="flex h-[72px] items-center gap-1.5 text-[15px] font-semibold text-ink transition-colors group-hover:text-navy 2xl:text-[16px]"
               >
                 {allTradesItem.label}
-                <Icon
-                  name="lucide:chevron-down"
-                  class="size-4 text-navy transition-transform duration-150 group-hover:rotate-180"
-                  aria-hidden="true"
-                />
+                {mega.allTrades && (
+                  <Icon
+                    name="lucide:chevron-down"
+                    class="size-4 text-navy transition-transform duration-150 group-hover:rotate-180"
+                    aria-hidden="true"
+                  />
+                )}
               </a>
-              <AllTradesMega locale={locale} />
+              {mega.allTrades && <AllTradesMega locale={locale} />}
             </div>
 
             <Popover class="shrink-0">

@@ -9,6 +9,13 @@ icon: "lucide:washing-machine"
 image: "/repair/service-appliances.webp"
 duration: "el mismo dia"
 order: 9
+subs:
+  - "Lavadoras"
+  - "Lavavajillas"
+  - "Hornos y placas"
+  - "Frigoríficos-congeladores"
+  - "Extractores de aire"
+  - "Reparaciones de electrodomésticos"
 ---
 La mayoría de las fallas de los electrodomésticos se deben a la instalación: una lavadora en un piso irregular, un lavavajillas que drena en el sifón equivocado, un horno conectado a un circuito que nunca fue clasificado para ello. Comprobamos la configuración, no sólo el aparato.
 

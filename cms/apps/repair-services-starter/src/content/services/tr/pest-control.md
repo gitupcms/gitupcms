@@ -9,6 +9,13 @@ icon: "lucide:bug"
 image: "/repair/service-pest-control.webp"
 duration: "Aynı gün"
 order: 10
+subs:
+  - "Sıçanlar ve fareler"
+  - "Yaban arıları ve eşekarısı"
+  - "Yatak hataları"
+  - "Pireler"
+  - "Sincaplar ve kuşlar"
+  - "Prova ve takipler"
 ---
 Zararlılar nadiren kendilerini duyururlar. Gürültüyü, dışkıları veya ısırıkları fark edersiniz ve o zamana kadar koloni kurulur. Mülkü inceliyoruz, türü belirliyoruz ve semptom yerine asıl sorunu tedavi ediyoruz.
 

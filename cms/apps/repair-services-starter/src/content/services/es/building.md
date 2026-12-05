@@ -9,6 +9,13 @@ icon: "lucide:building-2"
 image: "/repair/service-building.webp"
 duration: "Proyecto planificado"
 order: 7
+subs:
+  - "Yeso y renderizado"
+  - "Pintura y decoración"
+  - "mosaico"
+  - "Extensiones"
+  - "Conversiones de loft"
+  - "Aberturas estructurales"
 ---
 Las obras de construcción van mal cuando nadie es dueño de la unión entre oficios. El yesero culpa al electricista, el electricista culpa a los planos y el cliente se queda con una habitación a medio terminar. Realizamos todo el trabajo bajo la dirección de un solo director de proyecto, por lo que hay una persona a quien llamar.
 

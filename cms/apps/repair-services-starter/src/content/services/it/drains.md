@@ -9,6 +9,13 @@ icon: "lucide:waves"
 image: "/repair/service-drains.webp"
 duration: "Entro 1 ora"
 order: 4
+subs:
+  - "Scarichi ostruiti"
+  - "Indagini sugli scarichi CCTV"
+  - "Getto ad alta pressione"
+  - "Rimozione della radice"
+  - "Riparazioni di drenaggi"
+  - "Soakaway e fosse settiche"
 ---
 Uno scarico ostruito raramente è solo un blocco. Grasso, radici, un giunto crollato o una brutta caduta nel tubo sembrano tutti uguali dall'esterno e necessitano di una soluzione diversa. Esaminiamo la linea con CCTV prima di lanciarla, quindi pagherai per la giusta riparazione anziché per una visita ripetuta.
 

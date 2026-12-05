@@ -9,6 +9,13 @@ icon: "lucide:hammer"
 image: "/repair/service-carpentry.webp"
 duration: "Posto prenotato"
 order: 5
+subs:
+  - "Porte e rivestimenti"
+  - "Pavimentazione"
+  - "Parti di scale"
+  - "Armadi a muro"
+  - "Scaffalature e nicchie"
+  - "Battiscopa e finiture"
 ---
 La maggior parte dei reclami di carpenteria sono in realtà reclami di misurazione. Una porta che si incastra, un pavimento con un bordo visibile, un ripiano che cede: tutto proviene da una dimensione ipotizzata anziché verificata. Misuriamo sul posto, nella stanza, contro le pareti reali.
 

@@ -9,6 +9,13 @@ icon: "lucide:zap"
 image: "/repair/service-electrics.webp"
 duration: "Lo stesso giorno"
 order: 3
+subs:
+  - "Ricerca guasti"
+  - "Prese e interruttori"
+  - "Aggiornamenti delle unità di consumo"
+  - "Installazione del caricabatterie per veicoli elettrici"
+  - "Installazione di illuminazione"
+  - "EICR e certificazione"
 ---
 L’elettricità è l’unico settore in cui un lavoro apparentemente ordinato può ancora essere pericoloso. I nostri elettricisti sono approvati dal NICEIC e testano ogni circuito che toccano, non solo quello per cui sono stati chiamati.
 
