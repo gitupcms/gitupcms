@@ -197,3 +197,21 @@
   background-image: linear-gradient(to bottom, color-mix(in oklch, var(--btn), white 8%), var(--btn));
   box-shadow: inset 0 1px 0 0 color-mix(in oklch, var(--btn), white 15%), 0 0 0 1px var(--border);
 }
+
+/* The chat's "site being written" picture: a slow zoom and pan, and a light line sweeping down it. */
+@keyframes ken-burns {
+  from {
+    transform: scale(1) translate(0, 0);
+  }
+  to {
+    transform: scale(1.12) translate(-3%, -4%);
+  }
+}
+@keyframes scan-down {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(400%);
+  }
+}

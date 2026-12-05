@@ -2,11 +2,12 @@
  * The Bejamas Select for React islands: same markup and classes as the .astro
  * parts, driven by the same @data-slot/select controller.
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { createSelect } from "@/lib/select";
 import { cn } from "@/lib/utils";
 
-export type SelectOption = { value: string; label: string; disabled?: boolean };
+/** `icon`: a small decoration (a flag) before the label, in the list and on the trigger. */
+export type SelectOption = { value: string; label: string; disabled?: boolean; icon?: ReactNode };
 
 type Props = {
   value: string;
@@ -66,6 +67,8 @@ export function Select({ value, onChange, options, id, placeholder = "", disable
           "*:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center",
         )}
       >
+        {/* Outside select-value: the controller rewrites that span's text. */}
+        {options.find((o) => o.value === value)?.icon}
         <span data-slot="select-value" data-placeholder={placeholder} className="flex min-w-0 flex-1 text-left">
           {placeholder}
         </span>
@@ -94,6 +97,7 @@ export function Select({ value, onChange, options, id, placeholder = "", disable
               data-disabled={o.disabled ? "" : undefined}
               className="focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground group/item relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
             >
+              {o.icon}
               <span data-slot="select-item-text" className="flex flex-1 truncate">{o.label}</span>
               <span className="pointer-events-none absolute right-2 hidden size-4 items-center justify-center group-data-[selected]/item:inline-flex">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="size-4">

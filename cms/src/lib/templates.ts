@@ -19,6 +19,7 @@ import { aiEnabled } from "./ai";
 import type { GeoPagesChoice } from "./areas";
 import { COMPONENT_PATH, componentSource, ensureSite } from "@/plugins/comments/lib/comments";
 import { setPlugin } from "./plugins";
+import { createPercent, type CreateStep } from "./createprogress";
 import { isSiteOwned, MANIFEST, SKIP, templateVersion, trackedFiles, type Manifest } from "./templateupdate";
 
 export { dropGeoPages };
@@ -136,10 +137,11 @@ export const templateFiles = async (id: string, i18n: TemplateI18n | null) => {
 
 export const validRepoName = (name: unknown): name is string => typeof name === "string" && /^[A-Za-z0-9._-]{1,100}$/.test(name) && !/^\.+$/.test(name);
 
-/** Creates `owner/name` and pushes the template files as its first commit. */
+/** Creates `owner/name` and pushes the template files as its first commit; `onProgress` gets 0–100 and the step. */
 export const createFromTemplate = async (
   octokit: Octokit,
   params: { template: string; owner: string; name: string; login: string; token: string; i18n?: TemplateI18n | null; settings?: Record<string, string>; business?: Business; email?: string; geoPages?: GeoPagesChoice },
+  onProgress?: (percent: number, step: CreateStep) => void,
 ) => {
   const template = listTemplates().find((t) => t.id === params.template);
   if (!template) throw new HttpError("Template not found.", 404);
@@ -147,6 +149,7 @@ export const createFromTemplate = async (
   const missing = template.languages && params.i18n?.locales.filter((l) => !template.languages!.includes(l));
   if (missing?.length) throw new HttpError(`This template has no content in ${missing.join(", ")}.`, 400);
 
+  onProgress?.(createPercent("repo"), "repo");
   // Public like Pages CMS template copies (free GitHub Pages needs it).
   const { data: repo } = await (params.owner === params.login
     ? octokit.repos.createForAuthenticatedUser({ name: params.name })
@@ -160,6 +163,7 @@ export const createFromTemplate = async (
   const dir = mkdtempSync(join(tmpdir(), "gitupcms-template-"));
   let notes: string[] = [];
   try {
+    onProgress?.(createPercent("copy"), "copy");
     cpSync(join(ROOT, template.id), dir, { recursive: true, filter: (src) => !SKIP.has(basename(src)) });
     if (params.i18n) localizeTemplate(dir, params.i18n);
     // Off deletes the folder; on keeps the samples; a place list replaces them with draft pages.
@@ -187,7 +191,7 @@ export const createFromTemplate = async (
       writeFileSync(settings, `${JSON.stringify(current, null, 2)}\n`);
     }
     // ...and the texts written for its field, with its own Google reviews.
-    if (params.business) notes = [...notes, ...(await adaptToBusiness(dir, params.i18n?.locales ?? [template.lang ?? "en"], params.business, typeof geoPages === "object" ? geoPages : undefined))];
+    if (params.business) notes = [...notes, ...(await adaptToBusiness(dir, params.i18n?.locales ?? [template.lang ?? "en"], params.business, typeof geoPages === "object" ? geoPages : undefined, (done, total) => onProgress?.(createPercent("writing", done, total), "writing")))];
     // A plain template dialog never writes location text: say what is left to do. AI failures note themselves.
     if (hasDraftLocations(dir) && !notes.some((note) => note.startsWith("Location pages are drafts") || note.startsWith("location pages (")))
       notes.push("Location pages are drafts: write their text, then set draft to false");
@@ -197,6 +201,7 @@ export const createFromTemplate = async (
       writeFileSync(join(dir, COMPONENT_PATH), componentSource(site.key));
       setPlugin(repo.owner.login, repo.name, "comments", true);
     }
+    onProgress?.(createPercent("upload"), "upload");
     const auth = Buffer.from(`x-access-token:${params.token}`).toString("base64");
     const env = {
       ...process.env,

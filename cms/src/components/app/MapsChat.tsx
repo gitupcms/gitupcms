@@ -6,12 +6,14 @@ import ClarifyingQuestions from "@/components/app/ClarifyingQuestions";
 import { limitQuestion, primaryOf, selectedValues, splitList, type ClarifyingQuestion, type QuestionAnswer } from "@/lib/questionnaire";
 import { COUNTRY_CODES, MAX_PLACES, countryCode, countryForLocale, defaultAreaType, geoPagesBody, levelsFor, placeExamples, splitPlaces } from "@/lib/areas";
 import { t, type Key } from "@/lib/i18n-react";
+import type { CreateStep } from "@/lib/createprogress";
 import { manualPlace, placeRepoName as repoName, placeSettings, type Place } from "@/lib/place";
 import { adminRegion, isOwn, OWN, useOwnBusiness, type OwnStage } from "@/components/app/useOwnBusiness";
 
 type City = { label: string; lat: string; lon: string; country: string };
 type Template = { id: string; name: string; thumbnail: string | null; lang: string | null; languages: string[] | null; geoPages: boolean };
-type Made = { state: "waiting" | "creating" | "done" | "failed"; name: string; url?: string; error?: string; notes?: string[] };
+type Made = { state: "waiting" | "creating" | "done" | "failed"; name: string; url?: string; error?: string; notes?: string[]; percent?: number; step?: CreateStep };
+const STEP: Record<CreateStep, Key> = { repo: "maps.stepRepo", copy: "maps.stepCopy", writing: "maps.writing", upload: "maps.stepUpload" };
 // maps: the Google Maps paths (scraper set up, Agency plan); without it the chat only builds your own business's site.
 type Props = { templates: Template[]; accounts: string[]; workspace?: string | null; fromLink?: boolean; maps: boolean };
 // geo: the location pages on one card, as in the /sites dialog (on or off, country, level, places).
@@ -420,12 +422,21 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
     });
     setMade(Object.fromEntries(queue.map(({ p, name }) => [p.id, { state: "waiting", name }])));
     for (const { p, name } of queue) {
-      setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "creating" } }));
+      setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "creating", percent: 0 } }));
+      const progressId = crypto.randomUUID();
+      // The POST stays open for minutes: its progress is asked for meanwhile.
+      const timer = setInterval(() => {
+        api(`/api/templates?progress=${progressId}`)
+          .then((d: { percent: number; step: CreateStep } | null) => d && setMade((m) => (m[p.id]?.state === "creating" ? { ...m, [p.id]: { ...m[p.id], percent: d.percent, step: d.step } } : m)))
+          .catch(() => {});
+      }, 2000);
       try {
-        const site = await post("/api/templates", { template, owner, name, preview: false, settings: placeSettings(p, p.country || city?.country || ""), business: { ...p, services: servicesOf(p) }, i18n, geoPages: geoPages ? geoBody : false });
+        const site = await post("/api/templates", { progressId, template, owner, name, preview: false, settings: placeSettings(p, p.country || city?.country || ""), business: { ...p, services: servicesOf(p) }, i18n, geoPages: geoPages ? geoBody : false });
         setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "done", url: `/${site.owner}/${site.repo}?to=editor`, notes: site.notes } }));
       } catch (e: any) {
         setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "failed", error: e.message } }));
+      } finally {
+        clearInterval(timer);
       }
     }
   };
@@ -535,7 +546,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
 
   // The location pages card: the /sites dialog's "Location pages" step (see its inline script).
   const field = "flex flex-col gap-1.5 text-sm font-medium";
-  const countries = COUNTRY_CODES.map((c) => ({ value: c, label: c === "OTHER" ? regionName(c) : `${regionName(c)} (${c})` })).sort((x, y) => +(x.value === "OTHER") - +(y.value === "OTHER") || x.label.localeCompare(y.label, document.documentElement.lang || undefined));
+  const countries = COUNTRY_CODES.map((c) => ({ value: c, label: c === "OTHER" ? regionName(c) : `${regionName(c)} (${c})`, icon: c === "OTHER" ? undefined : <img src={`/flags/${c.toLowerCase()}.svg`} alt="" loading="lazy" className="h-3 w-4 shrink-0 rounded-[2px] object-cover" /> })).sort((x, y) => +(x.value === "OTHER") - +(y.value === "OTHER") || x.label.localeCompare(y.label, document.documentElement.lang || undefined));
   const every = (key: string, list: string[], picks: string[]) => (
     <button type="button" className="font-normal underline-offset-4 hover:underline" onClick={() => pickPlaces(key, list, list, picks.length !== list.length)}>
       {picks.length === list.length ? t("home.geoSelectNone") : t("home.geoSelectAll")}
@@ -807,17 +818,37 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
             assistant(
               <div className="flex flex-col gap-3">
                 <p>{finished ? t("common.done") : t("maps.creating", { sites })}</p>
+                {chosen?.thumbnail && (
+                  // The chosen template "being written" while it waits; still and sharp once done.
+                  <div className="bg-muted relative aspect-video w-full max-w-md overflow-hidden rounded-xl border">
+                    <img src={chosen.thumbnail} alt="" className={"size-full object-cover object-top" + (finished ? "" : " motion-safe:animate-[ken-burns_14s_ease-in-out_infinite_alternate]")} />
+                    {!finished && (
+                      <>
+                        <div className="bg-background/30 absolute inset-0" />
+                        <div className="via-primary/25 absolute inset-x-0 top-0 h-1/4 bg-gradient-to-b from-transparent to-transparent motion-safe:animate-[scan-down_2.8s_linear_infinite] motion-reduce:hidden" />
+                      </>
+                    )}
+                  </div>
+                )}
                 <ul className="bg-card divide-y rounded-xl border">
                   {selected.map((p) => {
                     const m = made[p.id];
                     return (
-                      <li key={p.id} className="flex items-center gap-3 px-3 py-2.5">
+                      <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2.5">
                         {m?.state === "done" ? <Check className="size-4 text-emerald-600" /> : m?.state === "failed" ? <X className="text-destructive size-4" /> : m?.state === "creating" ? <Loader2 className="size-4 animate-spin" /> : <span className="bg-muted size-4 rounded-full" />}
                         <span className="min-w-0 truncate font-medium">{p.title}</span>
                         <span className="text-muted-foreground truncate text-xs">
                           {owner}/{m?.name}
                         </span>
-                        {m?.state === "creating" && <span className="text-muted-foreground text-xs">{t("maps.writing")}</span>}
+                        {m?.state === "creating" && (
+                          <span className="order-last flex w-full items-center gap-2 text-xs">
+                            <span className="text-muted-foreground shrink-0">{t(m.step ? STEP[m.step] : "maps.stepStart")}</span>
+                            <span role="progressbar" aria-label={t(m.step ? STEP[m.step] : "maps.stepStart")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={m.percent ?? 0} className="bg-muted h-1.5 min-w-0 flex-1 overflow-hidden rounded-full">
+                              <span className="bg-primary block h-full transition-[width] duration-700" style={{ width: `${m.percent ?? 0}%` }} />
+                            </span>
+                            <span className="text-muted-foreground shrink-0 tabular-nums">{new Intl.NumberFormat(document.documentElement.lang || undefined, { style: "percent" }).format((m.percent ?? 0) / 100)}</span>
+                          </span>
+                        )}
                         {m?.error && (
                           <span className="text-destructive truncate text-xs" title={m.error}>
                             {m.error}

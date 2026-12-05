@@ -552,3 +552,19 @@ Denenmedi / bilinen:
 - Veride "İstanbul" de İstanbul'un ilçesi olarak geçiyor.
 - Ülke seçici arama kutusu değil, liste.
 - Maps akışı, Türkiye dışındaki ülkeler ve mahalle düzeyi.
+
+## Sohbet: ülke bayrakları, yüzdeli oluşturma ilerlemesi, animasyonlu önizleme (2026-12-05)
+- Ülke seçicide her seçeneğin ve seçili değerin solunda bayrak var. React `Select` seçenekleri artık isteğe bağlı `icon` alıyor.
+- Site oluşturulurken satırda bir ilerleme çubuğu, yüzde ve adım metni gösteriliyor. POST `progressId` gönderiyor, istemci `GET /api/templates?progress=` adresini 2 sn'de bir soruyor. İlerleme kaydı bellekte tutuluyor ve 5 dk sonra siliniyor.
+- Bekleme sırasında şablon görüntüsü yavaşça yakınlaşıp kayıyor ve üstünden bir tarama çizgisi geçiyor. İş bitince animasyon duruyor. `prefers-reduced-motion` açıksa animasyon yok.
+
+Canlıda denendi:
+- Bayraklar listede ve tetikte görünüyor.
+- POST ve progress GET'i sahte yanıtla engellendi, gerçek repo açılmadı. Çubuk 12, 36 ve 60 yüzdeye çıktı. Animasyon oynadı ve hata gelince durdu.
+
+Denenmedi / bilinen:
+- Gerçek oluşturmada sunucunun gönderdiği yüzdeler.
+- Sunucu yeniden başlarsa ilerleme kaybolur.
+- İlk istekler %0 gösterebilir.
+- Her şablonun tek görüntüsü var.
+- Bayraklar lazy yüklendiği için liste ilk açılışta bir an bayraksız görünebilir.

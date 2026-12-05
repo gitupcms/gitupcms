@@ -7,6 +7,7 @@ import { createOctokit, HttpError } from "@/lib/github";
 import { checkLocale } from "@/lib/i18nkit";
 import type { Site } from "@/lib/site";
 import { createFromTemplate, type TemplateI18n } from "@/lib/templates";
+import { endCreateProgress, getCreateProgress, setCreateProgress, validProgressId } from "@/lib/createprogress";
 import type { Business } from "@/lib/sitecopy";
 import { planOf, upgradeMessage } from "@/lib/plans";
 import { addSite, listSites } from "@/lib/workspaces";
@@ -44,7 +45,7 @@ const parseBusiness = (v: any): Business | undefined => {
   };
 };
 
-/** Create a repository from a template: { template, owner, name, i18n? }. */
+/** Create a repository from a template: { template, owner, name, i18n?, progressId? } (progressId: GET ?progress= shows how far it is). */
 export const POST: APIRoute = ({ request, locals }) =>
   json(async () => {
     const token = getGithubToken(locals.user!.id);
@@ -59,7 +60,14 @@ export const POST: APIRoute = ({ request, locals }) =>
     const { data: me } = await octokit.users.getAuthenticated();
     // Only text values: they replace the template's placeholder business details.
     const settings = body.settings && typeof body.settings === "object" ? Object.fromEntries(Object.entries(body.settings).filter(([, v]) => typeof v === "string").map(([k, v]) => [k, (v as string).slice(0, 500)])) : undefined;
-    const created = await createFromTemplate(octokit, { template: String(body.template), owner: String(body.owner || me.login), name: body.name, login: me.login, token, i18n, settings, business: parseBusiness(body.business), email: me.email ?? undefined, geoPages: geoPages.value });
+    const user = locals.user!.id;
+    const progressId = validProgressId(body.progressId) ? body.progressId : null;
+    const onProgress = progressId ? (percent: number, step: Parameters<typeof setCreateProgress>[3]) => setCreateProgress(user, progressId, percent, step) : undefined;
+    const created = await createFromTemplate(
+      octokit,
+      { template: String(body.template), owner: String(body.owner || me.login), name: body.name, login: me.login, token, i18n, settings, business: parseBusiness(body.business), email: me.email ?? undefined, geoPages: geoPages.value },
+      onProgress,
+    ).finally(() => progressId && endCreateProgress(user, progressId));
     addSite(locals.user!.id, created.owner, created.repo);
     // Many sites at once (Google Maps) skip the preview: each one installs a whole site.
     if (body.preview === false) return { ...created, preview: false };
@@ -70,10 +78,12 @@ export const POST: APIRoute = ({ request, locals }) =>
     return { ...created, preview };
   });
 
-/** Progress of the new site's preview start: ?owner=&repo=&branch=. Never starts one. */
+/** Progress of the new site's preview start: ?owner=&repo=&branch=, or of a create still running: ?progress=<id>. Never starts one. */
 export const GET: APIRoute = ({ url, locals }) =>
   json(async () => {
     if (!locals.user || !getGithubToken(locals.user.id)) throw new HttpError("Not signed in.", 401);
+    const progress = url.searchParams.get("progress");
+    if (progress !== null) return getCreateProgress(locals.user.id, progress);
     const [owner, repo, branch] = ["owner", "repo", "branch"].map((k) => url.searchParams.get(k) ?? "");
     const status = devPreviewStatus({ owner, repo, branch });
     return status && "step" in status && status.step ? { ...status, step: locals.t(status.step) } : status;
