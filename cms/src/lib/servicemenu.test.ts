@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-const { hasSubServices, readSubs, renameLinks, renameServices, slugify, subId, syncLocale, syncNavigation, writeSubs } = await import("./servicemenu.ts");
+const { copyValues, hasSubServices, pageExists, readSubs, renameLinks, renameServices, slugify, subId, syncLocale, syncNavigation, writeSubs } = await import("./servicemenu.ts");
 
 const site = (files: Record<string, string>) => {
   const dir = mkdtempSync(join(tmpdir(), "servicemenu-"));
@@ -128,4 +128,25 @@ test("servicemenu: a template has sub-services by its schema or its sample pages
 
 test("servicemenu: the repair-services-starter template has sub-services", () => {
   assert.equal(hasSubServices(join(process.cwd(), "apps", "repair-services-starter")), true);
+});
+
+test("servicemenu: a declared collection whose folder is gone has no pages, static pages stay", () => {
+  const dir = site({
+    "src/content.config.ts": 'const locations = defineCollection({ loader: glob({ base: "./src/content/locations", pattern: "**/*.md" }) });\nconst posts = defineCollection({ loader: glob({ base: "./src/content/posts" }) });',
+    "src/content/menu-locations.json": "[]",
+    "src/content/posts/tr/.keep": "",
+    "src/content/services/tr/a.md": md('title: "A"'),
+  });
+  assert.equal(pageExists(dir, "tr", "/locations/"), false);
+  assert.equal(pageExists(dir, "tr", "/locations/x/"), false);
+  assert.equal(pageExists(dir, "tr", "/blog/"), false);
+  assert.equal(pageExists(dir, "tr", "/services/a/"), true);
+  assert.equal(pageExists(dir, "tr", "/about/"), true);
+  assert.equal(pageExists(dir, "tr", "/contact/#form"), true);
+  rmSync(dir, { recursive: true });
+});
+
+test("servicemenu: copyValues keeps the source's raw lines and leaves missing keys alone", () => {
+  const out = copyValues(md('title: "X"\norder: 9\nicon: "bolt"'), md('title: "Y"\norder: 2\nimage: "/a.jpg"\nicon: "wrench"'), ["icon", "image", "order"]);
+  assert.equal(out, md('title: "X"\norder: 2\nicon: "wrench"'));
 });

@@ -65,6 +65,16 @@ export const writeSubs = (md: string, subs: string[]) => {
   return setFrontmatter(md, (fm) => (SUBS.test(fm) ? fm.replace(SUBS, () => block).replace(/\n{2,}/g, "\n") : block ? `${fm}\n${block}` : fm));
 };
 
+/** Copies the one-line `keys` of `from`'s frontmatter into `md` as they are (number, string or path). */
+export const copyValues = (md: string, from: string, keys: string[]) =>
+  setFrontmatter(md, (fm) =>
+    keys.reduce((out, key) => {
+      const own = new RegExp(`^${key}:.*$`, "m");
+      const line = own.exec(FRONTMATTER.exec(from)?.[1] ?? "")?.[0];
+      return line && own.test(out) ? out.replace(own, () => line) : out;
+    }, fm),
+  );
+
 /** Sets a string key; a new one goes right after `title:`. */
 export const writeValue = (md: string, key: string, value: string) =>
   setFrontmatter(md, (fm) => {
@@ -231,9 +241,12 @@ export const pageExists = (dir: string, locale: string, href: string) => {
   const [section, entry] = href.replace(/[#?].*$/, "").split("/").filter(Boolean);
   if (!section) return true;
   const content = join(dir, "src", "content");
-  const collection = isDir(join(content, section)) ? section : SECTION_COLLECTIONS[section];
-  const folder = collection && join(content, collection, locale);
-  if (!folder || !isDir(join(content, collection))) return true;
+  // A collection the config declares but whose folder is gone (Geo-Pages off, no posts) has no pages.
+  const config = join(dir, "src", "content.config.ts");
+  const declared = existsSync(config) ? [...readFileSync(config, "utf8").matchAll(/base:\s*["'`]\.\/src\/content\/([\w-]+)/g)].map((m) => m[1]) : [];
+  const collection = [section, SECTION_COLLECTIONS[section]].find((c) => c && (isDir(join(content, c)) || declared.includes(c)));
+  if (!collection) return true;
+  const folder = join(content, collection, locale);
   if (!entry) return mdFiles(folder).length > 0;
   return mdFiles(folder).some((f) => stem(f) === entry);
 };

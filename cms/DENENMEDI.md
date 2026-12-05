@@ -580,3 +580,14 @@ Denenmedi:
 - Kartın tam görünümü ve alt hizmet ekleme, Maps akışı, 3 düzeyli menü editörü, AI Editor önizlemesi.
 - Arapça gibi Latin olmayan başlıklarda slug okunur olmaz; dosya adı korunur.
 - Eski sitelere (ör. lapfix) geriye dönük uygulanmadı.
+
+## Gerçek kurulum denemesi: tr + ar (2026-12-06)
+- Test depoları (silinmedi): fuatcangnc/teknoatolye (düzeltme öncesi, tr/ar hizmetleri uyuşmuyordu), fuatcangnc/beta-bilgisayar-servisi (düzeltme sonrası).
+- Düzeltmeden sonra tr ve ar'da her dosya aynı hizmeti taşıyor, alt hizmet sayısı eşit, menüde ölü /locations/ yok.
+- Alt hizmetler kartı: ekle, işaret kaldır denendi. Menü editörü 3 düzeyi gösterdi.
+
+Denenmedi:
+- Maps akışı ve Maps'te alt hizmet önerileri.
+- AI'nın dil eşleştirmesini her zaman doğru yapıp yapmadığı (tek başarılı kurulum), yeniden deneme sıklığı.
+- Çok dilli kurulum bir AI çağrısı kadar uzadı.
+- Arapça başlıklarda URL slug'ı Latin (tr) kalıyor; alt hizmet anchor'ları sub-n.

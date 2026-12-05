@@ -44,3 +44,16 @@ test("broken AI JSON: bare quotes inside texts and stray backslashes are repaire
   const fine = '{"a": {"b": "c"}, "d": [1, "e"]}';
   assert.equal(repairJson(fine), fine);
 });
+
+test("another locale's service page is its twin's service: same sub-service count, twin's icon, image and order", async () => {
+  const { checkEntries } = await import("./sitecopy.ts");
+  const f = "/s/src/content/services/ar/a.md";
+  const page = (fm: string) => `---\n${fm}\n---\nBody\n`;
+  const original = { [f]: page('title: "t"\norder: 1\nicon: "x"\nsubs:\n  - "a"\n  - "b"') };
+  const twins = { "a.md": page('title: "Format"\norder: 3\nicon: "disk"\nsubs:\n  - "Windows"\n  - "Yedek"') };
+  const good = page('title: "فورمات"\norder: 7\nicon: "other"\nsubs:\n  - "ويندوز"\n  - "نسخ"');
+  assert.deepEqual(checkEntries([f], original, { "1.md": good }, twins), [page('title: "فورمات"\norder: 3\nicon: "disk"\nsubs:\n  - "ويندوز"\n  - "نسخ"')]);
+  assert.throws(() => checkEntries([f], original, { "1.md": page('title: "x"\norder: 1\nicon: "x"\nsubs:\n  - "only"') }, twins), /sub-services/);
+  assert.throws(() => checkEntries([f], original, { "1.md": page('title: "x"\norder: 1\nsubs:\n  - "a"\n  - "b"') }, twins), /frontmatter/);
+  assert.equal(checkEntries(["/s/src/content/posts/ar/p.md"], { "/s/src/content/posts/ar/p.md": page('title: "p"') }, { "1.md": page('title: "q"') }, twins)[0], page('title: "q"'));
+});
