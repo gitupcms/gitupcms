@@ -600,3 +600,9 @@ Tried live on beta-bilgisayar-servisi (tr + ar, 3 Istanbul districts): the card,
 - Chat location card after it moved into GeoPagesCard (only seen through the new page, the chat itself not clicked again).
 - Same-name places in different provinces: the second is skipped (slug clash).
 - Jobs live in memory: a server restart loses a running one and leaves its branch without a pull request.
+
+## New-entry language picker (Dec 6, 2026)
+Tried live on beta-bilgisayar-servisi (locations, tr + ar): a language select next to the filename, the path under it, saved to locations/ar/. Not tried:
+- Other localized collections (services, posts) and a site with one locale (only the unit test covers it).
+- The default locale is just the first one in site/*.json, not astro config's defaultLocale.
+- Saving shows a leave-page warning before the redirect to the edit page (the form is still "dirty"), seen only when automated.

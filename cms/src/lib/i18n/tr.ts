@@ -1136,6 +1136,7 @@ export default {
   "redirects.staticNote": "Statik siteler bir yönlendirme sayfası alır (meta refresh + kanonik bağlantı); SSR adaptörüyle ya da Netlify/Vercel gibi bir sunucuda Astro gerçek durum kodunu gönderir.",
   "editor.required": "Zorunlu: {fields}",
   "editor.filenameRequired": "Dosya adı zorunlu.",
+  "editor.language": "Dil",
   "editor.savedReview": "İncelemeye kaydedildi.",
   "editor.savedCommitted": "Kaydedildi ve commit edildi.",
   "editor.confirmDelete": "\"{name}\" silinsin mi? Silme işlemi GitHub'a commit edilir.",

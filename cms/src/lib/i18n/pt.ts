@@ -1136,6 +1136,7 @@ export default {
   "redirects.staticNote": "Sites estáticos recebem uma página de redirecionamento (meta refresh + link canônico); com um adaptador SSR ou uma hospedagem como Netlify/Vercel, o Astro envia o código de status real.",
   "editor.required": "Obrigatório: {fields}",
   "editor.filenameRequired": "O nome do arquivo é obrigatório.",
+  "editor.language": "Idioma",
   "editor.savedReview": "Salvo para revisão.",
   "editor.savedCommitted": "Salvo e commitado.",
   "editor.confirmDelete": "Excluir \"{name}\"? A exclusão é commitada no GitHub.",

@@ -41,6 +41,8 @@ type Props = {
   structuredData?: string | null;
   /** Viewers: no Save or Delete. */
   readOnly?: boolean;
+  /** Language folders a new entry can go into (a localized collection); empty otherwise. */
+  locales?: string[];
 };
 
 const IMAGE_RE = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
@@ -86,11 +88,14 @@ const clean = (fields: Field[], data: Record<string, any>) => {
 const missingRequired = (fields: Field[], data: Record<string, any>) =>
   fields.filter((f) => f.required && f.type !== "boolean" && isEmpty(data[f.name])).map((f) => f.name);
 
-export default function EntryForm({ api, listUrl, editUrl, collection, entry, references, media, libraries, githubUrl, historyUrl, siteUrl = null, ai, structuredData, readOnly }: Props) {
+export default function EntryForm({ api, listUrl, editUrl, collection, entry, references, media, libraries, githubUrl, historyUrl, siteUrl = null, ai, structuredData, readOnly, locales = [] }: Props) {
   const values = useStore($values);
   const status = useStore($status);
   const [slug, setSlug] = useState(entry?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(entry));
+  const [lang, setLang] = useState(locales[0] ?? "");
+  // New entries of a localized collection are written into the picked language folder.
+  const fullSlug = lang && slug ? `${lang}/${slug}` : slug;
   const [sha, setSha] = useState(entry?.sha ?? "");
   const [ready, setReady] = useState(false);
   const [saved, setSaved] = useState("");
@@ -122,8 +127,8 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
     setSlug(base ? `${base}.${collection.extension}` : "");
   }, [values[collection.primary], slugTouched]);
 
-  const entryPath = `${collection.path}/${slug || `new.${collection.extension}`}`;
-  const seo = useSeo(collection, values, slug, siteUrl, structuredData);
+  const entryPath = `${collection.path}/${fullSlug || `new.${collection.extension}`}`;
+  const seo = useSeo(collection, values, fullSlug, siteUrl, structuredData);
 
   const save = async () => {
     const missing = missingRequired(collection.fields, values);
@@ -133,7 +138,7 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
     const res = await fetch(`${api}/entries`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ collection: collection.name, slug, sha: sha || undefined, data: clean(collection.fields, values) }),
+      body: JSON.stringify({ collection: collection.name, slug: fullSlug, sha: sha || undefined, data: clean(collection.fields, values) }),
     });
     const json = await res.json().catch(() => ({ error: t("members.unexpected") }));
     if (!res.ok) return $status.set({ state: "error", message: json.error });
@@ -315,17 +320,20 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
         {!entry && (
           <div className="flex flex-col gap-2">
             <label htmlFor="__filename" className="text-sm leading-none font-medium">{t("media.filename")}</label>
-            <input
-              id="__filename"
-              className={inputClass}
-              value={slug}
-              onChange={(e) => {
-                setSlugTouched(true);
-                setSlug(e.target.value);
-              }}
-              placeholder={`my-entry.${collection.extension}`}
-            />
-            <span className="text-muted-foreground text-xs">{collection.path}/{slug}</span>
+            <div className="flex gap-2">
+              {locales.length > 0 && <Select aria-label={t("editor.language")} className="w-28 shrink-0" value={lang} onChange={setLang} options={locales.map((l) => ({ value: l, label: l }))} />}
+              <input
+                id="__filename"
+                className={inputClass}
+                value={slug}
+                onChange={(e) => {
+                  setSlugTouched(true);
+                  setSlug(e.target.value);
+                }}
+                placeholder={`my-entry.${collection.extension}`}
+              />
+            </div>
+            <span className="text-muted-foreground text-xs">{collection.path}/{fullSlug}</span>
           </div>
         )}
         {collection.fields.map((field) =>

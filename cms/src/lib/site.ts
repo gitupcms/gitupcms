@@ -3,6 +3,7 @@
  */
 
 import type { AstroGlobal, APIContext } from "astro";
+import { entryLocales } from "./entrylocale.ts";
 import { getGithubToken } from "./auth";
 import { collectionFiles, detectSite, entryId, extensionOf, formatFor, isAstroProject, readDataEntries, type Collection, type Field, type SiteSchema, type TreeEntry } from "./detect";
 import { createOctokit, getTree, HttpError, readBlob, readBlobs } from "./github";
@@ -228,6 +229,7 @@ export const editorProps = (site: Site, collection: Collection, entry: Awaited<R
     references,
     media: media ? { input: media.input, link: media.link, base: media.base, files: site.mediaFiles(media.input).map((f) => f.path) } : null,
     libraries: pickerLibraries(site),
+    locales: entry ? [] : entryLocales(site.tree.entries, collection.path),
   };
 };
 
