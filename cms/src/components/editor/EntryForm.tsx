@@ -328,7 +328,7 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
           <div className="flex flex-col gap-2">
             <label htmlFor="__filename" className="text-sm leading-none font-medium">{t("media.filename")}</label>
             <div className="flex gap-2">
-              {locales.length > 0 && <Select aria-label={t("editor.language")} className="w-28 shrink-0" value={lang} onChange={setLang} options={locales.map((l) => ({ value: l, label: l }))} />}
+              {locales.length > 1 && <Select aria-label={t("editor.language")} className="w-28 shrink-0" value={lang} onChange={setLang} options={locales.map((l) => ({ value: l, label: l }))} />}
               <input
                 id="__filename"
                 className={inputClass}
