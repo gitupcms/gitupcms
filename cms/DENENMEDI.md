@@ -602,7 +602,6 @@ Tried live on beta-bilgisayar-servisi (tr + ar, 3 Istanbul districts): the card,
 - Jobs live in memory: a server restart loses a running one and leaves its branch without a pull request.
 
 ## New-entry language picker (Dec 6, 2026)
-Tried live on beta-bilgisayar-servisi (locations, tr + ar): a language select next to the filename, the path under it, saved to locations/ar/. Not tried:
-- Other localized collections (services, posts) and a site with one locale (only the unit test covers it).
-- The default locale is just the first one in site/*.json, not astro config's defaultLocale.
-- Saving shows a leave-page warning before the redirect to the edit page (the form is still "dirty"), seen only when automated.
+Tried live (tr + ar, beta-bilgisayar-servisi): a language select next to the filename, starting on astro.config's defaultLocale (tr, not the first file), the path under it, saved into locations/ar/ and locations/tr/; the leave-page warning no longer shows after a save. Also opened the new-entry form of services, posts and locations on about 14 sites: every localized collection has the select, the site/settings data collections have none. Not tried:
+- A site with a single locale, or a collection whose files are flat (none of the sites I own had one; only the unit test covers it).
+- Saving a service or a post through the select (only a location was saved).

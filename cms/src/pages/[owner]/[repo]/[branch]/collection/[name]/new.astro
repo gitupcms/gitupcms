@@ -2,6 +2,8 @@
 import Repo from "@/layouts/Repo.astro";
 import EntryForm from "@/components/editor/EntryForm";
 import { editorProps, loadSitePage, structuredDataFile } from "@/lib/site";
+import { astroConfig } from "@/lib/manage";
+import { readAstroConfig } from "@/lib/configedit";
 
 const { t } = Astro.locals;
 const site = await loadSitePage(Astro);
@@ -12,9 +14,11 @@ if (!collection) return new Response("Collection not found.", { status: 404 });
 // Site data is one file: open it straight away.
 if (collection.data) return Astro.redirect(`/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}/collection/${collection.name}/edit/${collection.pattern}`);
 const props = editorProps(site, collection, null);
+// The language select starts on the site's default language (astro.config i18n), not just the first folder.
+const defaultLocale = props.locales.length ? readAstroConfig((await astroConfig(site)).source ?? "").i18n?.defaultLocale : undefined;
 ---
 
 <Repo site={site} title={t("collection.new", { name: collection.label })} crumbs={[{ label: collection.label, href: props.listUrl }, { label: t("collection.newEntry") }]}>
   <div slot="actions" id="entry-actions" class="flex items-center gap-2"></div>
-  <EntryForm client:only="react" {...props} structuredData={await structuredDataFile(site)} />
+  <EntryForm client:only="react" {...props} defaultLocale={defaultLocale} structuredData={await structuredDataFile(site)} />
 </Repo>

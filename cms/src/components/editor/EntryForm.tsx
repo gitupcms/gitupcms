@@ -43,6 +43,8 @@ type Props = {
   readOnly?: boolean;
   /** Language folders a new entry can go into (a localized collection); empty otherwise. */
   locales?: string[];
+  /** The site's default language: the select starts on it. */
+  defaultLocale?: string;
 };
 
 const IMAGE_RE = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
@@ -88,12 +90,12 @@ const clean = (fields: Field[], data: Record<string, any>) => {
 const missingRequired = (fields: Field[], data: Record<string, any>) =>
   fields.filter((f) => f.required && f.type !== "boolean" && isEmpty(data[f.name])).map((f) => f.name);
 
-export default function EntryForm({ api, listUrl, editUrl, collection, entry, references, media, libraries, githubUrl, historyUrl, siteUrl = null, ai, structuredData, readOnly, locales = [] }: Props) {
+export default function EntryForm({ api, listUrl, editUrl, collection, entry, references, media, libraries, githubUrl, historyUrl, siteUrl = null, ai, structuredData, readOnly, locales = [], defaultLocale }: Props) {
   const values = useStore($values);
   const status = useStore($status);
   const [slug, setSlug] = useState(entry?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(entry));
-  const [lang, setLang] = useState(locales[0] ?? "");
+  const [lang, setLang] = useState(defaultLocale && locales.includes(defaultLocale) ? defaultLocale : (locales[0] ?? ""));
   // New entries of a localized collection are written into the picked language folder.
   const fullSlug = lang && slug ? `${lang}/${slug}` : slug;
   const [sha, setSha] = useState(entry?.sha ?? "");
@@ -102,6 +104,7 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
   const [seoOpen, setSeoOpen] = useState(true);
   const [picker, setPicker] = useState<((path: string) => void) | null>(null);
   const actions = typeof document !== "undefined" ? document.getElementById("entry-actions") : null;
+  const redirecting = useRef(false);
   const dirty = ready && JSON.stringify(values) !== saved;
 
   useEffect(() => {
@@ -115,7 +118,7 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
   // Unsaved edits only live in this tab, so warn before leaving.
   useEffect(() => {
     if (!dirty || readOnly) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    const warn = (e: BeforeUnloadEvent) => !redirecting.current && e.preventDefault();
     addEventListener("beforeunload", warn);
     return () => removeEventListener("beforeunload", warn);
   }, [dirty]);
@@ -143,7 +146,11 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
     const json = await res.json().catch(() => ({ error: t("members.unexpected") }));
     if (!res.ok) return $status.set({ state: "error", message: json.error });
     setSaved(JSON.stringify(values));
-    if (!entry) return (location.href = `${editUrl}/${json.data.slug}`);
+    if (!entry) {
+      // The saved state is not applied before the page changes, so the leave warning is skipped by hand.
+      redirecting.current = true;
+      return (location.href = `${editUrl}/${json.data.slug}`);
+    }
     setSha(json.data.sha);
     // First change sent to review: reload to show the review bar.
     if (json.data.review && !document.getElementById("review-bar")) return location.reload();
