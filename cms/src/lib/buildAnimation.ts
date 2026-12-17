@@ -6,41 +6,52 @@ export type BuildStage = BuildBlockId;
 
 export type BuildBlock = { x: number; y: number; w: number; h: number; size: string };
 
+/** Preview frame matches the 1280×720 template screenshots, so the selected block's size label is its real pixel size. */
+export const PREVIEW_FRAME = { width: 1280, height: 720 };
+
+const block = (x: number, y: number, w: number, h: number): BuildBlock => ({
+  x,
+  y,
+  w,
+  h,
+  size: `${Math.round((w / 100) * PREVIEW_FRAME.width)} × ${Math.round((h / 100) * PREVIEW_FRAME.height)}`,
+});
+
 /** Rectangles in percent of the preview frame, plus the Figma-style size label shown on selection. */
 export const BUILD_BLOCKS: Record<BuildBlockId, BuildBlock> = {
-  bar: { x: 4, y: 3, w: 92, h: 7, size: "320 × 48" },
-  hero: { x: 4, y: 14, w: 92, h: 32, size: "320 × 180" },
-  cards: { x: 4, y: 50, w: 92, h: 28, size: "320 × 96" },
-  footer: { x: 4, y: 82, w: 92, h: 14, size: "320 × 64" },
+  bar: block(4, 3, 92, 7),
+  hero: block(4, 14, 92, 32),
+  cards: block(4, 50, 92, 28),
+  footer: block(4, 82, 92, 14),
 };
 
 export const BUILD_ORDER: BuildBlockId[] = ["bar", "hero", "cards", "footer"];
 
-/** Real section positions in each template's preview thumbnail; unknown templates keep the generic skeleton. */
+/** Section positions matching each mock's layout; unknown templates keep the generic skeleton. */
 export const TEMPLATE_BLOCKS: Record<string, Record<BuildBlockId, BuildBlock>> = {
   "startup-template": {
-    bar: { x: 4, y: 1.4, w: 71, h: 9, size: "909 × 65" },
-    hero: { x: 9.1, y: 32, w: 39.3, h: 46, size: "503 × 331" },
-    cards: { x: 52.6, y: 31.7, w: 40.8, h: 53, size: "522 × 382" },
-    footer: { x: 9.1, y: 80.5, w: 35.5, h: 6.3, size: "454 × 45" },
+    bar: block(4, 1.5, 92, 8),
+    hero: block(1.5, 11, 97, 54),
+    cards: block(1.5, 67, 97, 19),
+    footer: block(1.5, 88, 97, 11),
   },
   "dental-clinic-starter": {
-    bar: { x: 0, y: 5.5, w: 100, h: 10.5, size: "1280 × 76" },
-    hero: { x: 5.6, y: 68, w: 88.9, h: 32, size: "1138 × 230" },
-    cards: { x: 1.25, y: 18.5, w: 97.5, h: 50, size: "1248 × 360" },
-    footer: { x: 0, y: 0, w: 100, h: 5.5, size: "1280 × 40" },
+    bar: block(0, 0, 100, 16),
+    hero: block(1.5, 17, 97, 54),
+    cards: block(1.5, 73, 97, 14),
+    footer: block(1.5, 89, 97, 10),
   },
   "repair-services-starter": {
-    bar: { x: 6.4, y: 0, w: 87, h: 12.6, size: "1114 × 91" },
-    hero: { x: 12.9, y: 70, w: 47.3, h: 27, size: "605 × 194" },
-    cards: { x: 6.5, y: 33.5, w: 87, h: 66, size: "1114 × 475" },
-    footer: { x: 0, y: 22.6, w: 100, h: 7.5, size: "1280 × 54" },
+    bar: block(0, 0, 100, 22),
+    hero: block(2, 24, 96, 42),
+    cards: block(2, 68, 96, 19),
+    footer: block(0, 89, 100, 11),
   },
   "astro-tailwind-business-starter": {
-    bar: { x: 2.5, y: 6.5, w: 95, h: 9.9, size: "1216 × 71" },
-    hero: { x: 7.6, y: 33.6, w: 45, h: 59.7, size: "576 × 430" },
-    cards: { x: 58.4, y: 40.7, w: 34, h: 59.3, size: "435 × 427" },
-    footer: { x: 0, y: 0, w: 100, h: 5.1, size: "1280 × 37" },
+    bar: block(0, 0, 100, 15),
+    hero: block(2.5, 16, 95, 51),
+    cards: block(2.5, 69, 95, 18),
+    footer: block(0, 89, 100, 11),
   },
 };
 
@@ -81,7 +92,7 @@ export const resolveBuildStep = (step: string | undefined, percent: number): Cre
 export const stageForStep = (step: CreateStep, percent: number): BuildStage => {
   if (step === "repo" || step === "copy") return "bar";
   if (step === "upload") return "footer";
-  return percent < 52 ? "hero" : "cards";
+  return percent < 50 ? "hero" : "cards";
 };
 
 export const stageFor = (step: string | undefined, percent: number): BuildStage => stageForStep(resolveBuildStep(step, percent), percent);
@@ -91,7 +102,7 @@ export const sectionProgress = (stage: BuildStage, percent: number) => {
   const p = Math.min(100, Math.max(0, percent));
   switch (stage) {
     case "bar":
-      return p >= 10 ? 1 : 0;
+      return clamp01((p - 6) / (10 - 6));
     case "hero":
       return clamp01((p - 15) / (50 - 15));
     case "cards":
@@ -101,25 +112,44 @@ export const sectionProgress = (stage: BuildStage, percent: number) => {
   }
 };
 
+/** 0..1 completion of card `index` among `count`: cards fill one after another as the cards fraction grows. */
+export const cardProgress = (index: number, count: number, fraction: number) => (count <= 0 ? 0 : clamp01(fraction * count - index));
+
 /** Characters revealed for a typewriter fraction: 0 → "", 1 → whole text, proportions in between. */
 export const typedText = (text: string, fraction: number) => text.slice(0, Math.round(text.length * clamp01(fraction)));
 
-// shortcut: each cursor rests on the section relevant to the stage it belongs to, in one deterministic spot.
-export type CursorTrack = { id: string; labelKey: string; color: string; stage: BuildStage | "active" };
+/** Each cursor is only shown on the sections it is responsible for; "active" follows the section being written. */
+export type CursorTrack = { id: string; labelKey: string; color: string; stages: BuildStage[] | "active" };
 
 export const BUILD_CURSORS: CursorTrack[] = [
-  { id: "ai", labelKey: "maps.liveAi", color: "#a855f7", stage: "active" },
-  { id: "copy", labelKey: "maps.liveCopy", color: "#ec4899", stage: "hero" },
-  { id: "design", labelKey: "maps.liveDesign", color: "#0ea5e9", stage: "cards" },
-  { id: "seo", labelKey: "maps.liveSeo", color: "#f59e0b", stage: "bar" },
+  { id: "ai", labelKey: "maps.liveAi", color: "#a855f7", stages: "active" },
+  { id: "copy", labelKey: "maps.liveCopy", color: "#ec4899", stages: ["bar", "hero", "cards", "footer"] },
+  { id: "design", labelKey: "maps.liveDesign", color: "#0ea5e9", stages: ["hero", "cards"] },
+  { id: "seo", labelKey: "maps.liveSeo", color: "#f59e0b", stages: ["bar", "hero"] },
 ];
 
-/** Cursor tip in percent of the preview frame for the current active section. */
+export const cursorVisibleFor = (track: CursorTrack, activeStage: BuildStage) => track.stages === "active" || track.stages.includes(activeStage);
+
+/** Where inside a section each cursor rests: near the text, card or image it edits, never outside the active block. */
+const CURSOR_ANCHOR: Record<string, { fx: number; fy: number }> = {
+  ai: { fx: 0.6, fy: 0.42 },
+  copy: { fx: 0.3, fy: 0.55 },
+  design: { fx: 0.68, fy: 0.38 },
+  seo: { fx: 0.2, fy: 0.28 },
+};
+
+/** Cursor tip in percent of the preview frame, always inside the active section (and close to what it edits). */
 export const cursorPointFor = (track: CursorTrack, activeStage: BuildStage, blocks: Record<BuildBlockId, BuildBlock> = BUILD_BLOCKS, index = 0) => {
-  const stage = track.stage === "active" ? activeStage : track.stage;
-  const b = blocks[stage];
-  const offset = 4 + index * 3;
-  return { x: b.x + b.w * 0.25 + offset, y: b.y + b.h * 0.6, active: stage };
+  const b = blocks[activeStage];
+  const anchor = CURSOR_ANCHOR[track.id] ?? { fx: 0.5, fy: 0.5 };
+  const spread = ((index % 3) - 1) * 0.02;
+  const clampX = (v: number) => Math.min(b.x + b.w - 1, Math.max(b.x + 1, v));
+  const clampY = (v: number) => Math.min(b.y + b.h - 1, Math.max(b.y + 1, v));
+  return {
+    x: clampX(b.x + b.w * (anchor.fx + spread)),
+    y: clampY(b.y + b.h * (anchor.fy + spread)),
+    active: activeStage,
+  };
 };
 
 export type BuildState = { state: string; percent?: number; step?: string };
@@ -137,6 +167,18 @@ export const activeProgress = (states: BuildState[]): { percent: number; step?: 
   if (!live.length) return { percent: creatingPercent(states), step: undefined };
   const top = live.reduce((a, b) => ((b.percent ?? 0) > (a.percent ?? 0) ? b : a));
   return { percent: top.percent ?? 0, step: top.step };
+};
+
+/** Real owner data wins; an empty value falls back to the template's own example copy (flag lets the mock fade it). */
+export const previewText = (value: string | undefined, fallback: string) => {
+  const real = (value ?? "").trim();
+  return { value: real || undefined, fallback, text: real || fallback, placeholder: !real };
+};
+
+/** Fills up to three service cards: owner services first, missing slots use the template's own example services. */
+export const fillCards = (services: string[] | undefined, fallback: { title: string; text: string }[]) => {
+  const real = (services ?? []).map((s) => s.trim()).filter(Boolean);
+  return fallback.slice(0, 3).map((f, i) => ({ title: { value: real[i], fallback: f.title }, text: f.text, placeholder: !real[i] }));
 };
 
 export type PreviewContent = {
