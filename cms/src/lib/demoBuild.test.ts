@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BASE_SPEED, TAIL, advanceFront, mediaPhase, sizeLabel, spanFor, splitTyped, unitProgress, wanderPoint } from "./demoBuild.ts";
+import { BASE_SPEED, TAIL, advanceFront, followScroll, mediaPhase, sizeLabel, spanFor, splitTyped, unitProgress, wanderPoint } from "./demoBuild.ts";
 
 const run = (seconds: number, total: number, percent: number, done = false, start = 0) => {
   let front = start;
@@ -17,11 +17,22 @@ test("front moves at a steady pace and never goes backwards", () => {
 
 test("front stays near the reported progress until the build is done", () => {
   const total = 200;
-  const lead = Math.max(12, total * 0.1);
+  const lead = Math.max(4, total * 0.03);
   const stalled = run(60, total, 10);
-  assert.ok(stalled <= total * 0.1 + 2 * lead + 1e-9, "never runs far ahead of the real build");
+  assert.ok(stalled <= total * 0.1 + lead + 1e-9, "never runs far ahead of the real build");
   assert.ok(stalled > total * 0.1, "keeps moving past the reported point a little");
   assert.ok(stalled < total + TAIL, "does not finish before the build does");
+});
+
+test("a fresh build starts at the top and stays there at low percent", () => {
+  const total = 300;
+  const atZero = run(30, total, 0);
+  assert.ok(atZero <= total * 0.03 + 1e-9);
+  assert.ok(atZero > 0);
+  const atTwo = run(30, total, 2);
+  assert.ok(atTwo <= total * 0.02 + total * 0.03 + 1e-9);
+  const jumped = run(1, total, 15);
+  assert.ok(jumped <= 12 + 1e-9);
 });
 
 test("done rushes the rest of the page within about a second", () => {
@@ -48,6 +59,16 @@ test("media shows a placeholder first, then the image fades in", () => {
   const mid = mediaPhase(0.775);
   assert.ok(Math.abs(mid.image - 0.5) < 1e-9 && Math.abs(mid.placeholder - 0.5) < 1e-9);
   assert.deepEqual(mediaPhase(1), { placeholder: 0, image: 1 });
+});
+
+test("scroll follows a building element only when it leaves the viewport", () => {
+  assert.equal(followScroll(0, 241, 780, 930, 5000), 0);
+  assert.equal(followScroll(0, 900, 1000, 720, 5000), 1000 - 648);
+  assert.equal(followScroll(2000, 500, 600, 720, 5000), 500 - 216);
+  assert.equal(followScroll(0, 1000, 3000, 720, 5000), 1000 - 216);
+  assert.equal(followScroll(0, 241, 1100, 860, 5000), 0);
+  assert.equal(followScroll(0, 10, 20, 720, 5000), 0);
+  assert.equal(followScroll(0, 9000, 9100, 720, 5000), 5000);
 });
 
 test("idle cursors drift on different loops around the build area", () => {

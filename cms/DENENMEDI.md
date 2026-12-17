@@ -628,3 +628,7 @@ The start screen is only the composer with the three chips. While a template ins
 ## Live build preview rewritten like the reference screencast (Dec 17)
 - `demoBuild.ts`: time-driven build-up of the real demo page (grey image boxes → image, typed text in selection boxes with handles + size labels, ~8 cursors, continuous scroll). Percent only caps how far it may go; after finish the rest completes in ~1.2s.
 - Checked live on Repair with stubbed progress (frames match the video). Not watched: a real un-stubbed build; other three templates live (browser-checked by the agent only). Long stalls at one percent slow typing down.
+
+## Build preview starts at the top of the default template (Dec 18)
+- `demoBuild.ts`: animation lead over real progress capped at ~3% of elements, catch-up max 12 elements/s, page reset to top on each start, scrolls only when the built element leaves the view.
+- Checked live (Astro business default, stubbed progress): starts on the hero with boxes/cursors at 0–2%. Not watched: a real un-stubbed build; the other three templates live. At a long stall at 15% the preview still drifts down to the Services section.

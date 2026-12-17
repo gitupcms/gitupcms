@@ -12,21 +12,22 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 export const BASE_SPEED = 7;
 const CRAWL = 0.25;
 const MAX_SPEED = 40;
+const CATCH_UP = 12;
 /** Extra units after the last start so the last element can finish. */
 export const TAIL = 7;
 /** Once the build is done the rest of the page is built within about this many seconds. */
 const FINISH_SECONDS = 1.2;
 
-/** Moves the build front (in element units) for one frame: steady pace, catches up when the build is ahead, slows near the reported progress, rushes to the end when done. */
+/** Moves the build front (in element units) for one frame: trickles slowly past the reported progress with a small lead, catches up at a gentle pace, and rushes to the end when done. */
 export const advanceFront = (front: number, dt: number, total: number, percent: number, done: boolean) => {
   const end = total + TAIL;
   if (done) return Math.min(end, front + dt * Math.max(MAX_SPEED, end / FINISH_SECONDS));
   const target = total * clamp01(percent / 100);
-  const lead = Math.max(12, total * 0.1);
+  const lead = Math.max(4, total * 0.03);
   const soft = target + lead;
   const speed =
-    front < target ? Math.min(MAX_SPEED, BASE_SPEED + (target - front) * 1.5) : front < soft ? Math.max(CRAWL, (BASE_SPEED * (soft - front)) / lead) : CRAWL;
-  const cap = Math.min(end, target + 2 * lead);
+    front < target ? Math.min(CATCH_UP, BASE_SPEED + (target - front) * 1.5) : front < soft ? Math.max(CRAWL, (BASE_SPEED * (soft - front)) / lead) : CRAWL;
+  const cap = Math.min(end, target + lead);
   return Math.max(front, Math.min(cap, front + speed * dt));
 };
 
@@ -48,6 +49,14 @@ export const splitTyped = (lengths: number[], typed: number) => {
 };
 
 export const sizeLabel = (width: number, height: number) => `${Math.round(width)} × ${Math.round(height)}`;
+
+/** Scroll goal that keeps a building element in view: stays put while it is visible, else moves just enough (top edge at most 30% down, bottom at most 10% from the bottom). */
+export const followScroll = (scrollY: number, top: number, bottom: number, viewport: number, max: number) => {
+  const low = bottom - viewport * 0.9;
+  const high = top - viewport * 0.3;
+  const clamped = low > high ? high : Math.min(high, Math.max(low, scrollY));
+  return Math.min(max, Math.max(0, clamped));
+};
 
 /** Idle cursors drift around the area being built, each on its own slow loop. */
 export const wanderPoint = (index: number, seconds: number, cx: number, cy: number) => ({
@@ -169,6 +178,7 @@ export const createDemoBuild = (doc: Document, opts: { keep: Element[]; cursors:
   let finished = false;
 
   for (const unit of units) unit.el.style.visibility = "hidden";
+  win.scrollTo(0, 0);
 
   const layer = doc.createElement("div");
   layer.setAttribute("data-gb-overlay", "");
@@ -338,7 +348,8 @@ export const createDemoBuild = (doc: Document, opts: { keep: Element[]; cursors:
     let beamCount = 0;
     const targets = new Map<number, { x: number; y: number }>();
     let anchor: { x: number; y: number } | null = null;
-    let scrollTarget: number | null = null;
+    let scrollTop: number | null = null;
+    let scrollBottom: number | null = null;
 
     for (const { unit, p } of active) {
       let rect: { x: number; y: number; width: number; height: number };
@@ -371,7 +382,10 @@ export const createDemoBuild = (doc: Document, opts: { keep: Element[]; cursors:
       (box.lastChild as HTMLElement).textContent = sizeLabel(rect.width, rect.height);
       if (!targets.has(cursorIndex)) targets.set(cursorIndex, point);
       anchor = { x: rect.x + rect.width / 2, y: rect.y + Math.min(rect.height / 2, 200) };
-      if (scrollTarget === null) scrollTarget = rect.y;
+      if (scrollTop === null) {
+        scrollTop = rect.y;
+        scrollBottom = rect.y + rect.height;
+      }
     }
     boxes.hideFrom(boxCount);
     placeholders.hideFrom(phCount);
@@ -387,10 +401,10 @@ export const createDemoBuild = (doc: Document, opts: { keep: Element[]; cursors:
       cursor.el.style.transform = `translate(${cursor.x}px, ${cursor.y}px)`;
     });
 
-    // Follow the oldest element still being built, a quarter down the viewport.
-    if (scrollTarget !== null) {
+    // Follow the oldest element still being built, only scrolling when it leaves the viewport.
+    if (scrollTop !== null && scrollBottom !== null) {
       const max = Math.max(0, doc.documentElement.scrollHeight - win.innerHeight);
-      const goal = Math.min(max, Math.max(0, scrollTarget - win.innerHeight * 0.25));
+      const goal = followScroll(win.scrollY, scrollTop, scrollBottom, win.innerHeight, max);
       win.scrollTo(0, win.scrollY + (goal - win.scrollY) * ease(3));
     }
 
