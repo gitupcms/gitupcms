@@ -606,3 +606,8 @@ Tried live on beta-bilgisayar-servisi: the select starts on astro.config's defau
 
 ## Home screen without heading + live build preview (Dec 17)
 The start screen is only the composer with the three chips. While a template installs the chat narrows and the right side shows a Figma-style skeleton with four labelled cursors (BuildPreview.tsx, buildAnimation.ts). Tried live on app.gitupcms.com with the create POST held open: skeleton blocks, selection boxes and cursors render and move. A real build to the end was not watched with the animation because the test account is on the Free plan (1 site); the failed case (402) falls back to the plain chat. The "320 × 48" size labels are fixed decorative values.
+
+## Live build preview sits on the chosen template's own screenshot (Dec 17)
+- During a template install the right panel shows the template's real preview image (`public/templates/<id>.png`, 16:9, first screen only) with the cursors and blue selection boxes on top; box positions are per template (`TEMPLATE_BLOCKS` in `buildAnimation.ts`, % of the image). Unknown template or image error → old skeleton blocks.
+- Tried live (Dental Clinic Starter, POST held open so no repo was made): boxes land on the top bar, hero image and hero text. The other three templates' box positions were measured from their PNGs but not watched live.
+- The two-panel home layout (chat left, preview right) is also part of this change set.

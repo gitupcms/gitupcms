@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { t, type Key } from "@/lib/i18n-react";
-import { BUILD_BLOCKS, BUILD_CURSORS, BUILD_ORDER, creatingPercent, cursorPoint, revealProgress, type BuildBlockId } from "@/lib/buildAnimation";
+import { BUILD_CURSORS, blocksFor, creatingPercent, cursorPoint, revealProgress, type BuildBlockId } from "@/lib/buildAnimation";
 
-type Props = { states: { state: string; percent?: number }[]; done: boolean; active?: boolean };
+type Props = { states: { state: string; percent?: number }[]; done: boolean; active?: boolean; template?: string | null; thumbnail?: string | null };
 
-/** The editor's preview side while a template installs: skeleton blocks appear in order with Figma-style multiplayer cursors. */
-export default function BuildPreview({ states, done, active = true }: Props) {
+/** The editor's preview side while a template installs: the chosen template's preview sits under Figma-style multiplayer cursors and selection boxes, with skeleton blocks as fallback. */
+export default function BuildPreview({ states, done, active = true, template, thumbnail }: Props) {
   const [elapsed, setElapsed] = useState(0);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
   useEffect(() => {
     if (done || !active) return;
@@ -22,9 +23,12 @@ export default function BuildPreview({ states, done, active = true }: Props) {
 
   const at = done || !active ? 60_000 : elapsed;
   const percent = creatingPercent(states);
+  const { blocks, order } = blocksFor(template);
+  const previewSrc = template && thumbnail ? thumbnail : null;
+  const showPreview = Boolean(previewSrc) && failedSrc !== previewSrc;
   const selections = new Map<BuildBlockId, { color: string }>();
   const cursors = !active || done ? [] : BUILD_CURSORS.map((track, i) => {
-    const point = cursorPoint(track, at, i);
+    const point = cursorPoint(track, at, i, blocks);
     if (!selections.has(point.active)) selections.set(point.active, { color: track.color });
     return { track, point };
   });
@@ -41,18 +45,31 @@ export default function BuildPreview({ states, done, active = true }: Props) {
         </div>
       )}
 
-      <div className={`bg-background relative min-h-0 flex-1 overflow-hidden rounded-xl border shadow-sm motion-reduce:hidden ${active ? "" : "opacity-60"}`}>
-        {BUILD_ORDER.map((id, index) => {
-          const b = BUILD_BLOCKS[id];
+      <div
+        className={`bg-background relative min-h-0 flex-1 overflow-hidden rounded-xl border shadow-sm motion-reduce:hidden ${showPreview ? "flex items-center justify-center" : ""} ${active ? "" : "opacity-60"}`}
+        style={showPreview ? { containerType: "size" } : undefined}
+      >
+        <div className={showPreview ? "relative aspect-video" : "contents"} style={showPreview ? { width: "min(100cqw, calc(100cqh * 16 / 9))" } : undefined}>
+        {showPreview && (
+          <img
+            src={previewSrc!}
+            alt=""
+            aria-hidden="true"
+            onError={() => setFailedSrc(previewSrc)}
+            className="pointer-events-none absolute inset-0 size-full object-fill select-none"
+          />
+        )}
+        {order.map((id, index) => {
+          const b = blocks[id];
           const p = revealProgress(index, at);
           const sel = selections.get(id);
           return (
             <div
               key={id}
-              className="absolute"
+              className="pointer-events-none absolute"
               style={{ left: `${b.x}%`, top: `${b.y}%`, width: `${b.w}%`, height: `${b.h}%`, opacity: p, transform: `translateY(${(1 - p) * 10}px)` }}
             >
-              <Skeleton id={id} />
+              {!showPreview && <Skeleton id={id} />}
               {sel && (
                 <div className="pointer-events-none absolute inset-0 rounded-sm border-2 border-blue-500">
                   <span className="absolute -top-1.5 -left-1.5 size-2 border border-blue-500 bg-white" />
@@ -76,6 +93,7 @@ export default function BuildPreview({ states, done, active = true }: Props) {
             </span>
           </div>
         ))}
+        </div>
       </div>
     </section>
   );
