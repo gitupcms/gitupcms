@@ -636,3 +636,7 @@ The start screen is only the composer with the three chips. While a template ins
 ## Build preview follows the chosen default language (Dec 18)
 - `build-demos.mjs` now builds every locale of each template (`public/demo/<id>/<locale>/index.html`, +~14 MB); `demoUrl()` in `demoBuild.ts` picks the demo for the default language, falling back to the base (default-language) demo.
 - Checked live: Astro business with Turkish as default → iframe `/demo/astro-tailwind-business-starter/tr/index.html`, Turkish menu/hero. Not watched: other templates/locales live (only Astro tr); startup-template has no locales (base demo only).
+
+## Build preview hero keeps the template's own heading (Dec 18)
+- `demoAnimate.ts`: the raw one-sentence description is no longer typed into the hero `<h1>` (it was untranslated and overflowed); only the example brand inside the h1 is replaced by the business name.
+- Checked live (Astro, English, a long description given): h1 stays "We help your business grow with confidence". Not watched: the Turkish hero with a description, other templates.

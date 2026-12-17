@@ -383,9 +383,8 @@ export const applyDemo = (doc: Document, input: ApplyInput) => {
     }
   }
 
-  // Hero: description → heading; without a description only the example brand inside h1 types over to the owner's name
-  if (content.description) writeText(els.h1 ?? els.heroRoot ?? doc.body, content.description, typed("hero"));
-  else if (els.h1) {
+  // Hero: keep the template's own heading; only the example brand inside h1 types over to the owner's name
+  if (els.h1) {
     const heroP = done ? 1 : active === "hero" ? sectionProgress("hero", percent) : 1;
     if (!content.brand || !heroBrand(els.h1, exampleBrand, content.brand, heroP, !done)) writeText(els.h1, "", 1);
   }
