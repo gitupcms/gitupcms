@@ -6,8 +6,8 @@ export type BuildStage = BuildBlockId;
 
 export type BuildBlock = { x: number; y: number; w: number; h: number; size: string };
 
-/** Preview frame matches the 1280×720 template screenshots, so the selected block's size label is its real pixel size. */
-export const PREVIEW_FRAME = { width: 1280, height: 720 };
+/** Fallback skeleton frame: the 1280×720 size of the template screenshots. */
+const PREVIEW_FRAME = { width: 1280, height: 720 };
 
 const block = (x: number, y: number, w: number, h: number): BuildBlock => ({
   x,
@@ -23,43 +23,6 @@ export const BUILD_BLOCKS: Record<BuildBlockId, BuildBlock> = {
   hero: block(4, 14, 92, 32),
   cards: block(4, 50, 92, 28),
   footer: block(4, 82, 92, 14),
-};
-
-export const BUILD_ORDER: BuildBlockId[] = ["bar", "hero", "cards", "footer"];
-
-/** Section positions matching each mock's layout; unknown templates keep the generic skeleton. */
-export const TEMPLATE_BLOCKS: Record<string, Record<BuildBlockId, BuildBlock>> = {
-  "startup-template": {
-    bar: block(4, 1.5, 92, 8),
-    hero: block(1.5, 11, 97, 54),
-    cards: block(1.5, 67, 97, 19),
-    footer: block(1.5, 88, 97, 11),
-  },
-  "dental-clinic-starter": {
-    bar: block(0, 0, 100, 16),
-    hero: block(1.5, 17, 97, 54),
-    cards: block(1.5, 73, 97, 14),
-    footer: block(1.5, 89, 97, 10),
-  },
-  "repair-services-starter": {
-    bar: block(0, 0, 100, 22),
-    hero: block(2, 24, 96, 42),
-    cards: block(2, 68, 96, 19),
-    footer: block(0, 89, 100, 11),
-  },
-  "astro-tailwind-business-starter": {
-    bar: block(0, 0, 100, 15),
-    hero: block(2.5, 16, 95, 51),
-    cards: block(2.5, 69, 95, 18),
-    footer: block(0, 89, 100, 11),
-  },
-};
-
-/** Blocks and reveal order for a template id; falls back to the generic skeleton when the template has no layout. */
-export const blocksFor = (templateId?: string | null): { blocks: Record<BuildBlockId, BuildBlock>; order: BuildBlockId[] } => {
-  const custom = templateId ? TEMPLATE_BLOCKS[templateId] : undefined;
-  if (!custom) return { blocks: BUILD_BLOCKS, order: BUILD_ORDER };
-  return { blocks: { ...BUILD_BLOCKS, ...custom }, order: BUILD_ORDER };
 };
 
 /** Percent ranges each server step is reported in (createPercent in lib/createprogress.ts: repo 2, copy 10, writing 15–90, upload 92). */
@@ -130,28 +93,6 @@ export const BUILD_CURSORS: CursorTrack[] = [
 
 export const cursorVisibleFor = (track: CursorTrack, activeStage: BuildStage) => track.stages === "active" || track.stages.includes(activeStage);
 
-/** Where inside a section each cursor rests: near the text, card or image it edits, never outside the active block. */
-const CURSOR_ANCHOR: Record<string, { fx: number; fy: number }> = {
-  ai: { fx: 0.6, fy: 0.42 },
-  copy: { fx: 0.3, fy: 0.55 },
-  design: { fx: 0.68, fy: 0.38 },
-  seo: { fx: 0.2, fy: 0.28 },
-};
-
-/** Cursor tip in percent of the preview frame, always inside the active section (and close to what it edits). */
-export const cursorPointFor = (track: CursorTrack, activeStage: BuildStage, blocks: Record<BuildBlockId, BuildBlock> = BUILD_BLOCKS, index = 0) => {
-  const b = blocks[activeStage];
-  const anchor = CURSOR_ANCHOR[track.id] ?? { fx: 0.5, fy: 0.5 };
-  const spread = ((index % 3) - 1) * 0.02;
-  const clampX = (v: number) => Math.min(b.x + b.w - 1, Math.max(b.x + 1, v));
-  const clampY = (v: number) => Math.min(b.y + b.h - 1, Math.max(b.y + 1, v));
-  return {
-    x: clampX(b.x + b.w * (anchor.fx + spread)),
-    y: clampY(b.y + b.h * (anchor.fy + spread)),
-    active: activeStage,
-  };
-};
-
 export type BuildState = { state: string; percent?: number; step?: string };
 
 /** Highest creation percent among the sites still being made, for the reduced-motion fallback bar. */
@@ -167,12 +108,6 @@ export const activeProgress = (states: BuildState[]): { percent: number; step?: 
   if (!live.length) return { percent: creatingPercent(states), step: undefined };
   const top = live.reduce((a, b) => ((b.percent ?? 0) > (a.percent ?? 0) ? b : a));
   return { percent: top.percent ?? 0, step: top.step };
-};
-
-/** Real owner data wins; an empty value falls back to the template's own example copy (flag lets the mock fade it). */
-export const previewText = (value: string | undefined, fallback: string) => {
-  const real = (value ?? "").trim();
-  return { value: real || undefined, fallback, text: real || fallback, placeholder: !real };
 };
 
 /** Fills up to three service cards: owner services first, missing slots use the template's own example services. */

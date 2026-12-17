@@ -14,6 +14,7 @@
     "check": "astro check && node scripts/sync-plugins.mjs --check",
     "test": "node --test \"src/**/*.test.ts\"",
     "sync": "node scripts/sync-plugins.mjs",
+    "demos": "node scripts/build-demos.mjs",
     "e2e": "playwright test",
     "e2e:login": "node e2e/login.ts",
     "mutate": "stryker run",
