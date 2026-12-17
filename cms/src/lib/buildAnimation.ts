@@ -1,6 +1,8 @@
-/** Timing and geometry for the live "site being built" preview shown while a template installs. Pure so it can be unit tested. */
+/** Progress mapping and geometry for the live "site being built" preview shown while a template installs. Pure so it can be unit tested. */
+import type { CreateStep } from "./createprogress.ts";
 
 export type BuildBlockId = "bar" | "hero" | "cards" | "footer";
+export type BuildStage = BuildBlockId;
 
 export type BuildBlock = { x: number; y: number; w: number; h: number; size: string };
 
@@ -49,60 +51,101 @@ export const blocksFor = (templateId?: string | null): { blocks: Record<BuildBlo
   return { blocks: { ...BUILD_BLOCKS, ...custom }, order: BUILD_ORDER };
 };
 
-export const REVEAL_START_MS = 200;
-export const REVEAL_STEP_MS = 450;
-export const REVEAL_DURATION_MS = 420;
-
-/** 0..1 reveal progress for a block at elapsedMs; blocks appear one after another. */
-export const revealProgress = (index: number, elapsedMs: number) => {
-  const t = (elapsedMs - (REVEAL_START_MS + index * REVEAL_STEP_MS)) / REVEAL_DURATION_MS;
-  return Math.min(1, Math.max(0, t));
+/** Percent ranges each server step is reported in (createPercent in lib/createprogress.ts: repo 2, copy 10, writing 15–90, upload 92). */
+export const BUILD_STEP_RANGES: Record<CreateStep, [number, number]> = {
+  repo: [0, 6],
+  copy: [6, 13],
+  writing: [13, 91],
+  upload: [91, 100],
 };
 
-export const SEGMENT_MS = 2400;
-export const MOVE_FRACTION = 0.35;
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+const rangeDistance = (percent: number, [lo, hi]: [number, number]) => (percent < lo ? lo - percent : percent > hi ? percent - hi : 0);
 
-export type CursorTrack = { id: string; labelKey: string; color: string; blocks: BuildBlockId[]; offset: number };
+/** Resolves the real API step name, falling back to the step whose reported percent range is nearest when unknown. */
+export const resolveBuildStep = (step: string | undefined, percent: number): CreateStep => {
+  if (step && step in BUILD_STEP_RANGES) return step as CreateStep;
+  let best: CreateStep = "repo";
+  let bestDistance = Infinity;
+  for (const key of ["repo", "copy", "writing", "upload"] as CreateStep[]) {
+    const d = rangeDistance(percent, BUILD_STEP_RANGES[key]);
+    if (d < bestDistance) {
+      bestDistance = d;
+      best = key;
+    }
+  }
+  return best;
+};
+
+/** Which mock page section the active cursor/selection sits on for a step; writing splits hero → cards as percent grows. */
+export const stageForStep = (step: CreateStep, percent: number): BuildStage => {
+  if (step === "repo" || step === "copy") return "bar";
+  if (step === "upload") return "footer";
+  return percent < 52 ? "hero" : "cards";
+};
+
+export const stageFor = (step: string | undefined, percent: number): BuildStage => stageForStep(resolveBuildStep(step, percent), percent);
+
+/** 0..1 completion of one section at a percent: bar fills during copy, hero/cards type during writing, footer at upload. */
+export const sectionProgress = (stage: BuildStage, percent: number) => {
+  const p = Math.min(100, Math.max(0, percent));
+  switch (stage) {
+    case "bar":
+      return p >= 10 ? 1 : 0;
+    case "hero":
+      return clamp01((p - 15) / (50 - 15));
+    case "cards":
+      return clamp01((p - 50) / (91 - 50));
+    case "footer":
+      return clamp01((p - 91) / (100 - 91));
+  }
+};
+
+/** Characters revealed for a typewriter fraction: 0 → "", 1 → whole text, proportions in between. */
+export const typedText = (text: string, fraction: number) => text.slice(0, Math.round(text.length * clamp01(fraction)));
+
+// shortcut: each cursor rests on the section relevant to the stage it belongs to, in one deterministic spot.
+export type CursorTrack = { id: string; labelKey: string; color: string; stage: BuildStage | "active" };
 
 export const BUILD_CURSORS: CursorTrack[] = [
-  { id: "ai", labelKey: "maps.liveAi", color: "#a855f7", blocks: ["hero", "cards", "bar", "footer"], offset: 0 },
-  { id: "copy", labelKey: "maps.liveCopy", color: "#ec4899", blocks: ["bar", "hero", "footer", "cards"], offset: 650 },
-  { id: "design", labelKey: "maps.liveDesign", color: "#0ea5e9", blocks: ["cards", "footer", "hero", "bar"], offset: 1300 },
-  { id: "seo", labelKey: "maps.liveSeo", color: "#f59e0b", blocks: ["footer", "bar", "cards", "hero"], offset: 1950 },
+  { id: "ai", labelKey: "maps.liveAi", color: "#a855f7", stage: "active" },
+  { id: "copy", labelKey: "maps.liveCopy", color: "#ec4899", stage: "hero" },
+  { id: "design", labelKey: "maps.liveDesign", color: "#0ea5e9", stage: "cards" },
+  { id: "seo", labelKey: "maps.liveSeo", color: "#f59e0b", stage: "bar" },
 ];
 
-const easeOut = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
-
-export type CursorState = { from: BuildBlockId; to: BuildBlockId; move: number; active: BuildBlockId };
-
-/** Where a cursor is and which block it has selected at elapsedMs. It moves to the next block during the first part of each segment, then rests on it. */
-export const cursorState = (track: CursorTrack, elapsedMs: number): CursorState => {
-  const n = track.blocks.length;
-  const total = Math.max(0, elapsedMs) + track.offset;
-  const seg = Math.floor(total / SEGMENT_MS);
-  const phase = (total % SEGMENT_MS) / SEGMENT_MS;
-  const from = track.blocks[(seg - 1 + n) % n];
-  const to = track.blocks[seg % n];
-  const move = phase < MOVE_FRACTION ? easeOut(phase / MOVE_FRACTION) : 1;
-  return { from, to, move, active: move >= 1 ? to : from };
-};
-
-/** Cursor tip position in percent of the preview frame. */
-export const cursorPoint = (track: CursorTrack, elapsedMs: number, index = 0, blocks: Record<BuildBlockId, BuildBlock> = BUILD_BLOCKS) => {
-  const { from, to, move, active } = cursorState(track, elapsedMs);
-  const a = blocks[from];
-  const b = blocks[to];
+/** Cursor tip in percent of the preview frame for the current active section. */
+export const cursorPointFor = (track: CursorTrack, activeStage: BuildStage, blocks: Record<BuildBlockId, BuildBlock> = BUILD_BLOCKS, index = 0) => {
+  const stage = track.stage === "active" ? activeStage : track.stage;
+  const b = blocks[stage];
   const offset = 4 + index * 3;
-  const ax = a.x + a.w * 0.25 + offset;
-  const ay = a.y + a.h * 0.6;
-  const bx = b.x + b.w * 0.25 + offset;
-  const by = b.y + b.h * 0.6;
-  return { x: ax + (bx - ax) * move, y: ay + (by - ay) * move, active };
+  return { x: b.x + b.w * 0.25 + offset, y: b.y + b.h * 0.6, active: stage };
 };
+
+export type BuildState = { state: string; percent?: number; step?: string };
 
 /** Highest creation percent among the sites still being made, for the reduced-motion fallback bar. */
-export const creatingPercent = (states: { state: string; percent?: number }[]) => {
+export const creatingPercent = (states: BuildState[]) => {
   const live = states.filter((s) => s.state === "creating");
   if (live.length) return Math.max(...live.map((s) => s.percent ?? 0));
   return states.length > 0 && states.every((s) => s.state === "done") ? 100 : 0;
+};
+
+/** The live site's percent and step (the furthest one when several sites are being built at once). */
+export const activeProgress = (states: BuildState[]): { percent: number; step?: string } => {
+  const live = states.filter((s) => s.state === "creating");
+  if (!live.length) return { percent: creatingPercent(states), step: undefined };
+  const top = live.reduce((a, b) => ((b.percent ?? 0) > (a.percent ?? 0) ? b : a));
+  return { percent: top.percent ?? 0, step: top.step };
+};
+
+export type PreviewContent = {
+  brand?: string;
+  category?: string;
+  description?: string;
+  services?: string[];
+  phone?: string;
+  email?: string;
+  address?: string;
+  locales?: string[];
 };

@@ -778,11 +778,23 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
     </div>
   );
 
+  const firstPlace = selected[0];
+  const previewContent = {
+    brand: firstPlace?.title || business.name || "",
+    category: firstPlace?.category || business.field || "",
+    description: firstPlace?.description || business.description || "",
+    services: firstPlace ? servicesOf(firstPlace) : Array.isArray(business.services) ? business.services : splitList(business.services ?? ""),
+    phone: firstPlace?.phone || business.phone || "",
+    email: firstPlace?.emails?.split(/[,;\s]+/).find(Boolean) || business.email || "",
+    address: firstPlace?.address || business.address || "",
+    locales: i18n?.locales.length ? i18n.locales : [def || chosen?.lang || "en"],
+  };
+
   return (
     <div className="flex h-full min-h-0 flex-col lg:flex-row">
       <section className="flex min-h-0 min-w-0 flex-1 flex-col border-b lg:w-[360px] lg:flex-none lg:border-r lg:border-b-0">{chat}</section>
       <section className="bg-muted/30 flex min-h-0 min-w-0 flex-1 flex-col">
-        <BuildPreview states={Object.values(made)} done={finished} active={stage === "create"} template={template} thumbnail={chosen?.thumbnail ?? null} />
+        <BuildPreview states={Object.values(made)} done={finished} active={stage === "create"} template={template} content={previewContent} />
       </section>
     </div>
   );

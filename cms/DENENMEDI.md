@@ -611,3 +611,8 @@ The start screen is only the composer with the three chips. While a template ins
 - During a template install the right panel shows the template's real preview image (`public/templates/<id>.png`, 16:9, first screen only) with the cursors and blue selection boxes on top; box positions are per template (`TEMPLATE_BLOCKS` in `buildAnimation.ts`, % of the image). Unknown template or image error → old skeleton blocks.
 - Tried live (Dental Clinic Starter, POST held open so no repo was made): boxes land on the top bar, hero image and hero text. The other three templates' box positions were measured from their PNGs but not watched live.
 - The two-panel home layout (chat left, preview right) is also part of this change set.
+
+## Live build preview is a progress-driven mock page, not a PNG (Dec 17)
+- The right panel draws a mock of the chosen template's home page (Startup, Astro business, Dental, Repair, generic fallback) filled with the real business (name, description, services, phone, email, address, languages). The real progress (`step` + `percent` from `GET /api/templates?progress=`) decides which section is active; text is typed by percent; the selection box and cursors follow the active section. Done → full page, no cursors.
+- Tried live on Repair Services Starter with the POST held open and the progress endpoint stubbed (repo → copy → writing 15–90 → upload): at 45% the hero title and search bar were being typed, box on the hero. Cards/footer stages and the other four mock layouts were not watched live; no real repo build was run for this change.
+- Note from that test run: my script typed the phone number into the business-name question, so the mock showed it as the brand (test input slip, not a bug).
