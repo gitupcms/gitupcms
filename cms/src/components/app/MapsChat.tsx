@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, Check, ExternalLink, Globe, LayoutTemplate, Link, Loader2, MapPin, Plus, Star, UserPlus, X } from "lucide-react";
+import { ArrowUp, Check, ExternalLink, Globe, LayoutTemplate, Link, Loader2, MapPin, Plus, Star, UserPlus, WandSparkles, X } from "lucide-react";
 import { button, inputClass, tabList, tabTrigger } from "@/components/ui/island";
 import { useGeoPages } from "@/components/app/GeoPagesCard";
 import ClarifyingQuestions from "@/components/app/ClarifyingQuestions";
@@ -451,78 +451,29 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
     restart(message.trim());
   };
   const placeholder = !maps ? t("maps.hintOwn") : hint === "link" ? t("maps.hintLink") : hint === "search" ? t("maps.hintSearch") : t("maps.hintDefault");
-  const box = (large: boolean) =>
-    large ? (
-      <form className="relative" onSubmit={(e) => (e.preventDefault(), send())}>
-        <textarea
-          ref={composer}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && (e.preventDefault(), send())}
-          rows={3}
-          placeholder={placeholder}
-          aria-label={t("maps.message")}
-          disabled={stage === "search" || stage === "create"}
-          className={`${inputClass} resize-none py-2 pr-22`}
-        />
-        <button type="submit" className={`${button("primary", "icon")} absolute right-2 bottom-2`} aria-label={t("maps.build")} disabled={!text.trim() || stage === "search" || stage === "create"}>
-          <ArrowUp />
-        </button>
-      </form>
-    ) : (
-      <form
-        onSubmit={(e) => (e.preventDefault(), send())}
-        className="bg-card focus-within:border-ring focus-within:ring-ring/50 flex items-end gap-2 rounded-2xl border p-2 shadow-sm transition-[box-shadow] focus-within:ring-3"
-      >
-        <textarea
-          ref={composer}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && (e.preventDefault(), send())}
-          rows={1}
-          placeholder={stage === "start" ? placeholder : t("maps.startOver")}
-          aria-label={t("maps.message")}
-          disabled={stage === "search" || stage === "create"}
-          className="placeholder:text-muted-foreground max-h-48 min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-base outline-none md:text-sm"
-        />
-        <button type="submit" className={button("primary", "icon") + " rounded-full"} aria-label={stage === "start" ? t("maps.build") : t("maps.send")} disabled={!text.trim() || stage === "search" || stage === "create"}>
-          <ArrowUp />
-        </button>
-      </form>
-    );
+  const box = () => (
+    <form className="relative" onSubmit={(e) => (e.preventDefault(), send())}>
+      <textarea
+        ref={composer}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && (e.preventDefault(), send())}
+        rows={3}
+        placeholder={stage === "start" ? placeholder : t("maps.startOver")}
+        aria-label={t("maps.message")}
+        disabled={stage === "search" || stage === "create"}
+        className={`${inputClass} resize-none py-2 pr-22`}
+      />
+      <button type="submit" className={`${button("primary", "icon")} absolute right-2 bottom-2`} aria-label={stage === "start" ? t("maps.build") : t("maps.send")} disabled={!text.trim() || stage === "search" || stage === "create"}>
+        <ArrowUp />
+      </button>
+    </form>
+  );
   const alert = error && (
     <p role="alert" className="border-destructive/40 text-destructive rounded-lg border p-3 text-sm">
       {error}
     </p>
   );
-
-  if (stage === "start")
-    return (
-      <div className="mx-auto flex h-full w-full max-w-2xl flex-col justify-center gap-4 p-4">
-        {alert}
-        {box(true)}
-        <div className="flex flex-wrap justify-center gap-2">
-          {maps && (
-            <>
-              <button type="button" className={button("outline", "sm") + " rounded-full"} onClick={() => (setHint("link"), composer.current?.focus())}>
-                <Link /> {t("maps.pasteLink")}
-              </button>
-              <button type="button" className={button("outline", "sm") + " rounded-full"} onClick={() => (setHint("search"), composer.current?.focus())}>
-                <MapPin /> {t("maps.findInCity")}
-              </button>
-            </>
-          )}
-          <button type="button" className={button("outline", "sm") + " rounded-full"} onClick={startOwn}>
-            <LayoutTemplate /> {t("maps.fromTemplate")}
-          </button>
-          {workspace && (
-            <a href={`/?settings=members&workspace=${encodeURIComponent(workspace)}`} className={button("outline", "sm") + " rounded-full"}>
-              <UserPlus /> {t("maps.invite")}
-            </a>
-          )}
-        </div>
-      </div>
-    );
 
   const user = (text: string) => (
     <div className="flex justify-end">
@@ -589,11 +540,43 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
 
   const chat = (
     <div className="flex h-full min-h-0 flex-col">
+      <div className="flex items-center gap-1 border-b px-2 py-2">
+        <WandSparkles className="ml-1 size-4 shrink-0" />
+        <h1 className="ml-1 truncate text-sm font-semibold">{t("clientsNew.title")}</h1>
+      </div>
       {/* relative: the cards' sr-only inputs are positioned in here, not in the page (where they made it scroll). */}
       <div ref={scroller} className="relative min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
-          {first && user(first)}
-          {flow.slice(0, at).map((s) => {
+        <div className="flex w-full flex-col gap-4 p-4">
+          {stage === "start" && (
+            <div className="text-muted-foreground grid gap-2 text-sm">
+              <p>{t("maps.subtitle")}</p>
+            </div>
+          )}
+          {stage === "start" &&
+            maps && (
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className={button("outline", "sm") + " rounded-full"} onClick={() => (setHint("link"), composer.current?.focus())}>
+                  <Link /> {t("maps.pasteLink")}
+                </button>
+                <button type="button" className={button("outline", "sm") + " rounded-full"} onClick={() => (setHint("search"), composer.current?.focus())}>
+                  <MapPin /> {t("maps.findInCity")}
+                </button>
+              </div>
+            )}
+          {stage === "start" && (
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" className={button("outline", "sm") + " rounded-full"} onClick={startOwn}>
+                <LayoutTemplate /> {t("maps.fromTemplate")}
+              </button>
+              {workspace && (
+                <a href={`/?settings=members&workspace=${encodeURIComponent(workspace)}`} className="text-muted-foreground text-xs underline-offset-4 hover:underline">
+                  {t("maps.invite")}
+                </a>
+              )}
+            </div>
+          )}
+          {stage !== "start" && first && user(first)}
+          {stage !== "start" && flow.slice(0, at).map((s) => {
             const [q, a] = done[s] ?? [null, null];
             return (
               <div key={s} className="flex flex-col gap-4">
@@ -791,18 +774,16 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
           {!card && alert}
         </div>
       </div>
-      <div className="mx-auto w-full max-w-3xl p-4 pt-0">{box(false)}</div>
+      <div className="w-full p-4 pt-0">{box()}</div>
     </div>
   );
 
-  if (stage === "create" && Object.values(made).some((m) => m.state === "creating" || m.state === "done"))
-    return (
-      <div className="flex h-full min-h-0 flex-col lg:flex-row">
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col border-b lg:w-[360px] lg:flex-none lg:border-r lg:border-b-0">{chat}</div>
-        <section className="bg-muted/30 flex min-h-0 min-w-0 flex-1 flex-col">
-          <BuildPreview states={Object.values(made)} done={finished} />
-        </section>
-      </div>
-    );
-  return chat;
+  return (
+    <div className="flex h-full min-h-0 flex-col lg:flex-row">
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col border-b lg:w-[360px] lg:flex-none lg:border-r lg:border-b-0">{chat}</section>
+      <section className="bg-muted/30 flex min-h-0 min-w-0 flex-1 flex-col">
+        <BuildPreview states={Object.values(made)} done={finished} active={stage === "create"} />
+      </section>
+    </div>
+  );
 }

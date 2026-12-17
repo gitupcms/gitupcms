@@ -2,14 +2,14 @@ import { useEffect, useState } from "react";
 import { t, type Key } from "@/lib/i18n-react";
 import { BUILD_BLOCKS, BUILD_CURSORS, BUILD_ORDER, creatingPercent, cursorPoint, revealProgress, type BuildBlockId } from "@/lib/buildAnimation";
 
-type Props = { states: { state: string; percent?: number }[]; done: boolean };
+type Props = { states: { state: string; percent?: number }[]; done: boolean; active?: boolean };
 
 /** The editor's preview side while a template installs: skeleton blocks appear in order with Figma-style multiplayer cursors. */
-export default function BuildPreview({ states, done }: Props) {
+export default function BuildPreview({ states, done, active = true }: Props) {
   const [elapsed, setElapsed] = useState(0);
 
   useEffect(() => {
-    if (done) return;
+    if (done || !active) return;
     let frame = 0;
     const start = performance.now();
     const tick = (now: number) => {
@@ -18,12 +18,12 @@ export default function BuildPreview({ states, done }: Props) {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [done]);
+  }, [done, active]);
 
-  const at = done ? 60_000 : elapsed;
+  const at = done || !active ? 60_000 : elapsed;
   const percent = creatingPercent(states);
   const selections = new Map<BuildBlockId, { color: string }>();
-  const cursors = done ? [] : BUILD_CURSORS.map((track, i) => {
+  const cursors = !active || done ? [] : BUILD_CURSORS.map((track, i) => {
     const point = cursorPoint(track, at, i);
     if (!selections.has(point.active)) selections.set(point.active, { color: track.color });
     return { track, point };
@@ -31,15 +31,17 @@ export default function BuildPreview({ states, done }: Props) {
 
   return (
     <section aria-label={t("maps.livePreview")} className="flex min-h-0 flex-1 flex-col p-4 sm:p-6">
-      <div className="bg-muted/40 relative hidden min-h-0 flex-1 flex-col items-center justify-center gap-3 rounded-xl border p-6 motion-reduce:flex">
-        <p className="text-sm font-medium">{t("maps.liveBuilding")}</p>
-        <div className="bg-muted h-1.5 w-full max-w-sm overflow-hidden rounded-full">
-          <div className="bg-primary h-full transition-[width] duration-700" style={{ width: `${percent}%` }} />
+      {active && (
+        <div className="bg-muted/40 relative hidden min-h-0 flex-1 flex-col items-center justify-center gap-3 rounded-xl border p-6 motion-reduce:flex">
+          <p className="text-sm font-medium">{t("maps.liveBuilding")}</p>
+          <div className="bg-muted h-1.5 w-full max-w-sm overflow-hidden rounded-full">
+            <div className="bg-primary h-full transition-[width] duration-700" style={{ width: `${percent}%` }} />
+          </div>
+          <span className="text-muted-foreground text-xs tabular-nums">{percent}%</span>
         </div>
-        <span className="text-muted-foreground text-xs tabular-nums">{percent}%</span>
-      </div>
+      )}
 
-      <div className="bg-background relative min-h-0 flex-1 overflow-hidden rounded-xl border shadow-sm motion-reduce:hidden">
+      <div className={`bg-background relative min-h-0 flex-1 overflow-hidden rounded-xl border shadow-sm motion-reduce:hidden ${active ? "" : "opacity-60"}`}>
         {BUILD_ORDER.map((id, index) => {
           const b = BUILD_BLOCKS[id];
           const p = revealProgress(index, at);
