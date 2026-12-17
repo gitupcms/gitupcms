@@ -3,7 +3,7 @@
  * live DOM, fades future ones, types the owner's content into real text nodes as the build
  * progresses and reports element rectangles so the selection box and cursors line up with the page.
  */
-import { BUILD_CURSORS, cardProgress, cursorVisibleFor, sectionProgress, stageFor, typedText, type BuildStage, type PreviewContent } from "./buildAnimation.ts";
+import { cardProgress, sectionProgress, stageFor, typedText, type BuildStage, type PreviewContent } from "./buildAnimation.ts";
 
 export type DemoContent = PreviewContent;
 
@@ -127,35 +127,6 @@ export const activeCardIndex = (count: number, percent: number) => {
   for (let i = 0; i < count; i++) if (cardProgress(i, count, fraction) < 1) return i;
   return count - 1;
 };
-
-const CURSOR_ANCHOR: Record<string, { fx: number; fy: number }> = {
-  ai: { fx: 0.6, fy: 0.42 },
-  copy: { fx: 0.3, fy: 0.55 },
-  design: { fx: 0.68, fy: 0.38 },
-  seo: { fx: 0.2, fy: 0.28 },
-};
-
-export const cursorAnchor = (trackId: string) => CURSOR_ANCHOR[trackId] ?? { fx: 0.5, fy: 0.5 };
-
-export type Rect = { x: number; y: number; width: number; height: number };
-
-/** Cursor point inside a target rectangle, in the rectangle's own CSS-pixel space. */
-export const cursorPointInRect = (rect: Rect, trackId: string, index = 0) => {
-  const anchor = cursorAnchor(trackId);
-  const spread = ((index % 3) - 1) * 0.02;
-  const x = rect.x + rect.width * Math.min(0.94, Math.max(0.06, anchor.fx + spread));
-  const y = rect.y + rect.height * Math.min(0.94, Math.max(0.06, anchor.fy + spread));
-  return { x, y };
-};
-
-/** Scale a design-pixel rectangle (1280 px-wide frame) into the panel. */
-export const scaledRect = (rect: Rect, scale: number) => ({
-  left: rect.x * scale,
-  top: rect.y * scale,
-  width: rect.width * scale,
-  height: rect.height * scale,
-  label: `${Math.round(rect.width)} × ${Math.round(rect.height)}`,
-});
 
 export const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
 export const mailHref = (email: string) => `mailto:${email}`;
@@ -455,95 +426,4 @@ export const applyDemo = (doc: Document, input: ApplyInput) => {
     if (content.address) writeText(address, content.address, typed(inFooter ? "footer" : "bar"), address.matches("address"));
     else writeText(address, "", 1);
   }
-};
-
-const firstImage = (root: Element | null) => root?.querySelector("img") ?? null;
-
-const visibleRect = (el: Element | null): Rect | null => {
-  if (!el) return null;
-  const r = el.getBoundingClientRect();
-  if (r.width <= 0 || r.height <= 0) return null;
-  return { x: r.left, y: r.top, width: r.width, height: r.height };
-};
-
-const firstVisible = (...els: (Element | null | undefined)[]) => els.find((el) => visibleRect(el ?? null) != null) ?? null;
-
-export type DemoMeasurements = {
-  selected: { rect: Rect; size: string } | null;
-  cursors: { id: string; labelKey: string; color: string; rect: Rect; index: number }[];
-};
-
-/** Element rectangles in iframe CSS pixels for the parent's selection box and cursors; null when finished. */
-export const measureDemo = (doc: Document, input: { percent: number; step?: string; done: boolean; template?: string | null }): DemoMeasurements => {
-  const { percent, step, done, template } = input;
-  if (done) return { selected: null, cursors: [] };
-  const els = findDemoElements(doc, template);
-  const stage = stageFor(step, percent);
-  const cardIndex = activeCardIndex(els.cards.length, percent);
-  const activeCard = els.cards[cardIndex] ?? null;
-  const activeHeading = activeCard?.querySelector("h3, h2") ?? null;
-  const brand = firstVisible(...els.brands);
-  const footerBrand = firstVisible(...els.brands.filter((b) => els.footer?.contains(b)));
-
-  const targets: Record<string, Element | null> = {
-    ai: stage === "bar" ? firstVisible(brand, els.header) : stage === "hero" ? firstVisible(els.heroRoot) : stage === "cards" ? firstVisible(activeCard) : firstVisible(els.footer),
-    copy:
-      stage === "bar"
-        ? firstVisible(brand, els.header)
-        : stage === "hero"
-          ? firstVisible(els.h1)
-          : stage === "cards"
-            ? firstVisible(activeHeading, activeCard)
-            : firstVisible(footerBrand, ...els.addresses, els.footer),
-    design: stage === "hero" ? firstVisible(firstImage(els.heroRoot), els.heroRoot) : stage === "cards" ? firstVisible(firstImage(activeCard), activeCard) : firstVisible(firstImage(els.heroRoot), els.h1),
-    seo: stage === "bar" ? firstVisible(brand, els.header) : stage === "hero" ? firstVisible(els.h1) : stage === "cards" ? firstVisible(activeHeading, activeCard) : firstVisible(els.h1),
-  };
-
-  const selectedEl =
-    stage === "bar"
-      ? firstVisible(brand, els.header)
-      : stage === "hero"
-        ? firstVisible(els.h1, els.heroRoot)
-        : stage === "cards"
-          ? firstVisible(activeCard)
-          : firstVisible(els.footer, ...els.addresses);
-  const selected = visibleRect(selectedEl);
-
-  const cursors = BUILD_CURSORS.filter((track) => cursorVisibleFor(track, stage))
-    .map((track, index) => {
-      const rect = visibleRect(targets[track.id] ?? selectedEl);
-      return rect ? { id: track.id, labelKey: track.labelKey, color: track.color, rect, index } : null;
-    })
-    .filter((c): c is NonNullable<typeof c> => Boolean(c));
-
-  return {
-    selected: selected ? { rect: selected, size: `${Math.round(selected.width)} × ${Math.round(selected.height)}` } : null,
-    cursors,
-  };
-};
-
-/** Scrolls the iframe so the current section (or card) is in view; returns the element focused. */
-export const focusElement = (doc: Document, input: { percent: number; step?: string; done: boolean; template?: string | null }) => {
-  const els = findDemoElements(doc, input.template);
-  const win = doc.defaultView;
-  if (input.done) {
-    win?.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-    return null;
-  }
-  const stage = stageFor(input.step, input.percent);
-  const cardIndex = activeCardIndex(els.cards.length, input.percent);
-  const brand = firstVisible(...els.brands);
-  const el =
-    stage === "bar"
-      ? firstVisible(brand, els.header?.firstElementChild, els.header)
-      : stage === "hero"
-        ? firstVisible(els.h1?.closest("section"), els.heroRoot, els.h1)
-        : stage === "cards"
-          ? firstVisible(els.cards[cardIndex], els.cards[0])
-          : firstVisible(els.footer, ...els.addresses);
-  if (el && win) {
-    const top = el.getBoundingClientRect().top + win.scrollY;
-    win.scrollTo({ top: Math.max(0, top - 16), behavior: "instant" as ScrollBehavior });
-  }
-  return el ?? null;
 };

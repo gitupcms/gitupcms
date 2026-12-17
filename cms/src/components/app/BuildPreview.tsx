@@ -1,36 +1,40 @@
 import { useEffect, useRef, useState } from "react";
 import { t, type Key } from "@/lib/i18n-react";
-import { BUILD_BLOCKS, activeProgress, cardProgress, creatingPercent, fillCards, sectionProgress, stageFor, typedText, type BuildBlock, type BuildBlockId, type BuildStage, type PreviewContent } from "@/lib/buildAnimation";
-import { TEMPLATE_SELECTORS, activeCardIndex, applyDemo, cursorPointInRect, findCards, focusElement, measureDemo, scaledRect } from "@/lib/demoAnimate";
+import { BUILD_BLOCKS, BUILD_CURSORS, activeProgress, cardProgress, creatingPercent, fillCards, sectionProgress, typedText, type BuildBlock, type BuildBlockId, type PreviewContent } from "@/lib/buildAnimation";
+import { TEMPLATE_SELECTORS, applyDemo, findDemoElements } from "@/lib/demoAnimate";
+import { createDemoBuild, type DemoBuild } from "@/lib/demoBuild";
 
 type Props = { states: { state: string; percent?: number; step?: string }[]; done: boolean; active?: boolean; template?: string | null; content?: PreviewContent };
 
-type Overlay = {
-  selected: { left: number; top: number; width: number; height: number; label: string } | null;
-  cursors: { id: string; labelKey: string; color: string; left: number; top: number }[];
-};
-
-const EMPTY_OVERLAY: Overlay = { selected: null, cursors: [] };
 const DESIGN_WIDTH = 1280;
 const DESIGN_HEIGHT = 720;
+/** Extra unlabelled collaborators so the canvas feels busy, like a multiplayer design file. */
+const EXTRA_CURSOR_COLORS = ["#ef4444", "#22c55e", "#f97316", "#3b82f6"];
 
-/** The editor's preview side while a template installs: the template's real demo home page in an iframe, with its live DOM faded, typed and highlighted as the build progresses. */
+/** The editor's preview side while a template installs: the template's real demo home page in an iframe, built up element by element with live cursors as the build progresses. */
 export default function BuildPreview({ states, done, active = true, template, content = {} }: Props) {
   const percent = creatingPercent(states);
   const progress = activeProgress(states);
-  const live = active && !done;
   const shownPercent = done || !active ? 100 : progress.percent;
   const hasDemo = Boolean(template && template in TEMPLATE_SELECTORS);
 
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
-  const lastFocus = useRef("");
+  const buildRef = useRef<DemoBuild | null>(null);
   const [frame, setFrame] = useState({ scale: 1, height: DESIGN_HEIGHT });
   const scale = frame.scale;
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [reduced, setReduced] = useState(false);
-  const [overlay, setOverlay] = useState<Overlay>(EMPTY_OVERLAY);
+
+  // Read by the animation loop every frame without restarting it.
+  const statusRef = useRef({ percent: progress.percent, done });
+  statusRef.current = { percent: progress.percent, done };
+  const scaleRef = useRef(scale);
+  scaleRef.current = scale;
+  const contentRef = useRef(content);
+  contentRef.current = content;
+  const contentKey = JSON.stringify(content);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -57,51 +61,37 @@ export default function BuildPreview({ states, done, active = true, template, co
   useEffect(() => {
     setReady(false);
     setFailed(false);
-    lastFocus.current = "";
-    setOverlay(EMPTY_OVERLAY);
   }, [template]);
 
+  useEffect(() => buildRef.current?.setScale(scale), [scale]);
+
+  // Owner content goes into the page once; while the build runs the page is then rebuilt frame by frame. Done mid-run lets the build rush to the end instead of cutting it.
   useEffect(() => {
-    if (!hasDemo || !ready || failed || !iframeRef.current) return;
-    const doc = iframeRef.current.contentDocument;
+    if (!hasDemo || !ready || failed) return;
+    const doc = iframeRef.current?.contentDocument;
     if (!doc || !doc.querySelector("main") || !doc.querySelector("h1")) {
       setFailed(true);
       return;
     }
-    if (reduced) {
-      setOverlay(EMPTY_OVERLAY);
+    applyDemo(doc, { percent: 100, done: true, content: contentRef.current, template });
+    if (reduced || !active || statusRef.current.done) {
+      doc.defaultView?.scrollTo(0, 0);
       return;
     }
-    if (!live) {
-      applyDemo(doc, { percent: 100, step: progress.step, done: true, content, template });
-      setOverlay(EMPTY_OVERLAY);
-      if (lastFocus.current !== "static") {
-        lastFocus.current = "static";
-        focusElement(doc, { percent: 100, done: true, template });
-      }
-      return;
-    }
-    applyDemo(doc, { percent: progress.percent, step: progress.step, done: false, content, template });
-
-    const stage: BuildStage = stageFor(progress.step, progress.percent);
-    const cardCount = findCards(doc, template).length;
-    const key = `${stage}-${activeCardIndex(cardCount, progress.percent)}`;
-    if (lastFocus.current !== key) {
-      lastFocus.current = key;
-      focusElement(doc, { percent: progress.percent, step: progress.step, done: false, template });
-    }
-
-    const measured = measureDemo(doc, { percent: progress.percent, step: progress.step, done: false, template });
-    const selected = measured.selected ? (() => {
-      const box = scaledRect(measured.selected.rect, scale);
-      return { left: box.left, top: box.top, width: box.width, height: box.height, label: measured.selected.size };
-    })() : null;
-    const cursors = measured.cursors.map((cursor) => {
-      const point = cursorPointInRect(cursor.rect, cursor.id, cursor.index);
-      return { id: cursor.id, labelKey: cursor.labelKey, color: cursor.color, left: point.x * scale, top: point.y * scale };
-    });
-    setOverlay({ selected, cursors });
-  }, [hasDemo, ready, failed, reduced, live, progress.percent, progress.step, done, content, template, scale]);
+    const cursors = [...BUILD_CURSORS.map((c) => ({ color: c.color, label: t(c.labelKey as Key) })), ...EXTRA_CURSOR_COLORS.map((color) => ({ color }))];
+    const build = createDemoBuild(doc, { keep: findDemoElements(doc, template).barRoots, cursors, scale: scaleRef.current });
+    buildRef.current = build;
+    let raf = 0;
+    const loop = (now: number) => {
+      if (build.tick(now, statusRef.current)) raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(raf);
+      build.destroy();
+      buildRef.current = null;
+    };
+  }, [hasDemo, ready, failed, reduced, active, contentKey, template]);
 
   const onLoad = () => {
     const doc = iframeRef.current?.contentDocument;
@@ -140,27 +130,6 @@ export default function BuildPreview({ states, done, active = true, template, co
               onLoad={onLoad}
               onError={() => setFailed(true)}
             />
-
-            {live && overlay.selected && (
-              <div className="pointer-events-none absolute z-10 rounded-sm border-2 border-blue-500" style={{ left: overlay.selected.left, top: overlay.selected.top, width: overlay.selected.width, height: overlay.selected.height }}>
-                <span className="absolute -top-1.5 -left-1.5 size-2 border border-blue-500 bg-white" />
-                <span className="absolute -top-1.5 -right-1.5 size-2 border border-blue-500 bg-white" />
-                <span className="absolute -bottom-1.5 -left-1.5 size-2 border border-blue-500 bg-white" />
-                <span className="absolute -right-1.5 -bottom-1.5 size-2 border border-blue-500 bg-white" />
-                <span className="absolute -bottom-5 left-0 rounded bg-blue-500 px-1 py-0.5 font-mono text-[10px] leading-none text-white">{overlay.selected.label}</span>
-              </div>
-            )}
-
-            {live && overlay.cursors.map((cursor) => (
-              <div key={cursor.id} className="pointer-events-none absolute z-20" style={{ left: cursor.left, top: cursor.top }}>
-                <svg width="14" height="16" viewBox="0 0 14 16" className="drop-shadow-sm" aria-hidden="true">
-                  <path d="M1 1l11 5.2-4.6 1.2L5.1 14z" fill={cursor.color} stroke="white" strokeWidth="1" />
-                </svg>
-                <span className="ml-3 rounded px-1.5 py-0.5 text-[10px] leading-none font-medium whitespace-nowrap text-white" style={{ backgroundColor: cursor.color }}>
-                  {t(cursor.labelKey as Key)}
-                </span>
-              </div>
-            ))}
           </div>
         ) : (
           <div className="pointer-events-none absolute inset-0 select-none" aria-hidden="true">

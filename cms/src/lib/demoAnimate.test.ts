@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { TEMPLATE_SELECTORS, activeCardIndex, cardReveal, cursorAnchor, cursorPointInRect, mailHref, planContent, replaceBrandText, replaceBrandTyped, scaledRect, sectionReveal, telHref, type Rect } from "./demoAnimate.ts";
+import { TEMPLATE_SELECTORS, activeCardIndex, cardReveal, mailHref, planContent, replaceBrandText, replaceBrandTyped, sectionReveal, telHref } from "./demoAnimate.ts";
 
 test("future sections stay faint, active and completed ones are visible", () => {
   assert.deepEqual(sectionReveal("bar", 2, false), { state: "future", opacity: 0.25, progress: 0 });
@@ -38,20 +38,7 @@ test("owner content plan cleans blanks so missing values keep template copy", ()
   assert.equal(mailHref("hello@x.test"), "mailto:hello@x.test");
 });
 
-test("cursor points stay inside the target rectangle and move with the track", () => {
-  const rect: Rect = { x: 100, y: 200, width: 400, height: 120 };
-  for (const id of ["ai", "copy", "design", "seo", "unknown"]) {
-    const point = cursorPointInRect(rect, id, 1);
-    assert.ok(point.x > rect.x && point.x < rect.x + rect.width, `${id} x inside`);
-    assert.ok(point.y > rect.y && point.y < rect.y + rect.height, `${id} y inside`);
-  }
-  assert.notDeepEqual(cursorPointInRect(rect, "copy", 0), cursorPointInRect(rect, "design", 0));
-  assert.deepEqual(cursorAnchor("missing"), { fx: 0.5, fy: 0.5 });
-});
-
-test("selection box scales with the preview panel and labels the real pixel size", () => {
-  const box = scaledRect({ x: 20, y: 40, width: 640, height: 80 }, 0.5);
-  assert.deepEqual(box, { left: 10, top: 20, width: 320, height: 40, label: "640 × 80" });
+test("every template has a card selector", () => {
   assert.deepEqual(TEMPLATE_SELECTORS["dental-clinic-starter"], { cards: "#treatments a.block" });
   assert.ok(TEMPLATE_SELECTORS["startup-template"].cards);
   assert.ok(TEMPLATE_SELECTORS["repair-services-starter"].cards);
