@@ -9,6 +9,7 @@ import { t, type Key } from "@/lib/i18n-react";
 import type { CreateStep } from "@/lib/createprogress";
 import { manualPlace, placeRepoName as repoName, placeSettings, type Place } from "@/lib/place";
 import { adminRegion, isOwn, OWN, useOwnBusiness, type OwnStage } from "@/components/app/useOwnBusiness";
+import BuildPreview from "@/components/app/BuildPreview";
 
 type City = { label: string; lat: string; lon: string; country: string };
 type Template = { id: string; name: string; thumbnail: string | null; lang: string | null; languages: string[] | null; geoPages: boolean; subServices: boolean };
@@ -450,27 +451,45 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
     restart(message.trim());
   };
   const placeholder = !maps ? t("maps.hintOwn") : hint === "link" ? t("maps.hintLink") : hint === "search" ? t("maps.hintSearch") : t("maps.hintDefault");
-  const box = (large: boolean) => (
-    <form
-      onSubmit={(e) => (e.preventDefault(), send())}
-      className={`bg-card focus-within:border-ring focus-within:ring-ring/50 flex items-end gap-2 border shadow-sm transition-[box-shadow] focus-within:ring-3 ${large ? "rounded-3xl p-3" : "rounded-2xl p-2"}`}
-    >
-      <textarea
-        ref={composer}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && (e.preventDefault(), send())}
-        rows={large ? 3 : 1}
-        placeholder={stage === "start" ? placeholder : t("maps.startOver")}
-        aria-label={t("maps.message")}
-        disabled={stage === "search" || stage === "create"}
-        className="placeholder:text-muted-foreground max-h-48 min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-base outline-none md:text-sm"
-      />
-      <button type="submit" className={button("primary", "icon") + " rounded-full"} aria-label={stage === "start" ? t("maps.build") : t("maps.send")} disabled={!text.trim() || stage === "search" || stage === "create"}>
-        <ArrowUp />
-      </button>
-    </form>
-  );
+  const box = (large: boolean) =>
+    large ? (
+      <form className="relative" onSubmit={(e) => (e.preventDefault(), send())}>
+        <textarea
+          ref={composer}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && (e.preventDefault(), send())}
+          rows={3}
+          placeholder={placeholder}
+          aria-label={t("maps.message")}
+          disabled={stage === "search" || stage === "create"}
+          className={`${inputClass} resize-none py-2 pr-22`}
+        />
+        <button type="submit" className={`${button("primary", "icon")} absolute right-2 bottom-2`} aria-label={t("maps.build")} disabled={!text.trim() || stage === "search" || stage === "create"}>
+          <ArrowUp />
+        </button>
+      </form>
+    ) : (
+      <form
+        onSubmit={(e) => (e.preventDefault(), send())}
+        className="bg-card focus-within:border-ring focus-within:ring-ring/50 flex items-end gap-2 rounded-2xl border p-2 shadow-sm transition-[box-shadow] focus-within:ring-3"
+      >
+        <textarea
+          ref={composer}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && (e.preventDefault(), send())}
+          rows={1}
+          placeholder={stage === "start" ? placeholder : t("maps.startOver")}
+          aria-label={t("maps.message")}
+          disabled={stage === "search" || stage === "create"}
+          className="placeholder:text-muted-foreground max-h-48 min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-base outline-none md:text-sm"
+        />
+        <button type="submit" className={button("primary", "icon") + " rounded-full"} aria-label={stage === "start" ? t("maps.build") : t("maps.send")} disabled={!text.trim() || stage === "search" || stage === "create"}>
+          <ArrowUp />
+        </button>
+      </form>
+    );
   const alert = error && (
     <p role="alert" className="border-destructive/40 text-destructive rounded-lg border p-3 text-sm">
       {error}
@@ -479,11 +498,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
 
   if (stage === "start")
     return (
-      <div className="mx-auto flex h-full w-full max-w-2xl flex-col justify-center gap-6 p-4">
-        <div className="flex flex-col gap-2 text-center">
-          <h2 className="text-3xl font-medium tracking-tight">{t("maps.chatTitle")}</h2>
-          <p className="text-muted-foreground">{maps ? t("maps.chatIntro") : t("maps.chatIntroOwn")}</p>
-        </div>
+      <div className="mx-auto flex h-full w-full max-w-2xl flex-col justify-center gap-4 p-4">
         {alert}
         {box(true)}
         <div className="flex flex-wrap justify-center gap-2">
@@ -572,7 +587,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
     </div>
   );
 
-  return (
+  const chat = (
     <div className="flex h-full min-h-0 flex-col">
       {/* relative: the cards' sr-only inputs are positioned in here, not in the page (where they made it scroll). */}
       <div ref={scroller} className="relative min-h-0 flex-1 overflow-y-auto">
@@ -727,18 +742,6 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
             assistant(
               <div className="flex flex-col gap-3">
                 <p>{finished ? t("common.done") : t("maps.creating", { sites })}</p>
-                {chosen?.thumbnail && (
-                  // The chosen template "being written" while it waits; still and sharp once done.
-                  <div className="bg-muted relative aspect-video w-full max-w-md overflow-hidden rounded-xl border">
-                    <img src={chosen.thumbnail} alt="" className={"size-full object-cover object-top" + (finished ? "" : " motion-safe:animate-[ken-burns_14s_ease-in-out_infinite_alternate]")} />
-                    {!finished && (
-                      <>
-                        <div className="bg-background/30 absolute inset-0" />
-                        <div className="via-primary/25 absolute inset-x-0 top-0 h-1/4 bg-gradient-to-b from-transparent to-transparent motion-safe:animate-[scan-down_2.8s_linear_infinite] motion-reduce:hidden" />
-                      </>
-                    )}
-                  </div>
-                )}
                 <ul className="bg-card divide-y rounded-xl border">
                   {selected.map((p) => {
                     const m = made[p.id];
@@ -791,4 +794,15 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
       <div className="mx-auto w-full max-w-3xl p-4 pt-0">{box(false)}</div>
     </div>
   );
+
+  if (stage === "create" && Object.values(made).some((m) => m.state === "creating" || m.state === "done"))
+    return (
+      <div className="flex h-full min-h-0 flex-col lg:flex-row">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col border-b lg:w-[360px] lg:flex-none lg:border-r lg:border-b-0">{chat}</div>
+        <section className="bg-muted/30 flex min-h-0 min-w-0 flex-1 flex-col">
+          <BuildPreview states={Object.values(made)} done={finished} />
+        </section>
+      </div>
+    );
+  return chat;
 }
