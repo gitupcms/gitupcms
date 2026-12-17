@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BASE_SPEED, TAIL, advanceFront, followScroll, mediaPhase, sizeLabel, spanFor, splitTyped, unitProgress, wanderPoint } from "./demoBuild.ts";
+import { BASE_SPEED, TAIL, advanceFront, demoUrl, followScroll, mediaPhase, sizeLabel, spanFor, splitTyped, unitProgress, wanderPoint } from "./demoBuild.ts";
 
 const run = (seconds: number, total: number, percent: number, done = false, start = 0) => {
   let front = start;
@@ -77,4 +77,14 @@ test("idle cursors drift on different loops around the build area", () => {
   assert.notDeepEqual(a, b);
   assert.ok(Math.abs(a.x - 600) <= 280 && Math.abs(a.y - 400) <= 150);
   assert.notDeepEqual(wanderPoint(0, 2, 600, 400), wanderPoint(0, 3, 600, 400));
+});
+
+test("demo URL follows the chosen default locale and falls back to the base demo", () => {
+  const languages = ["en", "de", "tr"];
+  assert.equal(demoUrl("dental-clinic-starter", "tr", languages), "/demo/dental-clinic-starter/tr/index.html");
+  assert.equal(demoUrl("dental-clinic-starter", "en", languages), "/demo/dental-clinic-starter/index.html");
+  assert.equal(demoUrl("dental-clinic-starter", "tr"), "/demo/dental-clinic-starter/tr/index.html");
+  assert.equal(demoUrl("dental-clinic-starter", "fr", languages), "/demo/dental-clinic-starter/index.html");
+  assert.equal(demoUrl("dental-clinic-starter", "", languages), "/demo/dental-clinic-starter/index.html");
+  assert.equal(demoUrl("dental-clinic-starter", "TR", languages), "/demo/dental-clinic-starter/tr/index.html");
 });

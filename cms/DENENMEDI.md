@@ -632,3 +632,7 @@ The start screen is only the composer with the three chips. While a template ins
 ## Build preview starts at the top of the default template (Dec 18)
 - `demoBuild.ts`: animation lead over real progress capped at ~3% of elements, catch-up max 12 elements/s, page reset to top on each start, scrolls only when the built element leaves the view.
 - Checked live (Astro business default, stubbed progress): starts on the hero with boxes/cursors at 0–2%. Not watched: a real un-stubbed build; the other three templates live. At a long stall at 15% the preview still drifts down to the Services section.
+
+## Build preview follows the chosen default language (Dec 18)
+- `build-demos.mjs` now builds every locale of each template (`public/demo/<id>/<locale>/index.html`, +~14 MB); `demoUrl()` in `demoBuild.ts` picks the demo for the default language, falling back to the base (default-language) demo.
+- Checked live: Astro business with Turkish as default → iframe `/demo/astro-tailwind-business-starter/tr/index.html`, Turkish menu/hero. Not watched: other templates/locales live (only Astro tr); startup-template has no locales (base demo only).

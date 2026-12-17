@@ -8,6 +8,13 @@
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
+/** Demo page URL for a template: the locale's demo when the template supports it and it is not the default (English) one, else the base demo. */
+export const demoUrl = (template: string, locale?: string | null, languages?: readonly string[] | null) => {
+  const lang = (locale ?? "").toLowerCase();
+  if (!lang || lang === "en" || (languages && !languages.includes(lang))) return `/demo/${template}/index.html`;
+  return `/demo/${template}/${lang}/index.html`;
+};
+
 /** Units per second while the build is on pace, the slowest crawl, and the fastest catch-up. */
 export const BASE_SPEED = 7;
 const CRAWL = 0.25;

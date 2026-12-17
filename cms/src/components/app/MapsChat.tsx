@@ -794,7 +794,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
     <div className="flex h-full min-h-0 flex-col lg:flex-row">
       <section className="flex min-h-0 min-w-0 flex-1 flex-col border-b lg:w-[360px] lg:flex-none lg:border-r lg:border-b-0">{chat}</section>
       <section className="bg-muted/30 flex min-h-0 min-w-0 flex-1 flex-col">
-        <BuildPreview states={Object.values(made)} done={finished} active={stage === "create"} template={template} content={previewContent} />
+        <BuildPreview states={Object.values(made)} done={finished} active={stage === "create"} template={template} content={previewContent} locale={def || chosen?.lang || "en"} languages={chosen?.languages} />
       </section>
     </div>
   );

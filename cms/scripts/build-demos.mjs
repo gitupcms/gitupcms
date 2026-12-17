@@ -1,12 +1,14 @@
 /**
- * Builds each site template's default-language home page into `public/demo/<id>/` so the
- * install preview can show the template's real page in an iframe and animate its live DOM.
+ * Builds each site template's home page into `public/demo/<id>/` so the install preview can
+ * show the template's real page in an iframe and animate its live DOM. The default language
+ * goes to `public/demo/<id>/index.html`, every other locale to `<locale>/index.html`.
  * Scripts are stripped (the preview drives the DOM itself), assets are referenced under
  * `/demo/<id>/` and copied next to the page.
  */
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { readAstroConfig } from "../src/lib/configedit.ts";
 
 const root = join(import.meta.dirname, "..");
 const appsDir = join(root, "apps");
@@ -99,23 +101,60 @@ function processDemo(appId) {
   sh("pnpm", ["run", "build", "--", `--base=${base}`], appDir);
   if (!existsSync(join(dist, "index.html"))) throw new Error(`${appId}: dist/index.html was not produced`);
 
-  let html = readFileSync(join(dist, "index.html"), "utf8");
-  html = stripScripts(html);
-  html = rewritePaths(html, base);
+  const configFile = ["mjs", "ts", "js", "mts"].map((ext) => `astro.config.${ext}`).find((f) => existsSync(join(appDir, f)));
+  const i18n = configFile ? readAstroConfig(readFileSync(join(appDir, configFile), "utf8")).i18n : null;
+  const locales = i18n?.locales.length ? i18n.locales : [];
+  const defaultLocale = i18n?.defaultLocale || "en";
+  const pages = [];
+  for (const locale of locales.length ? locales : [defaultLocale]) {
+    const source = locale === defaultLocale ? join(dist, "index.html") : join(dist, locale, "index.html");
+    if (!existsSync(source)) {
+      if (locale === defaultLocale) throw new Error(`${appId}: dist/index.html was not produced`);
+      console.log(`  skip ${locale}: ${source} was not produced`);
+      continue;
+    }
+    const target = locale === defaultLocale ? "index.html" : `${locale}/index.html`;
+    pages.push({ locale, target, html: readFileSync(source, "utf8") });
+  }
 
   const outDir = join(demosDir, appId);
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
 
+  let htmlBytes = 0;
+  const assetRefs = new Map();
+  for (const page of pages) {
+    let html = stripScripts(page.html);
+    html = rewritePaths(html, base);
+    page.html = html;
+    htmlBytes += Buffer.byteLength(html);
+
+    // Every root-relative path in the page must live under this demo's base, with no scripts left.
+    const bad = [...html.matchAll(/\b(?:href|src|action|poster)="(\/[^"/][^"]*)"/g)].map((m) => m[1]).filter((u) => u !== base && !u.startsWith(`${base}/`));
+    if (bad.length) throw new Error(`${appId} (${page.locale}): unprefixed paths: ${bad.slice(0, 5).join(", ")}`);
+    if (/<script/i.test(html)) throw new Error(`${appId} (${page.locale}): script tag remained`);
+    if (/\b(?:src|srcset)="https?:\/\//i.test(html)) throw new Error(`${appId} (${page.locale}): external resource left`);
+    if (/url\(['"]?https?:\/\//i.test(html)) throw new Error(`${appId} (${page.locale}): external CSS url left`);
+    if (!html.includes(`${base}/`)) throw new Error(`${appId} (${page.locale}): no ${base}/ paths in html`);
+    for (const ref of referencedAssets(html, base)) {
+      if (!assetRefs.has(ref)) assetRefs.set(ref, []);
+      assetRefs.get(ref).push(page.locale);
+    }
+    const file = join(outDir, page.target);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, html);
+  }
+
   let copied = 0;
   let bytes = 0;
-  for (const ref of referencedAssets(html, base)) {
+  for (const [ref, locales] of assetRefs) {
     const rel = ref.slice(base.length + 1).split(/[?#]/)[0];
     if (!rel || /\.(?:js|mjs)$/i.test(rel)) continue;
     const source = join(dist, rel);
     const looksLikeAsset = ASSET_EXT.test(rel) || rel.includes("/_astro/") || rel.includes("/font/");
     if (!existsSync(source) || !statSync(source).isFile()) {
-      if (looksLikeAsset) throw new Error(`${appId}: missing referenced asset ${ref} (${source})`);
+      if (looksLikeAsset && locales.includes(defaultLocale)) throw new Error(`${appId}: missing referenced asset ${ref} (${source})`);
+      if (looksLikeAsset) console.log(`  warn: ${appId} (${locales.join(", ")}): missing asset ${ref}`);
       continue;
     }
     const target = join(outDir, rel);
@@ -124,20 +163,10 @@ function processDemo(appId) {
     copied += 1;
     bytes += statSync(target).size;
   }
-  const htmlBytes = Buffer.byteLength(html);
-  writeFileSync(join(outDir, "index.html"), html);
-
-  // Every root-relative path in the page must live under this demo's base, with no scripts left.
-  const bad = [...html.matchAll(/\b(?:href|src|action|poster)="(\/[^"/][^"]*)"/g)].map((m) => m[1]).filter((u) => u !== base && !u.startsWith(`${base}/`));
-  if (bad.length) throw new Error(`${appId}: unprefixed paths: ${bad.slice(0, 5).join(", ")}`);
-  if (/<script/i.test(html)) throw new Error(`${appId}: script tag remained`);
-  if (/\b(?:src|srcset)="https?:\/\//i.test(html)) throw new Error(`${appId}: external resource left`);
-  if (/url\(['"]?https?:\/\//i.test(html)) throw new Error(`${appId}: external CSS url left`);
-  if (!html.includes(`${base}/`)) throw new Error(`${appId}: no ${base}/ paths in html`);
 
   const size = htmlBytes + bytes;
-  console.log(`  ok: ${copied} assets, html ${(htmlBytes / 1024).toFixed(0)} KB, total ${(size / 1024 / 1024).toFixed(2)} MB`);
-  return { appId, copied, htmlBytes, bytes, size };
+  console.log(`  ok: ${pages.length} locale pages (${pages.map((p) => p.locale).join(", ")}), ${copied} assets, html ${(htmlBytes / 1024).toFixed(0)} KB, total ${(size / 1024 / 1024).toFixed(2)} MB`);
+  return { appId, pages: pages.length, copied, htmlBytes, bytes, size };
 }
 
 const results = [];

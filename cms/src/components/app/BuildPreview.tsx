@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { t, type Key } from "@/lib/i18n-react";
 import { BUILD_BLOCKS, BUILD_CURSORS, activeProgress, cardProgress, creatingPercent, fillCards, sectionProgress, typedText, type BuildBlock, type BuildBlockId, type PreviewContent } from "@/lib/buildAnimation";
 import { TEMPLATE_SELECTORS, applyDemo, findDemoElements } from "@/lib/demoAnimate";
-import { createDemoBuild, type DemoBuild } from "@/lib/demoBuild";
+import { createDemoBuild, demoUrl, type DemoBuild } from "@/lib/demoBuild";
 
-type Props = { states: { state: string; percent?: number; step?: string }[]; done: boolean; active?: boolean; template?: string | null; content?: PreviewContent };
+type Props = { states: { state: string; percent?: number; step?: string }[]; done: boolean; active?: boolean; template?: string | null; content?: PreviewContent; locale?: string | null; languages?: readonly string[] | null };
 
 const DESIGN_WIDTH = 1280;
 const DESIGN_HEIGHT = 720;
@@ -12,11 +12,12 @@ const DESIGN_HEIGHT = 720;
 const EXTRA_CURSOR_COLORS = ["#ef4444", "#22c55e", "#f97316", "#3b82f6"];
 
 /** The editor's preview side while a template installs: the template's real demo home page in an iframe, built up element by element with live cursors as the build progresses. */
-export default function BuildPreview({ states, done, active = true, template, content = {} }: Props) {
+export default function BuildPreview({ states, done, active = true, template, content = {}, locale, languages }: Props) {
   const percent = creatingPercent(states);
   const progress = activeProgress(states);
   const shownPercent = done || !active ? 100 : progress.percent;
   const hasDemo = Boolean(template && template in TEMPLATE_SELECTORS);
+  const demo = template ? demoUrl(template, locale, languages) : "";
 
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
@@ -61,7 +62,7 @@ export default function BuildPreview({ states, done, active = true, template, co
   useEffect(() => {
     setReady(false);
     setFailed(false);
-  }, [template]);
+  }, [demo]);
 
   useEffect(() => buildRef.current?.setScale(scale), [scale]);
 
@@ -91,7 +92,7 @@ export default function BuildPreview({ states, done, active = true, template, co
       build.destroy();
       buildRef.current = null;
     };
-  }, [hasDemo, ready, failed, reduced, active, contentKey, template]);
+  }, [hasDemo, ready, failed, reduced, active, contentKey, template, demo]);
 
   const onLoad = () => {
     const doc = iframeRef.current?.contentDocument;
@@ -119,7 +120,7 @@ export default function BuildPreview({ states, done, active = true, template, co
           <div ref={wrapRef} className="relative h-full w-full overflow-hidden">
             <iframe
               ref={iframeRef}
-              src={`/demo/${template}/index.html`}
+              src={demo}
               title={t("maps.livePreview")}
               aria-hidden="true"
               tabIndex={-1}
