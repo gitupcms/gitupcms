@@ -1,0 +1,70 @@
+---
+import SectionIntro from "@/components/site/SectionIntro.astro";
+import { Button } from "@/ui/button";
+import { Icon } from "astro-icon/components";
+import { href } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+  data: any;
+}
+const { locale, data } = Astro.props;
+const hrefOf = (url: string) => (url?.startsWith("/") ? href(locale, url) : url);
+---
+
+<section id="pricing" class="border-t border-neutral-200 px-6 py-24 sm:py-32 lg:px-16">
+  <div class="mx-auto max-w-[1070px]">
+    <SectionIntro label={data.label} title={data.title} intro={data.intro} icon="lucide:sparkles" />
+
+    <div class="mt-14 grid gap-5 sm:grid-cols-2">
+      {
+        data.plans.map((plan: any) => (
+          <div
+            class:list={[
+              "flex flex-col rounded-3xl border p-7 sm:p-8",
+              plan.featured ? "border-neutral-800 bg-neutral-950 text-white" : "border-neutral-200 bg-white text-neutral-900",
+            ]}
+          >
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="text-[16px] font-semibold tracking-tight">{plan.name}</h3>
+              {plan.featured && (
+                <span class="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white">Popüler</span>
+              )}
+            </div>
+            <p class="mt-4 font-heading text-[40px] font-medium tracking-[-0.03em]">
+              {plan.price}
+              {plan.period && <span class="ml-1 text-[13px] font-normal opacity-60">{plan.period}</span>}
+            </p>
+            <p class:list={["mt-3 text-[14px] leading-relaxed", plan.featured ? "text-white/60" : "text-neutral-500"]}>{plan.description}</p>
+            <ul class="mt-7 space-y-3 text-[14px]">
+              {
+                plan.features.map((feature: string) => (
+                  <li class="flex items-start gap-2.5">
+                    <Icon
+                      name="lucide:check"
+                      class:list={["mt-0.5 size-4 shrink-0", plan.featured ? "text-emerald-400" : "text-primary"]}
+                      aria-hidden="true"
+                    />
+                    <span class={plan.featured ? "text-white/80" : "text-neutral-700"}>{feature}</span>
+                  </li>
+                ))
+              }
+            </ul>
+            <Button
+              as="a"
+              href={hrefOf(plan.ctaHref)}
+              class:list={[
+                "mt-8 h-10 w-full rounded-xl text-[13px] font-semibold shadow-none",
+                plan.featured ? "bg-white text-neutral-900 hover:bg-neutral-200" : "btn-emphasis",
+              ]}
+            >
+              {plan.ctaLabel}
+              <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" />
+            </Button>
+          </div>
+        ))
+      }
+    </div>
+    {data.note && <p class="mt-6 text-center text-[13px] text-neutral-500">{data.note}</p>}
+  </div>
+</section>

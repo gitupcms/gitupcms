@@ -1,0 +1,116 @@
+---
+import { Icon } from "astro-icon/components";
+import { NavigationMenuLink } from "@/ui/navigation-menu";
+import SiteImage from "@/components/SiteImage.astro";
+import { href } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+  data: any;
+}
+
+const { locale, data } = Astro.props;
+const featured = data.featured;
+const link = (url: string) => (url?.startsWith("/") ? href(locale, url) : url);
+---
+
+<div class="grid grid-cols-[1fr_1fr_300px] gap-4">
+  {
+    data.columns.map((column: any) => (
+      <div>
+        <div class="px-3 text-[13px] text-neutral-500">{column.title}</div>
+        {column.compact ? (
+          <div class="mt-2 grid grid-cols-2 gap-1">
+            {column.items.map((item: any) => (
+              <NavigationMenuLink
+                href={link(item.href)}
+                class="flex min-w-0 items-center gap-2.5 rounded-lg px-3 py-[7px] text-neutral-700 transition-colors hover:bg-neutral-50 hover:text-neutral-950"
+              >
+                <Icon name={item.icon} class="size-4 shrink-0 text-neutral-500" aria-hidden="true" />
+                <span class="truncate">{item.label}</span>
+              </NavigationMenuLink>
+            ))}
+          </div>
+        ) : (
+          <div class="mt-2 grid gap-1">
+            {column.items.map((item: any) => (
+              <NavigationMenuLink
+                href={link(item.href)}
+                class="group/item flex items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-neutral-50"
+              >
+                <span class="grid size-10 shrink-0 place-items-center rounded-lg border border-neutral-200/80 bg-neutral-100 text-neutral-700 transition-colors group-hover/item:bg-white group-hover/item:text-neutral-950">
+                  <Icon name={item.icon} class="size-[18px]" aria-hidden="true" />
+                </span>
+                <span class="min-w-0">
+                  <span class="flex items-center gap-1.5 font-medium text-neutral-900">
+                    {item.label}
+                    {item.badge && (
+                      <span class="rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-semibold text-neutral-900">{item.badge}</span>
+                    )}
+                  </span>
+                  {item.description && (
+                    <span class="block text-[13px] leading-snug text-[#898989]">{item.description}</span>
+                  )}
+                </span>
+              </NavigationMenuLink>
+            ))}
+          </div>
+        )}
+      </div>
+    ))
+  }
+
+  {
+    featured && (
+      <NavigationMenuLink
+        href={link(featured.href)}
+        class="group/card flex flex-col items-stretch justify-between gap-0 overflow-hidden rounded-xl border border-neutral-200 bg-[#f4f4f4]"
+      >
+        {featured.image ? (
+          <span class="m-6 mb-0 block">
+            <SiteImage
+              src={featured.image}
+              alt={featured.title}
+              width={48}
+              height={48}
+              quality="low"
+              class="size-12 rounded-full border border-neutral-200"
+            />
+          </span>
+        ) : (
+          <span class="m-6 mb-0 grid size-10 place-items-center rounded-lg border border-neutral-200 bg-white text-neutral-700">
+            <Icon name={featured.icon} class="size-[18px]" aria-hidden="true" />
+          </span>
+        )}
+        <div class="p-6">
+          {featured.eyebrow && (
+            <div class="flex items-center gap-1.5 text-[12px] text-[#898989]">
+              {featured.eyebrow === "New" ? (
+                <span class="rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-semibold text-neutral-900">{featured.eyebrow}</span>
+              ) : (
+                <span>{featured.eyebrow}</span>
+              )}
+              {featured.date && <span>· {featured.date}</span>}
+            </div>
+          )}
+          <div
+            class:list={[
+              "mt-1.5 line-clamp-3 font-semibold leading-snug tracking-tight text-neutral-900",
+              featured.image ? "font-logo text-[20px]" : "text-[17px]",
+            ]}
+          >
+            {featured.title}
+            {featured.titleAccent && <span class="text-primary"> {featured.titleAccent}</span>}
+          </div>
+          {featured.text && (
+            <p class="mt-2 text-[13px] leading-relaxed text-[#898989]">{featured.text}</p>
+          )}
+          <span class="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-neutral-900">
+            {featured.cta}
+            <Icon name="lucide:arrow-right" class="size-3.5 transition-transform group-hover/card:translate-x-0.5" aria-hidden="true" />
+          </span>
+        </div>
+      </NavigationMenuLink>
+    )
+  }
+</div>

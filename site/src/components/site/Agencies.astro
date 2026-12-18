@@ -1,0 +1,28 @@
+---
+import SectionIntro from "@/components/site/SectionIntro.astro";
+import AgenciesVisual from "@/components/site/AgenciesVisual.astro";
+import { Icon } from "astro-icon/components";
+import { href } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+  data: any;
+}
+const { locale, data } = Astro.props;
+const linkHref = data.linkHref?.startsWith("/") ? href(locale, data.linkHref) : data.linkHref;
+---
+
+<section class="border-t border-neutral-200 px-6 py-24 sm:py-32 lg:px-16">
+  <div class="mx-auto max-w-[1070px]">
+    <SectionIntro label={data.label} title={data.title} intro={data.intro} icon="lucide:sparkles" />
+    <div class="mt-4 text-center">
+      <a class="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline" href={linkHref}>
+        {data.linkLabel}
+        <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" />
+      </a>
+    </div>
+    <div class="mx-auto mt-16 w-full max-w-3xl">
+      <AgenciesVisual title={data.visualAlt} />
+    </div>
+  </div>
+</section>

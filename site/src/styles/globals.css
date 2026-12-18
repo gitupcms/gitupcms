@@ -1,0 +1,259 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "bejamas/tailwind.css";
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-logo: var(--font-display);
+  --font-heading: var(--font-display);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-light: var(--accent-light);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-border: var(--accent-border);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+}
+
+:root {
+  --background: oklch(100% 0 0);
+  --foreground: oklch(14.5% 0 0);
+  --primary: oklch(57.72% 0.2324 260);
+  --primary-foreground: oklch(1 0 0);
+  --accent: color-mix(in oklch, var(--primary), white 86%);
+  --accent-light: color-mix(in oklch, var(--primary), white 58%);
+  --accent-strong: var(--primary);
+  --accent-border: color-mix(in oklch, var(--primary), white 58%);
+  --accent-foreground: color-mix(in oklch, var(--primary), black 42%);
+  --border: oklch(92.2% 0 0);
+  --ring: color-mix(in oklch, var(--primary), white 45%);
+}
+
+.dark {
+  --background: oklch(14.5% 0 0);
+  --foreground: oklch(98.5% 0 0);
+  --primary: oklch(51.948% 0.2324 260);
+  --primary-foreground: oklch(1 0 0);
+  --accent: color-mix(in oklch, var(--primary), white 18%);
+  --accent-light: color-mix(in oklch, var(--primary), white 55%);
+  --accent-strong: color-mix(in oklch, var(--primary), white 18%);
+  --accent-border: color-mix(in oklch, var(--primary), white 32%);
+  --accent-foreground: oklch(98.5% 0 0);
+  --border: oklch(100% 0 0 / 0.1);
+  --ring: color-mix(in oklch, var(--primary), white 35%);
+}
+
+[data-slot="button"][data-variant="default"],
+.btn-emphasis {
+  --btn: var(--primary);
+  color: var(--primary-foreground);
+  background-color: var(--btn);
+  background-image: linear-gradient(to bottom, color-mix(in oklch, var(--btn), white 15%), var(--btn));
+  box-shadow:
+    inset 0 1px 0 0 color-mix(in oklch, var(--btn), white 30%),
+    0 0 0 1px color-mix(in oklch, var(--btn), black 10%);
+}
+
+[data-slot="button"][data-variant="default"]:hover:not(:disabled),
+.btn-emphasis:hover:not(:disabled) {
+  background-image: linear-gradient(to bottom, color-mix(in oklch, var(--btn), white 30%), var(--btn));
+}
+
+
+@theme {
+  --animate-float-soft: float-soft 6s ease-in-out infinite;
+  --animate-card-row: card-row 6s ease-in-out infinite;
+  --animate-scan: scan 3.4s ease-in-out infinite;
+  --animate-type: type 4.2s steps(32, end) infinite;
+  --animate-shimmer: shimmer 2.8s linear infinite;
+  --animate-invite: invite-pop 6.4s ease-in-out infinite;
+  --animate-review-select: review-select 7.2s ease-in-out infinite;
+  --animate-commit-type: commit-type 5.2s steps(36, end) infinite;
+  --animate-tile-pop: tile-pop 6.8s cubic-bezier(.22,1.2,.36,1) infinite;
+  --animate-magnifier: magnifier-move 10s ease-in-out infinite;
+  --animate-status-1: status-1 12s linear infinite;
+  --animate-status-2: status-2 12s linear infinite;
+  --animate-status-3: status-3 12s linear infinite;
+  --animate-publish-progress: publish-progress 12s linear infinite;
+  --animate-terminal-line-1: terminal-line-1 12s linear infinite;
+  --animate-terminal-line-2: terminal-line-2 12s linear infinite;
+  --animate-terminal-line-3: terminal-line-3 12s linear infinite;
+  --animate-terminal-line-4: terminal-line-4 12s linear infinite;
+  --animate-terminal-line-5: terminal-line-5 12s linear infinite;
+  --animate-terminal-line-6: terminal-line-6 12s linear infinite;
+  --animate-terminal-ready: terminal-ready 12s linear infinite;
+  --animate-terminal-placeholder: terminal-placeholder 12s linear infinite;
+  --animate-terminal-pasted: terminal-pasted 12s linear infinite;
+  --animate-terminal-pointer: terminal-pointer 12s ease-in-out infinite;
+  --animate-dash: dash 1.4s linear infinite;
+}
+
+
+@keyframes marquee-x {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+@keyframes marquee-y {
+  from { transform: translateY(0); }
+  to { transform: translateY(-100%); }
+}
+
+
+
+
+@keyframes tile-pop {
+  0%, 100% { opacity: 0; transform: translateY(12px) scale(.86); }
+  10% { opacity: 1; transform: translateY(0) scale(1.06); }
+  16%, 78% { opacity: 1; transform: translateY(0) scale(1); }
+  90% { opacity: 0; transform: translateY(-8px) scale(.97); }
+}
+
+@keyframes magnifier-move {
+  0% { opacity: 0; transform: translate(24px, 94px) rotate(0deg); }
+  7% { opacity: 1; transform: translate(34px, 20px) rotate(0deg); }
+  24%, 32% { opacity: 1; transform: translate(184px, 46px) rotate(13deg); }
+  44%, 52% { opacity: 1; transform: translate(54px, 104px) rotate(-11deg); }
+  64%, 72% { opacity: 1; transform: translate(148px, 28px) rotate(8deg); }
+  84%, 91% { opacity: 1; transform: translate(92px, 92px) rotate(0deg); }
+  96%, 100% { opacity: 0; transform: translate(92px, 124px) rotate(0deg); }
+}
+
+@keyframes status-1 {
+  0%, 4% { opacity: 0; transform: translateY(4px); }
+  8%, 28% { opacity: 1; transform: translateY(0); }
+  33%, 100% { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes status-2 {
+  0%, 35% { opacity: 0; transform: translateY(4px); }
+  40%, 60% { opacity: 1; transform: translateY(0); }
+  66%, 100% { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes status-3 {
+  0%, 68% { opacity: 0; transform: translateY(4px); }
+  73%, 93% { opacity: 1; transform: translateY(0); }
+  98%, 100% { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes publish-progress {
+  0% { width: 0%; }
+  8% { width: 12%; }
+  62% { width: 72%; }
+  92%, 100% { width: 100%; }
+}
+
+@keyframes commit-type {
+  0%, 10% { width: 0; }
+  55%, 86% { width: 36ch; }
+  100% { width: 36ch; }
+}
+
+@keyframes invite-pop {
+  0%, 100% { opacity: 0; transform: translateY(10px) scale(.94); }
+  12%, 72% { opacity: 1; transform: translateY(0) scale(1); }
+  88% { opacity: 0; transform: translateY(-8px) scale(.98); }
+}
+
+@keyframes review-select {
+  0%, 8% { opacity: 0; top: 45px; left: 16px; width: 118px; height: 17px; }
+  14%, 30% { opacity: 1; top: 45px; left: 16px; width: 118px; height: 17px; }
+  44%, 56% { opacity: 1; top: 68px; left: 16px; width: 92px; height: 14px; }
+  70%, 82% { opacity: 1; top: 89px; left: 16px; width: 68px; height: 14px; }
+  92%, 100% { opacity: 0; top: 89px; left: 16px; width: 68px; height: 14px; }
+}
+
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes card-row {
+  0%, 100% { opacity: 1; transform: translateY(0); }
+  50% { opacity: .82; transform: translateY(-2px); }
+}
+
+@keyframes scan {
+  0% { transform: translateY(-8px); opacity: 0; }
+  12% { opacity: .8; }
+  60% { opacity: .4; }
+  100% { transform: translateY(180px); opacity: 0; }
+}
+
+@keyframes type {
+  0%, 10% { width: 0; }
+  55%, 85% { width: 32ch; }
+  100% { width: 32ch; }
+}
+
+
+@keyframes terminal-line-1 {
+  0%, 11% { opacity: 0; transform: translateY(4px); }
+  13%, 92% { opacity: 1; transform: translateY(0); }
+  95%, 100% { opacity: 0; transform: translateY(-2px); }
+}
+@keyframes terminal-line-2 {
+  0%, 18% { opacity: 0; transform: translateY(4px); }
+  20%, 92% { opacity: 1; transform: translateY(0); }
+  95%, 100% { opacity: 0; transform: translateY(-2px); }
+}
+@keyframes terminal-line-3 {
+  0%, 26% { opacity: 0; transform: translateY(4px); }
+  28%, 92% { opacity: 1; transform: translateY(0); }
+  95%, 100% { opacity: 0; transform: translateY(-2px); }
+}
+@keyframes terminal-line-4 {
+  0%, 38% { opacity: 0; transform: translateY(4px); }
+  40%, 92% { opacity: 1; transform: translateY(0); }
+  95%, 100% { opacity: 0; transform: translateY(-2px); }
+}
+@keyframes terminal-line-5 {
+  0%, 46% { opacity: 0; transform: translateY(4px); }
+  48%, 92% { opacity: 1; transform: translateY(0); }
+  95%, 100% { opacity: 0; transform: translateY(-2px); }
+}
+@keyframes terminal-line-6 {
+  0%, 54% { opacity: 0; transform: translateY(4px); }
+  56%, 92% { opacity: 1; transform: translateY(0); }
+  95%, 100% { opacity: 0; transform: translateY(-2px); }
+}
+@keyframes terminal-ready {
+  0%, 62% { opacity: 0; transform: translateY(6px); }
+  64%, 90% { opacity: 1; transform: translateY(0); }
+  94%, 100% { opacity: 0; transform: translateY(4px); }
+}
+@keyframes terminal-placeholder {
+  0%, 4% { opacity: 1; }
+  6%, 94% { opacity: 0; }
+  96%, 100% { opacity: 1; }
+}
+@keyframes terminal-pasted {
+  0%, 6% { opacity: 0; }
+  8%, 14% { opacity: 1; }
+  16%, 100% { opacity: 0; }
+}
+@keyframes terminal-pointer {
+  0%, 2% { left: calc(100% - 1.5rem); }
+  8%, 14% { left: 55%; }
+  20%, 100% { left: calc(100% - 1.5rem); }
+}
+
+@keyframes dash {
+  to { stroke-dashoffset: -22; }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(110%); }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}

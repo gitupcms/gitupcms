@@ -1,0 +1,19 @@
+---
+import CollectionIndexPage from "@/components/site/CollectionIndexPage.astro";
+import { entries } from "@/lib/collections";
+import { localePaths, siteText } from "@/lib/i18n";
+
+export const getStaticPaths = localePaths;
+const { locale } = Astro.props;
+const t = await siteText(locale);
+const list = (await entries("changelog", locale)).sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
+const items = list.map((entry) => ({
+    title: entry.data.title,
+    description: entry.data.description,
+    href: `/changelog/${entry.slug}/`,
+    label: entry.data.version,
+    meta: new Date(entry.data.date).toLocaleDateString(locale, { month: "long", year: "numeric" }),
+  }));
+---
+
+<CollectionIndexPage locale={locale} page={t.pages!.changelog} items={items} icon="lucide:sparkles" />

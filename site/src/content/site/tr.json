@@ -1,0 +1,643 @@
+{
+  "meta": {
+    "title": "Gitupcms — Kodla yapılmış siteler için CMS",
+    "description": "Gitupcms, Git deposunda yaşayan siteleri sohbetle düzenlemenizi sağlar: AI Editor, şablonlar, yorumlar, formlar, çok dilli içerik, SEO ve AEO. Her değişiklik bir commit olarak reponuza düşer.",
+    "locale": "tr"
+  },
+  "nav": {
+    "home": "Ana sayfa",
+    "signIn": "Giriş yap",
+    "getStarted": "Panele gir",
+    "primary": "Ana menü",
+    "openMenu": "Menüyü aç",
+    "closeMenu": "Menüyü kapat",
+    "language": "Dil"
+  },
+  "actions": {
+    "connect": "GitHub reposunu bağla",
+    "setupAgent": "Ajan ile kur",
+    "copyPrompt": "Kurulum istemini kopyala",
+    "copied": "Kopyalandı. Ajanına yapıştır",
+    "tryFree": "Ücretsiz dene",
+    "openPreview": "Önizlemeyi aç",
+    "exploreFree": "Ücretsiz keşfet",
+    "startTrial": "Başla"
+  },
+  "testimonials": {
+    "label": "Topluluk",
+    "title": "Geri bildirimler",
+    "intro": "",
+    "items": []
+  },
+  "footer": {
+    "tagline": "Gitupcms, kodla ve yapay zekâ ile yapılmış siteler için sohbet tabanlı bir CMS'tir. Ekibiniz, müşterileriniz ve ajanlarınız içeriği sohbetle düzenler; her değişiklik Git deposunda kalır.",
+    "rights": "Tüm hakları saklıdır.",
+    "madeBy": "Gitupcms",
+    "menuTitle": "Ürün",
+    "columns": [
+      {
+        "title": "Ürün",
+        "links": [
+          {
+            "label": "AI Editor",
+            "href": "/features/visual-editor/"
+          },
+          {
+            "label": "Şablonlar",
+            "href": "/features/editorial-workflow/"
+          },
+          {
+            "label": "Yorumlar",
+            "href": "/blog/"
+          },
+          {
+            "label": "Formlar",
+            "href": "/contact/"
+          }
+        ]
+      },
+      {
+        "title": "Kaynaklar",
+        "links": [
+          {
+            "label": "Belgeler",
+            "href": "/docs/"
+          },
+          {
+            "label": "Blog",
+            "href": "/blog/"
+          },
+          {
+            "label": "Sözlük",
+            "href": "/glossary/"
+          },
+          {
+            "label": "Karşılaştır",
+            "href": "/compare/"
+          },
+          {
+            "label": "Değişiklikler",
+            "href": "/changelog/"
+          }
+        ]
+      },
+      {
+        "title": "Kurumsal",
+        "links": [
+          {
+            "label": "Fiyatlandırma",
+            "href": "/pricing/"
+          },
+          {
+            "label": "İletişim",
+            "href": "/contact/"
+          },
+          {
+            "label": "Gizlilik",
+            "href": "/privacy/"
+          },
+          {
+            "label": "Koşullar",
+            "href": "/terms/"
+          }
+        ]
+      }
+    ],
+    "legal": [
+      {
+        "label": "Koşullar",
+        "href": "/terms/"
+      },
+      {
+        "label": "Gizlilik",
+        "href": "/privacy/"
+      }
+    ],
+    "socials": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com",
+        "icon": "simple-icons:github"
+      }
+    ],
+    "status": null,
+    "groups": []
+  },
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "text": "Aradığınız sayfa yok ya da taşınmış olabilir.",
+    "home": "Ana sayfaya dön"
+  },
+  "pages": {
+    "features": {
+      "label": "Özellikler",
+      "title": "Sitenizin lansman sonrası ihtiyacı olan her şey",
+      "intro": "AI Editor, şablonlardan site kurma, yorumlar, formlar, çok dilli içerik ve SEO/AEO; hepsi reponuza commit olarak yazılır."
+    },
+    "agents": {
+      "label": "Ajanlar ve MCP",
+      "title": "Ajanlarınız da aynı kurallarla düzenlesin",
+      "intro": "ChatGPT, Claude, Cursor veya herhangi bir MCP istemcisini reponuzdaki içeriğe bağlayın."
+    },
+    "blog": {
+      "label": "Blog",
+      "title": "Kodla yapılan siteler üzerine notlar",
+      "intro": "Veritabanı olmadan müşteri sitelerini yönetmeye dair rehberler ve deneyimler."
+    },
+    "docs": {
+      "label": "Belgeler",
+      "title": "Gitupcms kurulumu",
+      "intro": "Gitupcms'i reponuza bağlayın, şablonlardan yeni bir site kurun ya da ilk ekibinizi davet edin."
+    },
+    "glossary": {
+      "label": "Sözlük",
+      "title": "Kod-öncelikli dünyanın kelimeleri",
+      "intro": "Bu üretim biçimindeki araçları ve fikirleri sade bir dille anlatan kısa bir rehber."
+    },
+    "prompts": {
+      "label": "İstem kütüphanesi",
+      "title": "Lansmandan sonrası için istemler",
+      "intro": "Bir istem kopyalayın, işi kodlama ajanınıza verin."
+    },
+    "tools": {
+      "label": "Ücretsiz araçlar",
+      "title": "Daha iyi içerik için küçük araçlar",
+      "intro": "Hesap açmadan kullanabileceğiniz kontroller ve üreticiler."
+    },
+    "changelog": {
+      "label": "Değişiklikler",
+      "title": "Neler yayınlandı",
+      "intro": "Gitupcms'e gelen yeni özellikler, düzeltmeler ve küçük iyileştirmeler."
+    },
+    "compare": {
+      "label": "Karşılaştır",
+      "title": "Gitupcms, alternatiflerinin yanında",
+      "intro": "Kod-öncelikli bir CMS'in site kurucuları, klasik CMS'ler ve Git tabanlı editörlerle farkını görün."
+    },
+    "useCases": {
+      "label": "Kullanım alanları",
+      "title": "Siteyi devredenler için",
+      "intro": "Ajanslar, serbest çalışanlar, girişimler ve tek başına üretenler Gitupcms ile daha hızlı ilerler."
+    },
+    "contact": {
+      "label": "İletişim",
+      "title": "Bize yazın",
+      "intro": "Ne kurduğunuzu anlatın. Repoyu bağlamanıza ya da şablonlardan site kurmanıza yardımcı olalım."
+    },
+    "frameworks": {
+      "label": "Çerçeveler",
+      "title": "Zaten bildiğiniz çerçeveyi kullanın",
+      "intro": "Gitupcms dosyaları okur; yani reponuzdaki çerçeve ve barındırma ile çalışır."
+    },
+    "terms": {
+      "label": "Koşullar",
+      "title": "Kullanım koşulları",
+      "intro": "Gitupcms'i kullanma kuralları.",
+      "updated": "Aralık 2026",
+      "paragraphs": [
+        "Gitupcms, içeriği bir Git deposunda yaşayan siteler için bir içerik panelidir. Depodan, siteden ve davet ettiğiniz kişilerden siz sorumlusunuz.",
+        "Hizmeti hukuka aykırı içerik yayımlamak ya da sahibi olmadığınız depolara erişmek için kullanmayın.",
+        "Bu metin genel bilgi amaçlıdır; yayına almadan önce kendi hukuki danışmanınıza inceletin."
+      ]
+    },
+    "privacy": {
+      "label": "Gizlilik",
+      "title": "Gizlilik politikası",
+      "intro": "Gitupcms'in verileri nasıl işlediği.",
+      "updated": "Aralık 2026",
+      "paragraphs": [
+        "Gitupcms; hesap bilgileri ve depo meta verilerini hizmeti sunmak için işler.",
+        "Sitenizin içeriği sizin deponuzda kalır; Gitupcms içeriği kendi veritabanında saklamaz.",
+        "Bu metin genel bilgi amaçlıdır; yayına almadan önce kendi hukuki danışmanınıza inceletin."
+      ]
+    },
+    "manifesto": {
+      "label": "Manifesto",
+      "title": "Kod olarak kalan siteler için yönetim paneli",
+      "intro": "Gitupcms neden var?"
+    },
+    "extension": {
+      "label": "Tarayıcı eklentisi",
+      "title": "GitHub'daki herhangi bir repoyu Gitupcms'te açın",
+      "intro": "GitHub'da bir depoyu veya dosyayı ekibinizin düzenleyebileceği bir sayfaya dönüştüren küçük bir eklenti."
+    }
+  },
+  "home": {
+    "hero": {
+      "badge": "Yeni",
+      "badgeText": "AI Editor ile sohbetten düzenleme",
+      "badgeHref": "/features/visual-editor/",
+      "titleLead": "Siteni sohbetle",
+      "titleAccent": "yönet.",
+      "description": "Gitupcms, GitHub deposunda yaşayan siteleri düzenlemenin en doğal yolu: AI Editor ile sohbet ederek içerik, sayfa ve SEO değiştir; her değişiklik temiz bir commit olarak reponuza düşer.",
+      "primaryLabel": "Panele gir",
+      "primaryHref": "https://app.gitupcms.com",
+      "secondaryLabel": "Ajan ile kur",
+      "secondaryHref": "/docs/install/",
+      "note": "Ücretsiz keşfet · Göç gerekmez · Çerçeveniz ve barındırmanız aynı kalır",
+      "prompt": {
+        "prompt": "GitHub reposunu bağla ve Gitupcms'i kur. Repodaki içerik klasörlerini bul, siteyi Gitupcms'e ekle ve kurulum rehberini oku:",
+        "guideUrl": "https://gitupcms.com/docs/install/",
+        "copyLabel": "Kopyala",
+        "copiedLabel": "Kopyalandı",
+        "sendLabel": "Gönder",
+        "tools": [
+          {
+            "name": "Claude",
+            "icon": "simple-icons:claude",
+            "href": "https://claude.ai/new?q={prompt}"
+          },
+          {
+            "name": "ChatGPT",
+            "icon": "simple-icons:openai",
+            "href": "https://chatgpt.com/?q={prompt}"
+          },
+          {
+            "name": "Cursor",
+            "icon": "simple-icons:cursor",
+            "href": "https://cursor.com/"
+          }
+        ],
+        "chips": [
+          {
+            "label": "Yeni sayfa ekle",
+            "text": "Siteme yeni bir hizmet sayfası ekle."
+          },
+          {
+            "label": "SEO düzelt",
+            "text": "Ana sayfanın başlık ve açıklama etiketlerini SEO için düzelt."
+          },
+          {
+            "label": "Çeviri ekle",
+            "text": "Bu sayfaya İngilizce çeviri ekle."
+          }
+        ],
+        "logosLabel": "Birlikte çalışır"
+      }
+    },
+    "marquee": {
+      "label": "En iyi ürün siteleri artık kod olarak yayınlanıyor",
+      "brands": [
+        {
+          "name": "GitHub",
+          "icon": "simple-icons:github"
+        },
+        {
+          "name": "Astro",
+          "icon": "simple-icons:astro"
+        },
+        {
+          "name": "Next.js",
+          "icon": "simple-icons:nextdotjs"
+        },
+        {
+          "name": "Cloudflare",
+          "icon": "simple-icons:cloudflare"
+        },
+        {
+          "name": "Vercel",
+          "icon": "simple-icons:vercel"
+        },
+        {
+          "name": "Netlify",
+          "icon": "simple-icons:netlify"
+        }
+      ]
+    },
+    "showcase": {
+      "label": "Neler var",
+      "titleLead": "Hangi işi yapıyorsan,",
+      "titleAccent": "hep aynı yerden.",
+      "intro": "Gitupcms sitenizin her ihtiyacını tek panelde toplar. Kaydırarak keşfedin.",
+      "hint": "Yana kaydır",
+      "cards": [
+        {
+          "name": "AI Editor",
+          "description": "Sohbet ederek içerik düzenleyin. Ajanınız sayfayı, alanları ve değişikliği anlar; siz onaylayana kadar hiçbir şey yayına girmez.",
+          "icon": "lucide:message-square",
+          "tone": "dark",
+          "code": "> Yeni fiyatları ekle ve ana sayfadaki plan kartlarını güncelle\n\n● içerik/fiyatlar.md okundu\n● 3 plan güncellendi\n● değişiklik taslağa alındı\n\n✓ Onayınızı bekliyor",
+          "href": "/features/visual-editor/"
+        },
+        {
+          "name": "Şablonlar",
+          "description": "Google Maps linkinden ya da hazır şablonlardan dakikalar içinde yeni bir site kurun. İçerik, sayfalar ve ayarlar reponuza yazılır.",
+          "icon": "lucide:layout-template",
+          "tone": "light",
+          "code": "$ gitupcms new --template restoran\n  ✓ sayfalar oluşturuldu\n  ✓ menü ve iletişim eklendi\n  ✓ Google Maps linki bağlandı\n  → repoya push edildi",
+          "href": "/features/editorial-workflow/"
+        },
+        {
+          "name": "Yorumlar",
+          "description": "Ziyaretçi yorumlarını içerikle birlikte yönetin; onay, yanıt ve moderasyon panelin içinde.",
+          "icon": "lucide:message-circle",
+          "tone": "dark",
+          "code": "// GitupcmsComments.astro\n<GitupcmsComments />\n\n// yorum onaylandı\n// repoya commit: comments/2026-12.yml",
+          "href": "/blog/"
+        },
+        {
+          "name": "Formlar",
+          "description": "İletişim ve talep formlarını koda dokunmadan kurun; gönderimler Gitupcms üzerinden güvenle gelsin.",
+          "icon": "lucide:form-input",
+          "tone": "light",
+          "code": "form: iletisim\n  alanlar: [ad, e-posta, mesaj]\n  bildirim: ekip@ornek.com\n  spam: kapalı",
+          "href": "/contact/"
+        }
+      ]
+    },
+    "tools": {
+      "label": "Kurulum bir dakika",
+      "titleLead": "Aracını seç,",
+      "titleAccent": "sohbete başla.",
+      "intro": "Gitupcms'i kullandığınız AI ajanı ve araçlarla birlikte kullanın.",
+      "items": [
+        {
+          "name": "Claude Code",
+          "description": "Repoyu sohbetle düzenle",
+          "icon": "simple-icons:claude",
+          "href": "/agents/claude/"
+        },
+        {
+          "name": "Cursor",
+          "description": "Değişiklik taleplerini al",
+          "icon": "simple-icons:cursor",
+          "href": "/agents/cursor/"
+        },
+        {
+          "name": "Codex",
+          "description": "İçerik taslaklarını üret",
+          "icon": "simple-icons:openai",
+          "href": "/agents/chatgpt/"
+        },
+        {
+          "name": "Claude",
+          "description": "MCP ile içerik yaz",
+          "icon": "simple-icons:anthropic",
+          "href": "/agents/claude/"
+        },
+        {
+          "name": "Gemini CLI",
+          "description": "Terminalden düzenle",
+          "icon": "simple-icons:googlegemini",
+          "href": "/docs/agents/"
+        },
+        {
+          "name": "GitHub Copilot",
+          "description": "Kodla birlikte içerik",
+          "icon": "simple-icons:githubcopilot",
+          "href": "/docs/agents/"
+        },
+        {
+          "name": "Windsurf",
+          "description": "Akış içinde içerik",
+          "icon": "simple-icons:windsurf",
+          "href": "/docs/agents/"
+        },
+        {
+          "name": "Figma",
+          "description": "Tasarımdan içeriğe",
+          "icon": "simple-icons:figma",
+          "href": "/docs/"
+        }
+      ]
+    },
+    "features": {
+      "label": "Ürün",
+      "title": "Bir panelde, kodla yapılmış sitenin her ihtiyacı",
+      "intro": "Gitupcms reponuzu okur, içeriği anlar ve ekibinize anlaşılır bir düzenleme yüzeyi sunar.",
+      "items": [
+        {
+          "title": "AI Editor",
+          "text": "Sohbetle içerik, sayfa ve SEO değişikliği; her değişiklik inceleme için taslakta bekler.",
+          "icon": "lucide:message-square",
+          "href": "/features/visual-editor/"
+        },
+        {
+          "title": "Şablonlardan site",
+          "text": "Hazır şablonlar ya da bir Google Maps linkiyle saniyeler içinde yeni bir site.",
+          "icon": "lucide:layout-template",
+          "href": "/features/editorial-workflow/"
+        },
+        {
+          "title": "Yorumlar",
+          "text": "Ziyaretçi yorumları, moderasyon ve yanıtlar; içerikle aynı yerde.",
+          "icon": "lucide:message-circle",
+          "href": "/blog/"
+        },
+        {
+          "title": "Formlar",
+          "text": "Koda dokunmadan form ekleyin, gönderimleri tek panelden takip edin.",
+          "icon": "lucide:form-input",
+          "href": "/contact/"
+        },
+        {
+          "title": "Çok dilli içerik",
+          "text": "Sayfaları ve içerik koleksiyonlarını birden çok dilde yönetin.",
+          "icon": "lucide:languages",
+          "href": "/features/visual-editor/"
+        },
+        {
+          "title": "SEO ve AEO",
+          "text": "Başlık, açıklama, yapılandırılmış veri ve AI arama için görünürlük kontrolleri.",
+          "icon": "lucide:search-check",
+          "href": "/features/agents/"
+        }
+      ]
+    },
+    "workflow": {
+      "label": "Nasıl çalışır",
+      "title": "Üç adımda sohbetten commit'e",
+      "intro": "Gitupcms, sitenizin içeriğini Git deposunda bırakır; ajanlar ve ekip aynı akışı kullanır.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Reponu bağla",
+          "text": "GitHub deponuzu bağlayın; Gitupcms içerik klasörlerinizi, sayfalarınızı ve dilleri okur."
+        },
+        {
+          "number": "02",
+          "title": "Sohbetle düzenle",
+          "text": "AI Editor'de ya da ajanınızla konuşun: sayfa ekleyin, SEO düzeltin, çeviri yazdırın."
+        },
+        {
+          "number": "03",
+          "title": "İncele ve yayınla",
+          "text": "Değişiklikler taslakta görünür. Onayladığınızda bir commit olarak reponuza yazılır."
+        }
+      ]
+    },
+    "pricing": {
+      "label": "Fiyatlandırma",
+      "title": "Şeffaf fiyatlandırma",
+      "intro": "Şablonlardan sitenizi ücretsiz kurun; ekip ve müşteri yönetimi gerektiğinde size uyan planı seçin.",
+      "plans": [
+        {
+          "name": "Ücretsiz",
+          "price": "Ücretsiz",
+          "period": "",
+          "description": "Tek site ve sohbetle düzenleme ile deneyin",
+          "ctaLabel": "Panele gir",
+          "ctaHref": "https://app.gitupcms.com",
+          "featured": false,
+          "features": [
+            "Bir site",
+            "AI Editor ile sohbetle düzenleme",
+            "GitHub deposu bağlantısı",
+            "Şablonlardan site kurma"
+          ]
+        },
+        {
+          "name": "Ekip",
+          "price": "İletişime geçin",
+          "period": "",
+          "description": "Birlikte çalışan yazarlar, geliştiriciler ve ajanslar için",
+          "ctaLabel": "İletişime geç",
+          "ctaHref": "/contact/",
+          "featured": true,
+          "features": [
+            "Sınırsız kullanıcı yönetimi",
+            "Yorumlar ve formlar",
+            "Çok dilli içerik",
+            "SEO ve AEO kontrolleri",
+            "Öncelikli destek"
+          ]
+        }
+      ],
+      "note": "Fiyat ayrıntıları için bizimle iletişime geçin; taahhüt yok."
+    },
+    "faq": {
+      "label": "Sorular",
+      "title": "Sık sorulan sorular",
+      "prompt": {
+        "title": "Cevabı burada yok mu?",
+        "text": "Bize yazın, ekibimiz en kısa sürede dönüş yapsın.",
+        "label": "İletişim formunu aç",
+        "href": "/contact/"
+      },
+      "items": [
+        {
+          "question": "Sitemi Gitupcms'e taşımam gerekiyor mu?",
+          "answer": "Hayır. Gitupcms zaten deponuzda olan Markdown, MDX, JSON ve YAML dosyalarını okur. Depoyu bağlayıp klasörleri seçmeniz yeterlidir."
+        },
+        {
+          "question": "Gitupcms nerede yaşar?",
+          "answer": "İçeriğiniz ve siteniz GitHub deponuzda kalır. Gitupcms yalnızca düzenleme, inceleme ve yayınlama için bir yönetim katmanıdır; her değişiklik bir commit olarak yazılır."
+        },
+        {
+          "question": "AI Editor tam olarak ne yapar?",
+          "answer": "AI Editor ile sohbet ederek sayfa ekleyebilir, metin ve fiyat güncelleyebilir, SEO başlıklarını düzeltebilir ve yeni dil çevirileri isteyebilirsiniz. Değişiklikler önce taslakta gösterilir, onayınızla repoya işlenir."
+        },
+        {
+          "question": "Hangi çerçeve ve barındırmalarla çalışır?",
+          "answer": "Git'teki dosyalardan derlenen her site ile çalışır: Astro, Next.js, Nuxt, SvelteKit, Hugo, Eleventy ve daha fazlası; Vercel, Netlify, Cloudflare ya da kendi sunucunuzda."
+        },
+        {
+          "question": "Şablonlardan nasıl site kurarım?",
+          "answer": "Panelden bir şablon seçin ya da bir Google Maps bağlantısı yapıştırın. Gitupcms gerekli sayfaları, ayarları ve içerik dosyalarını oluşturup reponuza yazar."
+        },
+        {
+          "question": "Yorumlar ve formlar nasıl çalışır?",
+          "answer": "Blog yazılarına ve sayfalara yorum ve form bileşenleri ekleyebilirsiniz. Ziyaretçi yorumları ve form gönderimleri Gitupcms panelinden yönetilir; onay sizdedir."
+        },
+        {
+          "question": "Çok dilli siteler destekleniyor mu?",
+          "answer": "Evet. i18n klasör yapınızı ve diller arası bağlantıları Gitupcms tanır; AI Editor'de yeni dil sayfaları ve çeviriler oluşturabilirsiniz."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Sitenize bir kontrol paneli verin",
+      "text": "Sitenizin arkasındaki depoyu bağlayın ya da ajanınıza kurulum istemini yapıştırın. Ekibiniz dakikalar içinde düzenlemeye başlar.",
+      "primaryLabel": "Panele gir",
+      "primaryHref": "https://app.gitupcms.com",
+      "secondaryLabel": "Ajan ile kur",
+      "secondaryHref": "/docs/install/"
+    },
+    "footerCta": {
+      "title": "Siteni sohbetle yönetmeye hazır mısın?",
+      "prompt": "GitHub reposunu bağla ve Gitupcms'i kur. Kurulum rehberini oku:",
+      "copyLabel": "Kopyala",
+      "copiedLabel": "Kopyalandı",
+      "buttonLabel": "Panele gir",
+      "buttonHref": "https://app.gitupcms.com"
+    }
+  },
+  "contact": {
+    "nameLabel": "Adınız",
+    "namePlaceholder": "Adınız",
+    "emailLabel": "E-posta",
+    "emailPlaceholder": "siz@sirket.com",
+    "siteLabel": "Depo veya site",
+    "sitePlaceholder": "github.com/sirketiniz/siteniz",
+    "messageLabel": "Ne kuruyorsunuz?",
+    "messagePlaceholder": "Astro ile bir tanıtım sitesi; gelecek hafta müşteriye devredilecek.",
+    "submitLabel": "Mesaj gönder",
+    "note": "Bir iş günü içinde dönüş yapıyoruz."
+  },
+  "navMenus": {
+    "product": {
+      "columns": [
+        {
+          "title": "Özellikler",
+          "items": [
+            {
+              "label": "AI Editor",
+              "href": "/features/visual-editor/",
+              "description": "Sohbetle içerik, sayfa ve SEO düzenleme",
+              "icon": "lucide:square-pen"
+            },
+            {
+              "label": "Şablonlar",
+              "href": "/features/editorial-workflow/",
+              "description": "Şablonlardan ya da Google Maps'ten site",
+              "icon": "lucide:square-kanban"
+            },
+            {
+              "label": "Değişiklik talepleri",
+              "href": "/features/change-requests/",
+              "description": "Sayfada işaretlenen geri bildirimler",
+              "icon": "lucide:mouse-pointer-click"
+            },
+            {
+              "label": "SEO ve AEO",
+              "href": "/docs/seo-aeo/",
+              "description": "Arama ve AI görünürlüğü kontrolleri",
+              "icon": "lucide:search-check"
+            }
+          ]
+        },
+        {
+          "title": "Çalışır",
+          "items": [
+            {
+              "label": "Ajanlar ve MCP",
+              "href": "/agents/",
+              "description": "ChatGPT, Claude ve kodlama ajanları",
+              "icon": "lucide:bot"
+            },
+            {
+              "label": "Ajanla kurulum",
+              "href": "/docs/install/",
+              "description": "Tek istemle repoya bağlan",
+              "icon": "lucide:square-terminal"
+            },
+            {
+              "label": "Belgeler",
+              "href": "/docs/",
+              "description": "Kurulum, içerik, formlar ve daha fazlası",
+              "icon": "lucide:book-open"
+            }
+          ]
+        }
+      ],
+      "featured": {
+        "eyebrow": "Yeni",
+        "title": "AI Editor ile sohbetten düzenleme",
+        "text": "İstediğinizi yazın; ajanınız değişikliği hazırlar, siz onaylayınca reponuza commit düşer.",
+        "cta": "Nasıl çalışır",
+        "href": "/features/visual-editor/",
+        "icon": "lucide:message-square"
+      }
+    }
+  }
+}

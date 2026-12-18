@@ -1,0 +1,80 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Hero from "@/components/site/Hero.astro";
+import LogoMarquee from "@/components/site/LogoMarquee.astro";
+import Showcase from "@/components/site/Showcase.astro";
+import ToolGrid from "@/components/site/ToolGrid.astro";
+import Pricing from "@/components/site/Pricing.astro";
+import Faq from "@/components/site/Faq.astro";
+import SectionIntro from "@/components/site/SectionIntro.astro";
+import { Card } from "@/ui/card";
+import { Icon } from "astro-icon/components";
+import { DEFAULT_LOCALE, href, localePaths, prefixDefault, siteText } from "@/lib/i18n";
+
+export const getStaticPaths = async () => [
+  ...(await localePaths()),
+  ...(prefixDefault ? [{ params: { locale: undefined }, props: { locale: DEFAULT_LOCALE, redirect: true } }] : []),
+];
+const { locale, redirect } = Astro.props as { locale: string; redirect?: boolean };
+if (redirect) return Astro.redirect(href(locale));
+const t = await siteText(locale);
+const home = t.home!;
+const features = home.features;
+const workflow = home.workflow;
+---
+
+<Layout locale={locale} translated={[locale]}>
+  <Hero locale={locale} data={home.hero} />
+  <LogoMarquee data={home.marquee} />
+  <Showcase locale={locale} data={home.showcase} />
+  <ToolGrid locale={locale} data={home.tools} />
+
+  {
+    features && (
+      <section class="border-t border-neutral-200 px-6 py-24 sm:py-32 lg:px-16">
+        <div class="mx-auto max-w-[1070px]">
+          <SectionIntro label={features.label} title={features.title} intro={features.intro} icon="lucide:blocks" />
+          <div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {features.items.map((item: any) => (
+              <Card class="group relative flex flex-col rounded-2xl border border-neutral-200 bg-white p-6 shadow-none ring-0 transition-colors hover:border-neutral-300">
+                <span class="grid size-10 place-items-center rounded-xl border border-neutral-200 bg-[#fafafa] text-neutral-800">
+                  <Icon name={item.icon} class="size-[18px]" aria-hidden="true" />
+                </span>
+                <h3 class="mt-5 text-[17px] font-semibold tracking-tight text-neutral-900">
+                  <a class="after:absolute after:inset-0 focus-visible:outline-none" href={href(locale, item.href)}>{item.title}</a>
+                </h3>
+                <p class="mt-2 flex-1 text-[14px] leading-relaxed text-neutral-500">{item.text}</p>
+                <span class="mt-5 inline-flex items-center gap-1.5 text-[12px] font-medium text-neutral-400 transition-colors group-hover:text-neutral-900">
+                  İncele
+                  <Icon name="lucide:arrow-up-right" class="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+                </span>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    workflow && (
+      <section class="border-t border-neutral-200 px-6 py-24 sm:py-32 lg:px-16">
+        <div class="mx-auto max-w-[1070px]">
+          <SectionIntro label={workflow.label} title={workflow.title} intro={workflow.intro} icon="lucide:workflow" />
+          <ol class="mt-14 grid gap-5 md:grid-cols-3">
+            {workflow.steps.map((step: any) => (
+              <li class="rounded-2xl border border-neutral-200 bg-white p-6">
+                <span class="font-mono text-[12px] text-neutral-400">{step.number}</span>
+                <h3 class="mt-4 text-[18px] font-semibold tracking-tight text-neutral-900">{step.title}</h3>
+                <p class="mt-2 text-[14px] leading-relaxed text-neutral-500">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )
+  }
+
+  <Pricing locale={locale} data={home.pricing} />
+  <Faq locale={locale} data={home.faq} />
+</Layout>

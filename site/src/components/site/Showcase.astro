@@ -1,0 +1,128 @@
+---
+import SectionIntro from "@/components/site/SectionIntro.astro";
+import { Icon } from "astro-icon/components";
+import { href } from "@/lib/i18n";
+
+interface Props {
+  locale: string;
+  data: any;
+}
+const { locale, data } = Astro.props;
+---
+
+<section class="border-t border-neutral-200 px-6 py-24 sm:py-32 lg:px-16">
+  <div class="mx-auto max-w-[1070px]">
+    <SectionIntro label={data.label} title={`${data.titleLead} ${data.titleAccent}`} intro={data.intro} icon="lucide:sparkles" />
+  </div>
+
+  <div class="relative mt-14" data-showcase>
+    <div
+      data-showcase-track
+      class="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-6 pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-[max(1.5rem,calc((100%-1070px)/2))]"
+      aria-label={data.label}
+    >
+      {
+        data.cards.map((card: any, i: number) => (
+          <article
+            class:list={[
+              "group flex min-w-[86%] shrink-0 snap-start flex-col overflow-hidden rounded-[28px] border p-6 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_28px_60px_-30px_rgba(20,20,20,0.35)] sm:min-w-[440px] sm:p-8",
+              card.tone === "dark"
+                ? "border-neutral-800 bg-neutral-950 text-white"
+                : "border-neutral-200 bg-[#f7f7f5] text-neutral-900",
+            ]}
+            style={`transform: perspective(1400px) rotateY(${i % 2 === 0 ? 1.2 : -1.2}deg)`}
+          >
+            <div class="flex items-center justify-between gap-3">
+              <span
+                class:list={[
+                  "grid size-10 place-items-center rounded-xl border",
+                  card.tone === "dark" ? "border-white/10 bg-white/5 text-white" : "border-neutral-200 bg-white text-neutral-800",
+                ]}
+              >
+                <Icon name={card.icon} class="size-[18px]" aria-hidden="true" />
+              </span>
+              <span
+                class:list={[
+                  "text-[11px] font-medium uppercase tracking-[0.14em]",
+                  card.tone === "dark" ? "text-white/40" : "text-neutral-400",
+                ]}
+              >
+                0{i + 1}
+              </span>
+            </div>
+
+            <h3 class="mt-6 font-heading text-[30px] font-medium tracking-[-0.02em] sm:text-[34px]">{card.name}</h3>
+            <p class:list={["mt-3 text-[15px] leading-relaxed", card.tone === "dark" ? "text-white/60" : "text-neutral-500"]}>{card.description}</p>
+
+            <pre
+              class:list={[
+                "mt-7 flex-1 overflow-x-auto rounded-2xl border p-4 font-mono text-[12px] leading-[1.7] whitespace-pre",
+                card.tone === "dark"
+                  ? "border-white/10 bg-[#0b0b0b] text-neutral-300"
+                  : "border-neutral-200 bg-neutral-950 text-neutral-200",
+              ]}
+              aria-hidden="true"
+            ><code>{card.code}</code></pre>
+
+            <a
+              href={href(locale, card.href)}
+              class:list={[
+                "mt-5 inline-flex items-center gap-1.5 text-[13px] font-medium transition-colors",
+                card.tone === "dark" ? "text-white hover:text-white/80" : "text-neutral-900 hover:text-primary",
+              ]}
+            >
+              İncele
+              <Icon name="lucide:arrow-up-right" class="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+            </a>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="mt-2 flex items-center justify-center gap-2">
+      {data.cards.map((_: any, i: number) => <span data-dot class:list={["h-1.5 w-1.5 rounded-full bg-neutral-300 transition-colors", i === 0 ? "bg-primary!" : ""]}></span>)}
+    </div>
+  </div>
+</section>
+
+<script>
+  const initShowcase = () => {
+    document.querySelectorAll<HTMLElement>("[data-showcase]").forEach((root) => {
+      const track = root.querySelector<HTMLElement>("[data-showcase-track]");
+      const dots = [...root.querySelectorAll<HTMLElement>("[data-dot]")];
+      if (!track) return;
+      const sync = () => {
+        const max = track.scrollWidth - track.clientWidth;
+        const ratio = max > 0 ? track.scrollLeft / max : 0;
+        const idx = Math.round(ratio * Math.max(0, dots.length - 1));
+        dots.forEach((d, i) => d.classList.toggle("bg-primary", i === idx));
+        dots.forEach((d, i) => d.classList.toggle("bg-neutral-300", i !== idx));
+      };
+      track.addEventListener("scroll", sync, { passive: true });
+      sync();
+      let down = false;
+      let startX = 0;
+      let startLeft = 0;
+      track.addEventListener("pointerdown", (e) => {
+        if ((e.target as HTMLElement).closest("a, button")) return;
+        down = true;
+        startX = e.clientX;
+        startLeft = track.scrollLeft;
+        track.style.scrollSnapType = "none";
+        track.style.cursor = "grabbing";
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!down) return;
+        track.scrollLeft = startLeft - (e.clientX - startX);
+      });
+      window.addEventListener("pointerup", () => {
+        if (!down) return;
+        down = false;
+        track.style.scrollSnapType = "";
+        track.style.cursor = "";
+      });
+    });
+  };
+  initShowcase();
+  document.addEventListener("astro:page-load", initShowcase);
+</script>

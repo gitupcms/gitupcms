@@ -1,0 +1,20 @@
+---
+import { settings } from "@/lib/i18n";
+
+interface Props {
+  href?: string;
+  class?: string;
+  textClass?: string;
+}
+
+const { href = "/", class: className = "", textClass = "text-[27px]" } = Astro.props;
+const s = await settings();
+---
+
+<a href={href} class:list={["flex items-center gap-2", className]} aria-label={s.brand}>
+  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" class="size-8 shrink-0" aria-hidden="true">
+    <rect x="0.5" y="0.5" width="23" height="23" rx="3.5" fill="var(--primary)" stroke="var(--primary)"></rect>
+    <path d="M17 4H20L7 20H4L17 4Z" fill="var(--primary-foreground)"></path>
+  </svg>
+  <span class:list={["font-logo font-medium tracking-tight text-neutral-900", textClass]}>{s.brand}</span>
+</a>

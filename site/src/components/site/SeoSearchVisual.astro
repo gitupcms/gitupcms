@@ -1,0 +1,93 @@
+---
+interface Props {
+  title?: string;
+}
+const { title = "Minimal Google Search Console performance report for Northstar Studio with clicks, impressions, average position and top queries" } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 1070 419"
+  class="block h-auto w-full"
+  role="img"
+  aria-labelledby="seo-search-visual-title"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <title id="seo-search-visual-title">{title}</title>
+  <style>
+    .ss-ui { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .ss-label { font-size: 8px; fill: #a1a1aa; letter-spacing: .8px; }
+    .ss-value { font-size: 25px; font-weight: 600; fill: #111827; }
+  </style>
+
+  <defs>
+    <clipPath id="ss-shell-clip">
+      <rect x="0" y="0" width="1070" height="419" rx="12" />
+    </clipPath>
+    <linearGradient id="ss-chart-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7c3aed" stop-opacity=".16" />
+      <stop offset="1" stop-color="#7c3aed" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#ss-shell-clip)">
+    <rect x="0" y="0" width="1070" height="419" fill="#ffffff" />
+    <rect x="0.5" y="0.5" width="1069" height="418" rx="11.5" fill="none" stroke="#e9e9ee" />
+
+    <text x="24" y="34" class="ss-ui" font-size="14" font-weight="600" fill="#111827">Search performance</text>
+    <text x="184" y="33" class="ss-ui" font-size="8.5" fill="#a1a1aa">Google Search Console</text>
+    <text x="1046" y="33" text-anchor="end" class="ss-ui" font-size="8.5" fill="#6b7280">Last 28 days</text>
+    <line x1="0" y1="56" x2="1070" y2="56" stroke="#f2f2f5" />
+
+    <line x1="356" y1="68" x2="356" y2="126" stroke="#f5f5f8" />
+    <line x1="708" y1="68" x2="708" y2="126" stroke="#f5f5f8" />
+
+    <text x="24" y="78" class="ss-ui ss-label">CLICKS</text>
+    <text x="24" y="106" class="ss-ui ss-value">1,284</text>
+    <text x="102" y="106" class="ss-ui" font-size="9" font-weight="500" fill="#059669">+18%</text>
+
+    <text x="376" y="78" class="ss-ui ss-label">IMPRESSIONS</text>
+    <text x="376" y="106" class="ss-ui ss-value">42.6k</text>
+    <text x="446" y="106" class="ss-ui" font-size="9" font-weight="500" fill="#059669">+9%</text>
+
+    <text x="728" y="78" class="ss-ui ss-label">AVG. POSITION</text>
+    <text x="728" y="106" class="ss-ui ss-value">8.4</text>
+    <text x="764" y="106" class="ss-ui" font-size="9" font-weight="500" fill="#a1a1aa">-1.2</text>
+    <line x1="0" y1="130" x2="1070" y2="130" stroke="#f5f5f8" />
+
+    <path
+      d="M24 282 C 140 274 200 270 300 256 C 400 242 460 248 560 232 C 660 216 720 222 820 204 C 900 190 980 194 1046 180 L 1046 300 L 24 300 Z"
+      fill="url(#ss-chart-fill)"
+    />
+    <path
+      d="M24 282 C 140 274 200 270 300 256 C 400 242 460 248 560 232 C 660 216 720 222 820 204 C 900 190 980 194 1046 180"
+      fill="none"
+      stroke="#ddd6fe"
+      stroke-width="1.25"
+    />
+    <path
+      d="M24 258 C 140 250 200 246 300 232 C 400 218 460 224 560 208 C 660 192 720 198 820 180 C 900 166 980 170 1046 156"
+      fill="none"
+      stroke="#7c3aed"
+      stroke-width="2"
+      stroke-linecap="round"
+    />
+    <circle cx="1046" cy="156" r="4" fill="#7c3aed" />
+    <circle cx="1046" cy="156" r="1.6" fill="#ffffff" />
+
+    <line x1="0" y1="314" x2="1070" y2="314" stroke="#f2f2f5" />
+    <text x="24" y="336" class="ss-ui ss-label">QUERY</text>
+    <text x="930" y="336" text-anchor="end" class="ss-ui ss-label">CLICKS</text>
+    <text x="990" y="336" text-anchor="end" class="ss-ui ss-label">IMPR.</text>
+    <text x="1046" y="336" text-anchor="end" class="ss-ui ss-label">POS.</text>
+
+    <text x="24" y="366" class="ss-ui" font-size="10" fill="#111827">brand sprint agency</text>
+    <text x="930" y="366" text-anchor="end" class="ss-ui" font-size="10" fill="#111827">412</text>
+    <text x="990" y="366" text-anchor="end" class="ss-ui" font-size="10" fill="#111827">8.1k</text>
+    <text x="1046" y="366" text-anchor="end" class="ss-ui" font-size="10" fill="#111827">3.2</text>
+
+    <text x="24" y="396" class="ss-ui" font-size="10" fill="#111827">brand strategy workshop</text>
+    <text x="930" y="396" text-anchor="end" class="ss-ui" font-size="10" fill="#111827">188</text>
+    <text x="990" y="396" text-anchor="end" class="ss-ui" font-size="10" fill="#111827">6.4k</text>
+    <text x="1046" y="396" text-anchor="end" class="ss-ui" font-size="10" fill="#111827">7.8</text>
+  </g>
+</svg>

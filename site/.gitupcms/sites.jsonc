@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "sites": [
+    {
+      "key": "root",
+      "name": "Gitupcms",
+      "media": "public",
+      "publishing": "review",
+      "collections": [
+        "site",
+        "settings",
+        "features",
+        "agents",
+        "audiences",
+        "frameworks",
+        "comparisons",
+        "docs",
+        "glossary",
+        "prompts",
+        "tools",
+        "changelog",
+        "posts"
+      ]
+    }
+  ]
+}

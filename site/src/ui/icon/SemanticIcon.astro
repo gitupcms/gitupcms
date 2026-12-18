@@ -1,0 +1,17 @@
+---
+// The bejamas/ui registry entries for `semantic-icon` return 404 as of this template.
+// Bejamas components (Hamburger Menu, Breadcrumb) import this path, so keep a local
+// compatibility wrapper that resolves the same short names through astro-icon.
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  name: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { name, ...rest } = Astro.props as Props;
+const resolved = name.includes(":") ? name : `lucide:${name}`;
+---
+
+<Icon name={resolved} {...rest} />
