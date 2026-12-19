@@ -33,6 +33,7 @@ import {
 import { button, inputClass, sectionLabel } from "@/components/ui/island";
 import { encodeImage } from "@/components/media/encode";
 import { timeAgo } from "@/lib/time";
+import { editorView } from "./viewStore";
 import { instantRender } from "@/lib/instant";
 import { countImageRefs } from "@/lib/imageref";
 import { Select } from "@/components/ui/select/react";
@@ -253,16 +254,34 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
   // While the AI or an apply/undo runs, the chat can't be switched (its answer would land in another chat).
   const locked = busy || messages.some((m) => m.role === "assistant" && (m.state === "applying" || m.state === "undoing"));
   const [run, setRun] = useState<Run | null>(null);
+  const viewStore = useMemo(() => editorView(api), [api]);
   const [view, setView] = useState<"preview" | "code" | "admin">("preview");
   // The admin frame stays mounted once opened, so a half-filled form survives switching views.
   const adminFrame = useRef<HTMLIFrameElement>(null);
   const [adminSrc, setAdminSrc] = useState<string | null>(null);
+  const savedAdminPath = () => {
+    const saved = viewStore.admin.get();
+    return saved.startsWith("/") && adminUrl && saved.startsWith(adminUrl) ? saved : null;
+  };
   const openAdmin = (screen?: string) => {
     setView("admin");
-    if (!screen || !adminUrl) return setAdminSrc((s) => s ?? adminUrl ?? null);
+    viewStore.tab.set("admin");
+    if (!screen || !adminUrl) return setAdminSrc((s) => s ?? savedAdminPath() ?? adminUrl ?? null);
     const url = screen.startsWith("?") ? adminUrl + screen : screen;
     if (adminFrame.current?.contentWindow) adminFrame.current.contentWindow.location.href = url;
     else setAdminSrc(url);
+  };
+  const onAdminLoad = () => {
+    try {
+      const loc = adminFrame.current?.contentWindow?.location;
+      if (!loc || loc.origin !== location.origin) return;
+      viewStore.admin.set(loc.pathname + loc.search + loc.hash);
+    } catch {}
+  };
+  const selectView = (v: "preview" | "code" | "admin") => {
+    if (v === "admin") return openAdmin();
+    viewStore.tab.set(v);
+    setView(v);
   };
   const [codePath, setCodePath] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
@@ -366,6 +385,29 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
       return next;
     });
   }, [messages]);
+
+  const hydrated = useRef(false);
+  useEffect(() => {
+    if (hydrated.current && path) viewStore.path.set(path);
+  }, [path]);
+  useEffect(() => {
+    const tab = viewStore.tab.get();
+    if (tab === "code") setView("code");
+    if (tab === "admin" && studio && adminUrl) {
+      setView("admin");
+      setAdminSrc(savedAdminPath() ?? adminUrl);
+    }
+    const rawDevice = viewStore.device.get();
+    const savedDevice = Number(rawDevice);
+    if (rawDevice !== "" && Number.isInteger(savedDevice) && savedDevice >= 0 && savedDevice < DEVICES.length) setDevice(savedDevice);
+    const savedPath = viewStore.path.get();
+    if (!new URLSearchParams(location.search).has("path") && savedPath.startsWith("/")) {
+      setPath(savedPath);
+      setAddress(savedPath);
+      setSrc({ path: savedPath, key: 0 });
+    }
+    hydrated.current = true;
+  }, []);
 
   const doc = () => frame.current?.contentDocument ?? null;
   const go = (to: string) => {
@@ -1165,7 +1207,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
                 ["code", Code2, "visual.code"],
               ] as const
             ).map(([v, Icon, label]) => (
-              <button key={v} type="button" aria-label={t(label)} title={t(label)} aria-pressed={view === v} onClick={() => (v === "admin" ? openAdmin() : setView(v))} className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-sm ${view === v ? "bg-blue-500/10 text-blue-500" : "text-muted-foreground hover:text-foreground"}`}>
+              <button key={v} type="button" aria-label={t(label)} title={t(label)} aria-pressed={view === v} onClick={() => selectView(v)} className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-sm ${view === v ? "bg-blue-500/10 text-blue-500" : "text-muted-foreground hover:text-foreground"}`}>
                 <Icon className="size-4" />
                 {v !== "code" && <span>{t(label)}</span>}
               </button>
@@ -1175,7 +1217,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
             <>
           <div className="flex rounded-lg border p-0.5" role="group" aria-label={t("visual.device")}>
             {DEVICES.map((d, i) => (
-              <button key={d.name} type="button" aria-label={t(d.name)} title={t(d.name)} aria-pressed={device === i} onClick={() => setDevice(i)} className={`rounded-md p-1.5 ${device === i ? "bg-muted" : "text-muted-foreground hover:text-foreground"}`}>
+              <button key={d.name} type="button" aria-label={t(d.name)} title={t(d.name)} aria-pressed={device === i} onClick={() => (setDevice(i), viewStore.device.set(String(i)))} className={`rounded-md p-1.5 ${device === i ? "bg-muted" : "text-muted-foreground hover:text-foreground"}`}>
                 <d.icon className="size-4" />
               </button>
             ))}
@@ -1239,7 +1281,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
         {/* Hidden, not unmounted: picks and text edits live in the frame. */}
         {adminSrc && (
           <div className={`min-h-0 flex-1 p-3 ${view === "admin" ? "flex" : "hidden"}`}>
-            <iframe ref={adminFrame} title={t("visual.adminFrame")} src={adminSrc} className="bg-background h-full w-full rounded-lg border shadow-sm" />
+            <iframe ref={adminFrame} title={t("visual.adminFrame")} src={adminSrc} onLoad={onAdminLoad} className="bg-background h-full w-full rounded-lg border shadow-sm" />
           </div>
         )}
         <div className={`relative min-h-0 flex-1 justify-center overflow-auto p-3 ${view === "preview" ? "flex" : "hidden"}`}>
