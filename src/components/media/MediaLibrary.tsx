@@ -420,7 +420,7 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
       }
     >
 
-      <div className="bg-background grid min-h-[520px] min-w-0 overflow-hidden rounded-xl border lg:min-h-0 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="bg-background grid min-h-[520px] min-w-0 overflow-hidden rounded-xl border lg:min-h-0 xl:grid-cols-[minmax(0,1fr)_380px]">
         <section className="flex min-h-0 min-w-0 flex-col border-b xl:border-e xl:border-b-0">
           {current ? (
             <>
@@ -568,17 +568,17 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
 
               <div className="grid grid-cols-[minmax(0,1fr)] gap-1">
                 <p className={sectionLabel}>{t("media.details")}</p>
-                <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-xs">
+                <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-xs">
                   <dt className="text-muted-foreground">{t("media.filename")}</dt>
                   <dd className="truncate text-end" title={current.name}>{current.name}</dd>
                   <dt className="text-muted-foreground">{t("media.modified")}</dt>
-                  <dd className="text-end">{dateLabel(current.modified)}</dd>
+                  <dd className="truncate text-end" title={dateLabel(current.modified)}>{dateLabel(current.modified)}</dd>
                   <dt className="text-muted-foreground">{t("media.fileSize")}</dt>
-                  <dd className="text-end">{sizeLabel(current.size)}</dd>
+                  <dd className="truncate text-end" title={sizeLabel(current.size)}>{sizeLabel(current.size)}</dd>
                   <dt className="text-muted-foreground flex items-center gap-1"><Ruler className="size-3" /> {t("media.dimensions")}</dt>
-                  <dd className="text-end">{size ? `${size.width} × ${size.height}` : "—"}</dd>
+                  <dd className="truncate text-end">{size ? `${size.width} × ${size.height}` : "—"}</dd>
                   <dt className="text-muted-foreground flex items-center gap-1"><HardDrive className="size-3" /> {t("media.format")}</dt>
-                  <dd className="text-end">{formatOf(current.name)}</dd>
+                  <dd className="truncate text-end" title={formatOf(current.name)}>{formatOf(current.name)}</dd>
                 </dl>
               </div>
 
@@ -587,21 +587,21 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
                 {current.usedIn.length === 0 ? (
                   <p className="text-muted-foreground rounded-lg border border-dashed p-2 text-xs">{t("media.notReferenced")}</p>
                 ) : (
-                  <ul className="grid gap-1.5">
+                  <ul className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
                     {current.usedIn.map((u) => (
-                      <li key={u.path}>
+                      <li key={u.path} className="min-w-0 w-full">
                         <a
                           href={u.collection ? `${base}/collection/${u.collection}/edit/${u.slug}` : `${githubBlob}${u.path}`}
                           target={u.collection ? undefined : "_blank"}
                           rel="noreferrer"
-                          className="hover:bg-muted/60 flex items-center gap-2 rounded-lg border p-2 text-xs"
+                          className="hover:bg-muted/60 flex min-w-0 w-full items-center gap-2 rounded-lg border p-2 text-xs"
                         >
                           <span className="bg-muted text-muted-foreground grid size-7 shrink-0 place-items-center rounded-md">
                             {u.collection ? <FileImage className="size-3.5" /> : <FileText className="size-3.5" />}
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate font-medium">{u.title}</span>
-                            <span className="text-muted-foreground block truncate">{u.collection ?? t("media.sourceFile")}</span>
+                            <span className="block truncate font-medium" title={u.title}>{u.title}</span>
+                            <span className="text-muted-foreground block truncate" title={u.collection ?? t("media.sourceFile")}>{u.collection ?? t("media.sourceFile")}</span>
                           </span>
                           <ExternalLink className="size-3.5 shrink-0" />
                         </a>
