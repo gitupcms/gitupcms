@@ -10,6 +10,7 @@ import { Select } from "@/components/ui/select/react";
 import { button, inputClass, sectionLabel } from "@/components/ui/island";
 import { ListBody, ListCount, ListDetail, ListHeader, ListPager, ListRow, ListSearch, ListTabs, paginate } from "@/components/app/ListDetail";
 import { t } from "@/lib/i18n-react";
+import { cn } from "@/lib/utils";
 
 type Library = { input: string; output: string; folders: string[]; items: MediaItem[] };
 type Props = {
@@ -326,13 +327,13 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
                 </div>
               ) : (
                 <form className="flex items-center gap-1" onSubmit={(e) => (e.preventDefault(), createFolder())}>
-                  <input aria-label={t("media.folderName")} placeholder={t("media.folderName")} autoFocus className={`${inputClass} h-8 text-xs md:text-xs`} value={newFolder} onChange={(e) => setNewFolder(e.target.value)} />
+                  <input aria-label={t("media.folderName")} placeholder={t("media.folderName")} autoFocus className={`${inputClass} h-8 min-w-0 text-xs md:text-xs`} value={newFolder} onChange={(e) => setNewFolder(e.target.value)} />
                   <button type="submit" className={`${button("primary", "icon")} size-8`} aria-label={t("media.createFolder")} disabled={!newFolder.trim() || !!busy}><Check /></button>
                   <button type="button" className={`${button("ghost", "icon")} size-8`} aria-label={t("common.cancel")} onClick={() => setNewFolder(null)}><X /></button>
                 </form>
               )}
 
-              <label className="grid gap-1">
+              <label className="grid grid-cols-[minmax(0,1fr)] gap-1">
                 <span className={sectionLabel}>{t("media.page")}</span>
                 <Select size="sm" className="w-full" value={usedBy} onChange={filter(setUsedBy)} options={[{ value: "all", label: t("media.allPages") }, ...pages.map((p) => ({ value: p.path, label: p.title }))]} />
               </label>
@@ -367,7 +368,7 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
 
         <ListBody empty={filtered.length === 0 && t(library.items.length ? "media.noMatch" : "media.empty")}>
           {view === "list" ? (
-            <ul className="grid gap-0.5">{visible.map(row)}</ul>
+            <ul className="grid grid-cols-[minmax(0,1fr)] gap-0.5">{visible.map(row)}</ul>
           ) : (
             <ul className="grid grid-cols-2 gap-2">
               {visible.map((item) => (
@@ -419,17 +420,17 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
       }
     >
 
-      <div className="bg-background grid min-h-[520px] overflow-hidden rounded-xl border lg:min-h-0 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <section className="flex min-h-0 flex-col border-b xl:border-e xl:border-b-0">
+      <div className="bg-background grid min-h-[520px] min-w-0 overflow-hidden rounded-xl border lg:min-h-0 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <section className="flex min-h-0 min-w-0 flex-col border-b xl:border-e xl:border-b-0">
           {current ? (
             <>
               <div className="flex items-center justify-between gap-2 border-b px-4 py-2.5">
-                <p className="truncate text-sm font-medium" title={current.path}>{current.path}</p>
+                <p className="min-w-0 truncate text-sm font-medium" title={current.path}>{current.path}</p>
                 <button type="button" className={button("ghost", "icon")} aria-label={t("media.closePreview")} title={t("media.closePreview")} onClick={() => select(null)}>
                   <X />
                 </button>
               </div>
-              <div className="bg-muted/30 grid min-h-64 flex-1 place-items-center overflow-auto p-6">
+              <div className="bg-muted/30 grid min-h-0 min-w-0 flex-1 place-items-center overflow-hidden p-6">
                 {IMAGE_RE.test(current.name) ? (
                   <img
                     key={current.sha}
@@ -473,18 +474,18 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
           )}
         </section>
 
-        <aside className="min-h-0 overflow-y-auto">
+        <aside className="flex min-h-0 min-w-0 flex-col overflow-y-auto overflow-x-hidden">
           {current ? (
-            <div className="grid gap-6 p-5">
-              <form className="grid gap-3" onSubmit={(e) => (e.preventDefault(), void saveDetails())}>
+            <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3 p-4">
+              <form className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2" onSubmit={(e) => (e.preventDefault(), void saveDetails())}>
                 <Field label={t("media.field.title")}>
                   <input className={`${inputClass} h-9`} disabled={!canEdit} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
                 </Field>
                 <Field label={t("media.field.alt")}>
-                  <textarea rows={2} className={`${inputClass} py-2`} disabled={!canEdit} placeholder={t("media.altPlaceholder")} value={draft.alt} onChange={(e) => setDraft({ ...draft, alt: e.target.value })} />
+                  <textarea rows={2} className={cn(inputClass, "resize-none py-1.5")} disabled={!canEdit} placeholder={t("media.altPlaceholder")} value={draft.alt} onChange={(e) => setDraft({ ...draft, alt: e.target.value })} />
                 </Field>
                 <Field label={t("media.field.caption")}>
-                  <textarea rows={2} className={`${inputClass} py-2`} disabled={!canEdit} placeholder={t("media.captionPlaceholder")} value={draft.caption} onChange={(e) => setDraft({ ...draft, caption: e.target.value })} />
+                  <textarea rows={2} className={cn(inputClass, "resize-none py-1.5")} disabled={!canEdit} placeholder={t("media.captionPlaceholder")} value={draft.caption} onChange={(e) => setDraft({ ...draft, caption: e.target.value })} />
                 </Field>
                 <Field label={t("media.field.credit")}>
                   <input className={`${inputClass} h-9`} disabled={!canEdit} placeholder={t("media.creditPlaceholder")} value={draft.credit} onChange={(e) => setDraft({ ...draft, credit: e.target.value })} />
@@ -493,17 +494,17 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
                   <Select className="w-full" disabled={!canEdit} value={draft.folder} onChange={(folder) => setDraft({ ...draft, folder })} options={folderOptions} />
                 </Field>
                 {canEdit && (
-                  <button type="submit" className={button("primary")} disabled={!dirty || !!busy}>
+                  <button type="submit" className={`${button("primary")} w-full min-w-0`} disabled={!dirty || !!busy}>
                     {busy === t("media.saving") ? busy : t("seo.save")}
                   </button>
                 )}
-                <p className="text-muted-foreground text-[11px]">{t("media.detailsHelp")}</p>
+                <p className="text-muted-foreground line-clamp-2 text-xs">{t("media.detailsHelp")}</p>
               </form>
 
-              <div className="grid gap-1.5">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-1">
                 <p className={sectionLabel}>{t("media.fileUrl")}</p>
                 <div className="flex items-center gap-1 rounded-lg border py-1 ps-2 pe-1">
-                  <input readOnly aria-label={t("media.fileUrl")} value={fileUrl(current)} className="min-w-0 flex-1 truncate bg-transparent py-1 font-mono text-xs outline-none" />
+                  <input readOnly aria-label={t("media.fileUrl")} title={fileUrl(current)} value={fileUrl(current)} className="w-full min-w-0 flex-1 truncate bg-transparent py-1 font-mono text-xs outline-none" />
                   <button
                     type="button"
                     className={`${button("ghost", "icon")} size-7`}
@@ -517,18 +518,18 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
               </div>
 
               {canEdit && (
-                <div className="grid gap-2">
+                <div className="grid grid-cols-[minmax(0,1fr)] gap-1">
                   <p className={sectionLabel}>{t("media.actions")}</p>
                   <button
                     type="button"
-                    className={`${button("outline")} justify-start`}
+                    className={cn(button("outline"), "h-8 justify-start")}
                     disabled={!CONVERTIBLE.test(current.name) || !!busy}
                     title={t(CONVERTIBLE.test(current.name) ? "media.convertHelp" : "media.convertOnly")}
                     onClick={() => void convert()}
                   >
                     <WandSparkles /> {busy === t("media.converting") ? busy : t("media.convert")}
                   </button>
-                  <button type="button" className={`${button("outline")} justify-start`} disabled={!!busy} onClick={() => replaceInput.current?.click()}>
+                  <button type="button" className={cn(button("outline"), "h-8 justify-start")} disabled={!!busy} onClick={() => replaceInput.current?.click()}>
                     <Repeat2 /> {busy === t("media.replacing") ? busy : t("media.replace")}
                   </button>
                   <input
@@ -544,12 +545,12 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
                       if (file) void replace(file, t("media.replacing"), t("media.replaced"));
                     }}
                   />
-                  <button type="button" className={`${button("outline")} justify-start`} disabled={!IMAGE_RE.test(current.name) || /\.svg$/i.test(current.name) || !!busy} onClick={() => setEditing(true)}>
+                  <button type="button" className={cn(button("outline"), "h-8 justify-start")} disabled={!IMAGE_RE.test(current.name) || /\.svg$/i.test(current.name) || !!busy} onClick={() => setEditing(true)}>
                     <Pencil /> {t("media.editImage")}
                   </button>
                   <button
                     type="button"
-                    className={`${button("destructive")} justify-start`}
+                    className={cn(button("destructive"), "h-8 justify-start")}
                     disabled={!!busy}
                     onClick={() =>
                       remove(
@@ -565,9 +566,9 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
                 </div>
               )}
 
-              <div className="grid gap-2">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-1">
                 <p className={sectionLabel}>{t("media.details")}</p>
-                <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-xs">
+                <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-xs">
                   <dt className="text-muted-foreground">{t("media.filename")}</dt>
                   <dd className="truncate text-end" title={current.name}>{current.name}</dd>
                   <dt className="text-muted-foreground">{t("media.modified")}</dt>
@@ -581,12 +582,12 @@ export default function MediaLibrary({ api, media, library: initial, canEdit, ba
                 </dl>
               </div>
 
-              <div className="grid gap-2">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-1">
                 <p className={sectionLabel}>{t("media.usedIn")}</p>
                 {current.usedIn.length === 0 ? (
-                  <p className="text-muted-foreground rounded-lg border border-dashed p-3 text-xs">{t("media.notReferenced")}</p>
+                  <p className="text-muted-foreground rounded-lg border border-dashed p-2 text-xs">{t("media.notReferenced")}</p>
                 ) : (
-                  <ul className="grid gap-2">
+                  <ul className="grid gap-1.5">
                     {current.usedIn.map((u) => (
                       <li key={u.path}>
                         <a
@@ -670,7 +671,7 @@ function Chip({ active, onClick, className = "", children }: { active: boolean; 
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="grid gap-1.5">
+    <label className="grid min-w-0 gap-1">
       <span className="text-sm font-medium">{label}</span>
       {children}
     </label>

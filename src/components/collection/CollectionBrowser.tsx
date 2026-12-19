@@ -236,7 +236,7 @@ export default function CollectionBrowser({ api, base, collection, label, fields
   );
 
   const listRow = (row: Row) => (
-    <li key={row.slug}>
+    <li key={row.slug} className="min-w-0">
       <button
         type="button"
         aria-current={row.slug === selected || undefined}
@@ -248,13 +248,13 @@ export default function CollectionBrowser({ api, base, collection, label, fields
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex min-w-0 items-center gap-1">
-            <span className="truncate text-sm font-medium">{row.title}</span>
+            <span className="min-w-0 flex-1 truncate text-sm font-medium">{row.title}</span>
             {statusIcon(row)}
             {row.review && <span className="shrink-0 rounded-full bg-amber-500/15 px-1.5 text-[10px] font-medium text-amber-500">{t("collection.inReview")}</span>}
             {row.error && <CircleAlert className="text-destructive size-3.5 shrink-0" aria-label={t("collection.parseError")} />}
           </span>
           <span className="text-muted-foreground mt-0.5 flex min-w-0 items-center gap-1 text-[11px]">
-            <span className="truncate">{row.slug}</span>
+            <span className="min-w-0 truncate">{row.slug}</span>
             <span aria-hidden="true">·</span>
             <span className="shrink-0">{dateField ? dateLabel(row.date) : relative(row.modified)}</span>
           </span>
@@ -301,8 +301,8 @@ export default function CollectionBrowser({ api, base, collection, label, fields
           </button>
         </div>
       </header>
-      <div className="min-h-0 overflow-y-auto">
-        <div className="grid gap-6 p-5">
+      <div className="min-h-0 min-w-0 overflow-y-auto">
+        <div className="grid min-w-0 gap-6 p-5">
           {error && <p className="text-destructive text-sm" role="alert">{error}</p>}
           {current.error && <p className="text-destructive text-sm" role="alert">{t("collection.parseFailed", { error: current.error })}</p>}
           <dl className="grid gap-4 text-sm sm:grid-cols-2">
@@ -354,8 +354,8 @@ export default function CollectionBrowser({ api, base, collection, label, fields
         {filtered.length === 0 ? (
           <div className="p-3">{empty}</div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className="min-w-0 overflow-hidden">
+            <table className="w-full table-fixed text-sm">
               <thead className="text-muted-foreground border-b text-left text-xs">
                 <tr>
                   <th className="px-4 py-2 font-medium">{t("media.field.title")}</th>
@@ -368,13 +368,13 @@ export default function CollectionBrowser({ api, base, collection, label, fields
               <tbody>
                 {visible.map((row) => (
                   <tr key={row.slug} className="hover:bg-muted/50 border-b last:border-0">
-                    <td className="px-4 py-2.5 font-medium">
-                      <a href={`${base}/edit/${row.slug}`} className="hover:underline">{row.title}</a>
+                    <td className="truncate px-4 py-2.5 font-medium">
+                      <a href={`${base}/edit/${row.slug}`} className="block truncate hover:underline">{row.title}</a>
                     </td>
                     {hasDraft && <td className="px-4 py-2.5">{statusBadge(row)}</td>}
-                    <td className="text-muted-foreground hidden px-4 py-2.5 sm:table-cell"><code className="text-xs">{row.slug}</code></td>
-                    {dateField && <td className="text-muted-foreground px-4 py-2.5">{dateLabel(row.date)}</td>}
-                    <td className="text-muted-foreground px-4 py-2.5" title={row.modified ?? ""}>{relative(row.modified)}</td>
+                    <td className="text-muted-foreground hidden truncate px-4 py-2.5 sm:table-cell"><code className="block truncate text-xs">{row.slug}</code></td>
+                    {dateField && <td className="text-muted-foreground truncate px-4 py-2.5">{dateLabel(row.date)}</td>}
+                    <td className="text-muted-foreground truncate px-4 py-2.5" title={row.modified ?? ""}>{relative(row.modified)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -389,7 +389,7 @@ export default function CollectionBrowser({ api, base, collection, label, fields
     );
 
   return (
-    <div className="grid gap-4 lg:h-[calc(100dvh-6.5rem)] lg:grid-cols-[340px_minmax(0,1fr)]">
+    <div className="grid min-w-0 gap-4 lg:h-[calc(100dvh-6.5rem)] lg:grid-cols-[340px_minmax(0,1fr)]">
       <aside className="bg-card flex min-h-0 flex-col overflow-hidden rounded-xl border">
         <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
           <h1 className="text-base font-semibold">{label}</h1>
@@ -402,9 +402,9 @@ export default function CollectionBrowser({ api, base, collection, label, fields
           <span className="text-[10px] font-medium tracking-wider uppercase">{t(filtered.length === 1 ? "list.item" : "list.items", { n: filtered.length })}</span>
           {pager}
         </div>
-        <div className="min-h-48 flex-1 overflow-y-auto p-2">{filtered.length === 0 ? empty : <ul className="grid gap-0.5">{visible.map(listRow)}</ul>}</div>
+        <div className="min-h-48 flex-1 overflow-x-hidden overflow-y-auto p-2">{filtered.length === 0 ? empty : <ul className="grid grid-cols-[minmax(0,1fr)] gap-0.5">{visible.map(listRow)}</ul>}</div>
       </aside>
-      <section className="bg-background flex min-h-[520px] flex-col overflow-hidden rounded-xl border lg:min-h-0">{detail}</section>
+      <section className="bg-background flex min-h-[520px] min-w-0 flex-col overflow-hidden rounded-xl border lg:min-h-0">{detail}</section>
     </div>
   );
 }

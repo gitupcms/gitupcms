@@ -75,16 +75,18 @@ export function ListCount({ count }: { count: number }) {
 }
 
 export function ListBody({ empty, children }: { empty?: ReactNode; children: ReactNode }) {
-  return <div className="min-h-48 flex-1 overflow-y-auto p-2">{empty ? <p className="text-muted-foreground px-4 py-8 text-center text-xs">{empty}</p> : children}</div>;
+  return <div className="min-h-48 flex-1 overflow-x-hidden overflow-y-auto p-2">{empty ? <p className="text-muted-foreground px-4 py-8 text-center text-xs">{empty}</p> : children}</div>;
 }
 
 export function ListRow({ selected, onClick, media, title, subtitle }: { selected: boolean; onClick: () => void; media: ReactNode; title: ReactNode; subtitle: ReactNode }) {
   return (
-    <li>
+    <li className="min-w-0">
       <button type="button" onClick={onClick} aria-current={selected || undefined} className={`flex w-full items-center gap-3 rounded-lg p-1.5 text-left ${selected ? "bg-muted" : "hover:bg-muted/60"}`}>
         {media}
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-1.5 truncate text-sm font-medium">{title}</span>
+          <span className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
+            <span className="min-w-0 truncate">{title}</span>
+          </span>
           <span className="text-muted-foreground block truncate text-xs">{subtitle}</span>
         </span>
       </button>

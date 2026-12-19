@@ -103,7 +103,7 @@ export default function PagesBrowser({ pages, base, siteUrl, api, preview, canEd
           />
           <ListCount count={shown.length} />
           <ListBody empty={!shown.length && (pages.length ? t("pages.noMatch") : t("pages.none"))}>
-            <ul className="grid gap-0.5">
+            <ul className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
               {visible.map((p) => (
                 <ListRow
                   key={p.path}
@@ -116,7 +116,7 @@ export default function PagesBrowser({ pages, base, siteUrl, api, preview, canEd
                   }
                   title={
                     <>
-                      <span className="truncate">{p.title}</span>
+                      <span className="min-w-0 flex-1 truncate">{p.title}</span>
                       {p.language && p.language.length <= 5 && <span className={badge}>{p.language}</span>}
                       {p.draft ? <CircleDashed className="text-muted-foreground size-3.5 shrink-0" aria-label={t("collection.draft")} /> : <CircleCheck className="size-3.5 shrink-0 text-emerald-500" aria-label={t("collection.published")} />}
                     </>
@@ -130,7 +130,7 @@ export default function PagesBrowser({ pages, base, siteUrl, api, preview, canEd
         </>
       }
     >
-      <section className="bg-background flex min-h-[520px] flex-col overflow-hidden rounded-xl border lg:min-h-0">
+      <section className="bg-background flex min-h-[520px] min-w-0 flex-col overflow-hidden rounded-xl border lg:min-h-0">
         {creating ? (
           <NewPage api={`${api}/pages`} base={base} pages={pages} onClose={() => setCreating(false)} />
         ) : current ? (
@@ -177,15 +177,15 @@ export default function PagesBrowser({ pages, base, siteUrl, api, preview, canEd
               {setupApi && canEdit && <SetupBanner api={setupApi} />}
 
               <dl className="grid gap-3 text-sm sm:grid-cols-2">
-                <div>
+                <div className="min-w-0">
                   <dt className={sectionLabel}>{t("collection.status")}</dt>
                   <dd className="mt-1">{current.draft ? t("collection.draft") : t("collection.published")}</dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className={sectionLabel}>{t("pages.author")}</dt>
                   <dd className="mt-1">{current.author || "—"}</dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className={sectionLabel}>URL</dt>
                   <dd className="mt-1 truncate">
                     {live ? (
@@ -197,7 +197,7 @@ export default function PagesBrowser({ pages, base, siteUrl, api, preview, canEd
                     )}
                   </dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className={sectionLabel}>{t("collection.file")}</dt>
                   <dd className="mt-1 truncate">
                     <a href={`${githubBlob}${current.path}`} target="_blank" rel="noopener" className="inline-flex items-center gap-1 hover:underline">
@@ -279,17 +279,17 @@ function NewPage({ api, base, pages, onClose }: { api: string; base: string; pag
         </button>
       </div>
       <p className="text-muted-foreground max-w-xl text-sm">{t("pages.newHelp")}</p>
-      <label className="grid max-w-md gap-1.5 text-sm">
+      <label className="grid max-w-md min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5 text-sm">
         <span className={sectionLabel}>{t("general.name")}</span>
-        <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} required autoFocus />
+        <input className={`${inputClass} min-w-0`} value={name} onChange={(e) => setName(e.target.value)} required autoFocus />
       </label>
-      <label className="grid max-w-md gap-1.5 text-sm">
+      <label className="grid max-w-md min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5 text-sm">
         <span className={sectionLabel}>URL</span>
-        <input className={inputClass} value={url} onChange={(e) => setSlug(e.target.value)} pattern="[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)*" title="a-z, 0-9, - and /" required />
+        <input className={`${inputClass} min-w-0`} value={url} onChange={(e) => setSlug(e.target.value)} pattern="[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)*" title="a-z, 0-9, - and /" required />
       </label>
-      <label className="grid max-w-md gap-1.5 text-sm">
+      <label className="grid max-w-md min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5 text-sm">
         <span className={sectionLabel}>{t("pages.startFrom")}</span>
-        <select className={inputClass} value={from} onChange={(e) => setFrom(e.target.value)} required>
+        <select className={`${inputClass} min-w-0`} value={from} onChange={(e) => setFrom(e.target.value)} required>
           {templates.map((p) => (
             <option key={p.path} value={p.path}>
               {p.title} ({p.path.replace(/^src\/pages\//, "")})

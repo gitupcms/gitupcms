@@ -640,3 +640,20 @@ The start screen is only the composer with the three chips. While a template ins
 ## Build preview hero keeps the template's own heading (Dec 18)
 - `demoAnimate.ts`: the raw one-sentence description is no longer typed into the hero `<h1>` (it was untranslated and overflowed); only the example brand inside the h1 is replaced by the business name.
 - Checked live (Astro, English, a long description given): h1 stays "We help your business grow with confidence". Not watched: the Turkish hero with a description, other templates.
+
+## gitupcms.com yeni site (site/, Dec 19)
+- Henüz S3/CloudFront a yüklenmedi; kullanıcı onayı bekleniyor. Yükleme --delete olmadan yapılmalı (docs-site/ ve blog/ korunur). Yedek: backups/gitupcms-marketing-2026-12-19/.
+- Yalnız masaüstü/mobil ekran görüntüsü ve build (103 sayfa) denendi; tüm alt sayfalar tek tek gözle bakılmadı. for-startups sayfası bilerek "startup" kelimesi içerir.
+
+## gitupcms.com Cloudflare/R2'ye geçti (Dec 19)
+- gitupcms.com + www artık R2 kovası `gitupcms-website`'ten yeni siteyi sunuyor (new.gitupcms.com önizleme adresi de duruyor). DNS Cloudflare'de; app.gitupcms.com Lightsail'de kalıyor.
+- Sonu `/` ile bitmeyen adresler (`/features`) 404; `/klasor/` → `index.html` Transform Rule ile çözülüyor (yalnız `/` ile biten yollar).
+- docs.gitupcms.com → gitupcms.com/docs/ (301, Redirect Rule). Eski docs sayfa yolları tek sayfaya gider.
+- Test edilmedi: gelen mail akışı (MX/DKIM Cloudflare'de aynı kayıtlarla), hız sınırı/ön bellek kuralları eklenmedi, eski CloudFront/S3 duruyor (silinmedi).
+- Güncelleme: `site/dist` yeniden yüklenir (`/tmp/up.sh` ile wrangler r2 object put), `--delete` yok.
+
+## Dec 19: önizleme DNS'i, docs bucket, arayüz taşmaları
+- `*.preview.gitupcms.com` A kaydı Cloudflare'e yeniden eklendi (DNS only, 63.187.156.78); önizleme iframe'i canlıda açılıyor.
+- **Risk:** Caddy'nin `*.preview` sertifikası Route53 DNS-01 ile yenileniyor, ama DNS artık Cloudflare'de. Sertifika ~Şub 2027'ye kadar geçerli, yenileme ~Oca 2027'de başlar; Caddy'ye Cloudflare DNS eklentisi + token (kullanıcı verir) ya da `_acme-challenge` CNAME yönlendirmesi gerekir. YAPILMADI.
+- `docs.gitupcms.com` eski 53 sayfalık docs, `gitupcms-docs` R2 bucket'ında; `_..CyTBY2ad.css` WAF 403 verdiği için `_dots.CyTBY2ad.css` olarak yeniden adlandırıldı (52 HTML düzeltildi). Yeni özellik docs'ları sadece gitupcms.com/docs/ altında (durum kodu ile doğrulandı, sayfalar satır satır okunmadı).
+- Medya detay paneli: yatay taşma giderildi, panel kompakt; alt kısımdaki DETAILS bölümü bu pencere yüksekliğinde hafif kayabiliyor (overflow-y-auto güvenlik ağı). Liste satırları "..." ile kısalıyor. Canlıda (app.gitupcms.com) doğrulandı; localhost:4321 dev sunucusu takılı olduğu için orada denenmedi.

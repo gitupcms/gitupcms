@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_src_pages_clients_new_astro", "label": "new.astro", "file_type": "code", "source_file": "src/pages/clients/new.astro", "source_location": "L1"}], "edges": [], "raw_calls": [], "parse_errors": {"first_error_line": 3, "multiline_error": false}}
