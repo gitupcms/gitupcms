@@ -658,3 +658,13 @@ The start screen is only the composer with the three chips. While a template ins
 - `docs.gitupcms.com` eski 53 sayfalık docs, `gitupcms-docs` R2 bucket'ında; `_..CyTBY2ad.css` WAF 403 verdiği için `_dots.CyTBY2ad.css` olarak yeniden adlandırıldı (52 HTML düzeltildi). Yeni özellik docs'ları sadece gitupcms.com/docs/ altında (durum kodu ile doğrulandı, sayfalar satır satır okunmadı).
 - Medya detay paneli: yatay taşma giderildi, panel kompakt; alt kısımdaki DETAILS bölümü bu pencere yüksekliğinde hafif kayabiliyor (overflow-y-auto güvenlik ağı). Liste satırları "..." ile kısalıyor. Canlıda (app.gitupcms.com) doğrulandı; localhost:4321 dev sunucusu takılı olduğu için orada denenmedi.
 - AI Editor: sekme (Preview/Admin/kod), Admin iframe yolu ve cihaz boyutu `@nanostores/persistent` ile localStorage'da (repo/branch bazlı anahtar, `visual/viewStore.ts`); F5 sonrası Admin→Media canlıda doğrulandı. Preview sekmesindeki seçili yol ve cihaz boyutu ayrıca denenmedi.
+
+## Dec 19: siteler R2'den Workers Static Assets'e taşındı
+- `gitupcms.com`, `www` → Worker `gitupcms-website` (`site/wrangler.jsonc`, `cd site && pnpm build && npx wrangler deploy`). `docs.gitupcms.com` → Worker `gitupcms-docs` (`site/legacy-docs/wrangler.jsonc`; dosyalar `backups/.../docs-site` kopyası, `_..CyTBY2ad.css` → `_dots` yeniden adlandırılıp HTML'ler sed ile düzeltilmiş halde `public/` klasöründe; o klasör repoda yok, yedekten yeniden üretilir).
+- R2 custom domain'leri kaldırıldı; `new.gitupcms.com` kaldırıldı. R2 bucket'ları (`gitupcms-website`, `gitupcms-docs`) kullanıcı onayıyla silindi (içerik repo ve backups/ üzerinden yeniden üretilebilir).
+- İki Transform Rule (index.html yeniden yazma) DEVRE DIŞI bırakıldı (silinmedi): Worker `/index.html`'e yönlendirdiği için döngü yapıyordu. Silmek için Cloudflare Rules > Overview.
+- Canlıda doğrulandı: / , /docs/, /tr/belgeler/, www, docs ana sayfa ve alt sayfalar 200; yanlış adres 404. Not: dizin sonu `/` yönlendirmesi 307 (geçici) dönüyor; iç linkler zaten `/` ile bittiği için etkisi küçük. Hız ölçümü (öncesi/sonrası) yapılmadı.
+
+## PageSpeed (SEO paneli)
+- SEO → PageSpeed: 4 skor, Insights listesi, mobil/masaüstü, "AI ile çöz" (mevcut Ask/Approvals akışı). Anahtar: SEO → Settings'te kullanıcının kendi anahtarı (şifreli, depo bazlı) ya da sunucuda `PAGESPEED_API_KEY` ortam değişkeni. Anahtar koda/repoya YAZILMADI; Lightsail `.env`'e kullanıcı ekler.
+- Birim testler sahte yanıtla; gerçek Google yanıtıyla (özellikle "Agentic Browsing" kategorisi) canlıda denenmedi.

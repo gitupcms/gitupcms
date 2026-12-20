@@ -4,6 +4,7 @@
  * The SEO values themselves live in git (page settings, frontmatter, public/robots.txt, public/llms.txt).
  */
 import { db } from "../db";
+import { decrypt, encrypt } from "../integrations";
 import type { Finding, Inputs } from "./checks";
 
 db.exec(`CREATE TABLE IF NOT EXISTS seo_run (
@@ -110,6 +111,20 @@ export const replaceOlder = (owner: string, repo: string, id: number, kind: Kind
 const decide = db.prepare("UPDATE seo_change SET status = ?, decided = ?, by = COALESCE(?, by), reason = ?, undo = COALESCE(?, undo), before = COALESCE(?, before), after = COALESCE(?, after), commit_message = COALESCE(?, commit_message) WHERE owner = ? AND repo = ? AND id = ?");
 export const setStatus = (owner: string, repo: string, id: number, status: Change["status"], extra: { by?: string | null; reason?: string | null; undo?: Change["undo"]; before?: string; after?: string; message?: string } = {}) =>
   decide.run(status, Date.now(), extra.by ?? null, extra.reason ?? null, extra.undo ? JSON.stringify(extra.undo) : null, extra.before ?? null, extra.after ?? null, extra.message ?? null, owner, repo, id);
+
+db.exec(`CREATE TABLE IF NOT EXISTS seo_pagespeed_key (
+  owner TEXT NOT NULL, repo TEXT NOT NULL, value TEXT NOT NULL,
+  PRIMARY KEY (owner, repo)
+)`);
+const getPsKey = db.prepare("SELECT value FROM seo_pagespeed_key WHERE owner = ? AND repo = ?");
+const putPsKey = db.prepare("INSERT OR REPLACE INTO seo_pagespeed_key (owner, repo, value) VALUES (?, ?, ?)");
+const dropPsKey = db.prepare("DELETE FROM seo_pagespeed_key WHERE owner = ? AND repo = ?");
+/** The user's own PageSpeed API key, encrypted with the CMS secret (see integrations.ts); null when they haven't set one. */
+export const pagespeedKey = (owner: string, repo: string): string | null => {
+  const r = getPsKey.get(owner, repo) as { value: string } | undefined;
+  return r ? decrypt(r.value) : null;
+};
+export const savePagespeedKey = (owner: string, repo: string, key: string) => (key.trim() ? putPsKey.run(owner, repo, encrypt(key.trim())) : dropPsKey.run(owner, repo));
 
 const getSetting = db.prepare("SELECT value FROM seo_setting WHERE owner = ? AND repo = ?");
 const putSetting = db.prepare("INSERT OR REPLACE INTO seo_setting (owner, repo, value) VALUES (?, ?, ?)");

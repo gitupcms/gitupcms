@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlertOctagon, AlertTriangle, Bot, Check, ChevronDown, FileText, Gauge, History, Info, ListChecks, Loader2, Play, Settings, Sparkles, Type, Undo2, X } from "lucide-react";
+import { AlertOctagon, AlertTriangle, Bot, Check, ChevronDown, Circle, FileText, Gauge, History, Info, ListChecks, Loader2, Play, Settings, Sparkles, Square, Type, Undo2, X } from "lucide-react";
 import { button, inputClass, sectionLabel } from "@/components/ui/island";
 import { Select } from "@/components/ui/select/react";
 import { post } from "@/lib/post";
 import { paginate } from "@/components/app/ListDetail";
 import type { Finding, PageFacts, Severity } from "@/lib/seo/checks";
 import type { Change, Run, SeoSettings } from "@/lib/seo/store";
+import type { PsInsight, PsResult } from "@/lib/seo/pagespeed";
 import { t, type Key } from "@/lib/i18n-react";
 import { card, groupsOf, KIND, path, SEVERITY, when, where } from "./shared";
 import { AgentGrid, AgentView, useAgents, type Agents } from "./Agents";
@@ -21,12 +22,14 @@ type State = {
   setup: boolean;
   review: boolean;
   files: { robots: string | null; llms: string | null; sitemap: boolean; robotsRoute: string | null; bots: Record<"search" | "assistants" | "training", boolean> };
+  pagespeed: { siteUrl: string | null; hasKey: boolean; keyHint: string | null; platformKey: boolean };
 };
 type Applied = { applied?: number[]; failed?: { id: number; error: string }[]; review?: { number: number; url: string } };
 
 // Same layout as Comment settings: sections on the left, one at a time on the right. Title and subtitle: `seo.sec.<id>` and `seo.sec.<id>.sub`.
 const SECTIONS = [
   { id: "overview", icon: Gauge, color: "text-emerald-500" },
+  { id: "pagespeed", icon: Gauge, color: "text-blue-500" },
   { id: "issues", icon: ListChecks, color: "text-orange-500" },
   { id: "approvals", icon: Check, color: "text-sky-500" },
   { id: "meta", icon: Type, color: "text-violet-500" },
@@ -40,6 +43,7 @@ type Tab = (typeof SECTIONS)[number]["id"];
 /** Ready-made requests, so nobody has to know how to ask. Keys; the chip's text (page language) is the prompt. */
 const CHIPS: Record<Tab, Key[]> = {
   overview: ["seo.chip.fixImportant", "seo.chip.fixDescriptions", "seo.chip.suggestKeywords", "seo.chip.fixBrokenLinks"],
+  pagespeed: [],
   issues: ["seo.chip.fixTitlesDescriptions", "seo.chip.writeAlt", "seo.chip.addSchema", "seo.chip.addShareImages", "seo.chip.explainCritical"],
   approvals: [],
   meta: ["seo.chip.writeDescriptions", "seo.chip.shortenTitles", "seo.chip.uniqueTitles", "seo.chip.suggestKeywords", "seo.chip.useKeywords"],
@@ -155,7 +159,7 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
             ) : (
             <>
             {CHIPS[tab].length > 0 && <AskBar chips={CHIPS[tab].filter((c) => !(s.files.sitemap && c === "seo.chip.addSitemap")).map((c) => t(c))} ai={s.ai} busy={busy === "ask"} disabled={!run} reply={reply} onAsk={(p) => ask(p)} />}
-            {!run && tab !== "settings" && tab !== "log" ? (
+            {!run && tab !== "settings" && tab !== "log" && tab !== "pagespeed" ? (
               <div className="flex flex-col items-center gap-3 rounded-lg border p-10 text-center">
                 <Gauge className="text-muted-foreground size-8" />
                 <p className="text-sm">{t("seo.empty")}</p>
@@ -167,6 +171,7 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
               <>
                 {tab === "overview" && run && <Overview run={run} s={s} busy={busy} agents={agents} onAgent={setAgentId} onFix={(p) => ask(p)} go={setTab} />}
                 {tab === "issues" && run && <Issues run={run} ai={s.ai} busy={busy} onFix={ask} />}
+                {tab === "pagespeed" && <PageSpeed api={api} ps={s.pagespeed} ai={s.ai} busy={busy} onFix={(p) => ask(p)} />}
                 {tab === "approvals" && <Approvals list={s.proposed} busy={busy} act={act} api={api} outcome={outcome} />}
                 {tab === "meta" && run && <Meta pages={run.facts} keywords={s.keywords} ai={s.ai} busy={busy} onSave={save} onAsk={ask} />}
                 {tab === "robots" && <Robots s={s} busy={busy} onSave={save} onBots={(group, allow) => act(`bots:${group}`, async () => outcome(await post(api, { action: "bots", group, allow })))} />}
@@ -174,7 +179,12 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
               </>
             )}
             {tab === "log" && <Log list={s.log} busy={busy} onUndo={(id) => act(`undo:${id}`, async () => outcome({ ...(await post(api, { action: "undo", id })), applied: [id] }, true))} />}
-            {tab === "settings" && canAdmin && <SettingsForm value={s.settings} busy={busy === "settings"} onSave={(settings) => act("settings", async () => (await post(api, { action: "settings", settings }), t("seo.saved")))} />}
+            {tab === "settings" && canAdmin && (
+              <>
+                <SettingsForm value={s.settings} busy={busy === "settings"} onSave={(settings) => act("settings", async () => (await post(api, { action: "settings", settings }), t("seo.saved")))} />
+                <KeyForm ps={s.pagespeed} busy={busy} onSave={(key) => act("pagespeed-key", async () => (await post(api, { action: "pagespeed-key", key }), t("seo.saved")))} />
+              </>
+            )}
             </>
             )}
           </div>
@@ -562,6 +572,145 @@ function Log({ list, busy, onUndo }: { list: Change[]; busy: string | null; onUn
         <p className="text-muted-foreground p-6 text-center text-sm">{t("seo.noChanges")}</p>
       )}
     </>
+  );
+}
+
+const scoreTone = (n: number) => (n >= 90 ? "border-emerald-500 text-emerald-600 dark:text-emerald-400" : n >= 50 ? "border-amber-500 text-amber-600 dark:text-amber-400" : "border-red-500 text-red-600 dark:text-red-400");
+const PS_ICON = { bad: { icon: AlertTriangle, tone: "text-red-500" }, medium: { icon: Square, tone: "text-amber-500" }, info: { icon: Circle, tone: "text-muted-foreground" } } as const;
+
+function Score({ label, value }: { label: string; value: number | null }) {
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      <span className={`flex size-20 items-center justify-center rounded-full border-4 text-xl font-semibold tabular-nums ${value == null ? "border-muted text-muted-foreground" : scoreTone(value)}`} aria-label={`${label}: ${value ?? "—"}`}>
+        {value ?? "—"}
+      </span>
+      <span className="text-muted-foreground text-center text-xs">{label}</span>
+    </div>
+  );
+}
+
+function insightPrompt(i: PsInsight, url: string | null) {
+  const where = url ? ` on ${url}` : " on the site";
+  const res = i.resources.length ? ` Affected resources: ${i.resources.map((r) => `${r.url}${r.value ? ` (${r.value})` : ""}`).join(", ")}.` : "";
+  return `Fix this PageSpeed insight${where}: ${i.title}. ${i.description}${res}`;
+}
+
+function PageSpeed({ api, ps, ai, busy, onFix }: { api: string; ps: State["pagespeed"]; ai: boolean; busy: string | null; onFix: (p: string) => void }) {
+  const [strategy, setStrategy] = useState("mobile");
+  const [url, setUrl] = useState(ps.siteUrl ?? "");
+  const [data, setData] = useState<{ url: string; strategy: string; result: PsResult; cached: boolean } | null>(null);
+  const [working, setWorking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const run = async (s = strategy, u = url) => {
+    setWorking(true);
+    setError(null);
+    try {
+      setData(await post(api, { action: "pagespeed", strategy: s, url: u.trim() || undefined }));
+    } catch (e: any) {
+      setError(e.message);
+    }
+    setWorking(false);
+  };
+  return (
+    <>
+      <p className="text-muted-foreground text-sm">{t("seo.ps.intro")}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="flex min-w-48 flex-1 flex-col gap-1">
+          <span className="text-muted-foreground text-xs">{t("seo.ps.url")}</span>
+          <input className={`${inputClass} h-9`} type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/" />
+        </label>
+        <div className="w-36">
+          <Select aria-label={t("seo.ps.mobile")} value={strategy} onChange={(v) => (setStrategy(v), data && void run(v, url))} options={[{ value: "mobile", label: t("seo.ps.mobile") }, { value: "desktop", label: t("seo.ps.desktop") }]} />
+        </div>
+        <button type="button" className={button("primary")} disabled={working || !!busy} onClick={() => void run()}>
+          {working ? <Loader2 className="animate-spin" /> : <Play />} {t("seo.ps.run")}
+        </button>
+      </div>
+      {error && <p role="alert" className="bg-destructive/10 text-destructive rounded-lg border border-destructive/30 p-3 text-sm">{error}</p>}
+      {!ps.hasKey && !ps.platformKey && <p className="text-muted-foreground rounded-lg border p-3 text-xs">{t("seo.ps.keyHint")}</p>}
+      {working && !data && <p className="text-muted-foreground flex items-center gap-2 text-sm"><Loader2 className="size-4 animate-spin" /> {t("seo.ps.working")}</p>}
+      {data && (
+        <>
+          <section className={`${card} flex flex-wrap items-center justify-around gap-4 p-4`}>
+            <Score label={t("seo.ps.performance")} value={data.result.scores.performance} />
+            <Score label={t("seo.ps.accessibility")} value={data.result.scores.accessibility} />
+            <Score label={t("seo.ps.bestPractices")} value={data.result.scores.bestPractices} />
+            <Score label={t("seo.ps.seo")} value={data.result.scores.seo} />
+            {data.result.agentic && (
+              <span className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 self-center rounded-full border border-emerald-500/30 px-3 py-1 text-xs font-medium">
+                {t("seo.ps.agentic")} {data.result.agentic.passed}/{data.result.agentic.total}
+              </span>
+            )}
+          </section>
+          <section className={card}>
+            <p className="border-b px-4 py-3 text-sm font-medium">{t("seo.ps.insights")}</p>
+            {data.result.insights.length ? (
+              <ul className="divide-y">
+                {data.result.insights.map((i) => {
+                  const x = PS_ICON[i.severity];
+                  return (
+                    <li key={i.id}>
+                      <details className="group">
+                        <summary className="flex cursor-pointer items-center gap-3 px-4 py-3 text-sm">
+                          <x.icon className={`size-4 shrink-0 ${x.tone}`} aria-label={i.severity} />
+                          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                            <span className="font-medium">{i.title}</span>
+                            {i.displayValue && <span className="text-muted-foreground text-xs">{i.displayValue}</span>}
+                          </span>
+                          <ChevronDown className="text-muted-foreground size-4 shrink-0 transition-transform group-open:rotate-180" />
+                        </summary>
+                        <div className="bg-muted/30 flex flex-col gap-3 border-t px-4 py-3 text-sm">
+                          <p className="text-muted-foreground">{i.description}</p>
+                          {i.resources.length > 0 && (
+                            <div>
+                              <p className={sectionLabel}>{t("seo.ps.details")}</p>
+                              <ul className="mt-1 flex flex-col gap-1">
+                                {i.resources.map((r, k) => (
+                                  <li key={k} className="flex items-center gap-2 text-xs">
+                                    <span className="min-w-0 flex-1 truncate font-mono" title={r.url}>{r.url}</span>
+                                    {r.value && <span className="text-muted-foreground shrink-0 tabular-nums">{r.value}</span>}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                          {ai ? (
+                            <button type="button" className={`${button("outline", "sm")} self-start`} disabled={!!busy} onClick={() => onFix(insightPrompt(i, data.url))}>
+                              <Sparkles /> {t("seo.fixWithAi")}
+                            </button>
+                          ) : (
+                            <p className="text-muted-foreground text-xs">{t("seo.noAi")}</p>
+                          )}
+                        </div>
+                      </details>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="text-muted-foreground p-6 text-center text-sm">{t("seo.ps.noInsights")}</p>
+            )}
+          </section>
+        </>
+      )}
+    </>
+  );
+}
+
+function KeyForm({ ps, busy, onSave }: { ps: State["pagespeed"]; busy: string | null; onSave: (key: string) => void }) {
+  const [key, setKey] = useState("");
+  return (
+    <div className={`${card} flex flex-col gap-2 p-4`}>
+      <label className={label}>
+        {t("seo.ps.key")}
+        <span className={hint}>{t("seo.ps.keyHint")}</span>
+        <input className={`${inputClass} h-9 font-mono`} type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder={ps.hasKey && ps.keyHint ? t("seo.ps.keySaved", { mask: ps.keyHint }) : t("seo.ps.keyPlaceholder")} />
+      </label>
+      <div className="flex items-center gap-2">
+        <button type="button" className={button("primary", "sm")} disabled={!!busy} onClick={() => onSave(key.trim())}>{busy === "pagespeed-key" && <Loader2 className="animate-spin" />} {t("seo.save")}</button>
+        {ps.hasKey && <button type="button" className={button("outline", "sm")} disabled={!!busy} onClick={() => onSave("")}>{t("seo.ps.keyRemove")}</button>}
+      </div>
+    </div>
   );
 }
 

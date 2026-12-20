@@ -1,0 +1,76 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { cacheKey, makeCache, maskKey, parsePageSpeed } from "./pagespeed.ts";
+
+test("parsePageSpeed reads scores, passing audits left out, worst insights first", () => {
+  const json = {
+    lighthouseResult: {
+      categories: {
+        performance: { id: "performance", score: 0.62 },
+        accessibility: { id: "accessibility", score: 0.95 },
+        "best-practices": { id: "best-practices", score: 1 },
+        seo: { id: "seo", score: 0.5 },
+      },
+      audits: {
+        "render-blocking-resources": {
+          title: "Eliminate render-blocking resources",
+          description: "Start [rendering](https://x.y) the page.",
+          score: 0.33,
+          displayValue: "1.2 s",
+          details: {
+            headings: [{ key: "wastedMs", valueType: "ms" }],
+            items: [
+              { url: "https://ex.com/small.css", wastedMs: 200 },
+              { url: "https://ex.com/big.css", wastedMs: 900 },
+            ],
+          },
+        },
+        "unused-css": { title: "Reduce unused CSS", description: "Drop `dead` rules.", score: 0.5, displayValue: "40 KB", details: { items: [{ url: "https://ex.com/a.css" }] } },
+        "color-contrast": { title: "Contrast", description: "Too low.", score: 0.95, details: { items: [] } },
+        "passed-audit": { title: "Passed", description: "", score: 1 },
+        "no-score": { title: "Manual", description: "", score: null },
+        "not-applicable": { title: "N/A", description: "", score: 0, scoreDisplayMode: "notApplicable" },
+      },
+    },
+  };
+  const r = parsePageSpeed(json);
+  assert.deepEqual(r.scores, { performance: 62, accessibility: 95, bestPractices: 100, seo: 50 });
+  assert.equal(r.agentic, null);
+  assert.deepEqual(r.insights.map((i) => [i.id, i.severity]), [
+    ["render-blocking-resources", "bad"],
+    ["unused-css", "medium"],
+    ["color-contrast", "info"],
+  ]);
+  assert.equal(r.insights[0].description, "Start rendering the page.");
+  assert.equal(r.insights[0].displayValue, "1.2 s");
+  assert.deepEqual(r.insights[0].resources, [
+    { url: "https://ex.com/big.css", value: "900 ms" },
+    { url: "https://ex.com/small.css", value: "200 ms" },
+  ]);
+  assert.equal(r.insights[1].description, "Drop dead rules.");
+});
+
+test("parsePageSpeed exposes agentic browsing only when the API has it", () => {
+  const r = parsePageSpeed({ lighthouseResult: { categories: { agentic_browsing: { id: "agentic_browsing", title: "Agentic Browsing", auditRefs: [{ id: "a" }, { id: "b" }, { id: "c" }, { id: "d" }] } }, audits: { a: { score: 1 }, b: { score: 1 }, c: { score: 1 }, d: { score: 1 } } } });
+  assert.deepEqual(r.agentic, { passed: 4, total: 4 });
+  assert.deepEqual(parsePageSpeed({ lighthouseResult: { categories: { performance: { score: 1 } } } }).agentic, null);
+});
+
+test("maskKey shows only the last 4 characters", () => {
+  assert.equal(maskKey("AIzaSySuperSecret-abcd"), "****abcd");
+  assert.equal(maskKey("abcde"), "****bcde");
+});
+
+test("cache expires after its hour and keys on url + strategy", () => {
+  let now = 1_000;
+  const c = makeCache<string>(3_600_000, () => now);
+  const k = cacheKey("https://ex.com/", "mobile");
+  assert.equal(c.get(k), null);
+  c.set(k, "woo");
+  assert.equal(c.get(k), "woo");
+  assert.equal(c.get(cacheKey("https://ex.com/", "desktop")), null);
+  now += 3_599_999;
+  assert.equal(c.get(k), "woo");
+  now += 1;
+  assert.equal(c.get(k), null);
+});

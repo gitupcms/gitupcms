@@ -23,6 +23,7 @@ import { DESCRIPTION, findingsOf, TITLE } from "@/lib/seo/checks";
 import { readAlt, showsImage, writeAlt } from "@/lib/seo/alt";
 import { addSitemap, hasSitemap, removeSitemap, SITEMAP_FILE, SITEMAP_SOURCE } from "@/lib/seo/sitemap";
 import * as store from "@/lib/seo/store";
+import { cacheKey, HOUR, makeCache, maskKey, parsePageSpeed, type PsResult } from "@/lib/seo/pagespeed";
 import { astroBase, BOTS, blocked, defaultRobots, findTarget, readField, routePath, setBots, writeField, type Field } from "@/lib/seo/targets";
 
 const ROBOTS = "public/robots.txt";
@@ -377,9 +378,64 @@ const ask = async (site: Site, prompt: string, url?: string) => {
   return { reply: str(answer.reply, 2000), ...(await propose(site, list, "ai")) };
 };
 
+const psCache = makeCache<PsResult>(HOUR);
+const PS_API = "https://www.googleapis.com/pagespeedonline/v5/runPagespeed";
+const PS_HOST = "developers.google.com";
+
+/** Runs PageSpeed Insights for the live address (or a typed one), server-side only: the key never leaves here. */
+const pagespeed = async (site: Site, strategy: string, typedUrl: string | undefined) => {
+  const dev = strategy !== "desktop";
+  let url = typedUrl ? typedUrl.trim() : "";
+  if (url) {
+    try {
+      const u = new URL(url);
+      if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error();
+      url = u.toString();
+    } catch {
+      throw new HttpError("Enter the site's full address, starting with https://", 400);
+    }
+    await assertPublicUrl(url, site.t);
+  } else {
+    const live = await previewUrl(site);
+    if (!live) throw new HttpError("Set the site's address (Settings → Preview URL) or type the page to test.", 409);
+    await assertPublicUrl(live, site.t);
+    url = live;
+  }
+  const key = cacheKey(url, dev ? "mobile" : "desktop");
+  const hit = psCache.get(key);
+  if (hit) return { url, strategy: dev ? "mobile" : "desktop", result: hit, cached: true };
+  const own = store.pagespeedKey(site.owner, site.repo);
+  const apiKey = own ?? process.env.PAGESPEED_API_KEY ?? "";
+  const q = new URLSearchParams();
+  q.set("url", url);
+  q.set("strategy", dev ? "mobile" : "desktop");
+  for (const c of ["performance", "accessibility", "best-practices", "seo"]) q.append("category", c);
+  if (apiKey) q.set("key", apiKey);
+  let res: Response;
+  try {
+    res = await fetch(`${PS_API}?${q}`, { signal: AbortSignal.timeout(60_000) });
+  } catch (e: any) {
+    throw new HttpError(`PageSpeed could not be reached: ${e?.message ?? e}`, 502);
+  }
+  const body: any = await res.json().catch(() => null);
+  if (!res.ok) {
+    const status = String(body?.error?.status ?? "");
+    const msg = String(body?.error?.message ?? "");
+    if (res.status === 400 && /key|API_KEY|api key/i.test(`${status} ${msg}`)) throw new HttpError(own ? "That PageSpeed API key isn't valid. Check it in SEO → Settings." : "The PageSpeed API needs a valid key: add yours in SEO → Settings.", 400);
+    if (res.status === 429 || status === "RESOURCE_EXHAUSTED") throw new HttpError(own ? "Your PageSpeed quota is used up for now. Try again later." : "PageSpeed's shared quota is used up (429). Add your own API key in SEO → Settings.", 429);
+    if (msg.includes(PS_HOST) && /key/i.test(msg)) throw new HttpError("The site's address can't be tested from Google PageSpeed without an API key: add yours in SEO → Settings.", 400);
+    if (res.status === 400 && /FAILED_DOCUMENT_REQUEST|DNS|did not respond|Could not load/i.test(`${status} ${msg}`)) throw new HttpError("The site couldn't be reached by PageSpeed. Check the address and that the site is online.", 400);
+    throw new HttpError(`PageSpeed error: ${msg || res.status}`, 502);
+  }
+  const result = parsePageSpeed(body);
+  psCache.set(key, result);
+  return { url, strategy: dev ? "mobile" : "desktop", result, cached: false };
+};
+
 const state = async (site: Site) => {
-  const [robots, llms, ctx] = await Promise.all([text(site, ROBOTS), text(site, LLMS), contextOf(site)]);
+  const [robots, llms, ctx, siteUrl] = await Promise.all([text(site, ROBOTS), text(site, LLMS), contextOf(site), previewUrl(site)]);
   const robotsText = robots ?? "";
+  const own = store.pagespeedKey(site.owner, site.repo);
   return {
     run: store.lastRun(site.owner, site.repo),
     history: store.history(site.owner, site.repo),
@@ -398,6 +454,7 @@ const state = async (site: Site) => {
       robotsRoute: paths(site).find((f) => /^src\/pages\/robots\.txt\.[jt]s$/.test(f)) ?? null,
       bots: Object.fromEntries(Object.entries(BOTS).map(([group, list]) => [group, list.every((b) => blocked(robotsText, b))])),
     },
+    pagespeed: { siteUrl: siteUrl ?? null, hasKey: !!own, keyHint: own ? maskKey(own) : null, platformKey: !own && !!process.env.PAGESPEED_API_KEY },
   };
 };
 
@@ -467,6 +524,15 @@ export const POST: APIRoute = (ctx) =>
       case "settings":
         requireAdmin(site);
         return store.saveSeoSettings(site.owner, site.repo, body.settings);
+      case "pagespeed":
+        return pagespeed(site, str(body.strategy, 20), body.url ? str(body.url, 2000) : undefined);
+      case "pagespeed-key": {
+        requireAdmin(site);
+        const key = str(body.key, 200).trim();
+        if (key && !/^[A-Za-z0-9_-]{10,}$/.test(key)) throw new HttpError("Enter a PageSpeed API key from Google Cloud (letters, digits, _ and -).", 400);
+        store.savePagespeedKey(site.owner, site.repo, key);
+        return { hasKey: !!key, keyHint: key ? maskKey(key) : null };
+      }
       default:
         throw new HttpError("Unknown action.", 400);
     }
