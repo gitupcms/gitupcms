@@ -43,6 +43,8 @@ const organization = { "@type": "Organization", name: s.brand, url: new URL(href
     author: organization,
     publisher: organization,
   })} />
-  <Content />
+  <div data-gitupcms-body={entry.filePath ?? `src/content/posts/${entry.id}.md`}>
+    <Content />
+    </div>
   <GitupcmsComments />
 </DetailPage>

@@ -666,6 +666,14 @@ const replaceImage = async (site: Site, body: any) => {
   return { image: next, files, ...committed };
 };
 
+/** Reads one editable source file for the live site's edit-token flow. */
+const readSource = async (site: Site, body: any) => {
+  const path = str(body.path, 300);
+  if (!isEditable(path)) throw new HttpError(site.t("visual.err.notEditable", { path }), 400);
+  const content = (await read(site, [path])).get(path) ?? null;
+  return { path, sha: site.sha(path) ?? null, content };
+};
+
 /** Streams the AI action as NDJSON: progress events, then { type: "result", data } or { type: "error", error }. */
 const streamAi = (site: Site, body: any) => {
   const encoder = new TextEncoder();
@@ -695,6 +703,8 @@ export const POST: APIRoute = async (ctx) => {
     const site = await loadSite(ctx);
     requireEditor(site);
     const body = await ctx.request.json();
+    if (ctx.locals.editToken && body.action !== "read" && body.action !== "publish") throw new HttpError("This action is not available from the site.", 403);
+    if (body.action === "read") return readSource(site, body);
     if (body.action === "ai") return void (stream = streamAi(site, body));
     if (body.action === "text") return saveText(site, body);
     if (body.action === "apply") return apply(site, body);

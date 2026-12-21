@@ -19,7 +19,6 @@ import { menuFiles } from "@/lib/manage";
 import { adminScreens, type Screen, type ScreenKind } from "@/lib/studio";
 import { Button } from "@/components/ui/button";
 import LanguageMenu from "@/components/app/LanguageMenu.astro";
-import { previewUrl } from "@/lib/visual";
 import { enabledPlugins } from "@/lib/plugins";
 import { pendingCount, siteByRepo } from "@/plugins/comments/lib/comments";
 import { proposedCount } from "@/lib/seo/store";
@@ -33,8 +32,6 @@ interface Props {
 }
 const { site, title, crumbs = [] } = Astro.props;
 const { t } = Astro.locals;
-// The live site: Preview URL setting, repo website, or astro.config `site`.
-const siteUrl = await previewUrl(site);
 const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
 const path = decodeURIComponent(Astro.url.pathname);
 const workspaceId = site.member?.workspaceId ?? site.user.id;
@@ -216,7 +213,7 @@ const isActive = (href: string) => path === decodeURIComponent(href) || path.sta
             <Sun class="hidden dark:block" /><Moon class="dark:hidden" />
           </Button>
           {/* Live site, else /view starts the local preview of a site that is not deployed yet. */}
-          <Button as="a" href={siteUrl ?? `${base}/view`} data-view-site={`${base}/view`} target="_blank" rel="noopener" variant="outline" size="sm" aria-label={t("header.viewSiteNewTab")}>
+          <Button as="a" href={`${base}/view`} data-view-site={`${base}/view`} target="_blank" rel="noopener" variant="outline" size="sm" aria-label={t("header.viewSiteNewTab")}>
             <ExternalLink /> <span class="hidden sm:inline">{t("header.viewSite")}</span>
           </Button>
         </div>

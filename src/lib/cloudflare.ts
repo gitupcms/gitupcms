@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { extensionOf } from "./detect.ts";
 import { commitFiles, HttpError, readBlob } from "./github.ts";
+import { EDIT_COMPONENT_PATH, editLoaderSource, ensureEditLoader } from "./editloader.ts";
 import { TextError, type Key } from "./i18n.ts";
 import { PNPM_VERSION, withPnpmEnvLock } from "./pnpmEnvLock.ts";
 import type { Site } from "./site.ts";
@@ -324,13 +325,36 @@ export const connectGit = async (token: string, accountId: string, site: Site, w
         if (patchedLock != null) changes.push({ path: "pnpm-lock.yaml", content: Buffer.from(patchedLock).toString("base64") });
       }
     }
+    // Existing Gitupcms sites (those that mount a Bridge) get the current edit loader on their next deploy.
+    const layouts: { path: string; text: string }[] = [];
+    for (const entry of entries) {
+      if (entry.type !== "blob" || !/^src\/layouts\/.*\.astro$/.test(entry.path)) continue;
+      const text = await readBlob(site.octokit, site.owner, site.repo, entry).catch(() => null);
+      if (text != null && /Bridge/.test(text)) layouts.push({ path: entry.path, text });
+    }
+    if (layouts.length) {
+      const editEntry = entries.find((e: any) => e.path === EDIT_COMPONENT_PATH && e.type === "blob");
+      const currentEdit = editEntry ? await readBlob(site.octokit, site.owner, site.repo, editEntry).catch(() => null) : null;
+      const desiredEdit = editLoaderSource();
+      if (currentEdit !== desiredEdit) changes.push({ path: EDIT_COMPONENT_PATH, content: Buffer.from(desiredEdit, "utf8").toString("base64") });
+      for (const layout of layouts) {
+        if (layout.text.includes("GitupcmsEdit")) continue;
+        const next = ensureEditLoader(layout.text);
+        if (next != null && next !== layout.text) changes.push({ path: layout.path, content: Buffer.from(next, "utf8").toString("base64") });
+      }
+    }
     if (changes.length > 0) {
+      const onlyLoader = !changes.some((c) => c.path !== EDIT_COMPONENT_PATH && !c.path.startsWith("src/layouts/"));
       await commitFiles(site.octokit, {
         owner: site.owner,
         repo: site.repo,
         branch: site.branch,
         author: site.author,
-        message: hasWrangler ? "Add packageManager for Cloudflare Workers Builds (via Gitupcms)" : "Add wrangler.jsonc for Cloudflare Workers Builds (via Gitupcms)",
+        message: onlyLoader
+          ? "Update the live edit loader (via Gitupcms)"
+          : hasWrangler
+            ? "Add packageManager for Cloudflare Workers Builds (via Gitupcms)"
+            : "Add wrangler.jsonc for Cloudflare Workers Builds (via Gitupcms)",
         changes,
       });
     }

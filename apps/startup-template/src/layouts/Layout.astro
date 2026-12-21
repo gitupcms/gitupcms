@@ -7,6 +7,7 @@ import { pageSettings } from "@/components/gitupcms/page-settings";
 import SiteHeader from "@/components/site/SiteHeader.astro";
 import SiteFooter from "@/components/site/SiteFooter.astro";
 import GitupcmsBridge from "@/components/GitupcmsBridge.astro";
+import GitupcmsEdit from "@/components/GitupcmsEdit.astro";
 import Hreflang from "@/components/i18n/Hreflang.astro";
 import { tag } from "@/components/i18n/languages";
 import { dir, settings, siteText } from "@/lib/i18n";
@@ -61,6 +62,7 @@ const searchExcluded = (await pageSettings(Astro.routePattern))?.search?.exclude
       </div>
     </div>
     <GitupcmsBridge />
+    <GitupcmsEdit />
     <PageCode />
   </body>
 </html>

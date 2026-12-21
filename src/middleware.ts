@@ -6,6 +6,7 @@ import { HttpError } from "@/lib/github";
 import "@/lib/seo/schedule";
 import { langFromCookie, translator } from "@/lib/i18n";
 import { livePreviewEnabled, startPreviewProxy } from "@/lib/previewproxy";
+import { editCorsHeaders, editOriginAllowed, verifyEditToken } from "@/lib/edittoken";
 
 startPreviewProxy();
 
@@ -26,7 +27,7 @@ const tossedSession = (url: URL, cookies: string) => {
 };
 
 // Comments: the embed API, commenter sign-in popup and unsubscribe links are for site visitors, not CMS users.
-const PUBLIC = ["/sign-in", "/api/auth/", "/api/comments/", "/comments/"];
+const PUBLIC = ["/sign-in", "/api/auth/", "/api/comments/", "/comments/", "/edit-bar.js"];
 // Signed-out visitors may see these; the page decides what to show.
 const OPTIONAL = ["/invite/"];
 
@@ -34,7 +35,62 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
   context.locals.lang = langFromCookie(context.request.headers.get("cookie"));
   context.locals.t = translator(context.locals.lang);
+  context.locals.editToken = null;
   if (pathname.startsWith("/_") || PUBLIC.some((p) => pathname.startsWith(p))) return next();
+
+  // Edit token path: the live site calls the visual edit API with a Bearer token instead of the session cookie.
+  const editMatch = /^\/api\/([^/]+)\/([^/]+)\/([^/]+)\/visual\/edit\/?$/.exec(pathname);
+  if (editMatch) {
+    const parts = editMatch.slice(1, 4).flatMap((p) => {
+      try {
+        return [decodeURIComponent(p)];
+      } catch {
+        return [];
+      }
+    });
+    if (parts.length === 3) {
+      const [owner, repo, branch] = parts;
+      const origin = context.request.headers.get("origin") ?? "";
+      if (context.request.method === "OPTIONS") {
+        if (origin && editOriginAllowed(owner, repo, branch, origin))
+          return new Response(null, { status: 204, headers: editCorsHeaders(origin) });
+        return Response.json({ error: "Origin not allowed." }, { status: 403 });
+      }
+      const authorization = context.request.headers.get("authorization");
+      if (authorization?.startsWith("Bearer ")) {
+        const payload = verifyEditToken(authorization.slice("Bearer ".length).trim());
+        const originMatches = !!payload && origin === payload.origin;
+        const cors = originMatches ? editCorsHeaders(payload!.origin) : {};
+        if (!payload || !originMatches || payload.o !== owner || payload.r !== repo || payload.b !== branch)
+          return Response.json({ error: "Invalid edit token." }, { status: 401, headers: cors });
+        const row = db
+          .prepare("SELECT id, name, email, emailVerified, image, createdAt, updatedAt, githubUsername FROM user WHERE id = ?")
+          .get(payload.u) as
+          | { id: string; name: string; email: string; emailVerified: number | boolean; image: string | null; createdAt: string; updatedAt: string; githubUsername: string | null }
+          | undefined;
+        if (!row) return Response.json({ error: "Not signed in." }, { status: 401, headers: editCorsHeaders(payload.origin) });
+        context.locals.user = {
+          ...row,
+          emailVerified: Boolean(row.emailVerified),
+          createdAt: new Date(row.createdAt),
+          updatedAt: new Date(row.updatedAt),
+        } satisfies NonNullable<App.Locals["user"]>;
+        context.locals.session = null;
+        context.locals.editToken = payload;
+        const owners = (db.prepare("SELECT workspace_id AS id FROM member WHERE user_id = ?").all(payload.u) as { id: string }[]).map((m) => m.id);
+        await refreshGithubTokens([payload.u, ...owners]);
+        try {
+          const res = await next();
+          const headers = new Headers(res.headers);
+          for (const [name, value] of Object.entries(editCorsHeaders(payload.origin))) headers.set(name, value);
+          return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+        } catch (error: any) {
+          const status = typeof error?.status === "number" ? error.status : 500;
+          return Response.json({ error: error?.message || "Something went wrong." }, { status, headers: editCorsHeaders(payload.origin) });
+        }
+      }
+    }
+  }
 
   // The API is for the CMS's own pages: a site's code in a preview subdomain must not call it with the user's cookies.
   const from = context.request.headers.get("sec-fetch-site");

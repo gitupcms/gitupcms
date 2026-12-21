@@ -19,6 +19,7 @@ import { hasSubServices } from "./servicemenu";
 import { aiEnabled } from "./ai";
 import type { GeoPagesChoice } from "./areas";
 import { COMPONENT_PATH, componentSource, ensureSite } from "@/plugins/comments/lib/comments";
+import { EDIT_COMPONENT_PATH, editLoaderSource } from "./editloader";
 import { setPlugin } from "./plugins";
 import { createPercent, type CreateStep } from "./createprogress";
 import { isSiteOwned, MANIFEST, SKIP, templateVersion, trackedFiles, type Manifest } from "./templateupdate";
@@ -203,6 +204,7 @@ export const createFromTemplate = async (
       writeFileSync(join(dir, COMPONENT_PATH), componentSource(site.key));
       setPlugin(repo.owner.login, repo.name, "comments", true);
     }
+    if (existsSync(join(dir, EDIT_COMPONENT_PATH))) writeFileSync(join(dir, EDIT_COMPONENT_PATH), editLoaderSource());
     onProgress?.(createPercent("upload"), "upload");
     const auth = Buffer.from(`x-access-token:${params.token}`).toString("base64");
     const env = {

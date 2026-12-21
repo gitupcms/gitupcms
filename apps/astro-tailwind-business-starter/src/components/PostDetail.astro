@@ -125,7 +125,7 @@ const postUrl = new URL(Astro.url.pathname, site).href
       </figure>
     </div>
 
-    <div class="post-content mt-12">
+    <div class="post-content mt-12" data-gitupcms-body={post.filePath ?? `src/content/posts/${post.id}.md`}>
       <Content />
     </div>
 

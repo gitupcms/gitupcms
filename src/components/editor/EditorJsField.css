@@ -1,0 +1,151 @@
+[data-editorjs-field] .codex-editor {
+  color: var(--foreground);
+}
+
+[data-editorjs-field] .codex-editor__redactor {
+  padding-bottom: 3rem !important;
+}
+
+[data-editorjs-field] .ce-block__content,
+[data-editorjs-field] .ce-toolbar__content {
+  max-width: none;
+}
+
+[data-editorjs-field] .ce-paragraph,
+[data-editorjs-field] .ce-header {
+  line-height: 1.7;
+}
+
+[data-editorjs-field] .ce-paragraph[data-placeholder]:empty::before,
+[data-editorjs-field] .ce-paragraph[data-placeholder-active]:empty::before {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+[data-editorjs-field] .ce-header {
+  font-weight: 700;
+  padding: 0.25rem 0;
+}
+
+[data-editorjs-field] h1.ce-header { font-size: 1.875rem; }
+[data-editorjs-field] h2.ce-header { font-size: 1.5rem; }
+[data-editorjs-field] h3.ce-header { font-size: 1.25rem; }
+[data-editorjs-field] h4.ce-header { font-size: 1.125rem; }
+[data-editorjs-field] h5.ce-header,
+[data-editorjs-field] h6.ce-header { font-size: 1rem; }
+
+[data-editorjs-field] .ce-block--selected .ce-block__content {
+  background: color-mix(in oklab, var(--primary) 12%, transparent);
+}
+
+[data-editorjs-field] .cdx-block {
+  padding: 0.25rem 0;
+}
+
+/* Lists */
+[data-editorjs-field] .cdx-list {
+  padding-left: 1.5rem;
+}
+[data-editorjs-field] .cdx-list--unordered {
+  list-style: disc;
+}
+[data-editorjs-field] .cdx-list--ordered {
+  list-style: decimal;
+}
+[data-editorjs-field] .cdx-list .cdx-list {
+  margin-left: 1rem;
+}
+
+/* Quote */
+[data-editorjs-field] .cdx-quote {
+  border-left: 2px solid var(--border);
+  padding-left: 1rem;
+}
+[data-editorjs-field] .cdx-quote__text {
+  font-style: italic;
+  color: var(--muted-foreground);
+  min-height: 1.5rem;
+}
+[data-editorjs-field] .cdx-quote__caption {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+
+/* Code */
+[data-editorjs-field] .ce-code__textarea {
+  background: var(--muted);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  padding: 0.75rem;
+  min-height: 6rem;
+  width: 100%;
+  resize: vertical;
+}
+
+/* Inline code and links */
+[data-editorjs-field] .inline-code {
+  background: var(--muted);
+  border-radius: 0.25rem;
+  padding: 0.125rem 0.25rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+}
+[data-editorjs-field] a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Toolbar and popovers */
+[data-editorjs-field] .ce-toolbar__plus,
+[data-editorjs-field] .ce-toolbar__settings-btn {
+  color: var(--muted-foreground);
+  border-radius: calc(var(--radius) * 0.8);
+}
+[data-editorjs-field] .ce-toolbar__plus:hover,
+[data-editorjs-field] .ce-toolbar__settings-btn:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+[data-editorjs-field] .ce-popover,
+[data-editorjs-field] .ce-inline-toolbar,
+[data-editorjs-field] .ce-popover__container {
+  background: var(--popover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--popover-foreground);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.12);
+}
+[data-editorjs-field] .ce-popover-item:hover,
+[data-editorjs-field] .ce-popover-item--active {
+  background: var(--muted);
+  color: var(--foreground);
+}
+[data-editorjs-field] .ce-popover-item__title,
+[data-editorjs-field] .ce-popover-item__icon {
+  color: inherit;
+}
+[data-editorjs-field] .ce-inline-tool,
+[data-editorjs-field] .ce-inline-toolbar__dropdown {
+  color: var(--muted-foreground);
+}
+[data-editorjs-field] .ce-inline-tool:hover,
+[data-editorjs-field] .ce-inline-tool--active {
+  color: var(--foreground);
+  background: var(--muted);
+}
+[data-editorjs-field] .ce-inline-tool-input,
+[data-editorjs-field] .ce-popover__input {
+  background: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 0.6);
+}
+[data-editorjs-field] .ce-toolbar__actions {
+  right: 0;
+}

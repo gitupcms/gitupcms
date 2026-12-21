@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { devPreview, devPreviewEnabled } from "@/lib/devserver";
+import { EDIT_TOKEN_TTL, rememberEditOrigin, signEditToken } from "@/lib/edittoken";
 import { loadSite } from "@/lib/site";
 import { previewUrl } from "@/lib/visual";
 
@@ -24,7 +25,18 @@ export const GET: APIRoute = async (ctx) => {
   const path = ctx.url.searchParams.get("path") ?? "";
   const at = (base: string) => (/^\/(?!\/)/.test(path) ? new URL(path.slice(1), base.endsWith("/") ? base : `${base}/`).href : base);
   const live = await previewUrl(site);
-  if (live) return ctx.redirect(at(live), 302);
+  if (live) {
+    const target = new URL(at(live));
+    const user = ctx.locals.user;
+    if (site.canEdit && user) {
+      const origin = new URL(live).origin;
+      const exp = Math.floor(Date.now() / 1000) + EDIT_TOKEN_TTL;
+      const token = signEditToken({ userId: user.id, owner: site.owner, repo: site.repo, branch: site.branch, origin }, { ttlSec: EDIT_TOKEN_TTL });
+      rememberEditOrigin(site.owner, site.repo, site.branch, origin, exp);
+      target.searchParams.set("gitupcms_edit", token);
+    }
+    return ctx.redirect(target.href, 302);
+  }
   if (!devPreviewEnabled()) return page("This site has no address yet.\n\nSet the Website field of the GitHub repo (or the Preview URL in the AI Editor) once it is deployed.", 404);
   const dev = devPreview(site);
   if ("url" in dev) return ctx.redirect(at(dev.url), 302);

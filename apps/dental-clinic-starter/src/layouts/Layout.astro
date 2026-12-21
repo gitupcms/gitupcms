@@ -6,6 +6,7 @@ import { pageSettings } from "@/components/wuppy/page-settings";
 import SiteHeader from "@/components/site/SiteHeader.astro";
 import SiteFooter from "@/components/site/SiteFooter.astro";
 import WuppycmsBridge from "@/components/WuppycmsBridge.astro";
+import GitupcmsEdit from "@/components/GitupcmsEdit.astro";
 import Hreflang from "@/components/i18n/Hreflang.astro";
 import { tag } from "@/components/i18n/languages";
 import { dir, locales, settings, siteText } from "@/lib/i18n";
@@ -56,6 +57,7 @@ const searchExcluded = (await pageSettings(Astro.routePattern))?.search?.exclude
     </main>
     <SiteFooter locale={locale} />
     <WuppycmsBridge />
+    <GitupcmsEdit />
     <PageCode />
   </body>
 </html>

@@ -1,7 +1,7 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "apps", "public/instant"],
+  "exclude": ["dist", "apps", "public/instant", "src/editbar/edit-bar.js"],
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react",

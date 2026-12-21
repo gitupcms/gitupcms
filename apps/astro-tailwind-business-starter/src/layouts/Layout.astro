@@ -8,6 +8,7 @@ import SiteHeader from '@/components/SiteHeader.astro'
 import SiteFooter from '@/components/SiteFooter.astro'
 import FloatingWhatsApp from '@/components/FloatingWhatsApp.astro'
 import GitupcmsBridge from '@/components/GitupcmsBridge.astro'
+import GitupcmsEdit from '@/components/GitupcmsEdit.astro'
 import Hreflang from '@/components/i18n/Hreflang.astro'
 import { tag } from '@/components/i18n/languages'
 import { dir, settings, siteText } from '@/lib/i18n'
@@ -58,6 +59,7 @@ const searchExcluded = (await pageSettings(Astro.routePattern)).search?.exclude
     <SiteFooter locale={locale} />
     <FloatingWhatsApp locale={locale} />
     <GitupcmsBridge />
+    <GitupcmsEdit />
     <PageCode />
   </body>
 </html>
