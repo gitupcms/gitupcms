@@ -700,4 +700,4 @@ The start screen is only the composer with the three chips. While a template ins
 
 ## Cloudflare build komutu (npm install -> npm run build)
 - Cloudflare bağımlılıkları kendisi kuruyor; trigger'daki `npm install` pnpm node_modules'unda "Cannot read properties of null (reading 'matches')" ile çöküyordu. Komut `npm run build` oldu, kayıtlı trigger PATCH ile güncelleniyor.
-- Denenmedi: PATCH /builds/triggers/{uuid} yanıtının gerçek Cloudflare'de başarılı olduğu ve sonraki build'in geçtiği (Redeploy sonrası bakılacak).
+- Doğrulandı (glossworks): trigger PATCH ile `npm run build` oldu, Cloudflare build'i ve `wrangler deploy` geçti, site yayında (Retry build ile).
