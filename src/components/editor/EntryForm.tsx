@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useStore } from "@nanostores/react";
-import { ArrowUpRight, ChevronDown, ExternalLink, GripVertical, History, ImagePlus, MoreVertical, Plus, Trash2 } from "lucide-react";
+import { ArrowUpRight, Braces, Calendar, ChevronDown, CircleChevronDown, Hash, Image, Link2, List, PanelRightClose, Text, ToggleLeft, ExternalLink, GripVertical, History, ImagePlus, MoreVertical, Plus, Trash2 } from "lucide-react";
 import { SeoPanel, scoreTone, useSeo } from "./SeoPanel";
 import type { Collection, Field } from "@/lib/detect";
+import "@fontsource-variable/source-serif-4";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible/react";
 import MarkdownField from "./MarkdownField";
 import type { StagedImage } from "@/lib/staged";
 import { Select } from "@/components/ui/select/react";
@@ -13,9 +15,9 @@ import { t } from "@/lib/i18n-react";
 
 // Same token classes as the Bejamas Input/Textarea/NativeSelect, so the island matches the shell.
 const inputClass =
-  "dark:bg-input/30 border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full min-w-0 rounded-lg border bg-transparent px-3 py-1 text-base shadow-xs outline-none transition-[color,box-shadow] focus-visible:ring-3 md:text-sm";
+  "dark:bg-input/30 border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full min-w-0 rounded-lg border bg-muted/50 px-3 py-1 text-base shadow-xs outline-none transition-[color,box-shadow] focus-visible:ring-3 md:text-sm";
 const textareaClass =
-  "dark:bg-input/30 border-input focus-visible:border-ring focus-visible:ring-ring/50 min-h-24 w-full rounded-lg border bg-transparent px-3 py-2 text-base shadow-xs outline-none focus-visible:ring-3 md:text-sm";
+  "dark:bg-input/30 border-input focus-visible:border-ring focus-visible:ring-ring/50 min-h-24 w-full rounded-lg border bg-muted/50 px-3 py-2 text-base shadow-xs outline-none focus-visible:ring-3 md:text-sm";
 const buttonClass = "inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border px-3 text-sm font-medium hover:bg-muted disabled:opacity-50";
 const squareButtonClass = "hover:bg-muted inline-flex size-9 shrink-0 items-center justify-center rounded-lg border";
 const iconButtonClass = "hover:bg-muted inline-flex size-6 items-center justify-center rounded";
@@ -104,7 +106,8 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
   const [sha, setSha] = useState(entry?.sha ?? "");
   const [ready, setReady] = useState(false);
   const [saved, setSaved] = useState("");
-  const [seoOpen, setSeoOpen] = useState(true);
+  const [seoOpen, setSeoOpen] = useRemembered("entrySeoOpen", false);
+  const [propsOpen, setPropsOpen] = useRemembered("entryPropsOpen", true);
   const [picker, setPicker] = useState<((path: string) => void) | null>(null);
   const actions = typeof document !== "undefined" ? document.getElementById("entry-actions") : null;
   const redirecting = useRef(false);
@@ -140,6 +143,8 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
 
   const save = async () => {
     const missing = missingRequired(collection.fields, values);
+    // A required property may be in the closed section.
+    if (missing.length || !slug) setPropsOpen(true);
     if (missing.length) return $status.set({ state: "error", message: t("editor.required", { fields: missing.join(", ") }) });
     if (!slug) return $status.set({ state: "error", message: t("editor.filenameRequired") });
     $status.set({ state: "saving" });
@@ -189,12 +194,12 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
       ? () => onChange([...(Array.isArray(value) ? value : []), emptyValue({ ...(field.of ?? { name: field.name, type: "string" }), default: undefined })])
       : undefined;
 
-  const renderField = (field: Field, value: any, onChange: (v: any) => void, id: string, bare = false): ReactNode => {
+  const renderField = (field: Field, value: any, onChange: (v: any) => void, id: string, bare = false, main = false): ReactNode => {
     switch (field.type) {
       case "markdown":
-        return <MarkdownField id={id} label={labelOf(field.name)} value={value ?? ""} onChange={onChange} api={api} entryPath={entryPath} images={images.current} tailwind={tailwind} />;
+        return <MarkdownField id={id} label={labelOf(field.name)} value={value ?? ""} onChange={onChange} api={api} entryPath={entryPath} images={images.current} tailwind={tailwind} main={main} />;
       case "text":
-        return <textarea id={id} className={textareaClass} value={value ?? ""} onChange={(e) => onChange(e.target.value)} />;
+        return <textarea id={id} className={`${textareaClass} ${collection.data ? "" : "min-h-16! field-sizing-content"}`} value={value ?? ""} onChange={(e) => onChange(e.target.value)} />;
       case "number":
         return (
           <input id={id} type="number" className={inputClass} value={value ?? ""} onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))} />
@@ -234,8 +239,8 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
         const preview = repoPath ? `${api}/raw?path=${encodeURIComponent(repoPath)}` : typeof value === "string" ? value : "";
         const pick = () => setPicker(() => (path: string) => onChange(path));
         return preview ? (
-          <div className="group relative size-28 overflow-hidden rounded-lg border">
-            <img src={preview} alt={String(value)} title={String(value)} className="size-full object-cover" />
+          <div className="group relative size-24 overflow-hidden rounded-lg border">
+            <img src={preview} alt={String(value)} title={String(value)} className="size-full object-cover text-xs" />
             <div className="bg-background/90 absolute right-1.5 bottom-1.5 flex rounded-md border shadow-xs">
               <a href={preview} target="_blank" rel="noreferrer" className={iconButtonClass} aria-label={t("editor.openImage")} title={t("editor.openImage")}>
                 <ArrowUpRight className="size-3.5" />
@@ -249,7 +254,7 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
             </div>
           </div>
         ) : (
-          <button type="button" id={id} onClick={pick} className="hover:bg-muted text-muted-foreground flex size-28 flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-xs">
+          <button type="button" id={id} onClick={pick} className="hover:bg-muted text-muted-foreground flex size-24 flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-xs">
             <ImagePlus className="size-5" />
             {t("editor.addImage")}
           </button>
@@ -292,8 +297,8 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
         </span>
       )}
       {!collection.data && (
-        <button type="button" className={`${buttonClass} h-9`} onClick={() => setSeoOpen(!seoOpen)} aria-pressed={seoOpen}>
-          SEO <span className={`rounded-full px-1.5 text-xs tabular-nums ${scoreTone(seo.result.score)}`}>{seo.result.score}</span>
+        <button type="button" className={`${buttonClass} h-9`} onClick={() => setSeoOpen(!seoOpen)} aria-expanded={seoOpen} aria-controls="entry-seo">
+          SEO <span className={`max-sm:hidden rounded-full px-1.5 text-xs tabular-nums ${scoreTone(seo.result.score)}`}>{seo.result.score}</span>
         </button>
       )}
       {historyUrl && (
@@ -328,47 +333,114 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
     </>
   );
 
+  const setField = (name: string) => (v: any) => $values.setKey(name, v);
+  const primary = collection.fields.find((f) => f.name === collection.primary && (f.type === "string" || f.type === "text"));
+  const bodies = collection.fields.filter((f) => f.type === "markdown");
+  const properties = collection.fields.filter((f) => f !== primary && f.type !== "markdown");
+  const phoneStatus = status.message && <p role="status" className={`text-sm sm:hidden ${status.state === "error" ? "text-destructive" : "text-muted-foreground"}`}>{status.message}</p>;
+  const filename = !entry && (
+    <PropertyRow id="__filename" icon={Text} label={t("media.filename")} required>
+      <div className="flex gap-2">
+        {locales.length > 1 && <Select aria-label={t("editor.language")} className="w-28 shrink-0" value={lang} onChange={setLang} options={locales.map((l) => ({ value: l, label: l }))} />}
+        <input
+          id="__filename"
+          className={inputClass}
+          value={slug}
+          onChange={(e) => {
+            setSlugTouched(true);
+            setSlug(e.target.value);
+          }}
+          placeholder={`my-entry.${collection.extension}`}
+        />
+      </div>
+      <span className="text-muted-foreground mt-1 block truncate text-xs">{collection.path}/{fullSlug}</span>
+    </PropertyRow>
+  );
+
+  // Site data (settings, menus…) is a plain form; entries are a writing page.
+  const page = collection.data ? (
+    <form className="mx-auto flex w-full max-w-3xl flex-col gap-6" onSubmit={(e) => (e.preventDefault(), save())}>
+      {phoneStatus}
+      {collection.fields.map((field) =>
+        field.type === "markdown" ? (
+          <div key={field.name}>{renderField(field, values[field.name], setField(field.name), field.name)}</div>
+        ) : (
+          <FieldRow key={field.name} field={field} id={field.name} onAdd={adder(field, values[field.name], setField(field.name))}>
+            {renderField(field, values[field.name], setField(field.name), field.name)}
+          </FieldRow>
+        ),
+      )}
+    </form>
+  ) : (
+    <div className="-m-4 flex items-start md:-m-6">
+      <form className="@container/entry min-w-0 flex-1 px-4 py-6 md:px-6 md:py-8" onSubmit={(e) => (e.preventDefault(), save())}>
+        <div className="mx-auto flex w-full max-w-4xl flex-col gap-4">
+          {phoneStatus}
+          {primary && (
+            <TitleField
+              id={primary.name}
+              label={labelOf(primary.name)}
+              value={values[primary.name] == null ? "" : String(values[primary.name])}
+              readOnly={readOnly}
+              onChange={setField(primary.name)}
+            />
+          )}
+          {(properties.length > 0 || filename) && (
+            <Collapsible open={propsOpen} onOpenChange={setPropsOpen}>
+              <CollapsibleTrigger className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 -ml-1 flex items-center gap-1.5 rounded-md px-1 py-1 text-sm outline-none focus-visible:ring-3">
+                <ChevronDown className="size-4 -rotate-90 transition-transform group-data-[state=open]/collapsible:rotate-0" />
+                {t("editor.properties")} <span className="text-xs tabular-nums">{properties.length + (filename ? 1 : 0)}</span>
+              </CollapsibleTrigger>
+              <CollapsibleContent animation="slide" className="-mx-1">
+                <div className="flex flex-col gap-2 px-1 pt-2 pb-1">
+                  {filename}
+                  {properties.map((field) => (
+                    <PropertyRow
+                      key={field.name}
+                      id={field.name}
+                      icon={FIELD_ICONS[field.type] ?? Text}
+                      label={labelOf(field.name)}
+                      required={field.required}
+                      onAdd={adder(field, values[field.name], setField(field.name))}
+                    >
+                      {renderField(field, values[field.name], setField(field.name), field.name)}
+                    </PropertyRow>
+                  ))}
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
+          )}
+          {bodies.length > 0 && <hr className="@5xl/entry:-mx-16" />}
+          {bodies.map((field) => (
+            <div key={field.name}>{renderField(field, values[field.name], setField(field.name), field.name, false, bodies.length === 1)}</div>
+          ))}
+        </div>
+      </form>
+      <Collapsible
+        open={seoOpen}
+        onOpenChange={setSeoOpen}
+        className="bg-background fixed inset-y-0 right-0 z-30 max-w-full shrink-0 data-[state=open]:border-l max-lg:data-[state=open]:shadow-xl lg:sticky lg:top-14 lg:z-10 lg:h-[calc(100dvh-3.5rem)]"
+      >
+        <CollapsibleTrigger
+          className={`${squareButtonClass} bg-background absolute top-4 right-4 z-10 size-8 group-data-[state=closed]/collapsible:hidden`}
+          aria-label={t("editor.seo.close")}
+          title={t("editor.seo.close")}
+        >
+          <PanelRightClose className="size-4" />
+        </CollapsibleTrigger>
+        <CollapsibleContent id="entry-seo" animation="side" className="h-full">
+          <aside aria-label="SEO" className="h-full w-[min(23rem,100vw)] overflow-y-auto p-4 pt-5">
+            <SeoPanel seo={seo} readOnly={readOnly} aiApi={ai ? api : undefined} />
+          </aside>
+        </CollapsibleContent>
+      </Collapsible>
+    </div>
+  );
+
   return (
     <>
       {actions ? createPortal(header, actions) : <div className="mb-4 flex justify-end gap-2">{header}</div>}
-      <div className={seoOpen ? "grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]" : ""}>
-      <form className="mx-auto flex w-full max-w-3xl flex-col gap-6" onSubmit={(e) => (e.preventDefault(), save())}>
-        {status.message && <p role="status" className={`text-sm sm:hidden ${status.state === "error" ? "text-destructive" : "text-muted-foreground"}`}>{status.message}</p>}
-        {!entry && (
-          <div className="flex flex-col gap-2">
-            <label htmlFor="__filename" className="text-sm leading-none font-medium">{t("media.filename")}</label>
-            <div className="flex gap-2">
-              {locales.length > 1 && <Select aria-label={t("editor.language")} className="w-28 shrink-0" value={lang} onChange={setLang} options={locales.map((l) => ({ value: l, label: l }))} />}
-              <input
-                id="__filename"
-                className={inputClass}
-                value={slug}
-                onChange={(e) => {
-                  setSlugTouched(true);
-                  setSlug(e.target.value);
-                }}
-                placeholder={`my-entry.${collection.extension}`}
-              />
-            </div>
-            <span className="text-muted-foreground text-xs">{collection.path}/{fullSlug}</span>
-          </div>
-        )}
-        {collection.fields.map((field) =>
-          field.type === "markdown" ? (
-            <div key={field.name}>{renderField(field, values[field.name], (v) => $values.setKey(field.name, v), field.name)}</div>
-          ) : (
-            <FieldRow key={field.name} field={field} id={field.name} onAdd={adder(field, values[field.name], (v) => $values.setKey(field.name, v))}>
-              {renderField(field, values[field.name], (v) => $values.setKey(field.name, v), field.name)}
-            </FieldRow>
-          ),
-        )}
-      </form>
-      {seoOpen && (
-        <aside aria-label="SEO" className="min-w-0 border-t pt-6 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
-          <SeoPanel seo={seo} readOnly={readOnly} aiApi={ai ? api : undefined} />
-        </aside>
-      )}
-      </div>
+      {page}
       {picker && (
         <MediaPicker
           api={api}
@@ -555,6 +627,82 @@ function ListField({ items, onChange, label, summary, renderItem }: { items: any
           </button>
         </div>
       ))}
+    </div>
+  );
+}
+
+const FIELD_ICONS: Partial<Record<Field["type"], typeof Text>> = { number: Hash, boolean: ToggleLeft, date: Calendar, select: CircleChevronDown, reference: Link2, image: Image, object: Braces, list: List };
+
+/** useState that this browser remembers. */
+function useRemembered(key: string, initial: boolean) {
+  const [on, setOn] = useState(() => {
+    try {
+      const saved = localStorage.getItem(key);
+      return saved === null ? initial : saved === "1";
+    } catch {
+      return initial;
+    }
+  });
+  const set = (next: boolean) => {
+    setOn(next);
+    try {
+      localStorage.setItem(key, next ? "1" : "0");
+    } catch {}
+  };
+  return [on, set] as const;
+}
+
+/** The entry's title as the page's heading: one line of text that wraps and grows. */
+function TitleField({ id, label, value, readOnly, onChange }: { id: string; label: string; value: string; readOnly?: boolean; onChange: (v: string) => void }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    const fit = () => {
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight}px`;
+    };
+    fit();
+    void document.fonts?.ready.then(fit);
+    addEventListener("resize", fit);
+    return () => removeEventListener("resize", fit);
+  }, [value]);
+  return (
+    <textarea
+      ref={ref}
+      id={id}
+      rows={1}
+      aria-label={label}
+      placeholder={label}
+      value={value}
+      readOnly={readOnly}
+      onChange={(e) => onChange(e.target.value.replace(/\s*\n\s*/g, " "))}
+      onKeyDown={(e) => {
+        if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+        e.preventDefault();
+        document.querySelector<HTMLElement>("[data-editorjs-field] [contenteditable=true]")?.focus();
+      }}
+      className="font-writing placeholder:text-muted-foreground/60 w-full resize-none overflow-hidden bg-transparent text-3xl leading-tight font-medium tracking-tight outline-none md:text-4xl"
+    />
+  );
+}
+
+/** One property of an entry: icon and name on the left, its control on the right (stacked on narrow pages). */
+function PropertyRow({ id, icon: Icon, label, required, onAdd, children }: { id: string; icon: typeof Text; label: string; required?: boolean; onAdd?: () => void; children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 @2xl/entry:grid-cols-[10rem_minmax(0,1fr)]">
+      <div className="text-muted-foreground flex min-h-9 min-w-0 items-center gap-2 self-start text-sm">
+        <Icon className="size-4 shrink-0" aria-hidden="true" />
+        <label htmlFor={id} className="truncate" title={label}>
+          {label}
+          {required && <span className="text-destructive" title={t("configure.required")}> *<span className="sr-only"> {t("configure.required")}</span></span>}
+        </label>
+        {onAdd && (
+          <button type="button" onClick={onAdd} className="hover:bg-muted text-foreground inline-flex size-6 shrink-0 items-center justify-center rounded-md border" aria-label={t("editor.addItemFor", { label })} title={t("editor.addItem")}>
+            <Plus className="size-3.5" />
+          </button>
+        )}
+      </div>
+      <div className="flex min-h-9 min-w-0 flex-col justify-center">{children}</div>
     </div>
   );
 }

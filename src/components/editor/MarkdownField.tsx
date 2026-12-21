@@ -8,10 +8,11 @@ import { t } from "@/lib/i18n-react";
 
 import type { StagedImage } from "@/lib/staged";
 
-type Props = { images: StagedImage[]; tailwind?: boolean; id: string; label: string; value: string; onChange: (value: string) => void; api: string; entryPath: string };
+/** `main`: the page's writing area, without a box and with only the mode switch above it. */
+type Props = { main?: boolean; images: StagedImage[]; tailwind?: boolean; id: string; label: string; value: string; onChange: (value: string) => void; api: string; entryPath: string };
 
 /** Body field: rich text ("Editor") or raw markdown ("Source"), like Pages CMS. */
-export default function MarkdownField({ id, label, value, onChange, api, entryPath, images, tailwind }: Props) {
+export default function MarkdownField({ id, label, value, onChange, api, entryPath, images, tailwind, main = false }: Props) {
   // Bodies the visual editor would rewrite (HTML, MDX, escapes) open in Source.
   const visualOk = canEditVisually(value);
   const [mode, setMode] = useState<"editor" | "source">(() => (visualOk ? "editor" : "source"));
@@ -23,8 +24,8 @@ export default function MarkdownField({ id, label, value, onChange, api, entryPa
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2">
-        <label htmlFor={id} className="text-sm leading-none font-medium">{label}</label>
+      <div className={`flex items-center gap-2 ${main ? "justify-end" : "justify-between"}`}>
+        <label htmlFor={id} className={main ? "sr-only" : "text-sm leading-none font-medium"}>{label}</label>
         <div role="tablist" aria-label={t("editor.md.mode", { label })} className="bg-muted flex rounded-md p-0.5 text-xs">
           {(["editor", "source"] as const).map((m) => {
             const disabled = m === "editor" && !visualOk;
@@ -52,7 +53,7 @@ export default function MarkdownField({ id, label, value, onChange, api, entryPa
         </p>
       )}
       {mode === "editor" ? (
-        <EditorJsField id={id} label={label} value={value ?? ""} onChange={onChange} api={api} entryPath={entryPath} images={images} tailwind={tailwind} />
+        <EditorJsField id={id} label={label} value={value ?? ""} onChange={onChange} api={api} entryPath={entryPath} images={images} tailwind={tailwind} main={main} />
       ) : (
         <div className="overflow-hidden rounded-lg border">
           <CodeMirror

@@ -721,3 +721,9 @@ The start screen is only the composer with the three chips. While a template ins
 - AI önerisinde "Apply" artık commit atmaz (staged, localStorage `gitupcms-staged:<api>`); üstteki "Publish (N)" staged öneriler + metin edit'lerini tek commit olarak atar (`action:"publish"`).
 - Canlı tarayıcıda glossworks üzerinde doğrulandı: Apply commit atmaz, Instant önizleme staged metni gösterir, yenileme sonrası staged ve önizleme kalır, staged Undo commitsiz geri alır, Publish tek commit atar (4c4ae01), yayımlanmış commit Undo ile geri alınır (cb6d498).
 - Not: Instant kapalı uzak önizleme sunucusu commitsiz değişikliği göstermez; staged görmek için Instant açık olmalı.
+
+## İçerik yazma sayfası yeni düzen (2026-12-22)
+- Başlık büyük serif alan, diğer alanlar ikonlu "Özellikler" satırları, gövde kutusuz; SEO paneli sağdan Bejamas Collapsible ile açılır (`ui/collapsible/react.tsx`), varsayılan kapalı, tercih localStorage'da.
+- Canlıda deneme-servis ile denendi: 1600/1365/820/390 px, açık/koyu, SEO aç/kapa, eksik zorunlu alanda bölümün açılması, Editor/Source, "+" menüsü, seçim çubuğu, resim seçici, yeni yazı.
+- Kaydet isteği tarayıcıda yakalandı, GitHub'a gönderilmedi (kayıt API'si değişmedi).
+- Temaların `src/assets/site-images` altındaki görselleri yönetimde kırık görünüyordu; `raw.ts` artık orayı da deniyor.

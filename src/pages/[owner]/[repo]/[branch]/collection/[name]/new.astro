@@ -19,6 +19,6 @@ const defaultLocale = props.locales.length ? readAstroConfig((await astroConfig(
 ---
 
 <Repo site={site} title={t("collection.new", { name: collection.label })} crumbs={[{ label: collection.label, href: props.listUrl }, { label: t("collection.newEntry") }]}>
-  <div slot="actions" id="entry-actions" class="flex items-center gap-2"></div>
+  <div slot="actions" id="entry-actions" class="flex items-center gap-1 sm:gap-2"></div>
   <EntryForm client:only="react" {...props} defaultLocale={defaultLocale} structuredData={await structuredDataFile(site)} tailwind={await usesTailwind(site)} />
 </Repo>

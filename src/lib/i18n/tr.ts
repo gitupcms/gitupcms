@@ -1193,6 +1193,8 @@ export default {
   "editor.removeItem": "{label}: {n}. öğeyi kaldır",
   "editor.addItemFor": "{label} için öğe ekle",
   "editor.addItem": "Öğe ekle",
+  "editor.properties": "Özellikler",
+  "editor.seo.close": "SEO panelini kapat",
   "editor.seo.good": "İyi sonuçlar",
   "editor.seo.improve": "İyileştirmeler",
   "editor.seo.issue": "Sorunlar",

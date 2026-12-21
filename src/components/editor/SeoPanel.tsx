@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { CircleCheck, CircleMinus, CircleX, FileText, Info, Link2, Search, Sparkles, TriangleAlert, ChevronDown } from "lucide-react";
 import type { Collection } from "@/lib/detect";
 import { analyze, type Check, type CheckStatus } from "./seo";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible/react";
 import { $values } from "./store";
 import { inputClass } from "@/components/ui/island";
 import { t, type Key } from "@/lib/i18n-react";
@@ -126,17 +127,17 @@ function CheckItem({ check, onFix }: { check: Check; onFix?: () => Promise<void>
   );
 }
 
-function Collapsible({ title, icon: Icon, count, className = "", open, children }: { title: string; icon: typeof CircleCheck; count?: number; className?: string; open?: boolean; children: React.ReactNode }) {
+function Section({ title, icon: Icon, count, className = "", children }: { title: string; icon: typeof CircleCheck; count?: number; className?: string; children: React.ReactNode }) {
   return (
-    <details open={open} className={`group overflow-hidden rounded-lg border ${className}`}>
-      <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+    <Collapsible className={`overflow-hidden rounded-lg border ${className}`}>
+      <CollapsibleTrigger className="focus-visible:ring-ring/50 flex w-full cursor-pointer items-center gap-2 rounded-lg px-4 py-3 text-left text-sm font-medium outline-none focus-visible:ring-3 [&[aria-expanded=true]>svg:last-child]:rotate-180">
         <Icon className="size-4" />
         <span className="flex-1">{title}</span>
         {count !== undefined && <span className="bg-muted rounded-full px-2 text-xs tabular-nums">{count}</span>}
-        <ChevronDown className="text-muted-foreground size-4 transition-transform group-open:rotate-180" />
-      </summary>
-      <div className="border-t">{children}</div>
-    </details>
+        <ChevronDown className="text-muted-foreground size-4 transition-transform" />
+      </CollapsibleTrigger>
+      <CollapsibleContent animation="slide"><div className="border-t">{children}</div></CollapsibleContent>
+    </Collapsible>
   );
 }
 
@@ -184,7 +185,7 @@ export function SeoPanel({ seo, readOnly, aiApi }: { seo: Seo; readOnly?: boolea
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-5">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between pr-10">
         <h2 className="text-sm font-semibold">SEO</h2>
         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${scoreTone(result.score)}`}>
           {result.score} · {t(result.score >= 80 ? "editor.seo.scoreGood" : result.score >= 50 ? "editor.seo.scoreFair" : "editor.seo.scorePoor")}
@@ -213,28 +214,28 @@ export function SeoPanel({ seo, readOnly, aiApi }: { seo: Seo; readOnly?: boolea
         {GROUPS.map((g) => {
           const checks = result.checks.filter((c) => c.status === g.status);
           return (
-            <Collapsible key={g.status} title={t(g.label)} icon={g.icon} count={checks.length} className={g.tone}>
+            <Section key={g.status} title={t(g.label)} icon={g.icon} count={checks.length} className={g.tone}>
               {checks.length ? checks.map((c) => <CheckItem key={c.label} check={c} onFix={fixer(c)} />) : <p className="text-muted-foreground py-6 text-center text-sm">{t(g.empty)}</p>}
-            </Collapsible>
+            </Section>
           );
         })}
       </div>
 
       <div className="grid grid-cols-1 gap-2">
         <h3 className="text-sm font-medium">{t("editor.seo.insights")}</h3>
-        <Collapsible title={t("editor.seo.contentAnalysis")} icon={FileText}>
+        <Section title={t("editor.seo.contentAnalysis")} icon={FileText}>
           <dl className="grid grid-cols-1 gap-2 p-4 text-sm">
             <div className="flex justify-between"><dt className="text-muted-foreground">{t("editor.seo.wordCount")}</dt><dd className="tabular-nums">{result.words}</dd></div>
             <div className="flex justify-between"><dt className="text-muted-foreground">{t("editor.seo.readingTime")}</dt><dd>{t("editor.seo.minRead", { n: result.readingMinutes })}</dd></div>
           </dl>
-        </Collapsible>
-        <Collapsible title={t("editor.seo.linkAnalysis")} icon={Link2}>
+        </Section>
+        <Section title={t("editor.seo.linkAnalysis")} icon={Link2}>
           <dl className="grid grid-cols-1 gap-2 p-4 text-sm">
             {([["editor.seo.totalLinks", result.links.total, "bg-muted"], ["editor.seo.internalLinks", result.links.internal, "bg-green-500/15 text-green-600 dark:text-green-400"], ["editor.seo.externalLinks", result.links.external, "bg-blue-500/15 text-blue-600 dark:text-blue-400"]] as const).map(([label, n, tone]) => (
               <div key={label} className="flex items-center justify-between"><dt className="text-muted-foreground">{t(label)}</dt><dd className={`rounded-md px-2 tabular-nums ${tone}`}>{n}</dd></div>
             ))}
           </dl>
-        </Collapsible>
+        </Section>
       </div>
     </div>
   );

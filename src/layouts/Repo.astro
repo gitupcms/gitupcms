@@ -155,9 +155,10 @@ const isActive = (href: string) => path === decodeURIComponent(href) || path.sta
         <button type="button" class="hover:bg-muted inline-flex size-8 shrink-0 items-center justify-center rounded-md" aria-label={t("header.toggleSidebar")} data-sidebar-toggle>
           <PanelLeft class="size-4" />
         </button>
-        <Breadcrumb class="min-w-0">
+        {/* An entry's buttons fill the bar on a small screen; the sidebar still leads back. */}
+        <Breadcrumb class:list={["min-w-0 overflow-hidden", Astro.slots.has("actions") && "max-lg:hidden"]}>
           <BreadcrumbList class="flex-nowrap">
-            <BreadcrumbItem class="min-w-0">
+            <BreadcrumbItem class="min-w-0 lg:shrink-0">
               <DropdownMenu>
                 <DropdownMenuTrigger variant="ghost" class="hover:bg-muted text-foreground flex h-9 min-w-0 items-center gap-2 rounded-lg px-2 text-sm font-medium" aria-label={t("header.switchSite")}>
                   <img src={`https://github.com/${site.owner}.png?size=40`} alt="" class="size-5 shrink-0 rounded" />
@@ -206,7 +207,7 @@ const isActive = (href: string) => path === decodeURIComponent(href) || path.sta
             }
           </BreadcrumbList>
         </Breadcrumb>
-        <div class="ml-auto flex shrink-0 items-center gap-2">
+        <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
           <slot name="actions" />
           <LanguageMenu />
           <Button type="button" variant="ghost" size="icon-sm" aria-label={t("header.toggleTheme")} data-theme-toggle>

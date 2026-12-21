@@ -7,12 +7,12 @@ import "./EditorJsField.css";
 import type { StagedImage } from "@/lib/staged";
 
 /** `images`: uploads waiting for the entry to be saved, in the same commit. */
-type Props = { images: StagedImage[]; tailwind?: boolean; id: string; label: string; value: string; onChange: (value: string) => void; api: string; entryPath: string };
+type Props = { main?: boolean; images: StagedImage[]; tailwind?: boolean; id: string; label: string; value: string; onChange: (value: string) => void; api: string; entryPath: string };
 
 type EditorInstance = { save: () => Promise<{ blocks: OutputBlock[] }>; destroy: () => void };
 
 /** Body field visual editor: Editor.js over markdown blocks. */
-export default function EditorJsField({ id, label, value, onChange, api, entryPath, images, tailwind = false }: Props) {
+export default function EditorJsField({ id, label, value, onChange, api, entryPath, images, tailwind = false, main = false }: Props) {
   const holder = useRef<HTMLDivElement>(null);
   const onChangeRef = useRef(onChange);
   const valueRef = useRef(value);
@@ -96,10 +96,10 @@ export default function EditorJsField({ id, label, value, onChange, api, entryPa
 
   return (
     <div
-      className="dark:bg-input/30 border-input focus-within:border-ring focus-within:ring-ring/50 overflow-hidden rounded-lg border p-4 focus-within:ring-3"
-      data-editorjs-field
+      className={main ? "" : "dark:bg-input/30 border-input focus-within:border-ring focus-within:ring-ring/50 overflow-hidden rounded-lg border p-4 focus-within:ring-3"}
+      data-editorjs-field={main ? "main" : ""}
     >
-      <div id={id} ref={holder} aria-label={label} className="min-h-80 text-sm leading-7 outline-none" />
+      <div id={id} ref={holder} aria-label={label} className={`min-h-80 outline-none ${main ? "text-[1.0625rem] leading-7" : "text-sm leading-7"}`} />
     </div>
   );
 }

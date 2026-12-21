@@ -1193,6 +1193,8 @@ export default {
   "editor.removeItem": "Retirer l’élément {n} de {label}",
   "editor.addItemFor": "Ajouter un élément à {label}",
   "editor.addItem": "Ajouter un élément",
+  "editor.properties": "Propriétés",
+  "editor.seo.close": "Fermer le panneau SEO",
   "editor.seo.good": "Bons résultats",
   "editor.seo.improve": "Améliorations",
   "editor.seo.issue": "Problèmes",

@@ -17,9 +17,15 @@ export const GET: APIRoute = async ({ params, url, locals }) => {
   }
   if (!path) return new Response("Not found", { status: 404 });
   try {
-    const { data } = await createOctokit(token).repos.getContent({
-      owner: params.owner!, repo: params.repo!, ref: params.branch!, path, mediaType: { format: "raw" },
-      request: { parseSuccessResponseBody: false },
+    const read = (file: string) =>
+      createOctokit(token).repos.getContent({
+        owner: params.owner!, repo: params.repo!, ref: params.branch!, path: file, mediaType: { format: "raw" },
+        request: { parseSuccessResponseBody: false },
+      });
+    // Our templates keep an image written as "/x.webp" in src/assets/site-images, not in public.
+    const { data } = await read(path).catch((error) => {
+      if (error?.status !== 404 || !path.startsWith("public/")) throw error;
+      return read(path.replace("public/", "src/assets/site-images/"));
     });
     const type = TYPES[path.split(".").pop()!.toLowerCase()] ?? "application/octet-stream";
     return new Response(data as unknown as ReadableStream, {

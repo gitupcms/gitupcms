@@ -184,3 +184,21 @@
 .dark [data-editorjs-field] .codex-editor ::selection {
   background-color: color-mix(in oklab, var(--primary) 45%, transparent);
 }
+
+/* The entry page's writing area: headings like the title, text in line with it when "+" fits in the margin. */
+[data-editorjs-field="main"] .ce-header {
+  font-family: var(--font-writing);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  padding: 1.25rem 0 0.25rem;
+}
+[data-editorjs-field="main"] .ce-block:first-child .ce-header { padding-top: 0.25rem; }
+[data-editorjs-field="main"] .ce-paragraph { line-height: 1.7; }
+[data-editorjs-field="main"] .ce-paragraph[data-placeholder]:empty::before,
+[data-editorjs-field="main"] .ce-paragraph[data-placeholder-active]:empty::before { font-size: inherit; }
+@container entry (min-width: 64rem) {
+  [data-editorjs-field="main"] .codex-editor { margin-left: 0; }
+}
+/* Editor.js leaves the closed selection bar's border on screen as a dot. */
+[data-editorjs-field] .ce-inline-toolbar:empty { display: none; }
