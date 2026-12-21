@@ -1,5 +1,6 @@
 {
   "name": "startup-template",
+  "packageManager": "pnpm@12.26.0",
   "type": "module",
   "version": "1.0.0",
   "description": "Startup marketing template with Tailwind 4, bejamas/ui and Gitupcms wiring",

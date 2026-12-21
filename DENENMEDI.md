@@ -689,3 +689,7 @@ The start screen is only the composer with the three chips. While a template ins
 - Deploy sonrası connectGit: wrangler.jsonc yoksa repo'ya commit eder, repo bağlantısı (PUT builds/repos/connections), Worker tag, build token (listele, yoksa POST dene), trigger (POST builds/triggers). Hata Deploy'u bozmaz; durum `d.git` ile butona gelir.
 - DENENMEDİ canlıda: build token'ın OAuth ile alınabilmesi/oluşturulması, Cloudflare GitHub uygulaması eksikken dönen hata metni (githubApp sınıflaması regex ile tahmin), ilk Cloudflare build'inin (npm install && npm run build, npx wrangler deploy) başarısı.
 - Butonda yalnız "bağlı" notu ve githubApp bağlantısı var; token/other hatasının ayrıntısı (detail) arayüzde gösterilmiyor.
+
+## packageManager sabitleme (Cloudflare build)
+- Cloudflare pnpm@9.10.0 seçip `pnpm-workspace.yaml`'daki `allowBuilds`'i reddetti ("packages field missing or empty"). Starter'lara `packageManager: pnpm@12.26.0`; mevcut siteler için connectGit her deploy'da (pnpm-lock.yaml varsa, packageManager yoksa) package.json'a ekler.
+- DENENMEDİ canlıda: Cloudflare'in pnpm@12.26.0'ı (Corepack) kurması ve build'in geçmesi.

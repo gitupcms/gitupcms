@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { extensionOf } from "./detect.ts";
-import { commitFiles, HttpError } from "./github.ts";
+import { commitFiles, HttpError, readBlob } from "./github.ts";
 import { TextError, type Key } from "./i18n.ts";
 import type { Site } from "./site.ts";
 import { gitTriggerUuid, saveGitTrigger } from "./visual.ts";
@@ -19,6 +19,25 @@ export const hasScopes = (scope: string | null | undefined, required: string[]) 
 };
 /** Workers deployed by Gitupcms carry this tag, so a deploy never overwrites a Worker of the same name made elsewhere. */
 const TAG = "gitupcms";
+export const PNPM_VERSION = "12.26.0";
+
+/**
+ * Adds `packageManager` to a package.json without reformatting it: inserts the field right after the
+ * opening brace. Returns null when the JSON is invalid or already has packageManager.
+ */
+export const addPackageManager = (text: string): string | null => {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || "packageManager" in parsed) return null;
+  const open = text.indexOf("{");
+  if (open < 0) return null;
+  const field = `"packageManager": "pnpm@${PNPM_VERSION}"`;
+  return text.slice(0, open + 1) + "\n  " + field + "," + text.slice(open + 1);
+};
 
 const cf = async (token: string, path: string, init: RequestInit = {}) => {
   const res = await fetch(API + path, {
@@ -184,23 +203,32 @@ export const connectGit = async (token: string, accountId: string, site: Site, w
   });
 
   const hasWrangler = site.tree.entries.some((e) => e.path === "wrangler.jsonc");
-  if (hasWrangler) steps.push({ step: "wrangler", ok: true, status: 200, errors: [] });
-  else {
-    try {
+  try {
+    const changes: { path: string; content: string }[] = [];
+    if (!hasWrangler) changes.push({ path: "wrangler.jsonc", content: Buffer.from(wranglerConfig(worker)).toString("base64") });
+    const entries = site.tree.entries;
+    const pkgEntry = entries.find((e: any) => e.path === "package.json" && e.type === "blob");
+    const pnpmOnly = entries.some((e: any) => e.path === "pnpm-lock.yaml") && !entries.some((e: any) => e.path === "package-lock.json" || e.path === "yarn.lock");
+    if (pkgEntry && pnpmOnly) {
+      const text = await readBlob(site.octokit, site.owner, site.repo, pkgEntry).catch(() => null);
+      const patched = text == null ? null : addPackageManager(text);
+      if (patched != null) changes.push({ path: "package.json", content: Buffer.from(patched).toString("base64") });
+    }
+    if (changes.length > 0) {
       await commitFiles(site.octokit, {
         owner: site.owner,
         repo: site.repo,
         branch: site.branch,
         author: site.author,
-        message: "Add wrangler.jsonc for Cloudflare Workers Builds (via Gitupcms)",
-        changes: [{ path: "wrangler.jsonc", content: Buffer.from(wranglerConfig(worker)).toString("base64") }],
+        message: hasWrangler ? "Add packageManager for Cloudflare Workers Builds (via Gitupcms)" : "Add wrangler.jsonc for Cloudflare Workers Builds (via Gitupcms)",
+        changes,
       });
-      steps.push({ step: "wrangler", ok: true, status: 200, errors: [] });
-    } catch (e: any) {
-      const errors = [String(e?.message ?? e)];
-      steps.push({ step: "wrangler", ok: false, status: e?.status ?? 0, errors });
-      return due("other", errors.join("; "));
     }
+    steps.push({ step: "wrangler", ok: true, status: 200, errors: [] });
+  } catch (e: any) {
+    const errors = [String(e?.message ?? e)];
+    steps.push({ step: "wrangler", ok: false, status: e?.status ?? 0, errors });
+    return due("other", errors.join("; "));
   }
 
   const base = `/accounts/${accountId}`;

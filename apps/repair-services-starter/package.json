@@ -1,5 +1,6 @@
 {
   "name": "repair-services-starter",
+  "packageManager": "pnpm@12.26.0",
   "type": "module",
   "version": "1.0.0",
   "description": "Plumbing, heating and electrical repair company template with Tailwind 4, bejamas/ui and WuppyCMS wiring",

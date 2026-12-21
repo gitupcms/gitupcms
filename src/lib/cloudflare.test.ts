@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 process.env.DB_PATH = join(mkdtempSync(join(tmpdir(), "gitupcms-")), "test.db");
-const { assetManifest, connectGit, hasScopes, redirectRules, workerName } = await import("./cloudflare.ts");
+const { addPackageManager, assetManifest, connectGit, hasScopes, PNPM_VERSION, redirectRules, workerName } = await import("./cloudflare.ts");
 const { gitTriggerUuid, saveGitTrigger } = await import("./visual.ts");
 
 test("workerName turns a repo name into a valid Worker name", () => {
@@ -130,6 +130,115 @@ test("connectGit connects repo, Worker tag, build token and trigger, and commits
     assert.equal(JSON.stringify(res).includes("acc-1"), false);
   } finally {
     mock.restore();
+  }
+});
+
+test("addPackageManager adds pnpm to package.json without reformatting", () => {
+  const input = '{\n  "name": "site",\n  "version": "1.0.0"\n}\n';
+  const out = addPackageManager(input)!;
+  assert.equal(out, `{\n  "packageManager": "pnpm@${PNPM_VERSION}",\n  "name": "site",\n  "version": "1.0.0"\n}\n`);
+  assert.equal(JSON.parse(out).packageManager, "pnpm@12.26.0");
+  assert.equal(out.endsWith("}\n"), true);
+  assert.equal(addPackageManager(out), null);
+  assert.equal(addPackageManager('{"name":"site"}\n'), `{\n  "packageManager": "pnpm@${PNPM_VERSION}","name":"site"}\n`);
+  assert.equal(addPackageManager("{not json"), null);
+  assert.equal(addPackageManager("[]"), null);
+  assert.equal(addPackageManager("null"), null);
+});
+
+const fakeSiteWithFiles = (owner: string, repo: string, files: Record<string, string>) => {
+  const { site, blobs } = fakeSite(owner, repo);
+  site.tree.entries = Object.entries(files).map(([path, text], i) => ({ path, type: "blob", sha: `${repo}-${i}-${path}-${text}` }));
+  site.octokit.graphql = async () => {
+    const repository: Record<string, unknown> = {};
+    Object.entries(files).forEach(([, text], i) => (repository[`b${i}`] = { text, isBinary: false }));
+    return { repository };
+  };
+  return { site, blobs };
+};
+
+const connectMock = () =>
+  cfFetch((url, method) => {
+    if (method === "PUT" && url.endsWith("/builds/repos/connections")) return { body: { success: true, result: { repo_connection_uuid: "conn-1" } } };
+    if (method === "GET" && url.endsWith("/workers/scripts")) return { body: { success: true, result: [{ id: "site", tag: "tag-1" }] } };
+    if (method === "GET" && url.endsWith("/builds/tokens")) return { body: { success: true, result: [{ build_token_uuid: "btok-1" }] } };
+    if (method === "POST" && url.endsWith("/builds/triggers")) return { body: { success: true, result: { trigger_uuid: "trig-1" } } };
+    throw new Error(`unexpected ${method} ${url}`);
+  });
+
+test("connectGit commits packageManager with wrangler.jsonc for pnpm-only sites", async () => {
+  const { site, blobs } = fakeSiteWithFiles("dave", "site", {
+    "package.json": '{\n  "name": "site"\n}\n',
+    "pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+  });
+  const mock = connectMock();
+  try {
+    const res = await connectGit("secret-token", "acc-1", site, "site");
+    assert.equal(res.ok, true);
+    assert.equal(blobs.length, 2);
+    const pkg = JSON.parse(Buffer.from(blobs[1], "base64").toString("utf8"));
+    assert.equal(pkg.packageManager, "pnpm@12.26.0");
+  } finally {
+    mock.restore();
+  }
+});
+
+test("connectGit commits only package.json when wrangler.jsonc already exists", async () => {
+  const { site, blobs } = fakeSiteWithFiles("frank", "site", {
+    "package.json": '{\n  "name": "site"\n}\n',
+    "wrangler.jsonc": '{ "name": "site" }\n',
+    "pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+  });
+  const mock = connectMock();
+  try {
+    const res = await connectGit("secret-token", "acc-1", site, "site");
+    assert.equal(res.ok, true);
+    assert.equal(blobs.length, 1);
+    const pkg = JSON.parse(Buffer.from(blobs[0], "base64").toString("utf8"));
+    assert.equal(pkg.packageManager, `pnpm@${PNPM_VERSION}`);
+  } finally {
+    mock.restore();
+  }
+});
+
+test("connectGit makes no commit when wrangler.jsonc and packageManager both exist", async () => {
+  const { site, blobs } = fakeSiteWithFiles("gina", "site", {
+    "package.json": `{\n  "name": "site",\n  "packageManager": "pnpm@${PNPM_VERSION}"\n}\n`,
+    "wrangler.jsonc": '{ "name": "site" }\n',
+    "pnpm-lock.yaml": "x",
+  });
+  let commits = 0;
+  const original = site.octokit.git.createCommit;
+  site.octokit.git.createCommit = async (...args: any[]) => (commits++, original(...args));
+  const mock = connectMock();
+  try {
+    const res = await connectGit("secret-token", "acc-1", site, "site");
+    assert.equal(res.ok, true);
+    assert.equal(blobs.length, 0);
+    assert.equal(commits, 0);
+  } finally {
+    mock.restore();
+  }
+});
+
+test("connectGit leaves package.json alone when another lockfile or packageManager exists", async () => {
+  const cases: Record<string, string>[] = [
+    { "package.json": '{\n  "name": "site"\n}\n', "pnpm-lock.yaml": "x", "yarn.lock": "x" },
+    { "package.json": '{\n  "name": "site"\n}\n', "pnpm-lock.yaml": "x", "package-lock.json": "x" },
+    { "package.json": '{\n  "name": "site"\n}\n' },
+    { "package.json": `{\n  "name": "site",\n  "packageManager": "pnpm@${PNPM_VERSION}"\n}\n`, "pnpm-lock.yaml": "x" },
+    { "package.json": "{broken", "pnpm-lock.yaml": "x" },
+  ];
+  for (const files of cases) {
+    const { site, blobs } = fakeSiteWithFiles("erin", "site", files);
+    const mock = connectMock();
+    try {
+      const res = await connectGit("secret-token", "acc-1", site, "site");
+      assert.equal(res.ok, true);
+      assert.equal(blobs.length, 1);
+    } finally {
+      mock.restore();
+    }
   }
 });
 

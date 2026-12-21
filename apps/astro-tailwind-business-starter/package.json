@@ -1,5 +1,6 @@
 {
   "name": "astro-tailwind-business-starter",
+  "packageManager": "pnpm@12.26.0",
   "type": "module",
   "version": "1.0.0",
   "description": "Multilingual business starter for Gitupcms (Astro, Tailwind CSS, bejamas/ui)",

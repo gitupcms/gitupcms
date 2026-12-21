@@ -1,5 +1,6 @@
 {
   "name": "dental-clinic-starter",
+  "packageManager": "pnpm@12.26.0",
   "type": "module",
   "version": "1.0.0",
   "description": "Dental clinic website template with Tailwind 4, bejamas/ui and WuppyCMS wiring",
