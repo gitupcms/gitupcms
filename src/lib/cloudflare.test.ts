@@ -119,7 +119,7 @@ test("connectGit connects repo, Worker tag, build token and trigger, and commits
       branch_excludes: [],
       path_includes: ["*"],
       path_excludes: [],
-      build_command: "npm install && npm run build",
+      build_command: "npm run build",
       deploy_command: "npx wrangler deploy",
       root_directory: "/",
       external_script_id: "tag-9",
@@ -167,6 +167,7 @@ const connectMock = () =>
     if (method === "GET" && url.endsWith("/workers/scripts")) return { body: { success: true, result: [{ id: "site", tag: "tag-1" }] } };
     if (method === "GET" && url.endsWith("/builds/tokens")) return { body: { success: true, result: [{ build_token_uuid: "btok-1" }] } };
     if (method === "POST" && url.endsWith("/builds/triggers")) return { body: { success: true, result: { trigger_uuid: "trig-1" } } };
+    if (method === "PATCH" && url.includes("/builds/triggers/")) return { body: { success: true, result: {} } };
     throw new Error(`unexpected ${method} ${url}`);
   });
 
@@ -287,6 +288,7 @@ test("connectGit skips trigger creation when git_trigger_uuid is already saved",
     if (method === "PUT" && url.endsWith("/builds/repos/connections")) return { body: { success: true, result: { repo_connection_uuid: "conn-2" } } };
     if (method === "GET" && url.endsWith("/workers/scripts")) return { body: { success: true, result: [{ id: "connected", tag: "tag-2" }] } };
     if (method === "GET" && url.endsWith("/builds/tokens")) return { body: { success: true, result: [{ build_token_uuid: "btok-2" }] } };
+    if (method === "PATCH" && url.endsWith("/builds/triggers/trig-existing")) return { body: { success: true, result: {} } };
     throw new Error(`unexpected ${method} ${url}`);
   });
   try {
@@ -294,6 +296,9 @@ test("connectGit skips trigger creation when git_trigger_uuid is already saved",
     assert.equal(res.ok, true);
     assert.equal(res.triggerUuid, "trig-existing");
     assert.equal(mock.calls.some((c) => c.url.endsWith("/builds/triggers")), false);
+    const patch = mock.calls.find((c) => c.url.endsWith("/builds/triggers/trig-existing"))!;
+    assert.equal(patch.method, "PATCH");
+    assert.deepEqual(patch.body, { build_command: "npm run build", deploy_command: "npx wrangler deploy" });
     assert.equal(res.steps.find((s) => s.step === "trigger")?.ok, true);
   } finally {
     mock.restore();

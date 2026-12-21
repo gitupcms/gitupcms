@@ -697,3 +697,7 @@ The start screen is only the composer with the three chips. While a template ins
 ## pnpm ortam kilidi (frozen-lockfile)
 - packageManager pnpm@12.26.0 eklenince Cloudflare `--frozen-lockfile` kilidin başında 177 satırlık ortam belgesi bekliyor (ERR_PNPM_FROZEN_LOCKFILE_WITH_OUTDATED_LOCKFILE). Blok cms/src/lib/pnpmEnvLock.ts'te sabit; connectGit eksik kilitlere ekler, 4 starter kilidi yenilendi. glossworks klonunda yerelde doğrulandı.
 - DENENMEDİ canlıda: Cloudflare'in bu kilitle build'i geçmesi. Build durumu eşlemesi (buildState) gerçek Cloudflare alan adlarıyla denenmedi ("deploying" başarı sayılabilir).
+
+## Cloudflare build komutu (npm install -> npm run build)
+- Cloudflare bağımlılıkları kendisi kuruyor; trigger'daki `npm install` pnpm node_modules'unda "Cannot read properties of null (reading 'matches')" ile çöküyordu. Komut `npm run build` oldu, kayıtlı trigger PATCH ile güncelleniyor.
+- Denenmedi: PATCH /builds/triggers/{uuid} yanıtının gerçek Cloudflare'de başarılı olduğu ve sonraki build'in geçtiği (Redeploy sonrası bakılacak).

@@ -393,7 +393,14 @@ export const connectGit = async (token: string, accountId: string, site: Site, w
 
   const saved = gitTriggerUuid(site);
   if (saved) {
-    steps.push({ step: "trigger", ok: true, status: 200, errors: [] });
+    const patch = await rawCf(token, `${base}/builds/triggers/${saved}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        build_command: "npm run build",
+        deploy_command: "npx wrangler deploy",
+      }),
+    });
+    steps.push({ step: "trigger", ok: patch.ok, status: patch.status, errors: patch.errors });
     return { ok: true, steps, triggerUuid: saved };
   }
 
@@ -405,7 +412,7 @@ export const connectGit = async (token: string, accountId: string, site: Site, w
       branch_excludes: [],
       path_includes: ["*"],
       path_excludes: [],
-      build_command: "npm install && npm run build",
+      build_command: "npm run build",
       deploy_command: "npx wrangler deploy",
       root_directory: "/",
       external_script_id: externalScriptId,
