@@ -341,11 +341,10 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
   const stagedMessages = messages.filter((m) => m.role === "assistant" && m.state === "staged" && m.proposal?.files.length);
   const stagedCount = stagedMessages.length;
   const publishCount = stagedCount + edits.length;
-  const layered = messages.map((m, i) => (m.role === "assistant" && liveStates.includes(m.state ?? "") ? i : "")).join();
   const overrides = useMemo(() => {
     const lists = messages.flatMap((m) => (m.role === "assistant" && liveStates.includes(m.state ?? "") && m.proposal ? [m.proposal.files] : []));
     return layerStagedFiles(lists, (path, content) => dataUrl(path, content));
-  }, [chatId, layered]);
+  }, [messages, chatId]);
   const keepScroll = useRef<number | null>(null);
 
   // Live preview: the page runs in `liveFrame` with its scripts (menus, carousels), on another origin. Selecting,
