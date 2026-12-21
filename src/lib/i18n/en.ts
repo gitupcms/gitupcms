@@ -508,6 +508,7 @@ export default {
   "seo.sec.pagespeed.sub": "Google speed scores & fixes",
   "seo.ps.intro": "Google PageSpeed Insights tests the site's speed and accessibility. Fixes come back as changes for you to approve.",
   "seo.ps.run": "Run PageSpeed",
+  "seo.ps.noScan": "No scan yet. Run PageSpeed to measure.",
   "seo.ps.noUrl": "Deploy the site first (or set its address in Settings → Preview URL).",
   "seo.ps.rescan": "Rescan",
   "seo.ps.mobile": "Mobile",

@@ -508,6 +508,7 @@ export default {
   "seo.sec.pagespeed.sub": "Google-Scores & Korrekturen",
   "seo.ps.intro": "Google PageSpeed Insights prüft Geschwindigkeit und Zugänglichkeit der Website. Korrekturen kommen als Änderungen zur Freigabe zurück.",
   "seo.ps.run": "PageSpeed starten",
+  "seo.ps.noScan": "Noch kein Scan. Starte PageSpeed, um zu messen.",
   "seo.ps.noUrl": "Veröffentliche zuerst die Website (oder trage ihre Adresse unter Einstellungen → Vorschau-URL ein).",
   "seo.ps.rescan": "Erneut prüfen",
   "seo.ps.mobile": "Mobil",

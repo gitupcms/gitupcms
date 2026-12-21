@@ -508,6 +508,7 @@ export default {
   "seo.sec.pagespeed.sub": "Google hız puanları ve düzeltmeler",
   "seo.ps.intro": "Google PageSpeed Insights sitenin hızını ve erişilebilirliğini ölçer. Düzeltmeler onaylaman için değişiklik olarak gelir.",
   "seo.ps.run": "PageSpeed çalıştır",
+  "seo.ps.noScan": "Henüz tarama yok. Ölçmek için PageSpeed'i çalıştırın.",
   "seo.ps.noUrl": "Önce siteyi yayınlayın (ya da adresini Ayarlar → Önizleme adresi alanına girin).",
   "seo.ps.rescan": "Yeniden tara",
   "seo.ps.mobile": "Mobil",

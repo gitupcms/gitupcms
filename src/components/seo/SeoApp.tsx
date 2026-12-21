@@ -74,7 +74,7 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
   const [s, setS] = useState<State | null>(null);
   const [tab, setTab] = useState<Tab>("overview");
   const [busy, setBusy] = useState<string | null>(null);
-  const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
+  const [message, setMessage] = useState<{ text: string; error?: boolean; check?: boolean } | null>(null);
   const [reply, setReply] = useState<string | null>(null);
   const [agentId, setAgentId] = useState<string | null>(null);
   const agents = useAgents(`gitupcmsseo:agents:${api}`);
@@ -88,7 +88,7 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
     setMessage(null);
     try {
       const text = await fn();
-      if (text) setMessage({ text });
+      if (text) setMessage({ text, check: key === "run" });
       await load();
     } catch (e: any) {
       setMessage({ error: true, text: e.message });
@@ -145,14 +145,16 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center gap-2 border-b px-6">
           <h2 className="text-lg font-semibold">{agent ? t("seo.agents") : t(`seo.sec.${current.id}` as Key)}</h2>
-          {message && (
+          {message && !(tab === "pagespeed" && message.check && !message.error) && (
             <p role={message.error ? "alert" : "status"} className={`ml-2 truncate text-sm ${message.error ? "text-destructive" : "text-muted-foreground"}`} title={message.text}>
               {message.text}
             </p>
           )}
-          <button type="button" className={`${button("outline", "sm")} ml-auto`} disabled={!!busy} onClick={() => act("run", check)}>
-            {busy === "run" ? <Loader2 className="animate-spin" /> : <Play />} {t(run ? "seo.checkAgain" : "seo.checkSite")}
-          </button>
+          {tab !== "pagespeed" && (
+            <button type="button" className={`${button("outline", "sm")} ml-auto`} disabled={!!busy} onClick={() => act("run", check)}>
+              {busy === "run" ? <Loader2 className="animate-spin" /> : <Play />} {t(run ? "seo.checkAgain" : "seo.checkSite")}
+            </button>
+          )}
         </header>
         <div className="p-6">
           <div className="mx-auto flex max-w-3xl flex-col gap-6">
@@ -639,6 +641,7 @@ function PageSpeed({ api, ps, ai, busy, onFix }: { api: string; ps: State["pages
           {data?.at && <span>· {t("seo.ps.scanned", { date: when(data.at) })}</span>}
         </p>
       )}
+      {!results.mobile && !results.desktop && ps.siteUrl && <p className="text-muted-foreground text-sm">{t("seo.ps.noScan")}</p>}
       {error && <p role="alert" className="bg-destructive/10 text-destructive rounded-lg border border-destructive/30 p-3 text-sm">{error}</p>}
       {!ps.hasKey && !ps.platformKey && <p className="text-muted-foreground rounded-lg border p-3 text-xs">{t("seo.ps.keyHint")}</p>}
       {working && !data && <p className="text-muted-foreground flex items-center gap-2 text-sm"><Loader2 className="size-4 animate-spin" /> {t("seo.ps.working")}</p>}

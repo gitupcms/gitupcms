@@ -508,6 +508,7 @@ export default {
   "seo.sec.pagespeed.sub": "Punteggi Google e correzioni",
   "seo.ps.intro": "Google PageSpeed Insights testa velocità e accessibilità del sito. Le correzioni arrivano come modifiche da approvare.",
   "seo.ps.run": "Avvia PageSpeed",
+  "seo.ps.noScan": "Ancora nessuna analisi. Avvia PageSpeed per misurare.",
   "seo.ps.noUrl": "Pubblica prima il sito (oppure indica il suo indirizzo in Impostazioni → URL di anteprima).",
   "seo.ps.rescan": "Analizza di nuovo",
   "seo.ps.mobile": "Mobile",
