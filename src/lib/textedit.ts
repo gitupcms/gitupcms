@@ -57,6 +57,18 @@ export const countWholeText = (content: string, text: string, path = "") => {
 };
 
 /**
+ * Picks the Markdown body file from how many of the page's texts each candidate contains: a unique path with enough
+ * matches (at least 2, or every text when fewer than 2 were sent), otherwise the tied top paths for the caller to resolve.
+ */
+export const pickBodySource = (counts: Map<string, number>, total: number): string | null | string[] => {
+  if (!counts.size) return null;
+  const top = Math.max(...counts.values());
+  if (top < Math.min(2, total)) return null;
+  const winners = [...counts].filter(([, count]) => count === top).map(([path]) => path).sort();
+  return winners.length === 1 ? winners[0] : winners;
+};
+
+/**
  * Where a selected element's text likely comes from. Short texts ("Contact") occur in many files, so files that hold it
  * as a whole value (a JSON string, an element's text) come first, those of the page's language (/en/ -> en.json, en/) before others.
  */

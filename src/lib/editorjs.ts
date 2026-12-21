@@ -47,12 +47,14 @@ const inlineToHtml = (tokens: any[]): string => {
 const tokenInlineToHtml = (token: any): string =>
   inlineToHtml(token.tokens ?? [{ type: "text", text: token.text ?? "" }]);
 
-const listItemToEditor = (item: any): any => {
-  if (item.task) throw new Error("task lists are not supported");
+const listItemToEditor = (item: any, task = false): any => {
+  // Editor.js checklists cannot mix checkbox and plain items, and its nested items share the list's style.
+  if (Boolean(item.task) !== task) throw new Error("mixed task lists are not supported");
   let content = "";
   const children: any[] = [];
   for (const token of item.tokens ?? []) {
-    if (token.type === "list") children.push(...token.items.map(listItemToEditor));
+    if (token.type === "checkbox") continue;
+    if (token.type === "list") children.push(...token.items.map((i: any) => listItemToEditor(i, task)));
     else if (token.type === "text" || token.type === "paragraph") {
       const html = tokenInlineToHtml(token);
       content += content ? `<br>${html}` : html;
@@ -60,7 +62,7 @@ const listItemToEditor = (item: any): any => {
       throw new Error(`unsupported list item token: ${token.type}`);
     }
   }
-  return { content, meta: {}, items: children };
+  return { content, meta: task ? { checked: Boolean(item.checked) } : {}, items: children };
 };
 
 /** Converts markdown to Editor.js blocks; throws on syntax it cannot represent. */
@@ -91,12 +93,14 @@ export const markdownToBlocks = (md: string): OutputBlock[] => {
         break;
       case "list": {
         if (token.start && Number(token.start) !== 1) throw new Error("list start offset is not supported");
+        const task = Boolean(token.items[0]?.task);
+        if (task && token.ordered) throw new Error("ordered task lists are not supported");
         blocks.push({
           type: "list",
           data: {
-            style: token.ordered ? "ordered" : "unordered",
+            style: task ? "checklist" : token.ordered ? "ordered" : "unordered",
             meta: {},
-            items: token.items.map(listItemToEditor),
+            items: token.items.map((i: any) => listItemToEditor(i, task)),
           },
         });
         break;
@@ -235,7 +239,7 @@ const renderListItems = (items: any[], style: string, depth: number): string[] =
   let n = 1;
   for (const item of items ?? []) {
     const indent = "  ".repeat(depth);
-    const marker = style === "ordered" ? `${n++}.` : "-";
+    const marker = style === "ordered" ? `${n++}.` : style === "checklist" ? `- [${item.meta?.checked ? "x" : " "}]` : "-";
     lines.push(`${indent}${marker} ${inline(item.content ?? "")}`.trimEnd());
     if (item.items?.length) lines.push(...renderListItems(item.items, style, depth + 1));
   }
@@ -260,7 +264,7 @@ export const blocksToMarkdown = (blocks: OutputBlock[]): string => {
         break;
       }
       case "list": {
-        const lines = renderListItems(data.items ?? [], data.style === "ordered" ? "ordered" : "unordered", 0);
+        const lines = renderListItems(data.items ?? [], data.style === "ordered" || data.style === "checklist" ? data.style : "unordered", 0);
         if (lines.length) parts.push(lines.join("\n"));
         break;
       }

@@ -30,6 +30,16 @@ test("nested lists survive the round trip", () => {
   assert.equal(canEditVisually(md), true);
 });
 
+test("task lists become Editor.js checklists and keep their checked state", () => {
+  const md = "- [x] done **b**\n- [ ] todo\n  - [ ] sub";
+  const blocks = markdownToBlocks(md);
+  assert.equal(blocks[0].data.style, "checklist");
+  assert.deepEqual(blocks[0].data.items.map((i: any) => i.meta.checked), [true, false]);
+  assert.equal(roundTrip(md), md);
+  assert.equal(canEditVisually("- [x] a\n- b"), false);
+  assert.equal(blocksToMarkdown([{ type: "list", data: { style: "checklist", items: [{ content: "x", meta: { checked: true }, items: [] }] } }] as any), "- [x] x");
+});
+
 test("mixed inline formatting converts to the HTML subset and back", () => {
   const md = "Intro **bold**, _italic_, [a link](https://x.com) and `code`.";
   const blocks = markdownToBlocks(md);

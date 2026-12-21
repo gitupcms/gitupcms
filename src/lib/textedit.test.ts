@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import { parse as parseYaml } from "yaml";
 import assert from "node:assert/strict";
-import { applyAnswer, applyEdit, countText, countWholeText, replaceText, textSources } from "./textedit.ts";
+import { applyAnswer, applyEdit, countText, countWholeText, pickBodySource, replaceText, textSources } from "./textedit.ts";
 
 test("text matches across wraps and encodings", () => {
   const astro = `<h1 class="x">\n  Tom &amp; Jerry\n  rules\n</h1>`;
@@ -35,6 +35,14 @@ test("a selected text's source prefers whole values in the page's language", () 
   ];
   assert.deepEqual(textSources(located, "/en/contact/"), ["src/content/menus/en.json", "src/content/site/en.json", "src/content/menus/fr.json"]);
   assert.deepEqual(textSources([{ path: "a.astro", count: 1, whole: 0 }], "/"), ["a.astro"]);
+});
+
+test("pickBodySource picks the unique body with enough matches and leaves ties for the caller", () => {
+  assert.equal(pickBodySource(new Map([["src/content/posts/tr/a.md", 3], ["src/content/other.md", 1]]), 5), "src/content/posts/tr/a.md");
+  assert.equal(pickBodySource(new Map([["src/content/posts/tr/a.md", 1]]), 1), "src/content/posts/tr/a.md");
+  assert.equal(pickBodySource(new Map([["src/content/posts/tr/a.md", 1]]), 4), null);
+  assert.equal(pickBodySource(new Map(), 3), null);
+  assert.deepEqual(pickBodySource(new Map([["b.md", 2], ["a.md", 2], ["c.md", 1]]), 4), ["a.md", "b.md"]);
 });
 
 test("a text found as is gets the escapes its spot needs", () => {

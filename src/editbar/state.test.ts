@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addPendingEdit, decodePayload, emptyPending, isEditableLeaf, joinFrontmatter, normalizePending, pendingCount, pendingKey, remainingMinutes, setPendingFile, splitFrontmatter, syncPendingBody, upsertPendingEdit } from "./state.ts";
+import { acceptContainer, addPendingEdit, blockTexts, commonAncestor, decodePayload, emptyPending, isEditableLeaf, joinFrontmatter, normalizePending, normalizeText, pendingCount, pendingKey, remainingMinutes, setPendingFile, splitFrontmatter, syncPendingBody, upsertPendingEdit } from "./state.ts";
 
 const tokenOf = (payload: unknown) => `${Buffer.from(JSON.stringify(payload), "utf8").toString("base64url")}.sig`;
 
@@ -108,4 +108,50 @@ test("editable leaf rule accepts text-only elements and rejects containers or co
   assert.equal(isEditableLeaf("div", ["text", "element"]), false);
   assert.equal(isEditableLeaf("pre", ["text"]), false);
   assert.equal(isEditableLeaf("p", []), false);
+});
+
+test("normalizeText collapses whitespace and blockTexts strips tags and decodes entities", () => {
+  assert.equal(normalizeText("  a \n\t b  "), "a b");
+  const blocks = [
+    { type: "paragraph", data: { text: "<b>Tom</b> &amp; Jerry" } },
+    { type: "header", data: { text: "A &quot;title&quot;" } },
+    { type: "quote", data: { text: "one<br>two" } },
+    { type: "list", data: { items: [{ content: "<i>First</i> item", items: [{ content: "Nested &amp; deep" }] }, { content: "Second" }] } },
+    { type: "code", data: { code: "ignored()" } },
+  ];
+  assert.deepEqual(blockTexts(blocks), ["Tom & Jerry", 'A "title"', "one two", "First item", "Nested & deep", "Second"]);
+});
+
+test("normalizeText straightens typographic quotes and ellipses", () => {
+  assert.equal(normalizeText("Başakşehir\u2019de \u2018bir\u2019 \u201cd\u201d \u201ee\u201c \u2032\u2033 \u2026"), `Başakşehir'de 'bir' "d" "e" '" ...`);
+  assert.equal(normalizeText("a\u00a0b"), "a b");
+});
+
+test("commonAncestor walks parentElement only", () => {
+  type Node = { name: string; parentElement: Node | null };
+  const make = (name: string, parentElement: Node | null = null): Node => ({ name, parentElement });
+  const root = make("root");
+  const a = make("a", root);
+  const b = make("b", root);
+  const parent = make("parent", root);
+  const c = make("c", parent);
+  const d = make("d", parent);
+  assert.equal(commonAncestor([c, d]), parent);
+  assert.equal(commonAncestor([c, b]), root);
+  assert.equal(commonAncestor([c]), c);
+  assert.equal(commonAncestor([]), null);
+  assert.equal(commonAncestor([a, make("orphan")]), null);
+});
+
+test("acceptContainer requires enough matched blocks, no h1, a safe wrapper and comparable text size", () => {
+  const base = { matched: 3, blocks: 4, containerTextLength: 400, bodyTextLength: 400, tag: "DIV", hasH1: false };
+  assert.equal(acceptContainer(base), true);
+  assert.equal(acceptContainer({ ...base, matched: 2 }), false);
+  assert.equal(acceptContainer({ ...base, blocks: 1, matched: 1 }), true);
+  assert.equal(acceptContainer({ ...base, blocks: 8, matched: 3 }), false);
+  assert.equal(acceptContainer({ ...base, tag: "body" }), false);
+  assert.equal(acceptContainer({ ...base, tag: "main" }), false);
+  assert.equal(acceptContainer({ ...base, tag: "html" }), false);
+  assert.equal(acceptContainer({ ...base, hasH1: true }), false);
+  assert.equal(acceptContainer({ ...base, containerTextLength: 641 }), false);
 });

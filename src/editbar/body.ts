@@ -5,7 +5,7 @@ import List from "@editorjs/list";
 import Quote from "@editorjs/quote";
 import CodeTool from "@editorjs/code";
 import { blocksToMarkdown, canEditVisually, markdownToBlocks, type OutputBlock } from "../lib/editorjs.ts";
-import { splitFrontmatter } from "./state.ts";
+import { acceptContainer, blockTexts, commonAncestor, normalizeText, splitFrontmatter } from "./state.ts";
 
 type PendingFile = { path: string; sha: string | null; content: string };
 type Ctx = {
@@ -38,6 +38,7 @@ const STYLE = `
 export const initBody = (ctx: Ctx) => {
   let runId = 0;
   let current: (() => void) | null = null;
+  let claim: HTMLElement | null = null;
   let notice = false;
 
   const ensureStyle = () => {
@@ -60,11 +61,107 @@ export const initBody = (ctx: Ctx) => {
     ctx.setMessage(ctx.t(key));
   };
 
+  type Candidate = { el: HTMLElement; text: string };
+
+  const collectCandidates = (): Candidate[] => {
+    const root = document.querySelector("main") ?? document.querySelector("article") ?? document.body;
+    if (!root) return [];
+    const out: Candidate[] = [];
+    for (const el of root.querySelectorAll<HTMLElement>("p, li, h2, h3, h4, blockquote")) {
+      if (el.closest("#gitupcms-edit-bar")) continue;
+      if (el.closest("header, nav, footer")) continue;
+      if (el.closest("[data-gitupcms-body]")) continue;
+      const text = normalizeText(el.textContent ?? "");
+      if (text) out.push({ el, text });
+    }
+    return out;
+  };
+
+  const longestTexts = (items: Candidate[]) => {
+    const seen = new Set<string>();
+    const texts: string[] = [];
+    for (const item of items) {
+      if (item.text.length < 40 || seen.has(item.text)) continue;
+      seen.add(item.text);
+      texts.push(item.text);
+    }
+    return texts.sort((a, b) => b.length - a.length).slice(0, 6);
+  };
+
+  const textsForLocate = (candidates: Candidate[]) => {
+    const paragraphs = longestTexts(candidates.filter((c) => c.el.tagName.toLowerCase() === "p"));
+    return paragraphs.length >= 2 ? paragraphs : longestTexts(candidates);
+  };
+
+  const locate = async (): Promise<{ el: HTMLElement; path: string; content: string; sha: string | null } | null> => {
+    const candidates = collectCandidates();
+    const texts = textsForLocate(candidates);
+    if (!texts.length) return null;
+    let data: any = null;
+    try {
+      const res = await fetch(ctx.api, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${ctx.token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "locate", page: location.pathname, texts }),
+      });
+      const json = await res.json().catch(() => null);
+      if (res.ok) data = json?.data;
+    } catch {
+      return null;
+    }
+    if (!data || typeof data.path !== "string" || typeof data.content !== "string") return null;
+    let blocks: ReturnType<typeof markdownToBlocks>;
+    try {
+      blocks = markdownToBlocks(splitFrontmatter(data.content).body);
+    } catch {
+      return null;
+    }
+    const blockList = blockTexts(blocks);
+    if (!blockList.length) return null;
+    const wanted = new Set(blockList);
+    const matched = candidates.filter((c) => wanted.has(c.text)).map((c) => c.el);
+    if (!matched.length) return null;
+    const container = commonAncestor(matched);
+    if (!container) return null;
+    if (
+      !acceptContainer({
+        matched: matched.length,
+        blocks: blockList.length,
+        containerTextLength: normalizeText(container.textContent ?? "").length,
+        bodyTextLength: blockList.reduce((n, t) => n + t.length, 0),
+        tag: container.tagName,
+        hasH1: !!container.querySelector("h1"),
+      })
+    )
+      return null;
+    return { el: container, path: data.path, content: data.content, sha: typeof data.sha === "string" ? data.sha : null };
+  };
+
+  const releaseClaim = () => {
+    if (!claim) return;
+    claim.removeAttribute("data-gitupcms-body");
+    claim = null;
+  };
+
   const start = async () => {
     const id = ++runId;
-    const el = document.querySelector<HTMLElement>("[data-gitupcms-body]");
-    const path = el?.getAttribute("data-gitupcms-body");
-    if (!el || !path) return;
+    let foundEl = document.querySelector<HTMLElement>("[data-gitupcms-body]");
+    let foundPath = foundEl?.getAttribute("data-gitupcms-body") || null;
+    let located: { content: string; sha: string | null } | null = null;
+
+    if (!foundEl || !foundPath) {
+      const found = await locate();
+      if (id !== runId) return;
+      if (!found) return;
+      foundEl = found.el;
+      foundPath = found.path;
+      located = { content: found.content, sha: found.sha };
+      claim = found.el;
+      foundEl.setAttribute("data-gitupcms-body", foundPath);
+    }
+    if (!foundEl || !foundPath) return;
+    const el = foundEl;
+    const path = foundPath;
     ensureStyle();
     const preexisting = ctx.pending.file(path);
     setNotice("editbar.loadingBody");
@@ -72,36 +169,49 @@ export const initBody = (ctx: Ctx) => {
     let serverOk = false;
     let serverContent: string | null = null;
     let serverSha: string | null = null;
-    try {
-      const res = await fetch(ctx.api, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${ctx.token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "read", path }),
-      });
-      const json = await res.json().catch(() => null);
-      const data = json?.data;
-      if (res.ok && data && typeof data.content === "string") {
-        serverOk = true;
-        serverContent = data.content;
-        serverSha = typeof data.sha === "string" ? data.sha : null;
-      }
-    } catch {}
-    if (id !== runId) return;
+    if (located) {
+      serverOk = true;
+      serverContent = located.content;
+      serverSha = located.sha;
+    } else {
+      try {
+        const res = await fetch(ctx.api, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${ctx.token}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "read", path }),
+        });
+        const json = await res.json().catch(() => null);
+        const data = json?.data;
+        if (res.ok && data && typeof data.content === "string") {
+          serverOk = true;
+          serverContent = data.content;
+          serverSha = typeof data.sha === "string" ? data.sha : null;
+        }
+      } catch {}
+    }
+    if (id !== runId) {
+      releaseClaim();
+      return;
+    }
 
     const base = preexisting ? preexisting.content : serverOk ? serverContent : null;
     const sha = preexisting ? preexisting.sha : serverSha;
     if (base === null) {
       setNotice("editbar.error");
+      releaseClaim();
       return;
     }
     const { head, body } = splitFrontmatter(base);
     const originalBody = serverOk && serverContent !== null ? splitFrontmatter(serverContent).body : null;
     if (!canEditVisually(body)) {
       setNotice("editbar.bodyUnsupported");
+      releaseClaim();
       return;
     }
     setNotice(null);
 
+    const claimed = claim;
+    window.dispatchEvent(new CustomEvent("gitupcms:body-claimed", { detail: { el } }));
     const originalHTML = el.innerHTML;
     let destroyed = false;
     let editor: EditorInstance | null = null;
@@ -115,6 +225,10 @@ export const initBody = (ctx: Ctx) => {
       } catch {}
       editor = null;
       el.innerHTML = originalHTML;
+      if (claimed) {
+        claimed.removeAttribute("data-gitupcms-body");
+        if (claim === claimed) claim = null;
+      }
     };
     current = cleanup;
 
@@ -163,6 +277,7 @@ export const initBody = (ctx: Ctx) => {
     const cleanup = current;
     current = null;
     cleanup?.();
+    releaseClaim();
   };
 
   window.addEventListener("gitupcms:edit-mode", (event) => {

@@ -74,6 +74,88 @@ export const splitFrontmatter = (content: string): { head: string | null; body: 
 
 export const joinFrontmatter = (head: string | null, body: string) => (head ?? "") + body;
 
+export const normalizeText = (text: string) =>
+  text
+    .replace(/[\u2018\u2019\u201a\u2032]/g, "'")
+    .replace(/[\u201c\u201d\u201e\u2033]/g, '"')
+    .replace(/\u2026/g, "...")
+    .replace(/\u00a0/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const NAMED_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+const decodeText = (text: string) => {
+  if (typeof document !== "undefined") {
+    const el = document.createElement("textarea");
+    el.innerHTML = text;
+    return el.value;
+  }
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, entity: string) => {
+    const lower = entity.toLowerCase();
+    if (lower in NAMED_ENTITIES) return NAMED_ENTITIES[lower];
+    if (lower.startsWith("#x")) return String.fromCodePoint(parseInt(lower.slice(2), 16));
+    if (lower.startsWith("#")) return String.fromCodePoint(parseInt(lower.slice(1), 10));
+    return match;
+  });
+};
+const htmlText = (html: string) => decodeText(html.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, ""));
+
+/** Plain text of a block's rendered HTML, tags stripped and entities decoded. */
+export type TextBlock = { type?: string; data?: any };
+export const blockTexts = (blocks: readonly TextBlock[]): string[] => {
+  const out: string[] = [];
+  const add = (html: unknown) => {
+    if (typeof html !== "string") return;
+    const text = normalizeText(htmlText(html));
+    if (text) out.push(text);
+  };
+  const addItems = (items: unknown) => {
+    for (const item of Array.isArray(items) ? items : []) {
+      const value = item && typeof item === "object" ? (item as any) : {};
+      add(value.content);
+      addItems(value.items);
+    }
+  };
+  for (const block of blocks ?? []) {
+    const data = block?.data ?? {};
+    if (block?.type === "paragraph" || block?.type === "header" || block?.type === "quote") add(data.text);
+    else if (block?.type === "list") addItems(data.items);
+  }
+  return out;
+};
+
+/** Smallest common ancestor of `nodes`, walking only `.parentElement` (so plain test objects work too). */
+export const commonAncestor = <T extends { parentElement: T | null }>(nodes: readonly (T | null | undefined)[]): T | null => {
+  const list = nodes.filter((node): node is T => !!node);
+  if (!list.length) return null;
+  const contains = (node: T, ancestor: T) => {
+    for (let cur: T | null = node; cur; cur = cur.parentElement) if (cur === ancestor) return true;
+    return false;
+  };
+  for (let cur: T | null = list[0]; cur; cur = cur.parentElement) {
+    if (list.every((node) => contains(node, cur!))) return cur;
+  }
+  return null;
+};
+
+/** Decides whether a located DOM container is the blog body rather than a page wrapper or a single paragraph. */
+export const acceptContainer = (input: {
+  matched: number;
+  blocks: number;
+  containerTextLength: number;
+  bodyTextLength: number;
+  tag: string;
+  hasH1: boolean;
+}): boolean => {
+  const { matched, blocks, containerTextLength, bodyTextLength, tag, hasH1 } = input;
+  if (blocks < 1) return false;
+  if (matched < Math.min(3, blocks)) return false;
+  if (matched * 2 < blocks) return false;
+  if (["html", "body", "main"].includes(tag.toLowerCase())) return false;
+  if (hasH1) return false;
+  return containerTextLength <= 1.6 * bodyTextLength;
+};
+
 /** Adds an inline edit, replacing an earlier edit of the same element (same page, original text and source). */
 export const upsertPendingEdit = (pending: Pending, edit: PendingEdit): Pending => {
   const next: PendingEdit = {

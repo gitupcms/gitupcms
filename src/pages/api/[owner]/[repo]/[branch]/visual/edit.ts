@@ -8,7 +8,7 @@ import { answerWithFiles } from "@/lib/need";
 import { commitFiles, HttpError, readBlobs, type Change } from "@/lib/github";
 import { commitForReview, reviewMode } from "@/lib/review";
 import { loadSite, requireEditor, type Site } from "@/lib/site";
-import { applyEdit, replaceText, textSources } from "@/lib/textedit";
+import { applyEdit, pickBodySource, replaceText, textSources } from "@/lib/textedit";
 import { mergeStagedFiles, publishInput, publishMessage } from "@/lib/publish";
 import { yamlOk } from "@/lib/yamlcheck";
 import { addsBeside, placementError, placementHint, renderingComponents } from "@/lib/placement";
@@ -674,6 +674,30 @@ const readSource = async (site: Site, body: any) => {
   return { path, sha: site.sha(path) ?? null, content };
 };
 
+/** Finds the Markdown source of the page's blog body from long texts rendered in it. */
+const locate = async (site: Site, body: any) => {
+  const page = str(body.page, 500);
+  const texts = (Array.isArray(body.texts) ? body.texts : [])
+    .slice(0, 8)
+    .map((t: unknown) => str(t, 2000).trim())
+    .filter((t: string) => t.length >= 20);
+  if (!texts.length) return null;
+  const counts = new Map<string, number>();
+  for (const text of texts) {
+    const hits = (await locateText(site, text)).filter((r) => /\.mdx?$/.test(r.path) && isEditable(r.path));
+    for (const hit of hits) counts.set(hit.path, (counts.get(hit.path) ?? 0) + 1);
+  }
+  const picked = pickBodySource(counts, texts.length);
+  let path: string | null = typeof picked === "string" ? picked : null;
+  if (Array.isArray(picked)) {
+    const route = await routeFile(site, page);
+    if (route && picked.includes(route)) path = route;
+    else path = entryOf(picked, page, await read(site, picked));
+  }
+  if (!path) return null;
+  return readSource(site, { path });
+};
+
 /** Streams the AI action as NDJSON: progress events, then { type: "result", data } or { type: "error", error }. */
 const streamAi = (site: Site, body: any) => {
   const encoder = new TextEncoder();
@@ -703,8 +727,9 @@ export const POST: APIRoute = async (ctx) => {
     const site = await loadSite(ctx);
     requireEditor(site);
     const body = await ctx.request.json();
-    if (ctx.locals.editToken && body.action !== "read" && body.action !== "publish") throw new HttpError("This action is not available from the site.", 403);
+    if (ctx.locals.editToken && body.action !== "read" && body.action !== "locate" && body.action !== "publish") throw new HttpError("This action is not available from the site.", 403);
     if (body.action === "read") return readSource(site, body);
+    if (body.action === "locate") return locate(site, body);
     if (body.action === "ai") return void (stream = streamAi(site, body));
     if (body.action === "text") return saveText(site, body);
     if (body.action === "apply") return apply(site, body);

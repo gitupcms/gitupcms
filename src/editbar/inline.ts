@@ -68,16 +68,29 @@ export const initInline = (ctx: Ctx) => {
     document.addEventListener("click", onClick, true);
   };
 
+  const release = (node: HTMLElement) => {
+    const entry = active.get(node);
+    if (!entry) return;
+    node.removeEventListener("blur", entry.onBlur);
+    node.removeAttribute("contenteditable");
+    node.removeAttribute("data-gitupcms-editable");
+    node.removeAttribute("data-gitupcms-edited");
+    active.delete(node);
+  };
+
   const deactivate = () => {
     document.removeEventListener("click", onClick, true);
-    for (const [node, entry] of active) {
-      node.removeEventListener("blur", entry.onBlur);
-      node.removeAttribute("contenteditable");
-      node.removeAttribute("data-gitupcms-editable");
-      node.removeAttribute("data-gitupcms-edited");
-    }
+    for (const node of [...active.keys()]) release(node);
     active.clear();
   };
+
+  window.addEventListener("gitupcms:body-claimed", (event) => {
+    const el = (event as CustomEvent).detail?.el;
+    if (!(el instanceof Element)) return;
+    for (const node of [...active.keys()]) {
+      if (el === node || el.contains(node)) release(node);
+    }
+  });
 
   window.addEventListener("gitupcms:edit-mode", (event) => {
     const on = Boolean((event as CustomEvent).detail?.on);
