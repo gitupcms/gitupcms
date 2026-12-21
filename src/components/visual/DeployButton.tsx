@@ -8,8 +8,9 @@ const STARTED = "gitupcms-deploy-started";
 type Deploy = { step: string; progress: number; running: boolean; url?: string; error?: string };
 
 /** "Deploy": builds the branch and puts it on the user's Cloudflare Workers, connecting Cloudflare first if needed. */
-export default function DeployButton({ api, onDone }: { api: string; onDone: (text: string, error: boolean) => void }) {
+export default function DeployButton({ api, deployedUrl, onDone, onDeployed }: { api: string; deployedUrl?: string | null; onDone: (text: string, error: boolean) => void; onDeployed?: (url: string) => void }) {
   const [deploy, setDeploy] = useState<Deploy | null>(null);
+  const [deployed, setDeployed] = useState(deployedUrl ?? null);
   const [busy, setBusy] = useState(false);
 
   const start = async () => {
@@ -57,6 +58,10 @@ export default function DeployButton({ api, onDone }: { api: string; onDone: (te
         // An error answer, or no deploy any more (the server restarted): stop and say so.
         if (!res.ok || error || !data) throw new Error(error ?? t("visual.unexpected"));
         setDeploy(data);
+        if (!data.running && data.url && !data.error) {
+          setDeployed(data.url);
+          onDeployed?.(data.url);
+        }
         if (!data.running) onDone(data.error ? t("visual.deployFailed", { error: data.error }) : t("visual.deployed", { url: data.url }), Boolean(data.error));
       } catch (e: any) {
         setDeploy(null);
@@ -70,11 +75,11 @@ export default function DeployButton({ api, onDone }: { api: string; onDone: (te
   return (
     <>
       <button type="button" disabled={running} onClick={start} title={running ? deploy?.step : t("visual.deployHint")} className={button("outline", "sm")}>
-        {running ? <Loader2 className="animate-spin" /> : <CloudUpload />} {running && deploy ? `${deploy.step} ${deploy.progress}%` : t("visual.deploy")}
+        {running ? <Loader2 className="animate-spin" /> : <CloudUpload />} {running && deploy ? `${deploy.step} ${deploy.progress}%` : deployed ? t("visual.redeploy") : t("visual.deploy")}
       </button>
-      {deploy?.url && !running && (
-        <a href={deploy.url} target="_blank" rel="noreferrer" title={deploy.url} className={button("ghost", "sm")}>
-          <ExternalLink /> {t("visual.live")}
+      {deployed && !running && (
+        <a href={deployed} target="_blank" rel="noreferrer" title={t("visual.viewDeployed")} aria-label={t("visual.viewDeployed")} className={button("ghost", "sm")}>
+          <ExternalLink />
         </a>
       )}
     </>

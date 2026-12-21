@@ -19,3 +19,17 @@ test("previewUrl prefers the saved URL, then homepage, then deployed_url", async
   v.savePreviewUrl(site(), null);
   assert.equal(await v.previewUrl(site("https://home.example.com")), "https://home.example.com");
 });
+
+test("saveDeployResult fills an empty preview_url and keeps a saved one", async () => {
+  const s1 = site();
+  v.saveDeployResult(s1, "https://first.example.com");
+  assert.equal(await v.previewUrl(s1), "https://first.example.com");
+  v.saveDeployResult(s1, "https://second.example.com");
+  assert.equal(await v.previewUrl(s1), "https://first.example.com");
+  assert.equal(await v.deployedUrl(s1), "https://second.example.com");
+  const s2 = site();
+  v.savePreviewUrl(s2, "https://mine.example.com");
+  v.saveDeployResult(s2, "https://deployed.example.com");
+  assert.equal(await v.previewUrl(s2), "https://mine.example.com");
+  assert.equal(await v.deployedUrl(s2), "https://deployed.example.com");
+});

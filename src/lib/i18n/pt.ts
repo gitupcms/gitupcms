@@ -1443,6 +1443,8 @@ export default {
   "visual.cloudflareFailed": "Não foi possível abrir o Cloudflare.",
   "visual.deployHint": "Compilar este ramo e publicá-lo nos seus Cloudflare Workers",
   "visual.deploy": "Implementar",
+  "visual.redeploy": "Implantar novamente",
+  "visual.viewDeployed": "Ver site implantado",
   "visual.live": "Publicado",
   "visual.fb.changed": "Alterado na pré-visualização",
   "visual.fb.matches": "Ainda corresponde",

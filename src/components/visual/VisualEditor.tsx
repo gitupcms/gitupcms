@@ -50,7 +50,7 @@ import type { PickerLibrary } from "@/components/editor/EntryForm";
 const MediaPicker = lazy(() => import("@/components/editor/EntryForm").then((m) => ({ default: m.MediaPicker })));
 
 /** localPreview: with no preview URL the server runs `astro dev` for the repo itself. */
-type Props = { api: string; previewUrl: string | null; localPreview: boolean; /** Scripts run in the preview, on its own subdomain (src/lib/previewproxy.ts). */ livePreview?: boolean; routes: string[]; canEdit: boolean; canAdmin: boolean; /** Cloudflare deploy is set up on this server. */ deploy: boolean; ai: boolean; files: string[]; translatable: boolean; libraries: PickerLibrary[]; /** In the Studio: an Admin view shows the site's admin (adminUrl) in a frame. */ studio?: boolean; adminUrl?: string };
+type Props = { api: string; previewUrl: string | null; deployedUrl?: string | null; localPreview: boolean; /** Scripts run in the preview, on its own subdomain (src/lib/previewproxy.ts). */ livePreview?: boolean; routes: string[]; canEdit: boolean; canAdmin: boolean; /** Cloudflare deploy is set up on this server. */ deploy: boolean; ai: boolean; files: string[]; translatable: boolean; libraries: PickerLibrary[]; /** In the Studio: an Admin view shows the site's admin (adminUrl) in a frame. */ studio?: boolean; adminUrl?: string };
 
 type Pick = { id: number; el: Element; label: string; html: string; text: string; source?: string; /** Line of the tag in `source`. */ line?: number; /** Class lists of the closest ancestors, to find the component without a source. */ context?: string[]; /** Where an addition goes: picked by the user, or "" to let the request say (after by default). */ position: "" | "before" | "after" };
 type TextEdit = { el: HTMLElement; page: string; from: string; to: string; source?: string; error?: string };
@@ -213,12 +213,13 @@ const snapshotDoc = (html: string, url: string, path: string) => {
   return `<!doctype html>${d.documentElement.outerHTML}`;
 };
 
-export default function VisualEditor({ api, previewUrl: initialPreview, localPreview, livePreview, routes, canEdit, canAdmin, deploy, ai, files, translatable, libraries, studio, adminUrl }: Props) {
+export default function VisualEditor({ api, previewUrl: initialPreview, deployedUrl: initialDeployed, localPreview, livePreview, routes, canEdit, canAdmin, deploy, ai, files, translatable, libraries, studio, adminUrl }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   // Desktop only: hides the chat column so the preview fills the screen; remembered across visits.
   const [chatHidden, setChatHidden] = useState(() => typeof localStorage !== "undefined" && localStorage.getItem("visualChatHidden") === "1");
   const toggleChat = () => setChatHidden((h) => (localStorage.setItem("visualChatHidden", h ? "0" : "1"), !h));
   const [preview, setPreview] = useState(initialPreview);
+  const [deployed, setDeployed] = useState(initialDeployed ?? null);
   // ?path=/about/ opens that page (links from the Pages screen).
   const [start] = useState(() => new URLSearchParams(location.search).get("path")?.replace(/^(?!\/)/, "/") ?? "/");
   const [src, setSrc] = useState({ path: start, key: 0 });
@@ -1269,7 +1270,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
               <button type="button" disabled={!edits.length || publishing} onClick={publish} className={button("primary", "sm")}>
                 {publishing ? <Loader2 className="animate-spin" /> : null} {t("visual.publish")}{edits.length ? ` (${edits.length})` : ""}
               </button>
-              {deploy && <DeployButton api={api} onDone={(text, error) => say({ role: "assistant", text, error })} />}
+              {deploy && <DeployButton api={api} deployedUrl={deployed} onDeployed={(url) => setDeployed(url)} onDone={(text, error) => say({ role: "assistant", text, error })} />}
             </>
           )}
           {view === "preview" && (
@@ -1285,7 +1286,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
         </div>
 
         {view === "code" && <CodeView api={api} files={files} path={codePath} onOpen={setCodePath} />}
-        {settings && canAdmin && view === "preview" && <PreviewSettings api={api} value={preview} onSaved={(url) => (setPreview(url), setSettings(false), go(path))} />}
+        {settings && canAdmin && view === "preview" && <PreviewSettings api={api} value={preview} fallback={deployed} onSaved={(url) => (setPreview(url), setSettings(false), go(path))} />}
 
         {/* Hidden, not unmounted: picks and text edits live in the frame. */}
         {adminSrc && (
@@ -1391,8 +1392,8 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
   );
 }
 
-function PreviewSettings({ api, value, onSaved }: { api: string; value: string | null; onSaved: (url: string | null) => void }) {
-  const [url, setUrl] = useState(value ?? "");
+function PreviewSettings({ api, value, fallback, onSaved }: { api: string; value: string | null; fallback?: string | null; onSaved: (url: string | null) => void }) {
+  const [url, setUrl] = useState(value ?? fallback ?? "");
   const [error, setError] = useState("");
   const save = async (previewUrl: string | null) => {
     setError("");

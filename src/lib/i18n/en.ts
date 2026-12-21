@@ -1443,6 +1443,8 @@ export default {
   "visual.cloudflareFailed": "Could not open Cloudflare.",
   "visual.deployHint": "Build this branch and put it live on your Cloudflare Workers",
   "visual.deploy": "Deploy",
+  "visual.redeploy": "Redeploy",
+  "visual.viewDeployed": "View deployed site",
   "visual.live": "Live",
   "visual.fb.changed": "Changed on preview",
   "visual.fb.matches": "Still matches",

@@ -1443,6 +1443,8 @@ export default {
   "visual.cloudflareFailed": "Cloudflare açılamadı.",
   "visual.deployHint": "Bu dalı derle ve Cloudflare Workers'ında yayına al",
   "visual.deploy": "Yayına al",
+  "visual.redeploy": "Yeniden yayınla",
+  "visual.viewDeployed": "Yayındaki siteyi gör",
   "visual.live": "Canlı",
   "visual.fb.changed": "Önizlemede değişti",
   "visual.fb.matches": "Hâlâ aynı",

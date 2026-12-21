@@ -22,11 +22,19 @@ const putSetting = db.prepare(
   "INSERT INTO site_setting (owner, repo, preview_url) VALUES (?, ?, ?) ON CONFLICT (owner, repo) DO UPDATE SET preview_url = excluded.preview_url",
 );
 const putDeployed = db.prepare(
-  "INSERT INTO site_setting (owner, repo, deployed_url) VALUES (?, ?, ?) ON CONFLICT (owner, repo) DO UPDATE SET deployed_url = excluded.deployed_url",
+  "INSERT INTO site_setting (owner, repo, deployed_url, preview_url) VALUES (?, ?, ?, ?) ON CONFLICT (owner, repo) DO UPDATE SET deployed_url = excluded.deployed_url, preview_url = COALESCE(NULLIF(preview_url, ''), excluded.preview_url)",
 );
 
 export const savePreviewUrl = (site: Site, url: string | null) => putSetting.run(site.owner, site.repo, url);
-export const saveDeployedUrl = (site: Site, url: string | null) => putDeployed.run(site.owner, site.repo, url);
+export const saveDeployedUrl = (site: Site, url: string | null) => putDeployed.run(site.owner, site.repo, url, null);
+/** A finished deploy: records deployed_url and fills an empty preview_url with it (a saved preview stays). */
+export const saveDeployResult = (site: Site, url: string) => putDeployed.run(site.owner, site.repo, url, url);
+
+/** The last Cloudflare deploy address, without the saved-preview fallback. */
+export const deployedUrl = async (site: Site): Promise<string | null> => {
+  const row = getSetting.get(site.owner, site.repo) as { deployed_url: string | null } | undefined;
+  return row?.deployed_url ?? null;
+};
 
 /** Saved URL, else the repo's website, else the last deploy, else `site` from astro.config (placeholders skipped). */
 export const previewUrl = async (site: Site): Promise<string | null> => {

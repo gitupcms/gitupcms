@@ -673,3 +673,6 @@ The start screen is only the composer with the three chips. While a template ins
 - Deploy bitince adres `site_setting.deployed_url`'e yazılıyor; `previewUrl` sırası: kayıtlı Preview URL → repo homepage → deploy adresi → astro.config. View site, AI Editor ve SEO aynı adresi kullanır.
 - Mevcut siteler için adres, bir sonraki Deploy'a kadar boş (önceden bellekteydi). Canlıda deploy sonrası View site → workers.dev test edilmedi.
 - PageSpeed: adres kutusu kaldırıldı, hep sitenin adresi taranır; son sonuç (mobil/masaüstü) `seo_pagespeed_last` tablosunda, panel açılınca taramadan görünür. "Rescan" önbelleği atlar.
+
+## Deploy sonrası otomatik Preview URL (2026-12-21)
+- Deploy bitince Preview URL boşsa deploy adresiyle dolar (dolu ise korunur). Deploy edilmiş sitede düğme "Redeploy" + deploy adresine ikon link. Gerçek bir Cloudflare deploy'unda uçtan uca (glossworks) bu sürümle denenmedi; deploy tamamlanınca editör önizlemesi sayfa yenilenince yeni adrese geçer.

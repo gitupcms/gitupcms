@@ -6,7 +6,7 @@ import { hasLocaleSiblings } from "@/lib/i18nkit";
 import { devPreviewEnabled } from "@/lib/devserver";
 import { livePreviewEnabled } from "@/lib/previewproxy";
 import { loadSitePage, pickerLibraries } from "@/lib/site";
-import { previewUrl, routes } from "@/lib/visual";
+import { deployedUrl, previewUrl, routes } from "@/lib/visual";
 
 const site = await loadSitePage(Astro);
 if (site instanceof Response) return site;
@@ -19,6 +19,7 @@ const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
     client:only="react"
     api={`/api${base}`}
     previewUrl={await previewUrl(site)}
+    deployedUrl={await deployedUrl(site)}
     localPreview={devPreviewEnabled()}
     livePreview={livePreviewEnabled()}
     routes={routes(site)}
