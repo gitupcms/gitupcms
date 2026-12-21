@@ -681,6 +681,6 @@ The start screen is only the composer with the three chips. While a template ins
 - Düğme istemi sessionStorage ile AI Editor'a taşıyor, editör açılınca otomatik gönderiyor (SEO Approvals akışı yalnız SEO alanlarını değiştirebiliyordu). Canlıda glossworks kontrast insight'ı ile denendi: AI Hero/Stats/SiteFooter için düzeltme önerdi. "Apply & commit" basılmadı, düzeltmenin PageSpeed skorunu yükselttiği (Accessibility 96 → ?) yeniden deploy + Rescan ile ölçülmedi.
 
 ## Workers CI izni (Deploy)
-- OAuth scope'una `workers-ci.edit` eklendi (`CLOUDFLARE_CI_SCOPE`, auth.ts). Adı DOĞRULANMADI: Cloudflare'in OAuth istemci ekranında "Workers CI → Edit/Read" var ama scope metni görülmedi. Yanlışsa onay ekranı invalid_scope verir; yalnız o sabit değişir.
+- OAuth scope'u `workers-ci.write` olarak düzeltildi (`CLOUDFLARE_CI_SCOPE`, auth.ts). Önceki ad Cloudflare tarafından invalid_scope ile reddedildi; Cloudflare resmi listesinde Edit = write, Read = workers-ci.read.
 - Token'da bu izin yoksa Deploy "Cloudflare'e bağlan" akışını yeniden açar (deploy.ts). Builds bağlantısı (repo connection/trigger) henüz YAPILMADI, 2. aşama.
 - Builds API probu (tek seferlik): mevcut izinle builds uçları 403 verdi; workers/scripts 200 verdi.

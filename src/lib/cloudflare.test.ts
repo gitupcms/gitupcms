@@ -46,11 +46,11 @@ test("redirectRules turns Astro's meta-refresh pages into HTTP redirects", () =>
 });
 
 test("hasScopes requires every scope, comma-separated", () => {
-  const required = ["workers-scripts.admin", "workers-ci.edit"];
-  assert.equal(hasScopes("offline_access,workers-scripts.admin,workers-ci.edit", required), true);
-  assert.equal(hasScopes("offline_access, workers-scripts.admin , workers-ci.edit", required), true);
+  const required = ["workers-scripts.admin", "workers-ci.write"];
+  assert.equal(hasScopes("offline_access,workers-scripts.admin,workers-ci.write", required), true);
+  assert.equal(hasScopes("offline_access, workers-scripts.admin , workers-ci.write", required), true);
   assert.equal(hasScopes("offline_access,workers-scripts.admin", required), false);
-  assert.equal(hasScopes("workers-ci.edit", required), false);
+  assert.equal(hasScopes("workers-ci.write", required), false);
   assert.equal(hasScopes(null, required), false);
   assert.equal(hasScopes(undefined, required), false);
 });

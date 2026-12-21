@@ -8,8 +8,8 @@ import { canReceiveCode } from "./workspaces";
 
 /** Uploading Worker assets needs Workers Admin: Workers Edit gets "No access" on the upload session. */
 export const CLOUDFLARE_DEPLOY_SCOPE = "workers-scripts.admin";
-/** Workers Builds API (connecting a Worker to git) needs Workers CI: Edit. */
-export const CLOUDFLARE_CI_SCOPE = "workers-ci.edit";
+/** Workers Builds API (connecting a Worker to git) needs Workers CI: Edit; Cloudflare's OAuth scope name for Edit is "workers-ci.write" (Read is workers-ci.read). */
+export const CLOUDFLARE_CI_SCOPE = "workers-ci.write";
 
 const env = (name: string) => process.env[name] ?? import.meta.env[name];
 
