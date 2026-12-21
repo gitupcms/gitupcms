@@ -45,6 +45,7 @@ import LayersPanel from "./LayersPanel";
 import FeedbackPanel from "./FeedbackPanel";
 import DeployButton from "./DeployButton";
 import type { PickerLibrary } from "@/components/editor/EntryForm";
+import { layerStagedFiles } from "./staged";
 
 // Only loaded when an image is replaced: EntryForm brings the Markdown editor along.
 const MediaPicker = lazy(() => import("@/components/editor/EntryForm").then((m) => ({ default: m.MediaPicker })));
@@ -68,16 +69,34 @@ type Attachment = { name: string; data: string };
 type UndoFile = { path: string; before: string | null; after: string | null };
 type Message =
   | { role: "user"; text: string; picks: string[]; images?: number }
-  | { role: "assistant"; text: string; error?: boolean; /** An apply/undo/image failure, hidden by the next action. */ transient?: boolean; hidden?: boolean; proposal?: Proposal; state?: "pending" | "applying" | "applied" | "discarded" | "expired" | "undoing" | "undone"; revert?: () => void; run?: Run; undo?: UndoFile[]; review?: { number: number; url: string }; admin?: string };
+  | { role: "assistant"; text: string; error?: boolean; /** An apply/undo/image failure, hidden by the next action. */ transient?: boolean; hidden?: boolean; proposal?: Proposal; state?: "pending" | "applying" | "staged" | "applied" | "discarded" | "expired" | "undoing" | "undone"; /** Stable id of a staged proposal (its file contents live in localStorage). */ sid?: string; revert?: () => void; run?: Run; undo?: UndoFile[]; review?: { number: number; url: string }; admin?: string };
 type Chat = { id: string; title: string; at: number; messages: Message[] };
 
 const MAX_CHATS = 30;
 const MAX_ATTACHMENTS = 4;
 
-/** Chats are kept in this browser per site and branch; file contents and live-preview handles are dropped. */
-const loadChats = (key: string): Chat[] => {
+/** Staged proposal file contents live in their own key, so a reload keeps applied-but-unpublished changes. */
+const loadStaged = (key: string): Record<string, Proposal["files"]> => {
   try {
-    return JSON.parse(localStorage.getItem(key) ?? "[]");
+    const parsed = JSON.parse(localStorage.getItem(key) ?? "{}");
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+};
+/** Chats are kept in this browser per site and branch; unstaged file contents and live-preview handles are dropped. */
+const loadChats = (key: string, stagedKey: string): Chat[] => {
+  try {
+    const staged = loadStaged(stagedKey);
+    return JSON.parse(localStorage.getItem(key) ?? "[]").map((c: Chat) => ({
+      ...c,
+      messages: c.messages.map((m) => {
+        if (m.role !== "assistant" || m.state !== "staged") return m;
+        const files = m.sid ? staged[m.sid] : undefined;
+        if (!files || !m.proposal) return { ...m, state: "discarded" as const };
+        return { ...m, proposal: { ...m.proposal, files } };
+      }),
+    }));
   } catch {
     return [];
   }
@@ -235,7 +254,6 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
   const [mode, setMode] = useState<Mode>("browse");
   const [picks, setPicks] = useState<Pick[]>([]);
   const [edits, setEdits] = useState<TextEdit[]>([]);
-  const [messages, setMessages] = useState<Message[]>([]);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [attachError, setAttachError] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
@@ -244,8 +262,10 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
   const [choice, setChoice] = useState<{ payload: Record<string, unknown>; name: string; choices: { file: string; count: number }[]; picked: string[] } | null>(null);
   const [imageBusy, setImageBusy] = useState(false);
   const historyKey = `gitupcms-ai-chats:${api}`;
-  const [chats, setChats] = useState<Chat[]>(() => loadChats(historyKey));
-  const [chatId, setChatId] = useState<string>(() => crypto.randomUUID());
+  const stagedKey = `gitupcms-staged:${api}`;
+  const [chats, setChats] = useState<Chat[]>(() => loadChats(historyKey, stagedKey));
+  const [chatId, setChatId] = useState<string>(() => chats.find((c) => c.messages.some((m) => m.role === "assistant" && m.state === "staged"))?.id ?? crypto.randomUUID());
+  const [messages, setMessages] = useState<Message[]>(() => chats.find((c) => c.id === chatId)?.messages ?? []);
   const [showHistory, setShowHistory] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [queuedPrompt, setQueuedPrompt] = useState<string | null>(null);
@@ -316,12 +336,16 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
   const [instant, setInstantState] = useState(() => (localStorage.getItem("gitupcms-instant") ?? (livePreview && (initialPreview || localPreview) ? "0" : "1")) !== "0");
   const [instantDoc, setInstantDoc] = useState<string | null>(null);
   const [instantError, setInstantError] = useState("");
-  // The pending proposal is layered over the repo here, also when it was made before the instant preview was on.
-  const layered = messages.map((m, i) => (m.role === "assistant" && (m.state === "pending" || m.state === "applying") ? i : "")).join();
-  const overrides = useMemo(
-    () => Object.fromEntries(messages.flatMap((m) => (m.role === "assistant" && (m.state === "pending" || m.state === "applying") ? (m.proposal?.files ?? []).map((f) => [f.path, f.binary ? dataUrl(f.path, f.content) : f.content]) : []))),
-    [chatId, layered],
-  );
+  // Pending and staged proposals are layered over the repo here, earlier changes first, also when the instant preview is on.
+  const liveStates = ["pending", "applying", "staged"];
+  const stagedMessages = messages.filter((m) => m.role === "assistant" && m.state === "staged" && m.proposal?.files.length);
+  const stagedCount = stagedMessages.length;
+  const publishCount = stagedCount + edits.length;
+  const layered = messages.map((m, i) => (m.role === "assistant" && liveStates.includes(m.state ?? "") ? i : "")).join();
+  const overrides = useMemo(() => {
+    const lists = messages.flatMap((m) => (m.role === "assistant" && liveStates.includes(m.state ?? "") && m.proposal ? [m.proposal.files] : []));
+    return layerStagedFiles(lists, (path, content) => dataUrl(path, content));
+  }, [chatId, layered]);
   const keepScroll = useRef<number | null>(null);
 
   // Live preview: the page runs in `liveFrame` with its scripts (menus, carousels), on another origin. Selecting,
@@ -439,13 +463,26 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
   const settle = (all: Message[]) => all.map((m) => (m.role === "assistant" && m.transient && !m.hidden ? { ...m, hidden: true } : m));
   const say = (m: Message) => setMessages((all) => [...settle(all), m]);
   const dismiss = () => setMessages(settle);
-  // Unsaved text edits live only in this page.
+  // Unsaved text edits and staged AI changes live only in this browser.
   useEffect(() => {
-    if (!edits.length) return;
+    if (!edits.length && !stagedCount) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
     addEventListener("beforeunload", warn);
     return () => removeEventListener("beforeunload", warn);
-  }, [edits.length]);
+  }, [edits.length, stagedCount]);
+
+  // Keep staged proposal file contents across reloads (other chats' staged entries stay in the same key).
+  useEffect(() => {
+    const activeSids = new Set(messages.flatMap((m) => (m.role === "assistant" && m.sid ? [m.sid] : [])));
+    const stagedSids = new Set(messages.flatMap((m) => (m.role === "assistant" && m.state === "staged" && m.sid ? [m.sid] : [])));
+    try {
+      const stored = loadStaged(stagedKey);
+      for (const sid of Object.keys(stored)) if (activeSids.has(sid) && !stagedSids.has(sid)) delete stored[sid];
+      for (const m of messages) if (m.role === "assistant" && m.state === "staged" && m.sid && m.proposal) stored[m.sid] = m.proposal.files;
+      if (Object.keys(stored).length) localStorage.setItem(stagedKey, JSON.stringify(stored));
+      else localStorage.removeItem(stagedKey);
+    } catch {}
+  }, [messages, stagedKey]);
 
   // A new page or a reload re-reads the repo; new AI changes only re-render, keeping the scroll position.
   const rendered = useRef<unknown>(null);
@@ -696,58 +733,66 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
 
   const publish = async () => {
     const pending = state.current.edits;
-    if (!pending.length) return;
+    const staged = messages.flatMap((m) => (m.role === "assistant" && m.state === "staged" && m.proposal?.files.length ? [m.proposal] : []));
+    if (!pending.length && !staged.length) return;
+    const count = staged.length + pending.length;
     setPublishing(true);
     dismiss();
-    const failed: TextEdit[] = [];
-    const saved: string[] = [];
-    const undo: UndoFile[] = [];
-    const translateErrors: string[] = [];
-    const reviews: { number: number; url: string }[] = [];
-    for (const page of [...new Set(pending.map((e) => e.page))]) {
-      const batch = pending.filter((e) => e.page === page);
-      try {
-        const res = await post(`${api}/visual/edit`, { action: "text", page, translate, changes: batch.map(({ from, to, source }) => ({ from, to, source })) });
-        translateErrors.push(...(res.translateErrors ?? []));
-        saved.push(...res.saved);
-        undo.push(...(res.undo ?? []));
-        if (res.review) reviews.push(res.review);
-        // Two edits can share a text: each failure takes one.
-        const left = [...batch];
-        for (const f of res.failed) {
-          const k = left.findIndex((b) => b.from === f.from);
-          if (k >= 0) failed.push({ ...left.splice(k, 1)[0], error: f.reason });
-        }
-      } catch (err: any) {
-        failed.push(...batch.map((e) => ({ ...e, error: err.message })));
+    const questionBefore = (summary: string) => [...messages].reverse().find((x) => x.role === "user")?.text ?? summary;
+    const summary = count === 1 ? (staged.length ? questionBefore(staged[0].summary || t("visual.hereIsChange")) : `Edit text on ${pending[0].page}`) : "";
+    try {
+      const res = await post(`${api}/visual/edit`, {
+        action: "publish",
+        files: staged.flatMap((p) => p.files.map(({ path, sha, content, binary, edits }) => ({ path, sha, content, binary, edits }))),
+        edits: pending.map(({ page, from, to, source }) => ({ page, from, to, source })),
+        translate,
+        message: summary,
+        count,
+      });
+      const failed: TextEdit[] = [];
+      const left = [...pending];
+      for (const f of res.failed ?? []) {
+        const k = left.findIndex((b) => b.from === f.from);
+        if (k >= 0) failed.push({ ...left.splice(k, 1)[0], error: f.reason });
       }
+      // Edits made while publishing stay; one on an element just saved now starts from the saved text.
+      const done = pending.filter((e) => !failed.some((f) => f.el === e.el));
+      setEdits((all) => {
+        const newer = all.filter((e) => !pending.includes(e));
+        return [
+          ...failed.filter((f) => !newer.some((e) => e.el === f.el)),
+          ...newer.map((e) => ({ ...e, from: done.find((p) => p.el === e.el)?.to ?? e.from })).filter((e) => e.from !== e.to),
+        ];
+      });
+      // Staged proposals become published (in the repo, from the same commit); their contents leave localStorage.
+      const publishedSids = messages.flatMap((m) => (m.role === "assistant" && m.state === "staged" && m.sid ? [m.sid] : []));
+      setMessages((all) => all.map((m) => (m.role === "assistant" && m.state === "staged" ? { ...m, state: "applied", revert: undefined, sid: undefined } : m)));
+      try {
+        const stored = loadStaged(stagedKey);
+        publishedSids.forEach((sid) => delete stored[sid]);
+        if (Object.keys(stored).length) localStorage.setItem(stagedKey, JSON.stringify(stored));
+        else localStorage.removeItem(stagedKey);
+      } catch {}
+      const undo: UndoFile[] = res.undo ?? [];
+      const reviews: { number: number; url: string }[] = res.review ? [res.review] : [];
+      const saved: string[] = res.saved ?? [];
+      say({
+        role: "assistant",
+        error: failed.length > 0 || (res.translateErrors?.length ?? 0) > 0,
+        state: undo.length || reviews.length ? "applied" : undefined,
+        undo: undo.length ? undo : undefined,
+        review: reviews[0],
+        text: [
+          saved.length ? t(reviews.length ? "visual.sentEdits" : "visual.published", { n: count - failed.length, files: saved.join(", ") }) : "",
+          failed.length ? t("visual.editsFailed", { n: failed.length }) : "",
+          res.translateErrors?.length ? t("visual.notTranslated", { errors: res.translateErrors.join("; ") }) : "",
+        ].filter(Boolean).join(" "),
+      });
+    } catch (err: any) {
+      say({ role: "assistant", text: err.message, error: true, transient: true });
+    } finally {
+      setPublishing(false);
     }
-    // Edits made while publishing stay; one on an element just saved now starts from the saved text.
-    const done = pending.filter((e) => !failed.some((f) => f.el === e.el));
-    setEdits((all) => {
-      const newer = all.filter((e) => !pending.includes(e));
-      return [
-        ...failed.filter((f) => !newer.some((e) => e.el === f.el)),
-        ...newer.map((e) => ({ ...e, from: done.find((p) => p.el === e.el)?.to ?? e.from })).filter((e) => e.from !== e.to),
-      ];
-    });
-    // One undo entry per file: two pages' edits can land in the same (shared) file.
-    const merged = new Map<string, UndoFile>();
-    for (const u of undo) merged.set(u.path, { path: u.path, before: merged.has(u.path) ? merged.get(u.path)!.before : u.before, after: u.after });
-    undo.splice(0, undo.length, ...merged.values());
-    say({
-      role: "assistant",
-      error: failed.length > 0 || translateErrors.length > 0,
-      state: undo.length || reviews.length ? "applied" : undefined,
-      undo: undo.length ? undo : undefined,
-      review: reviews[0],
-      text: [
-        saved.length ? t(reviews.length ? "visual.sentEdits" : "visual.committedEdits", { n: pending.length - failed.length, files: [...new Set(saved)].join(", ") }) : "",
-        failed.length ? t("visual.editsFailed", { n: failed.length }) : "",
-        translateErrors.length ? t("visual.notTranslated", { errors: translateErrors.join("; ") }) : "",
-      ].filter(Boolean).join(" "),
-    });
-    setPublishing(false);
   };
 
   /** Shows the AI's HTML in place of the picked elements; returns how to undo it. */
@@ -798,6 +843,10 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
     const update = (patch: Partial<Run>) => setRun((live = { ...live, ...patch }));
     update({});
     try {
+      // Staged changes are the base for this request, so the AI edits on top of them.
+      const stagedLists = messages.flatMap((m) => (m.role === "assistant" && m.state === "staged" && m.proposal ? [m.proposal.files.filter((f) => !f.binary)] : []));
+      const stagedLayered = layerStagedFiles(stagedLists, () => "");
+      const staged = [...new Set(stagedLists.flatMap((fs) => fs.map((f) => f.path)))].map((path) => ({ path, content: stagedLayered[path] }));
       const response = await fetch(`${api}/visual/edit`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -809,6 +858,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
           attachments: images,
           components: files,
           translate,
+          staged,
         }),
       });
       if (!response.ok || !response.body) throw new Error((await response.json().catch(() => ({}))).error ?? t("visual.unexpected"));
@@ -867,30 +917,35 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
   const setProposal = (i: number, patch: Partial<Extract<Message, { role: "assistant" }>>) =>
     setMessages((all) => all.map((m, j) => (j === i && m.role === "assistant" ? { ...m, ...patch } : m)));
 
-  const apply = async (i: number) => {
+  const dropStaged = (sid?: string) => {
+    if (!sid) return;
+    try {
+      const stored = loadStaged(stagedKey);
+      delete stored[sid];
+      if (Object.keys(stored).length) localStorage.setItem(stagedKey, JSON.stringify(stored));
+      else localStorage.removeItem(stagedKey);
+    } catch {}
+  };
+
+  const apply = (i: number) => {
     const m = messages[i];
     if (m.role !== "assistant" || !m.proposal) return;
     dismiss();
-    setProposal(i, { state: "applying" });
-    const question = [...messages.slice(0, i)].reverse().find((x) => x.role === "user")?.text ?? "";
-    try {
-      const res = await post(`${api}/visual/edit`, {
-        action: "apply",
-        files: m.proposal.files.map(({ path, sha, content, binary }) => ({ path, sha, content, binary })),
-        message: m.proposal.summary || question,
-      });
-      setProposal(i, { state: "applied", undo: res.undo?.length ? res.undo : undefined, review: res.review, revert: undefined });
-      // Instant: the change is in the repo now, so the page renders from it, not from the proposal on top.
-      if (instant) reload();
-    } catch (err: any) {
-      setProposal(i, { state: "pending" });
-      say({ role: "assistant", text: err.message, error: true, transient: true });
-    }
+    // Staged only: nothing is committed until Publish; the preview keeps showing it through `overrides`.
+    setProposal(i, { state: "staged", sid: m.sid ?? crypto.randomUUID() });
   };
 
   const undo = async (i: number) => {
     const m = messages[i];
-    if (m.role !== "assistant" || !m.undo) return;
+    if (m.role !== "assistant") return;
+    if (m.state === "staged") {
+      dismiss();
+      dropStaged(m.sid);
+      m.revert?.();
+      setProposal(i, { state: "undone", revert: undefined, sid: undefined });
+      return;
+    }
+    if (!m.undo) return;
     dismiss();
     setProposal(i, { state: "undoing" });
     try {
@@ -913,8 +968,11 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
 
   const discard = (i: number) => {
     const m = messages[i];
-    if (m.role === "assistant") m.revert?.();
-    setProposal(i, { state: "discarded" });
+    if (m.role === "assistant") {
+      dropStaged(m.sid);
+      m.revert?.();
+    }
+    setProposal(i, { state: "discarded", revert: undefined, sid: undefined });
   };
 
   const attach = async (files: FileList | null) => {
@@ -1084,8 +1142,13 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
                         </>
                       ) : t(`visual.state.${m.state}` as Key)}
                     </span>
-                    {m.undo && (m.state === "applied" || m.state === "undoing") && canEdit && (
-                      <button type="button" className={button("outline", "sm")} disabled={m.state === "undoing" || newerChange(i)} title={newerChange(i) ? t("visual.undoNewerFirst") : undefined} onClick={() => undo(i)}>
+                    {m.state === "staged" && canEdit && (
+                      <button type="button" className={button("outline", "sm")} onClick={() => discard(i)}>
+                        {t("visual.discard")}
+                      </button>
+                    )}
+                    {((m.state === "staged") || (m.undo && (m.state === "applied" || m.state === "undoing"))) && canEdit && (
+                      <button type="button" className={button("outline", "sm")} disabled={m.state === "undoing" || (m.state === "applied" && newerChange(i))} title={m.state === "applied" && newerChange(i) ? t("visual.undoNewerFirst") : undefined} onClick={() => undo(i)}>
                         {m.state === "undoing" ? <Loader2 className="animate-spin" /> : <Undo2 />} {t("visual.undo")}
                       </button>
                     )}
@@ -1285,8 +1348,8 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
                 <Layers /> {t("visual.layers")}
               </button>
               {(mode === "edit" || edits.length > 0) && translateToggle}
-              <button type="button" disabled={!edits.length || publishing} onClick={publish} className={button("primary", "sm")}>
-                {publishing ? <Loader2 className="animate-spin" /> : null} {t("visual.publish")}{edits.length ? ` (${edits.length})` : ""}
+              <button type="button" disabled={!publishCount || publishing} onClick={publish} className={button("primary", "sm")}>
+                {publishing ? <Loader2 className="animate-spin" /> : null} {t("visual.publish")} ({publishCount})
               </button>
               {deploy && <DeployButton api={api} deployedUrl={deployed} onDeployed={(url) => setDeployed(url)} onDone={(text, error) => say({ role: "assistant", text, error })} />}
             </>

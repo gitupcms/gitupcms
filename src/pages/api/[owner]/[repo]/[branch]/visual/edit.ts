@@ -9,6 +9,7 @@ import { commitFiles, HttpError, readBlobs, type Change } from "@/lib/github";
 import { commitForReview, reviewMode } from "@/lib/review";
 import { loadSite, requireEditor, type Site } from "@/lib/site";
 import { applyEdit, replaceText, textSources } from "@/lib/textedit";
+import { mergeStagedFiles, publishInput, publishMessage } from "@/lib/publish";
 import { yamlOk } from "@/lib/yamlcheck";
 import { addsBeside, placementError, placementHint, renderingComponents } from "@/lib/placement";
 import { freePath } from "@/lib/media";
@@ -73,11 +74,9 @@ const read = async (site: Site, paths: string[]) => {
   return readBlobs(site.octokit, site.owner, site.repo, entries);
 };
 
-/** Live text edits: { page, changes: [{ from, to, source? }] } -> one commit. */
-const saveText = async (site: Site, body: any) => {
-  if (!Array.isArray(body.changes) || !body.changes.length || body.changes.length > 100) throw new HttpError(site.t("visual.err.nothingSave"), 400);
+/** Live text edits resolved into `files` (staged files first, so text changes layer on them). */
+const applyTextChanges = async (site: Site, body: any, files: Map<string, string>) => {
   const page = await routeFile(site, str(body.page, 500));
-  const files = new Map<string, string>();
   const pairs = new Map<string, { before: string; after: string }[]>();
   const done = (path: string, content: string, before: string, after: string) => (files.set(path, content), pairs.set(path, [...(pairs.get(path) ?? []), { before, after }]));
   const failed: { from: string; reason: string }[] = [];
@@ -112,15 +111,22 @@ const saveText = async (site: Site, body: any) => {
     else done(path, next, from, to);
   }
 
-  const translated = body.translate && files.size ? await translateChanges(site.tree.entries.map((e) => e.path), [...files].map(([path, content]) => ({ path, content, pairs: pairs.get(path)! })), async (p) => (await read(site, [p])).get(p) ?? null, { skip: new Set(files.keys()), t: site.t }) : null;
+  const translated = body.translate && pairs.size ? await translateChanges(site.tree.entries.map((e) => e.path), [...pairs].map(([path, p]) => ({ path, content: files.get(path)!, pairs: p })), async (p) => (await read(site, [p])).get(p) ?? null, { skip: new Set(files.keys()), t: site.t }) : null;
   translated?.files.forEach((content, path) => files.set(path, content));
+  return { failed, translateErrors: translated?.errors ?? [] };
+};
 
+/** Live text edits: { page, changes: [{ from, to, source? }] } -> one commit. */
+const saveText = async (site: Site, body: any) => {
+  if (!Array.isArray(body.changes) || !body.changes.length || body.changes.length > 100) throw new HttpError(site.t("visual.err.nothingSave"), 400);
+  const files = new Map<string, string>();
+  const { failed, translateErrors } = await applyTextChanges(site, body, files);
   if (files.size) {
     const message = `Edit text on ${str(body.page, 200) || "/"} (via Gitupcms)`;
     const committed = await commitWithUndo(site, message, [...files].map(([path, content]) => ({ path, content: Buffer.from(content, "utf8").toString("base64") })));
-    return { saved: [...files.keys()], failed, translateErrors: translated?.errors ?? [], ...committed };
+    return { saved: [...files.keys()], failed, translateErrors, ...committed };
   }
-  return { saved: [], failed, undo: [] };
+  return { saved: [], failed, translateErrors, undo: [] };
 };
 
 const SYSTEM = `You edit the source code of an Astro website (.astro, .tsx/.jsx React islands, Markdown and JSON/YAML content).
@@ -199,6 +205,13 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   add(route);
   emit({ type: "step", index: 1 });
   const contents = await read(site, paths.slice(0, 6));
+  // Staged (applied, unpublised) changes are the base for this proposal, so later edits layer on them.
+  const stagedBase = new Map<string, string>();
+  for (const s of (Array.isArray(body.staged) ? body.staged.slice(0, 100) : [])) {
+    const path = str(s?.path, 300);
+    if (isEditable(path) && typeof s?.content === "string" && s.content.length <= 512 * 1024) stagedBase.set(path, s.content);
+  }
+  for (const [path, content] of stagedBase) if (contents.has(path)) contents.set(path, content);
   let budget = 160_000;
   const files = paths.slice(0, 6).filter((p) => {
     const c = contents.get(p);
@@ -289,7 +302,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     const need = asked.map((p) => str(p, 300).replace(/^\/+/, "")).filter((p) => isEditable(p) && site.sha(p) && !files.includes(p)).slice(0, 3);
     if (!need.length) return null;
     const more = await read(site, need);
-    for (const [path, content] of more) if (content != null && (budget -= content.length) >= 0) contents.set(path, content), files.push(path), emit({ type: "action", label: site.t("visual.act.read", { path }) });
+    for (const [path, content] of more) if (content != null && (budget -= content.length) >= 0) contents.set(path, stagedBase.get(path) ?? content), files.push(path), emit({ type: "action", label: site.t("visual.act.read", { path }) });
     prompt = promptFor();
     reply = await complete(SYSTEM, prompt, { timeoutMs: 300_000, images: attachments.map((a: { data: string }) => a.data), onReasoning: (text) => emit({ type: "thought", text }) });
     return parseReply();
@@ -378,6 +391,71 @@ const apply = async (site: Site, body: any) => {
   });
   const message = `${str(body.message, 200).replace(/\s+/g, " ").trim() || "Visual edit"} (via Gitupcms)`;
   return { paths: changes.map((c) => c.path), ...(await commitWithUndo(site, message, changes)) };
+};
+
+/**
+ * Publish: staged AI file changes + inline text edits in one commit. Staged files layer in order on the same path;
+ * text edits resolve against those staged contents. Same trust rules as apply.
+ */
+const publish = async (site: Site, body: any) => {
+  let fileList: any[];
+  let editList: any[];
+  try {
+    ({ fileList, editList } = publishInput(body.files, body.edits));
+  } catch {
+    throw new HttpError(site.t("visual.err.nothingSave"), 400);
+  }
+  const media = site.schema.media[0]?.input ?? "public/images";
+  for (const f of fileList) {
+    const path = str(f.path, 300);
+    if (f.binary) {
+      if (!path.startsWith(`${media}/`) || path.includes("..") || site.sha(path) || !/\.(png|jpg|webp|gif|avif|svg)$/.test(path)) throw new HttpError(site.t("visual.err.imageFolder", { path, folder: media }), 400);
+      if (typeof f.content !== "string" || f.content.length > MAX_IMAGE * 1.4 || !/^[A-Za-z0-9+/=]+$/.test(f.content)) throw new HttpError(site.t("visual.err.invalidImage", { path }), 400);
+      continue;
+    }
+    if (!isEditable(path)) throw new HttpError(site.t("visual.err.notEditable", { path }), 400);
+    if ((site.sha(path) ?? null) !== (f.sha ?? null)) throw new HttpError(site.t("visual.err.changedSince", { path }), 409);
+    if (typeof f.content !== "string" || f.content.length > 512 * 1024) throw new HttpError(site.t("visual.err.invalidContent", { path }), 400);
+  }
+  let staged: ReturnType<typeof mergeStagedFiles>;
+  try {
+    staged = mergeStagedFiles(
+      fileList.map((f) => ({ path: str(f.path, 300), sha: f.sha ?? null, content: f.content, edits: Array.isArray(f.edits) ? f.edits : [], binary: !!f.binary })),
+    );
+  } catch (err: any) {
+    throw new HttpError(errorText(site.t, err), 409);
+  }
+  const files = new Map<string, string>();
+  const order: string[] = [];
+  for (const [path, f] of staged) {
+    order.push(path);
+    if (!f.binary) files.set(path, f.content);
+  }
+  const failed: { from: string; reason: string }[] = [];
+  const translateErrors: string[] = [];
+  if (editList.length) {
+    const byPage = new Map<string, any[]>();
+    for (const e of editList) {
+      const page = str(e.page, 500);
+      const list = byPage.get(page) ?? byPage.set(page, []).get(page)!;
+      list.push({ from: e.from, to: e.to, source: e.source });
+    }
+    for (const [page, changes] of byPage) {
+      if (changes.length > 100) throw new HttpError(site.t("visual.err.nothingSave"), 400);
+      const res = await applyTextChanges(site, { page, changes, translate: body.translate }, files);
+      failed.push(...res.failed);
+      translateErrors.push(...res.translateErrors);
+    }
+  }
+  const allPaths = [...new Set([...order, ...files.keys()])];
+  if (!allPaths.length) return { saved: [], paths: [], failed, translateErrors, undo: [] };
+  const changes: Change[] = allPaths.map((path) => {
+    const s = staged.get(path);
+    return { path, content: s?.binary ? s.content : Buffer.from(files.get(path) ?? "", "utf8").toString("base64") };
+  });
+  const count = Number.isInteger(body.count) && body.count > 0 ? body.count : fileList.length + editList.length;
+  const committed = await commitWithUndo(site, publishMessage(str(body.message, 200), count), changes);
+  return { saved: allPaths, paths: allPaths, failed, translateErrors, ...committed };
 };
 
 /** { files: UndoFile[], message } -> puts each file back to its `before` blob, if nobody changed it since. */
@@ -620,6 +698,7 @@ export const POST: APIRoute = async (ctx) => {
     if (body.action === "ai") return void (stream = streamAi(site, body));
     if (body.action === "text") return saveText(site, body);
     if (body.action === "apply") return apply(site, body);
+    if (body.action === "publish") return publish(site, body);
     if (body.action === "undo") return undo(site, body);
     if (body.action === "image") return replaceImage(site, body);
     if (body.action === "blocks") return blocks(site, body);

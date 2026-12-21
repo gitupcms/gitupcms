@@ -701,3 +701,7 @@ The start screen is only the composer with the three chips. While a template ins
 ## Cloudflare build komutu (npm install -> npm run build)
 - Cloudflare bağımlılıkları kendisi kuruyor; trigger'daki `npm install` pnpm node_modules'unda "Cannot read properties of null (reading 'matches')" ile çöküyordu. Komut `npm run build` oldu, kayıtlı trigger PATCH ile güncelleniyor.
 - Doğrulandı (glossworks): trigger PATCH ile `npm run build` oldu, Cloudflare build'i ve `wrangler deploy` geçti, site yayında (Retry build ile).
+
+## Apply commitsiz, Publish tek commit
+- AI önerisinde "Apply" artık commit atmaz (staged, localStorage `gitupcms-staged:<api>`); üstteki "Publish (N)" staged öneriler + metin edit'lerini tek commit olarak atar (`action:"publish"`).
+- Canlı tarayıcıda denenecek: Apply -> önizleme, yenileme sonrası staged kalması, Publish tek commit, yayımlanmış commit için Undo.
