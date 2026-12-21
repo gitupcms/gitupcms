@@ -22,9 +22,16 @@ type State = {
   setup: boolean;
   review: boolean;
   files: { robots: string | null; llms: string | null; sitemap: boolean; robotsRoute: string | null; bots: Record<"search" | "assistants" | "training", boolean> };
-  pagespeed: { siteUrl: string | null; hasKey: boolean; keyHint: string | null; platformKey: boolean };
+  pagespeed: {
+    siteUrl: string | null;
+    hasKey: boolean;
+    keyHint: string | null;
+    platformKey: boolean;
+    last: { mobile: LastPs | null; desktop: LastPs | null };
+  };
 };
 type Applied = { applied?: number[]; failed?: { id: number; error: string }[]; review?: { number: number; url: string } };
+type LastPs = { url: string; at: number; result: PsResult };
 
 // Same layout as Comment settings: sections on the left, one at a time on the right. Title and subtitle: `seo.sec.<id>` and `seo.sec.<id>.sub`.
 const SECTIONS = [
@@ -597,35 +604,43 @@ function insightPrompt(i: PsInsight, url: string | null) {
 
 function PageSpeed({ api, ps, ai, busy, onFix }: { api: string; ps: State["pagespeed"]; ai: boolean; busy: string | null; onFix: (p: string) => void }) {
   const [strategy, setStrategy] = useState("mobile");
-  const [url, setUrl] = useState(ps.siteUrl ?? "");
-  const [data, setData] = useState<{ url: string; strategy: string; result: PsResult; cached: boolean } | null>(null);
+  const [results, setResults] = useState<Record<string, { url: string; at?: number; result: PsResult } | undefined>>(() => ({
+    mobile: ps.last.mobile ?? undefined,
+    desktop: ps.last.desktop ?? undefined,
+  }));
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const run = async (s = strategy, u = url) => {
+  const data = results[strategy];
+  const run = async (s = strategy) => {
     setWorking(true);
     setError(null);
     try {
-      setData(await post(api, { action: "pagespeed", strategy: s, url: u.trim() || undefined }));
+      const r = await post(api, { action: "pagespeed", strategy: s, force: !!results[s] });
+      setResults((p) => ({ ...p, [s]: { url: r.url, at: r.at, result: r.result } }));
     } catch (e: any) {
       setError(e.message);
     }
     setWorking(false);
   };
+  const address = data?.url ?? ps.siteUrl;
   return (
     <>
       <p className="text-muted-foreground text-sm">{t("seo.ps.intro")}</p>
+      {!ps.siteUrl && !data && <p role="alert" className="text-muted-foreground rounded-lg border p-3 text-sm">{t("seo.ps.noUrl")}</p>}
       <div className="flex flex-wrap items-center gap-2">
-        <label className="flex min-w-48 flex-1 flex-col gap-1">
-          <span className="text-muted-foreground text-xs">{t("seo.ps.url")}</span>
-          <input className={`${inputClass} h-9`} type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/" />
-        </label>
         <div className="w-36">
-          <Select aria-label={t("seo.ps.mobile")} value={strategy} onChange={(v) => (setStrategy(v), data && void run(v, url))} options={[{ value: "mobile", label: t("seo.ps.mobile") }, { value: "desktop", label: t("seo.ps.desktop") }]} />
+          <Select aria-label={t("seo.ps.mobile")} value={strategy} onChange={setStrategy} options={[{ value: "mobile", label: t("seo.ps.mobile") }, { value: "desktop", label: t("seo.ps.desktop") }]} />
         </div>
-        <button type="button" className={button("primary")} disabled={working || !!busy} onClick={() => void run()}>
-          {working ? <Loader2 className="animate-spin" /> : <Play />} {t("seo.ps.run")}
+        <button type="button" className={button("primary")} disabled={working || !!busy || !ps.siteUrl} onClick={() => void run()}>
+          {working ? <Loader2 className="animate-spin" /> : <Play />} {t(data ? "seo.ps.rescan" : "seo.ps.run")}
         </button>
       </div>
+      {address && (
+        <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+          <span className="truncate font-mono" title={address}>{address}</span>
+          {data?.at && <span>· {t("seo.ps.scanned", { date: when(data.at) })}</span>}
+        </p>
+      )}
       {error && <p role="alert" className="bg-destructive/10 text-destructive rounded-lg border border-destructive/30 p-3 text-sm">{error}</p>}
       {!ps.hasKey && !ps.platformKey && <p className="text-muted-foreground rounded-lg border p-3 text-xs">{t("seo.ps.keyHint")}</p>}
       {working && !data && <p className="text-muted-foreground flex items-center gap-2 text-sm"><Loader2 className="size-4 animate-spin" /> {t("seo.ps.working")}</p>}

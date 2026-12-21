@@ -668,3 +668,8 @@ The start screen is only the composer with the three chips. While a template ins
 ## PageSpeed (SEO paneli)
 - SEO → PageSpeed: 4 skor, Insights listesi, mobil/masaüstü, "AI ile çöz" (mevcut Ask/Approvals akışı). Anahtar: SEO → Settings'te kullanıcının kendi anahtarı (şifreli, depo bazlı) ya da sunucuda `PAGESPEED_API_KEY` ortam değişkeni. Anahtar koda/repoya YAZILMADI; Lightsail `.env`'e kullanıcı ekler.
 - Birim testler sahte yanıtla; gerçek Google yanıtıyla (özellikle "Agentic Browsing" kategorisi) canlıda denenmedi.
+
+## View site / PageSpeed: deploy adresi (2026-12-21)
+- Deploy bitince adres `site_setting.deployed_url`'e yazılıyor; `previewUrl` sırası: kayıtlı Preview URL → repo homepage → deploy adresi → astro.config. View site, AI Editor ve SEO aynı adresi kullanır.
+- Mevcut siteler için adres, bir sonraki Deploy'a kadar boş (önceden bellekteydi). Canlıda deploy sonrası View site → workers.dev test edilmedi.
+- PageSpeed: adres kutusu kaldırıldı, hep sitenin adresi taranır; son sonuç (mobil/masaüstü) `seo_pagespeed_last` tablosunda, panel açılınca taramadan görünür. "Rescan" önbelleği atlar.

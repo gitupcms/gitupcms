@@ -3,9 +3,9 @@
  * person, applied, rejected or undone) — the Approvals queue and the Change log are views of the same table.
  * The SEO values themselves live in git (page settings, frontmatter, public/robots.txt, public/llms.txt).
  */
-import { db } from "../db";
-import { decrypt, encrypt } from "../integrations";
-import type { Finding, Inputs } from "./checks";
+import { db } from "../db.ts";
+import { decrypt, encrypt } from "../integrations.ts";
+import type { Finding, Inputs } from "./checks.ts";
 
 db.exec(`CREATE TABLE IF NOT EXISTS seo_run (
   owner TEXT NOT NULL, repo TEXT NOT NULL,
@@ -125,6 +125,25 @@ export const pagespeedKey = (owner: string, repo: string): string | null => {
   return r ? decrypt(r.value) : null;
 };
 export const savePagespeedKey = (owner: string, repo: string, key: string) => (key.trim() ? putPsKey.run(owner, repo, encrypt(key.trim())) : dropPsKey.run(owner, repo));
+
+db.exec(`CREATE TABLE IF NOT EXISTS seo_pagespeed_last (
+  owner TEXT NOT NULL, repo TEXT NOT NULL, strategy TEXT NOT NULL,
+  url TEXT NOT NULL, json TEXT NOT NULL, at INTEGER NOT NULL,
+  PRIMARY KEY (owner, repo, strategy)
+)`);
+const getPsLast = db.prepare("SELECT strategy, url, json, at FROM seo_pagespeed_last WHERE owner = ? AND repo = ?");
+const putPsLast = db.prepare("INSERT OR REPLACE INTO seo_pagespeed_last (owner, repo, strategy, url, json, at) VALUES (?, ?, ?, ?, ?, ?)");
+export type PsLast = { url: string; at: number; json: string };
+/** The last successful PageSpeed scan per strategy, kept in the CMS database so the panel shows it at once. */
+export const lastPageSpeed = (owner: string, repo: string): { mobile: PsLast | null; desktop: PsLast | null } => {
+  const out: { mobile: PsLast | null; desktop: PsLast | null } = { mobile: null, desktop: null };
+  for (const r of getPsLast.all(owner, repo) as (PsLast & { strategy: string })[]) {
+    if (r.strategy === "mobile" || r.strategy === "desktop") out[r.strategy] = { url: r.url, at: r.at, json: r.json };
+  }
+  return out;
+};
+export const savePageSpeed = (owner: string, repo: string, strategy: string, url: string, json: string, at = Date.now()) =>
+  putPsLast.run(owner, repo, strategy, url, json, at);
 
 const getSetting = db.prepare("SELECT value FROM seo_setting WHERE owner = ? AND repo = ?");
 const putSetting = db.prepare("INSERT OR REPLACE INTO seo_setting (owner, repo, value) VALUES (?, ?, ?)");

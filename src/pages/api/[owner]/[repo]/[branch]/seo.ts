@@ -382,27 +382,15 @@ const psCache = makeCache<PsResult>(HOUR);
 const PS_API = "https://www.googleapis.com/pagespeedonline/v5/runPagespeed";
 const PS_HOST = "developers.google.com";
 
-/** Runs PageSpeed Insights for the live address (or a typed one), server-side only: the key never leaves here. */
-const pagespeed = async (site: Site, strategy: string, typedUrl: string | undefined) => {
+/** Runs PageSpeed Insights for the site's address, server-side only: the key never leaves here. */
+const pagespeed = async (site: Site, strategy: string, force: boolean) => {
   const dev = strategy !== "desktop";
-  let url = typedUrl ? typedUrl.trim() : "";
-  if (url) {
-    try {
-      const u = new URL(url);
-      if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error();
-      url = u.toString();
-    } catch {
-      throw new HttpError("Enter the site's full address, starting with https://", 400);
-    }
-    await assertPublicUrl(url, site.t);
-  } else {
-    const live = await previewUrl(site);
-    if (!live) throw new HttpError("Set the site's address (Settings → Preview URL) or type the page to test.", 409);
-    await assertPublicUrl(live, site.t);
-    url = live;
-  }
+  const live = await previewUrl(site);
+  if (!live) throw new HttpError(site.t("seo.ps.noUrl"), 409);
+  await assertPublicUrl(live, site.t);
+  const url = live;
   const key = cacheKey(url, dev ? "mobile" : "desktop");
-  const hit = psCache.get(key);
+  const hit = force ? null : psCache.get(key);
   if (hit) return { url, strategy: dev ? "mobile" : "desktop", result: hit, cached: true };
   const own = store.pagespeedKey(site.owner, site.repo);
   const apiKey = own ?? process.env.PAGESPEED_API_KEY ?? "";
@@ -429,7 +417,9 @@ const pagespeed = async (site: Site, strategy: string, typedUrl: string | undefi
   }
   const result = parsePageSpeed(body);
   psCache.set(key, result);
-  return { url, strategy: dev ? "mobile" : "desktop", result, cached: false };
+  const at = Date.now();
+  store.savePageSpeed(site.owner, site.repo, dev ? "mobile" : "desktop", url, JSON.stringify(result), at);
+  return { url, strategy: dev ? "mobile" : "desktop", result, cached: false, at };
 };
 
 const state = async (site: Site) => {
@@ -454,7 +444,15 @@ const state = async (site: Site) => {
       robotsRoute: paths(site).find((f) => /^src\/pages\/robots\.txt\.[jt]s$/.test(f)) ?? null,
       bots: Object.fromEntries(Object.entries(BOTS).map(([group, list]) => [group, list.every((b) => blocked(robotsText, b))])),
     },
-    pagespeed: { siteUrl: siteUrl ?? null, hasKey: !!own, keyHint: own ? maskKey(own) : null, platformKey: !own && !!process.env.PAGESPEED_API_KEY },
+    pagespeed: {
+      siteUrl: siteUrl ?? null,
+      hasKey: !!own,
+      keyHint: own ? maskKey(own) : null,
+      platformKey: !own && !!process.env.PAGESPEED_API_KEY,
+      last: Object.fromEntries(
+        Object.entries(store.lastPageSpeed(site.owner, site.repo)).map(([k, v]) => [k, v ? { url: v.url, at: v.at, result: JSON.parse(v.json) as PsResult } : null]),
+      ) as { mobile: { url: string; at: number; result: PsResult } | null; desktop: { url: string; at: number; result: PsResult } | null },
+    },
   };
 };
 
@@ -525,7 +523,7 @@ export const POST: APIRoute = (ctx) =>
         requireAdmin(site);
         return store.saveSeoSettings(site.owner, site.repo, body.settings);
       case "pagespeed":
-        return pagespeed(site, str(body.strategy, 20), body.url ? str(body.url, 2000) : undefined);
+        return pagespeed(site, str(body.strategy, 20), body.force === true);
       case "pagespeed-key": {
         requireAdmin(site);
         const key = str(body.key, 200).trim();

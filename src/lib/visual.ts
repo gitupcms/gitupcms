@@ -1,12 +1,12 @@
 /** Visual editor: which site to preview, its routes, and which source files render a piece of the page. */
-import { db } from "./db";
-import { extensionOf, type TreeEntry } from "./detect";
-import { HttpError, readBlobs } from "./github";
-import { sitePaths } from "./manage";
-import { matchRoute } from "./route";
+import { db } from "./db.ts";
+import { extensionOf, type TreeEntry } from "./detect.ts";
+import { HttpError, readBlobs } from "./github.ts";
+import { sitePaths } from "./manage.ts";
+import { matchRoute } from "./route.ts";
 import type { Key } from "./i18n";
 import type { Site } from "./site";
-import { countText, countWholeText } from "./textedit";
+import { countText, countWholeText } from "./textedit.ts";
 
 const SOURCE_EXT = new Set(["astro", "tsx", "jsx", "ts", "js", "mjs", "md", "mdx", "mdoc", "json", "yaml", "yml", "html", "svelte", "vue"]);
 const MAX_SOURCE = 256 * 1024;
@@ -17,18 +17,23 @@ export const isEditable = (path: string) => /^(src|public)\//.test(path) && SOUR
 export const sourceFiles = (site: Site) =>
   site.tree.entries.filter((e) => e.type === "blob" && isEditable(e.path) && (e.size ?? 0) <= MAX_SOURCE);
 
-const getSetting = db.prepare("SELECT preview_url FROM site_setting WHERE owner = ? AND repo = ?");
+const getSetting = db.prepare("SELECT preview_url, deployed_url FROM site_setting WHERE owner = ? AND repo = ?");
 const putSetting = db.prepare(
   "INSERT INTO site_setting (owner, repo, preview_url) VALUES (?, ?, ?) ON CONFLICT (owner, repo) DO UPDATE SET preview_url = excluded.preview_url",
 );
+const putDeployed = db.prepare(
+  "INSERT INTO site_setting (owner, repo, deployed_url) VALUES (?, ?, ?) ON CONFLICT (owner, repo) DO UPDATE SET deployed_url = excluded.deployed_url",
+);
 
 export const savePreviewUrl = (site: Site, url: string | null) => putSetting.run(site.owner, site.repo, url);
+export const saveDeployedUrl = (site: Site, url: string | null) => putDeployed.run(site.owner, site.repo, url);
 
-/** Saved URL, else the repo's website, else `site` from astro.config (placeholders skipped). */
+/** Saved URL, else the repo's website, else the last deploy, else `site` from astro.config (placeholders skipped). */
 export const previewUrl = async (site: Site): Promise<string | null> => {
-  const saved = (getSetting.get(site.owner, site.repo) as { preview_url: string | null } | undefined)?.preview_url;
-  if (saved) return saved;
+  const row = getSetting.get(site.owner, site.repo) as { preview_url: string | null; deployed_url: string | null } | undefined;
+  if (row?.preview_url) return row.preview_url;
   if (site.homepage) return site.homepage;
+  if (row?.deployed_url) return row.deployed_url;
   const config = site.tree.entries.find((e) => /^astro\.config\.(m?[jt]s|cjs)$/.test(e.path));
   if (!config) return null;
   const text = (await readBlobs(site.octokit, site.owner, site.repo, [config])).get(config.path) ?? "";

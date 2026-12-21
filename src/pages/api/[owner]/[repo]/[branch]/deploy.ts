@@ -8,6 +8,7 @@ import { HttpError } from "@/lib/github";
 import { errorText, type Key } from "@/lib/i18n";
 import { upgradeMessage } from "@/lib/plans";
 import { loadSite, requireEditor } from "@/lib/site";
+import { saveDeployedUrl } from "@/lib/visual";
 
 type Deploy = { step: Key; vars?: Record<string, number>; progress: number; running: boolean; url?: string; error?: string };
 // shortcut: deploy state lives in memory, so a CMS restart forgets the last result (and stops a running build).
@@ -53,6 +54,7 @@ export const POST: APIRoute = (ctx) =>
       const dist = await buildSite(site, d);
       d.progress = 92;
       d.url = await deployToWorkers(token, dist, workerName(site.repo), (step, vars) => ((d.step = step), (d.vars = vars)));
+      saveDeployedUrl(site, d.url);
       d.step = "visual.step.deployed";
       d.vars = undefined;
       d.progress = 100;

@@ -1,10 +1,10 @@
 /** What the Manage pages (Menus, Redirects) find in a site. */
 import { createHash } from "node:crypto";
-import { ASTRO_CONFIGS, PAGES_COLLECTION, type Collection } from "./detect";
-import { commitFiles, readBlobs } from "./github";
-import { materialize, toLocations } from "./menulocations";
-import { entryLink, isEntryRoute, pageLinks } from "./menulinks";
-import { canonicalFile, SECTION_PATHS, sectionPaths } from "./route";
+import { ASTRO_CONFIGS, PAGES_COLLECTION, type Collection } from "./detect.ts";
+import { commitFiles, readBlobs } from "./github.ts";
+import { materialize, toLocations } from "./menulocations.ts";
+import { entryLink, isEntryRoute, pageLinks } from "./menulinks.ts";
+import { canonicalFile, SECTION_PATHS, sectionPaths } from "./route.ts";
 import type { Site } from "./site";
 
 /** astro.config's path and source. */

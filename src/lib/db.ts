@@ -84,8 +84,13 @@ db.exec(`CREATE TABLE IF NOT EXISTS site_setting (
   owner TEXT NOT NULL COLLATE NOCASE,
   repo TEXT NOT NULL COLLATE NOCASE,
   preview_url TEXT,
+  deployed_url TEXT,
   PRIMARY KEY (owner, repo)
 )`);
+// Added after the first version: the last successful deploy's address.
+try {
+  db.exec("ALTER TABLE site_setting ADD COLUMN deployed_url TEXT");
+} catch {}
 
 // Plugins switched on per site (see plugins.ts).
 db.exec(`CREATE TABLE IF NOT EXISTS site_plugin (
