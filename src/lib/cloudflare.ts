@@ -10,6 +10,11 @@ import { HttpError } from "./github.ts";
 import { TextError, type Key } from "./i18n.ts";
 
 const API = "https://api.cloudflare.com/client/v4";
+/** True when the OAuth scope list (comma-separated, as Better Auth stores it) has every required scope. */
+export const hasScopes = (scope: string | null | undefined, required: string[]) => {
+  const granted = new Set((scope ?? "").split(",").map((s) => s.trim()).filter(Boolean));
+  return required.every((s) => granted.has(s));
+};
 /** Workers deployed by Gitupcms carry this tag, so a deploy never overwrites a Worker of the same name made elsewhere. */
 const TAG = "gitupcms";
 

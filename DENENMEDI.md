@@ -676,3 +676,11 @@ The start screen is only the composer with the three chips. While a template ins
 
 ## Deploy sonrası otomatik Preview URL (2026-12-21)
 - Deploy bitince Preview URL boşsa deploy adresiyle dolar (dolu ise korunur). Deploy edilmiş sitede düğme "Redeploy" + deploy adresine ikon link. Gerçek bir Cloudflare deploy'unda uçtan uca (glossworks) bu sürümle denenmedi; deploy tamamlanınca editör önizlemesi sayfa yenilenince yeni adrese geçer.
+
+## PageSpeed "Fix with AI" → AI Editor (2026-12-21)
+- Düğme istemi sessionStorage ile AI Editor'a taşıyor, editör açılınca otomatik gönderiyor (SEO Approvals akışı yalnız SEO alanlarını değiştirebiliyordu). Canlıda glossworks kontrast insight'ı ile denendi: AI Hero/Stats/SiteFooter için düzeltme önerdi. "Apply & commit" basılmadı, düzeltmenin PageSpeed skorunu yükselttiği (Accessibility 96 → ?) yeniden deploy + Rescan ile ölçülmedi.
+
+## Workers CI izni (Deploy)
+- OAuth scope'una `workers-ci.edit` eklendi (`CLOUDFLARE_CI_SCOPE`, auth.ts). Adı DOĞRULANMADI: Cloudflare'in OAuth istemci ekranında "Workers CI → Edit/Read" var ama scope metni görülmedi. Yanlışsa onay ekranı invalid_scope verir; yalnız o sabit değişir.
+- Token'da bu izin yoksa Deploy "Cloudflare'e bağlan" akışını yeniden açar (deploy.ts). Builds bağlantısı (repo connection/trigger) henüz YAPILMADI, 2. aşama.
+- Builds API probu (tek seferlik): mevcut izinle builds uçları 403 verdi; workers/scripts 200 verdi.

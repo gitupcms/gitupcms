@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { json } from "@/lib/api";
-import { auth, CLOUDFLARE_DEPLOY_SCOPE } from "@/lib/auth";
-import { deployToWorkers, workerName } from "@/lib/cloudflare";
+import { auth, CLOUDFLARE_CI_SCOPE, CLOUDFLARE_DEPLOY_SCOPE } from "@/lib/auth";
+import { deployToWorkers, hasScopes, workerName } from "@/lib/cloudflare";
 import { db } from "@/lib/db";
 import { buildSite, devPreviewEnabled } from "@/lib/devserver";
 import { HttpError } from "@/lib/github";
@@ -17,8 +17,8 @@ const deploys: Map<string, Deploy> = ((globalThis as any).__gitupcmsDeploys ??= 
 /** The user's Cloudflare access token (refreshed when it expired), or null when Cloudflare is not connected. */
 const cloudflareToken = async (userId: string) => {
   const account = db.prepare("SELECT id, scope FROM account WHERE userId = ? AND providerId = 'cloudflare'").get(userId) as { id: string; scope: string | null } | undefined;
-  // Connected before the deploy scope was asked for: connect again.
-  if (!account?.scope?.split(",").includes(CLOUDFLARE_DEPLOY_SCOPE)) return null;
+  // Connected before a scope (deploy or Workers CI) was asked for: connect again.
+  if (!account || !hasScopes(account.scope, [CLOUDFLARE_DEPLOY_SCOPE, CLOUDFLARE_CI_SCOPE])) return null;
   return auth.api.getAccessToken({ body: { accountId: account.id, userId } }).then(
     (t) => t.accessToken ?? null,
     () => null,

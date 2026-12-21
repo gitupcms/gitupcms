@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { assetManifest, redirectRules, workerName } from "./cloudflare.ts";
+import { assetManifest, hasScopes, redirectRules, workerName } from "./cloudflare.ts";
 
 test("workerName turns a repo name into a valid Worker name", () => {
   assert.equal(workerName("My_Site.v2"), "my-site-v2");
@@ -43,4 +43,14 @@ test("redirectRules turns Astro's meta-refresh pages into HTTP redirects", () =>
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("hasScopes requires every scope, comma-separated", () => {
+  const required = ["workers-scripts.admin", "workers-ci.edit"];
+  assert.equal(hasScopes("offline_access,workers-scripts.admin,workers-ci.edit", required), true);
+  assert.equal(hasScopes("offline_access, workers-scripts.admin , workers-ci.edit", required), true);
+  assert.equal(hasScopes("offline_access,workers-scripts.admin", required), false);
+  assert.equal(hasScopes("workers-ci.edit", required), false);
+  assert.equal(hasScopes(null, required), false);
+  assert.equal(hasScopes(undefined, required), false);
 });
