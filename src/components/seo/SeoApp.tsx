@@ -628,9 +628,7 @@ function PageSpeed({ api, ps, ai, busy, onFix }: { api: string; ps: State["pages
       <p className="text-muted-foreground text-sm">{t("seo.ps.intro")}</p>
       {!ps.siteUrl && !data && <p role="alert" className="text-muted-foreground rounded-lg border p-3 text-sm">{t("seo.ps.noUrl")}</p>}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="w-36">
-          <Select aria-label={t("seo.ps.mobile")} value={strategy} onChange={setStrategy} options={[{ value: "mobile", label: t("seo.ps.mobile") }, { value: "desktop", label: t("seo.ps.desktop") }]} />
-        </div>
+        <Select aria-label={t("seo.ps.mobile")} value={strategy} onChange={setStrategy} options={[{ value: "mobile", label: t("seo.ps.mobile") }, { value: "desktop", label: t("seo.ps.desktop") }]} />
         <button type="button" className={button("primary")} disabled={working || !!busy || !ps.siteUrl} onClick={() => void run()}>
           {working ? <Loader2 className="animate-spin" /> : <Play />} {t(data ? "seo.ps.rescan" : "seo.ps.run")}
         </button>
