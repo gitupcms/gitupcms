@@ -1,6 +1,7 @@
 /**
  * The live-site edit loader: a tiny inline script in the GitupcmsEdit component that only does something when
  * the URL (or localStorage) carries an edit token. The app URL is baked in at build time, never read from the URL.
+ * The token comes after "#", which browsers send to no server, so it is in no access log, analytics or Referer.
  */
 
 const env = (name: string) => process.env[name] || (import.meta as any).env?.[name] || undefined;
@@ -14,20 +15,27 @@ export const editLoaderSource = (app = appUrl()) => `---
 ---
 <script is:inline>
 (() => {
+  // Never inside another page's frame: a hidden bar could be clicked for the editor.
+  if (window.top !== window) return;
   const KEY = "gitupcms-edit";
   const APP = ${JSON.stringify(app)};
-  let url;
-  try { url = new URL(location.href); } catch { url = null; }
-  const incoming = url ? url.searchParams.get("gitupcms_edit") : null;
+  // Only a token issued for this site: a link with someone else's token must not replace the editor's own.
+  const ours = (token) => {
+    try { return JSON.parse(atob(token.split(".")[0].replace(/-/g, "+").replace(/_/g, "/"))).origin === location.origin; } catch { return false; }
+  };
+  const url = new URL(location.href);
+  const inHash = /^#gitupcms_edit=([\\w.-]+)$/.exec(url.hash);
+  const incoming = inHash ? inHash[1] : url.searchParams.get("gitupcms_edit");
   if (incoming) {
     // "none": the CMS could not renew the session (not signed in there); the old token stays for a later try.
-    if (incoming !== "none") try { localStorage.setItem(KEY, incoming); } catch {}
+    if (ours(incoming)) try { localStorage.setItem(KEY, incoming); } catch {}
     url.searchParams.delete("gitupcms_edit");
-    history.replaceState(history.state, "", (url.pathname || "/") + url.search + url.hash);
+    if (inHash) url.hash = "";
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
   }
   let token = null;
   try { token = localStorage.getItem(KEY); } catch {}
-  if (!token) return;
+  if (!token || !ours(token)) return;
   // An expired token loads the bar too: it asks the CMS for a new one, so an editor who is signed in keeps the bar.
   const lang = (document.documentElement.lang || "en").slice(0, 2).toLowerCase();
   const script = document.createElement("script");
@@ -48,7 +56,7 @@ export const editLoaderSource = (app = appUrl()) => `---
 `;
 
 /**
- * Adds the GitupcmsEdit import and tag to a layout that already mounts a Bridge component. Pure; returns null when
+ * Adds the GitupcmsEdit import and tag to a layout that mounts the old Bridge component (rebrand.ts removes that one). Pure; returns null when
  * no Bridge import/tag is found, and the same source when GitupcmsEdit is already there.
  */
 export const ensureEditLoader = (layoutSource: string): string | null => {
@@ -61,7 +69,7 @@ export const ensureEditLoader = (layoutSource: string): string | null => {
   const indent = bridgeImport[1];
   const quote = bridgeImport[3];
   const dir = bridgeImport[4] ?? "";
-  const importLine = `${indent}import GitupcmsEdit from ${quote}${dir}GitupcmsEdit.astro${quote}`;
+  const importLine = `${indent}import GitupcmsEdit from ${quote}${dir}GitupcmsEdit.astro${quote}${bridgeImport[5].trim()}`;
   const withImport = layoutSource.replace(bridgeImport[0], `${bridgeImport[0]}\n${importLine}`);
   return withImport.replace(tag, (line, tagIndent: string) => `${line}\n${tagIndent}<GitupcmsEdit />`);
 };

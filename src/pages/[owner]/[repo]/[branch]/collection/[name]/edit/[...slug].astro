@@ -6,7 +6,7 @@ import { extensionOf, formatFor, readDataEntries } from "@/lib/detect";
 import { HttpError } from "@/lib/github";
 import { readOnBranch, reviewBranch, reviewMode, reviewState } from "@/lib/review";
 import { parse } from "@/lib/serialization";
-import { editorProps, loadSitePage, structuredDataFile } from "@/lib/site";
+import { editorProps, loadSitePage, structuredDataFile, usesTailwind } from "@/lib/site";
 
 const { t } = Astro.locals;
 const site = await loadSitePage(Astro);
@@ -35,5 +35,5 @@ const ref = `${encodeURIComponent(review?.branch ?? site.branch)}/${entry.path}`
 <Repo site={site} title={entry.slug} crumbs={[{ label: collection.label, href: props.listUrl }, { label: t("collection.editing", { name: String(entry.data[collection.primary] || entry.slug) }) }]}>
   <div slot="actions" id="entry-actions" class="flex items-center gap-2"></div>
   {review && <ReviewBar client:only="react" api={props.api} listUrl={props.listUrl} review={review} />}
-  <EntryForm client:only="react" {...props} structuredData={await structuredDataFile(site)} readOnly={!site.canEdit} githubUrl={`${gh}/blob/${ref}`} historyUrl={`${gh}/commits/${ref}`} />
+  <EntryForm client:only="react" {...props} structuredData={await structuredDataFile(site)} tailwind={await usesTailwind(site)} readOnly={!site.canEdit} githubUrl={`${gh}/blob/${ref}`} historyUrl={`${gh}/commits/${ref}`} />
 </Repo>

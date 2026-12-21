@@ -1,7 +1,9 @@
 import type { APIRoute } from "astro";
 import { commitMessage, json, safeRelativePath } from "@/lib/api";
 import { extensionOf, formatFor, matchesPattern, writeDataEntries, type Collection } from "@/lib/detect";
-import { deleteFile, HttpError, readBlob, saveFile } from "@/lib/github";
+import { commitFiles, deleteFile, HttpError, readBlob, saveFile, type Change } from "@/lib/github";
+import { imageProblem } from "@/lib/staged";
+import { blobHash } from "@/lib/templateupdate";
 import { ensureBranch, ensurePull, readOnBranch, reviewBranch, reviewMode } from "@/lib/review";
 import { parse, stringify } from "@/lib/serialization";
 import { autoAddEntry } from "@/lib/manage";
@@ -23,13 +25,16 @@ const target = async (site: Site, collection: Collection, slug: string) => {
   return { path, branch, review: true, current: file && { sha: file.sha, text: async () => file.text } };
 };
 
-const write = async (site: Site, t: Awaited<ReturnType<typeof target>>, content: string, message: string, sha?: string) => {
-  const result = await saveFile(site.octokit, { owner: site.owner, repo: site.repo, branch: t.branch, path: t.path, content, sha, message, author: site.author });
+const write = async (site: Site, t: Awaited<ReturnType<typeof target>>, content: string, message: string, sha?: string, images: Change[] = []) => {
+  const repo = { owner: site.owner, repo: site.repo, branch: t.branch, message, author: site.author };
+  const result = images.length
+    ? (await commitFiles(site.octokit, { ...repo, changes: [{ path: t.path, content: Buffer.from(content, "utf8").toString("base64") }, ...images] }), { sha: blobHash(content) })
+    : await saveFile(site.octokit, { owner: site.owner, repo: site.repo, branch: t.branch, path: t.path, content, sha, message, author: site.author });
   const review = t.review ? await ensurePull(site, t.branch, message.replace(/ \(via Gitupcms\)$/, "")) : null;
   return { sha: result.sha, review: review && { number: review.number, url: review.html_url } };
 };
 
-/** Create or update an entry: { collection, slug, sha?, data }. */
+/** Create or update an entry: { collection, slug, sha?, data, images? }. `images`: uploads staged by the body editor, in the same commit. */
 export const POST: APIRoute = (ctx) =>
   json(async () => {
     const site = await loadSite(ctx);
@@ -50,8 +55,17 @@ export const POST: APIRoute = (ctx) =>
       if (t.current.sha !== body.sha) throw new HttpError("The file changed on GitHub since you opened it. Reload and try again.", 409);
       data = writeDataEntries(collection, parse((await t.current.text()) ?? "", collection.format), body.data);
     }
+    // One commit for the entry and its images skips GitHub's own check of the file's sha.
+    const folder = site.schema.media[0]?.input ?? "public/images";
+    const images: Change[] = (Array.isArray(body.images) ? body.images.slice(0, 50) : []).map((i: any) => {
+      const path = String(i?.path ?? "");
+      if (imageProblem({ path, blob: i?.blob }, folder, () => false)) throw new HttpError(ctx.locals.t("visual.err.imageFolder", { path, folder }), 400);
+      return { path, sha: i.blob };
+    });
+    if (images.length && body.sha && t.current?.sha !== body.sha) throw new HttpError("The file changed on GitHub since you opened it. Reload and try again.", 409);
+    for (const { path, sha } of images) if (site.sha(path) && site.sha(path) !== sha) throw new HttpError(ctx.locals.t("visual.err.imageFolder", { path, folder }), 409);
     const content = stringify(data, formatFor(extensionOf(slug)));
-    const result = await write(site, t, content, commitMessage(body.sha ? "Update" : "Create", t.path), body.sha || undefined);
+    const result = await write(site, t, content, commitMessage(body.sha ? "Update" : "Create", t.path), body.sha || undefined, images);
     // The entry is saved either way; a menu that can't take it is only logged.
     const menus = body.sha || t.review ? [] : await autoAddEntry(site, collection, slug, data).catch((e) => (console.error("Auto add to menus:", e), []));
     return { path: t.path, slug, ...result, menus };

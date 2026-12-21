@@ -1,4 +1,4 @@
-// @astrojs/sitemap filter: pages hidden in WuppyCMS (draft, "Sitemap indexing" off or published later) stay out of the sitemap. Keys are Astro route patterns.
+// @astrojs/sitemap filter: pages hidden in Gitupcms (draft, "Sitemap indexing" off or published later) stay out of the sitemap. Keys are Astro route patterns.
 // shortcut: a [...rest] parameter matches a locale-shaped segment (en, pt-br) or none, the starter's [...locale]; upgrade if rest routes mean more.
 import { existsSync, readFileSync } from "node:fs";
 
@@ -20,5 +20,5 @@ const english = (pathname) =>
 const keep = (page) => !hiddenRoutes.some((r) => r.test(english(new URL(page).pathname)));
 export default keep;
 
-/** @astrojs/sitemap options with the WuppyCMS filter joined to the site's own filter: `sitemap(withWuppyFilter(options))`. */
-export const withWuppyFilter = (options = {}) => ({ ...options, filter: (page) => keep(page) && (options.filter?.(page) ?? true) });
+/** @astrojs/sitemap options with the Gitupcms filter joined to the site's own filter: `sitemap(withGitupcmsFilter(options))`. */
+export const withGitupcmsFilter = (options = {}) => ({ ...options, filter: (page) => keep(page) && (options.filter?.(page) ?? true) });

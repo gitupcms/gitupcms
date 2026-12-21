@@ -7,6 +7,7 @@ import { entryLocales } from "./entrylocale.ts";
 import { getGithubToken } from "./auth";
 import { collectionFiles, detectSite, entryId, extensionOf, formatFor, isAstroProject, readDataEntries, type Collection, type Field, type SiteSchema, type TreeEntry } from "./detect";
 import { createOctokit, getTree, HttpError, readBlob, readBlobs } from "./github";
+import { hasTailwind4 } from "./editorjs";
 import { parse } from "./serialization";
 import { aiEnabled } from "./ai";
 import { addSite, listSites, memberAccess, type Role } from "./workspaces";
@@ -241,6 +242,12 @@ export const pickerLibraries = (site: Site) =>
     ...site.schema.media.map((m) => ({ key: m.name, name: m.label ?? m.name, kind: "repo" as const, input: m.input, link: m.link, base: m.base, files: site.mediaFiles(m.input).map((f) => f.path) })),
     ...site.config.libraries.filter((l) => l.source !== "repo").map((l) => ({ key: l.key, name: l.name, kind: l.source === "url" ? ("url" as const) : ("bucket" as const), base: l.base })),
   ].sort((x, y) => Number(y.key === site.config.defaultLibrary) - Number(x.key === site.config.defaultLibrary));
+
+/** The site is built with Tailwind 4. */
+export const usesTailwind = async (site: Site) => {
+  const pkg = site.tree.entries.find((e) => e.type === "blob" && e.path === "package.json");
+  return hasTailwind4(pkg && (await readBlob(site.octokit, site.owner, site.repo, pkg).catch(() => null)));
+};
 
 /** First theme file under src/ that emits JSON-LD, or null. Blobs are cached by sha, so only the first load reads them. */
 export const structuredDataFile = async (site: Site) => {

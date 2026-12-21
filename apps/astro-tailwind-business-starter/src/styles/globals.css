@@ -383,11 +383,11 @@
 .detail-hero__actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.5rem; }
 .detail-layout { display: grid; gap: 2rem; background: #fff; padding: 4rem 0 5rem; }
 .detail-main { min-width: 0; }
-.detail-main h2 { margin: 0; color: var(--navy-soft); font-size: clamp(1.7rem, 3vw, 2.5rem); letter-spacing: -.05em; line-height: 1.05; }
-.detail-main h3 { margin: 2rem 0 .8rem; color: var(--navy-soft); font-size: 1.05rem; }
-.detail-main p { color: var(--muted); font-size: .9rem; line-height: 1.85; }
-.detail-main ul, .detail-main ol { display: grid; gap: .55rem; padding-left: 1.2rem; color: var(--muted); font-size: .85rem; line-height: 1.7; }
-.detail-main li::marker { color: var(--primary); font-weight: 900; }
+.detail-main h2:where(:not([data-prose] *)) { margin: 0; color: var(--navy-soft); font-size: clamp(1.7rem, 3vw, 2.5rem); letter-spacing: -.05em; line-height: 1.05; }
+.detail-main h3:where(:not([data-prose] *)) { margin: 2rem 0 .8rem; color: var(--navy-soft); font-size: 1.05rem; }
+.detail-main p:where(:not([data-prose] *)) { color: var(--muted); font-size: .9rem; line-height: 1.85; }
+.detail-main ul:where(:not([data-prose] *)), .detail-main ol:where(:not([data-prose] *)) { display: grid; gap: .55rem; padding-left: 1.2rem; color: var(--muted); font-size: .85rem; line-height: 1.7; }
+.detail-main li:where(:not([data-prose] *))::marker { color: var(--primary); font-weight: 900; }
 .detail-side { align-self: start; }
 .side-card { border-top: 4px solid var(--primary); background: #f5f6f4; padding: 1.35rem; }
 .side-card h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.04em; }
@@ -430,13 +430,6 @@
 .post-hero__meta span:first-child { color: var(--primary); }
 .post-layout { display: grid; gap: 2rem; padding-top: 3rem; }
 .post-image { width: 100%; max-height: 30rem; object-fit: cover; }
-.post-content { max-width: 48rem; }
-.post-content h2 { margin: 2rem 0 .7rem; border-left: 4px solid var(--primary); background: #fafafa; padding: .7rem 1rem; font-size: 1.4rem; letter-spacing: -.04em; }
-.post-content h2:first-child { margin-top: 0; }
-.post-content p, .post-content li { color: var(--muted); font-size: .95rem; line-height: 1.9; }
-.post-content ul, .post-content ol { display: grid; gap: .6rem; padding-left: 1.3rem; }
-.post-content blockquote { border-top: 3px solid var(--primary); background: var(--navy); padding: 1.3rem 1.6rem; color: #fff; }
-.post-content blockquote p { color: #fff; }
 .search-page { background: #fff; padding: 4rem 0 6rem; min-height: 50vh; }
 .search-box { display: flex; max-width: 42rem; margin-top: 1.5rem; }
 .search-box input { min-height: 3.1rem; flex: 1; border: 1px solid var(--line); padding: .7rem 1rem; outline: none; }

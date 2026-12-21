@@ -1,7 +1,7 @@
 ---
 import Repo from "@/layouts/Repo.astro";
 import EntryForm from "@/components/editor/EntryForm";
-import { editorProps, loadSitePage, structuredDataFile } from "@/lib/site";
+import { editorProps, loadSitePage, structuredDataFile, usesTailwind } from "@/lib/site";
 import { astroConfig } from "@/lib/manage";
 import { readAstroConfig } from "@/lib/configedit";
 
@@ -20,5 +20,5 @@ const defaultLocale = props.locales.length ? readAstroConfig((await astroConfig(
 
 <Repo site={site} title={t("collection.new", { name: collection.label })} crumbs={[{ label: collection.label, href: props.listUrl }, { label: t("collection.newEntry") }]}>
   <div slot="actions" id="entry-actions" class="flex items-center gap-2"></div>
-  <EntryForm client:only="react" {...props} defaultLocale={defaultLocale} structuredData={await structuredDataFile(site)} />
+  <EntryForm client:only="react" {...props} defaultLocale={defaultLocale} structuredData={await structuredDataFile(site)} tailwind={await usesTailwind(site)} />
 </Repo>

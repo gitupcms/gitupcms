@@ -3,6 +3,7 @@ import { render } from 'astro:content'
 import { ArrowRight, CircleCheck, MapPin, Phone } from '@lucide/astro'
 import Layout from '@/layouts/Layout.astro'
 import SiteImage from '@/components/SiteImage.astro'
+import Prose from '@/components/Prose.astro'
 import CtaBanner from '@/components/CtaBanner.astro'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/ui/accordion'
 import { entryPaths, href, localized, phoneHref, settings, siteText, translations } from '@/lib/i18n'
@@ -104,7 +105,7 @@ const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').s
         </div>
 
         <p class="section-kicker mt-10">{t.locations.directions}</p>
-        <div class="post-content"><Content /></div>
+        <Prose><Content /></Prose>
 
         {services.length > 0 && (
           <div class="mt-10">

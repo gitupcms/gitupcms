@@ -1,0 +1,14 @@
+---
+// Markdown body of a post, service or location page. Markdown writes plain tags, so the Tailwind classes for them sit
+// here on the wrapper; it covers every block the Gitupcms editor can add.
+interface Props { class?: string; [attribute: string]: unknown }
+const { class: className, ...attributes } = Astro.props;
+---
+
+<div
+  class:list={["max-w-3xl text-[.95rem] leading-[1.9] text-(--muted) [&_h2]:mb-3 [&_h2]:mt-8 [&_h2]:border-s-4 [&_h2]:border-primary [&_h2]:bg-neutral-50 [&_h2]:px-4 [&_h2]:py-3 [&_h2]:text-[1.4rem] [&_h2]:tracking-[-.04em] [&_h2]:text-neutral-950 [&_:is(h3,h4,h5,h6)]:mb-2 [&_:is(h3,h4,h5,h6)]:mt-6 [&_:is(h3,h4,h5,h6)]:font-bold [&_:is(h3,h4,h5,h6)]:text-neutral-950 [&_:is(ul,ol)]:space-y-2.5 [&_:is(ul,ol)]:ps-5 [&_ul]:list-disc [&_ol]:list-decimal [&_.contains-task-list]:list-none [&_.contains-task-list]:ps-0 [&_:is(p,ul,ol)]:mb-4 [&_li_:is(ul,ol)]:mb-0 [&_li_:is(ul,ol)]:mt-2 [&_blockquote]:my-6 [&_blockquote_p]:mb-0 [&_blockquote]:border-t-[3px] [&_blockquote]:border-primary [&_blockquote]:bg-(--navy) [&_blockquote]:px-6 [&_blockquote]:py-5 [&_blockquote]:text-white [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_img]:my-8 [&_hr]:my-10 [&_hr]:border-neutral-200 [&_:not(pre)>code]:bg-neutral-100 [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_table]:my-6 [&_table]:w-full [&_table]:text-start [&_:is(th,td)]:border [&_:is(th,td)]:border-black/15 [&_:is(th,td)]:px-3 [&_:is(th,td)]:py-2 [&_:is(th,td)]:text-start [&_th]:bg-black/5 [&_th]:font-semibold [&_thead:not(:has(th:not(:empty)))]:hidden [&_pre]:my-6 [&_pre]:overflow-x-auto [&_pre]:p-5 [&_pre]:text-sm [&>:first-child]:mt-0", className]}
+  data-prose
+  {...attributes}
+>
+  <slot />
+</div>

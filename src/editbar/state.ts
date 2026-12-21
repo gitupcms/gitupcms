@@ -5,8 +5,10 @@ import { preserveOuterWhitespace } from "../lib/editorjs.ts";
 export type EditPayload = { u: string; o: string; r: string; b: string; origin: string; exp: number };
 
 export type PendingFile = { path: string; sha: string | null; content: string };
+/** An uploaded image that is committed with the text using it. `url`: how the Markdown names it; `preview`: a small copy. */
+export type PendingImage = { path: string; blob: string; url: string; preview: string };
 export type PendingEdit = { page: string; from: string; to: string; source?: string };
-export type Pending = { files: PendingFile[]; edits: PendingEdit[] };
+export type Pending = { files: PendingFile[]; edits: PendingEdit[]; images: PendingImage[] };
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
@@ -35,7 +37,7 @@ export const remainingMinutes = (exp: number, now = Date.now()) => {
 
 export const pendingKey = (o: string, r: string, b: string) => `gitupcms-edit-pending:${o}/${r}/${b}`;
 
-export const emptyPending = (): Pending => ({ files: [], edits: [] });
+export const emptyPending = (): Pending => ({ files: [], edits: [], images: [] });
 
 export const normalizePending = (raw: unknown): Pending => {
   const value = raw && typeof raw === "object" ? (raw as any) : {};
@@ -49,19 +51,29 @@ export const normalizePending = (raw: unknown): Pending => {
         .filter((e: any) => e && typeof e === "object" && typeof e.page === "string" && typeof e.from === "string" && typeof e.to === "string")
         .map((e: any) => (typeof e.source === "string" ? { page: e.page, from: e.from, to: e.to, source: e.source } : { page: e.page, from: e.from, to: e.to }))
     : [];
-  return { files, edits };
+  const images = Array.isArray(value.images)
+    ? value.images
+        .filter((i: any) => i && typeof i === "object" && ["path", "blob", "url", "preview"].every((key) => typeof i[key] === "string"))
+        .map((i: any) => ({ path: i.path, blob: i.blob, url: i.url, preview: i.preview }))
+    : [];
+  return { files, edits, images };
 };
 
 export const addPendingEdit = (pending: Pending, edit: PendingEdit): Pending => ({
-  files: pending.files,
+  ...pending,
   edits: [...pending.edits, { page: str(edit.page), from: str(edit.from), to: str(edit.to), ...(typeof edit.source === "string" ? { source: edit.source } : {}) }],
 });
 
 export const setPendingFile = (pending: Pending, file: PendingFile): Pending => {
   const next = { path: str(file.path), sha: typeof file.sha === "string" ? file.sha : null, content: str(file.content) };
   const found = pending.files.some((f) => f.path === next.path);
-  return { files: found ? pending.files.map((f) => (f.path === next.path ? next : f)) : [...pending.files, next], edits: pending.edits };
+  return { ...pending, files: found ? pending.files.map((f) => (f.path === next.path ? next : f)) : [...pending.files, next] };
 };
+
+export const addPendingImage = (pending: Pending, image: PendingImage): Pending => ({ ...pending, images: [...pending.images.filter((i) => i.path !== image.path), image] });
+
+/** The staged images some pending text still uses; one that was removed again is not committed. */
+export const usedImages = (pending: Pending) => pending.images.filter((i) => pending.files.some((f) => f.content.includes(`](${i.url})`)));
 
 export const pendingCount = (pending: Pending) => pending.files.length + pending.edits.length;
 

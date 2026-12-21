@@ -128,48 +128,6 @@
   }
 }
 
-
-@layer components {
-  /* Long-form copy from the `services` and `posts` collections. */
-  .rich-text > p {
-    @apply mb-5 text-[17px] leading-[1.75] text-[#3d4351];
-  }
-
-  .rich-text h2 {
-    @apply mb-4 mt-10 text-[26px] font-bold leading-[1.2] text-ink lg:text-[30px];
-    letter-spacing: -0.02em;
-  }
-
-  .rich-text h3 {
-    @apply mb-3 mt-8 text-[21px] font-bold leading-snug text-ink;
-  }
-
-  .rich-text > ul,
-  .rich-text > ol {
-    @apply mb-6 flex flex-col gap-2 pl-6 text-[17px] leading-[1.7] text-[#3d4351];
-  }
-
-  .rich-text > ul {
-    list-style: disc;
-  }
-
-  .rich-text > ol {
-    list-style: decimal;
-  }
-
-  .rich-text > blockquote {
-    @apply my-8 border-l-4 border-brand pl-6 text-[19px] italic leading-[1.6] text-ink;
-  }
-
-  .rich-text a {
-    @apply text-navy underline underline-offset-4;
-  }
-
-  .rich-text > *:first-child {
-    @apply mt-0;
-  }
-}
-
 @layer components {
   /* Accordion answers stay collapsed before the component script runs. */
   [data-slot="accordion-item"][data-state="closed"] [data-slot="accordion-content"] {

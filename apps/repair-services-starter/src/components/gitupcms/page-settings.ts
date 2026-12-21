@@ -1,4 +1,4 @@
-// Page settings saved by WuppyCMS (Pages → Edit): src/content/page-settings.json, one entry per page,
+// Page settings saved by Gitupcms (Pages → Edit): src/content/page-settings.json, one entry per page,
 // keyed by the page's route as Astro names it (`Astro.routePattern`, e.g. "/[...locale]/about").
 import { getImage } from 'astro:assets'
 import { i18n } from 'astro:config/client'

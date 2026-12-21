@@ -3,7 +3,7 @@
   "packageManager": "pnpm@12.26.0",
   "type": "module",
   "version": "1.0.0",
-  "description": "Plumbing, heating and electrical repair company template with Tailwind 4, bejamas/ui and WuppyCMS wiring",
+  "description": "Plumbing, heating and electrical repair company template with Tailwind 4, bejamas/ui and Gitupcms wiring",
   "engines": {
     "node": ">=22.12.0"
   },

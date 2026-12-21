@@ -1,13 +1,13 @@
 // Astro integration: one source per SEO tag. A layout may write its own <title>, description, canonical, robots and
 // share tags (by hand, astro-seo or any other component) next to <PageSeo />. PageSeo marks its tags with two
-// <meta name="wuppy-seo"> markers; a tag PageSeo writes replaces the layout's tags of that kind (all og:image* of
+// <meta name="gitupcms-seo"> markers; a tag PageSeo writes replaces the layout's tags of that kind (all og:image* of
 // the layout go when PageSeo has an og:image), anything PageSeo doesn't write stays the layout's, galleries included.
 // It also adds BreadcrumbList JSON-LD to a page that shows a breadcrumb without one.
 // Runs as middleware, so it covers built (static) pages, server-rendered ones and astro dev alike.
 
 const UNIQUE = /^(title|canonical|description|robots|author|og:(title|description|url|type|image|site_name|locale)|twitter:(card|title|description|image))$/;
 const TAG = /<title\b[^>]*>[\s\S]*?<\/title>|<(?:meta|link)\b(?:[^>"']|"[^"]*"|'[^']*')*>|<(script|style|template|noscript)\b[\s\S]*?<\/\1>/gi;
-const MARK = /^<meta\s+name=["']?wuppy-seo["']?\s+content=["']?(start|end)["']?\s*\/?>$/i;
+const MARK = /^<meta\s+name=["']?gitupcms-seo["']?\s+content=["']?(start|end)["']?\s*\/?>$/i;
 
 /** og:image:alt, og:image:width … belong with og:image (and twitter:image:alt with twitter:image). */
 const groupOf = (tag) => {
@@ -74,6 +74,6 @@ export const onRequest = async ({ url, site }, next) => {
 
 /** @returns {import('astro').AstroIntegration} */
 export default () => ({
-  name: "wuppy-seo",
+  name: "gitupcms-seo",
   hooks: { "astro:config:setup": ({ addMiddleware }) => addMiddleware({ entrypoint: new URL(import.meta.url), order: "pre" }) },
 });

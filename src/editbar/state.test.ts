@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { acceptContainer, addPendingEdit, blockTexts, commonAncestor, decodePayload, emptyPending, isEditableLeaf, joinFrontmatter, normalizePending, normalizeText, pendingCount, pendingKey, remainingMinutes, setPendingFile, splitFrontmatter, syncPendingBody, upsertPendingEdit } from "./state.ts";
+import { acceptContainer, addPendingEdit, addPendingImage, usedImages, blockTexts, commonAncestor, decodePayload, emptyPending, isEditableLeaf, joinFrontmatter, normalizePending, normalizeText, pendingCount, pendingKey, remainingMinutes, setPendingFile, splitFrontmatter, syncPendingBody, upsertPendingEdit } from "./state.ts";
 
 const tokenOf = (payload: unknown) => `${Buffer.from(JSON.stringify(payload), "utf8").toString("base64url")}.sig`;
 
@@ -40,10 +40,11 @@ test("pending edits accumulate and files replace by path", () => {
 });
 
 test("normalizePending drops malformed entries", () => {
-  assert.deepEqual(normalizePending(null), { files: [], edits: [] });
+  assert.deepEqual(normalizePending(null), { files: [], edits: [], images: [] });
   assert.deepEqual(normalizePending({ files: [{ path: "a", sha: "s", content: "c" }, { path: 1 }], edits: [{ page: "/", from: "a", to: "b" }, {}] }), {
     files: [{ path: "a", sha: "s", content: "c" }],
     edits: [{ page: "/", from: "a", to: "b" }],
+    images: [],
   });
 });
 
@@ -154,4 +155,15 @@ test("acceptContainer requires enough matched blocks, no h1, a safe wrapper and 
   assert.equal(acceptContainer({ ...base, tag: "html" }), false);
   assert.equal(acceptContainer({ ...base, hasH1: true }), false);
   assert.equal(acceptContainer({ ...base, containerTextLength: 641 }), false);
+});
+
+test("staged images wait with the text and only the used ones are published", () => {
+  const image = (name: string) => ({ path: `src/assets/${name}`, blob: "b", url: `../../assets/${name}`, preview: "data:" });
+  let pending = setPendingFile(emptyPending(), { path: "a.md", sha: null, content: "Hi ![](../../assets/used.png)" });
+  pending = addPendingImage(addPendingImage(pending, image("used.png")), image("removed.png"));
+  assert.deepEqual(usedImages(pending).map((i) => i.path), ["src/assets/used.png"]);
+  assert.equal(pendingCount(pending), 1);
+  assert.equal(upsertPendingEdit(pending, { page: "/", from: "a", to: "b" }).images.length, 2);
+  assert.equal(normalizePending(JSON.parse(JSON.stringify(pending))).images.length, 2);
+  assert.equal(normalizePending({ images: [{ path: "a" }] }).images.length, 0);
 });

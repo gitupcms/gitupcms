@@ -1,0 +1,12 @@
+---
+// Markdown body of a post, service or location page. Markdown writes plain tags, so the Tailwind classes for them sit
+// here on the wrapper; it covers every block the Gitupcms editor can add.
+type Props = Record<string, unknown>;
+---
+
+<div
+  class="text-[17px] leading-[1.75] text-[#3d4351] [&_:is(p,ul,ol)]:mb-5 [&_:is(ul,ol)]:space-y-2 [&_:is(ul,ol)]:ps-6 [&_ul]:list-disc [&_ol]:list-decimal [&_li_:is(ul,ol)]:mb-0 [&_li_:is(ul,ol)]:mt-2 [&_.contains-task-list]:list-none [&_.contains-task-list]:ps-0 [&_h3]:mb-3 [&_h3]:mt-8 [&_h3]:text-[21px] [&_h3]:font-bold [&_h3]:leading-snug [&_h3]:text-ink [&_:is(h4,h5,h6)]:mb-2 [&_:is(h4,h5,h6)]:mt-6 [&_:is(h4,h5,h6)]:text-[17px] [&_:is(h4,h5,h6)]:font-bold [&_:is(h4,h5,h6)]:text-ink [&_blockquote]:my-8 [&_blockquote]:border-s-4 [&_blockquote]:border-brand [&_blockquote]:ps-6 [&_blockquote]:text-[19px] [&_blockquote]:italic [&_blockquote_p]:mb-0 [&_blockquote]:leading-[1.6] [&_blockquote]:text-ink [&_a]:text-navy [&_a]:underline [&_a]:underline-offset-4 [&_strong]:font-bold [&_strong]:text-ink [&_img]:my-8 [&_img]:rounded-[16px] [&_hr]:my-10 [&_hr]:border-hairline [&_:not(pre)>code]:rounded [&_:not(pre)>code]:bg-mist [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:text-[15px] [&_table]:my-6 [&_table]:w-full [&_table]:text-start [&_:is(th,td)]:border [&_:is(th,td)]:border-black/15 [&_:is(th,td)]:px-3 [&_:is(th,td)]:py-2 [&_:is(th,td)]:text-start [&_th]:bg-black/5 [&_th]:font-semibold [&_thead:not(:has(th:not(:empty)))]:hidden [&_pre]:my-6 [&_pre]:overflow-x-auto [&_pre]:rounded-[12px] [&_pre]:p-5 [&_pre]:text-[14px] [&>:first-child]:mt-0"
+  {...Astro.props}
+>
+  <slot />
+</div>

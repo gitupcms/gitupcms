@@ -5,6 +5,7 @@ import { ArrowUpRight, ChevronDown, ExternalLink, GripVertical, History, ImagePl
 import { SeoPanel, scoreTone, useSeo } from "./SeoPanel";
 import type { Collection, Field } from "@/lib/detect";
 import MarkdownField from "./MarkdownField";
+import type { StagedImage } from "@/lib/staged";
 import { Select } from "@/components/ui/select/react";
 import { $status, $values } from "./store";
 import { slugify, toFieldValue, toRepoPath, type LinkSettings } from "./paths";
@@ -39,6 +40,8 @@ type Props = {
   ai?: boolean;
   /** Theme file that emits JSON-LD, null when none was found. */
   structuredData?: string | null;
+  /** The site uses Tailwind 4: colors and buttons in the body are written as its classes. */
+  tailwind?: boolean;
   /** Viewers: no Save or Delete. */
   readOnly?: boolean;
   /** Language folders a new entry can go into (a localized collection); empty otherwise. */
@@ -90,7 +93,7 @@ const clean = (fields: Field[], data: Record<string, any>) => {
 const missingRequired = (fields: Field[], data: Record<string, any>) =>
   fields.filter((f) => f.required && f.type !== "boolean" && isEmpty(data[f.name])).map((f) => f.name);
 
-export default function EntryForm({ api, listUrl, editUrl, collection, entry, references, media, libraries, githubUrl, historyUrl, siteUrl = null, ai, structuredData, readOnly, locales = [], defaultLocale }: Props) {
+export default function EntryForm({ api, listUrl, editUrl, collection, entry, references, media, libraries, githubUrl, historyUrl, siteUrl = null, ai, structuredData, tailwind, readOnly, locales = [], defaultLocale }: Props) {
   const values = useStore($values);
   const status = useStore($status);
   const [slug, setSlug] = useState(entry?.slug ?? "");
@@ -105,6 +108,8 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
   const [picker, setPicker] = useState<((path: string) => void) | null>(null);
   const actions = typeof document !== "undefined" ? document.getElementById("entry-actions") : null;
   const redirecting = useRef(false);
+  /** Images added in the body editor since the last save: committed with the entry. */
+  const images = useRef<StagedImage[]>([]);
   const dirty = ready && JSON.stringify(values) !== saved;
 
   useEffect(() => {
@@ -138,13 +143,18 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
     if (missing.length) return $status.set({ state: "error", message: t("editor.required", { fields: missing.join(", ") }) });
     if (!slug) return $status.set({ state: "error", message: t("editor.filenameRequired") });
     $status.set({ state: "saving" });
+    const data = clean(collection.fields, values);
+    // An image added and removed again isn't committed.
+    const text = JSON.stringify(data);
+    const used = images.current.filter((i) => text.includes(i.path.split("/").pop()!));
     const res = await fetch(`${api}/entries`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ collection: collection.name, slug: fullSlug, sha: sha || undefined, data: clean(collection.fields, values) }),
+      body: JSON.stringify({ collection: collection.name, slug: fullSlug, sha: sha || undefined, data, images: used }),
     });
     const json = await res.json().catch(() => ({ error: t("members.unexpected") }));
     if (!res.ok) return $status.set({ state: "error", message: json.error });
+    images.current.splice(0);
     setSaved(JSON.stringify(values));
     if (!entry) {
       // The saved state is not applied before the page changes, so the leave warning is skipped by hand.
@@ -182,7 +192,7 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
   const renderField = (field: Field, value: any, onChange: (v: any) => void, id: string, bare = false): ReactNode => {
     switch (field.type) {
       case "markdown":
-        return <MarkdownField id={id} label={labelOf(field.name)} value={value ?? ""} onChange={onChange} api={api} entryPath={entryPath} />;
+        return <MarkdownField id={id} label={labelOf(field.name)} value={value ?? ""} onChange={onChange} api={api} entryPath={entryPath} images={images.current} tailwind={tailwind} />;
       case "text":
         return <textarea id={id} className={textareaClass} value={value ?? ""} onChange={(e) => onChange(e.target.value)} />;
       case "number":

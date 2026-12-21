@@ -15,13 +15,40 @@ const escapeAttr = (text: string) => escapeHtml(text).replace(/"/g, "&quot;");
 const COLOR = String.raw`#[0-9a-fA-F]{3,8}|rgba?\([\d\s.,%/]+\)|var\(--[\w-]+\)|[a-zA-Z]+`;
 const COLOR_SPAN = new RegExp(`^<span style="color: (${COLOR});">$`);
 
+/** The editor's swatches: Tailwind 4's own palette, so a picked color becomes its class on a Tailwind site. */
+export const PALETTE: Record<string, string> = {
+  "#000000": "black",
+  "#6a7282": "gray-500",
+  "#e7000b": "red-600",
+  "#f54900": "orange-600",
+  "#d08700": "yellow-600",
+  "#00a63e": "green-600",
+  "#0092b8": "cyan-600",
+  "#155dfc": "blue-600",
+  "#7f22fe": "violet-600",
+  "#e60076": "pink-600",
+  "#ffffff": "white",
+};
+const COLOR_CLASS = /<span class="text-(?:\[(#[0-9a-fA-F]{3,8})\]|([a-z]+(?:-\d+)?))">/;
+const classColor = (match: RegExpExecArray | string[] | null) => match && (match[1] ?? Object.keys(PALETTE).find((hex) => PALETTE[hex] === match[2]) ?? null);
+/** Opening tag of colored text: a Tailwind class where the site builds them, else a style. Tailwind reads classes from Markdown too. */
+const colorTag = (color: string, tailwind: boolean) =>
+  tailwind && color.startsWith("#") ? `<span class="text-${PALETTE[color.toLowerCase()] ?? `[${color.toLowerCase()}]`}">` : `<span style="color: ${color};">`;
+
+/** True when a site's package.json has Tailwind 4 (it finds classes in every source file, content included). */
+export const hasTailwind4 = (packageJson: string | null | undefined) =>
+  /"@tailwindcss\/(?:vite|postcss)"\s*:|"tailwindcss"\s*:\s*"[\^~>=\s]*4\b/.test(packageJson ?? "");
+
 /**
  * A button is a styled link, so it looks like one on any site without CSS of its own. The style is kept with the
  * block: a button written with an older style still opens in the editor.
  */
 export const BUTTON_STYLE =
   "display:inline-block;padding:0.75em 1.5em;border:1px solid currentColor;border-radius:0.5em;background:var(--primary,#111827);color:var(--primary-foreground,#ffffff);font-weight:600;line-height:1.2;text-decoration:none";
-const BUTTON_TAG = /^<a class="gitupcms-button" href="([^"]*)" style="([^"]*)">$/;
+/** The same button for Tailwind 4 sites. "!": it wins over the link styles of the page's own body text. */
+export const BUTTON_CLASS =
+  "gitupcms-button inline-block rounded-lg border border-current bg-[var(--primary,#111827)] px-6 py-3 leading-tight font-semibold text-[color:var(--primary-foreground,#ffffff)]! no-underline!";
+const BUTTON_TAG = /^<a class="(gitupcms-button(?: [^"]*)?)" href="([^"]*)"(?: style="([^"]*)")?>$/;
 
 /** A link a button may use (web, mail, phone, or a place on the site), or null. "example.com" becomes https. */
 export const buttonLink = (value: string): string | null => {
@@ -59,7 +86,7 @@ const inlineToHtml = (tokens: any[], cell = false): string => {
       }
       case "html": {
         const raw = String(token.raw ?? token.text ?? "");
-        const color = COLOR_SPAN.exec(raw)?.[1];
+        const color = COLOR_SPAN.exec(raw)?.[1] ?? classColor(COLOR_CLASS.exec(raw));
         if (color) {
           out += `<font style="color: ${color};">`;
           colors++;
@@ -118,7 +145,7 @@ export const markdownToBlocks = (md: string): OutputBlock[] => {
         const button = BUTTON_TAG.exec(inner[0]?.raw ?? "");
         if (button && inner.at(-1)?.raw === "</a>") {
           const text = decodeEntities(inlineToHtml(inner.slice(1, -1)));
-          blocks.push({ type: "button", data: { text, link: decodeEntities(button[1]), style: decodeEntities(button[2]) } });
+          blocks.push({ type: "button", data: { text, link: decodeEntities(button[2]), ...(button[3] === undefined || button[1] !== "gitupcms-button" ? { class: decodeEntities(button[1]) } : {}), ...(button[3] === undefined ? {} : { style: decodeEntities(button[3]) }) } });
           break;
         }
         const text = tokenInlineToHtml(token);
@@ -216,7 +243,7 @@ const escapeMd = (text: string) => {
   return out;
 };
 
-const htmlToInlineMarkdown = (html: string): string => {
+const htmlToInlineMarkdown = (html: string, tailwind = false): string => {
   let out = "";
   let i = 0;
   const stack: { kind: "b" | "i" | "a" | "color"; marker: string }[] = [];
@@ -262,7 +289,7 @@ const htmlToInlineMarkdown = (html: string): string => {
         stack.push({ kind: "i", marker: "*" });
       } else if (tag === "font" || tag === "span") {
         const color = new RegExp(`(?:^|[\\s;"'])color\\s*[:=]\\s*["']?(${COLOR})\\s*(?:[;"']|$)`).exec(decodeEntities(attrs))?.[1];
-        if (color) out += `<span style="color: ${color};">`;
+        if (color) out += colorTag(color, tailwind);
         stack.push({ kind: "color", marker: color ? "</span>" : "" });
       } else if (tag === "code") {
         const close = html.indexOf("</code>", gt + 1);
@@ -292,14 +319,15 @@ const htmlToInlineMarkdown = (html: string): string => {
   return out;
 };
 
-const inline = (html: string) => htmlToInlineMarkdown(html ?? "");
 
 const plainText = (html: string) => decodeEntities(html.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
 
 /** A URL inside ![](…): spaces and brackets would end it. */
 const imageUrl = (url: string) => url.trim().replace(/[\s()<>]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}`);
 
-const renderTable = (data: any): string => {
+type Inline = (html: string) => string;
+
+const renderTable = (data: any, inline: Inline): string => {
   const rows: string[][] = (Array.isArray(data.content) ? data.content : []).map((row: string[]) =>
     row.map((cell) => inline(cell).trim().replace(/\|/g, "\\|").replace(/\n/g, "<br />")),
   );
@@ -311,7 +339,7 @@ const renderTable = (data: any): string => {
   return [line(rows[0]), line(Array(width).fill("---")), ...rows.slice(1).map(line)].join("\n");
 };
 
-const renderListItems = (items: any[], style: string, depth: number): string[] => {
+const renderListItems = (items: any[], style: string, depth: number, inline: Inline): string[] => {
   const lines: string[] = [];
   let n = 1;
   for (const item of items ?? []) {
@@ -320,13 +348,14 @@ const renderListItems = (items: any[], style: string, depth: number): string[] =
     const indent = "  ".repeat(depth);
     const marker = style === "ordered" ? `${n++}.` : style === "checklist" ? `- [${item.meta?.checked ? "x" : " "}]` : "-";
     lines.push(`${indent}${marker} ${inline(item.content ?? "")}`.trimEnd());
-    if (item.items?.length) lines.push(...renderListItems(item.items, style, depth + 1));
+    if (item.items?.length) lines.push(...renderListItems(item.items, style, depth + 1, inline));
   }
   return lines;
 };
 
-/** Converts Editor.js blocks back to markdown. */
-export const blocksToMarkdown = (blocks: OutputBlock[]): string => {
+/** Converts Editor.js blocks back to markdown. `tailwind`: colors and new buttons as Tailwind 4 classes. */
+export const blocksToMarkdown = (blocks: OutputBlock[], { tailwind = false }: { tailwind?: boolean } = {}): string => {
+  const inline: Inline = (html) => htmlToInlineMarkdown(html ?? "", tailwind);
   const parts: string[] = [];
   for (const block of blocks ?? []) {
     const data = block?.data ?? {};
@@ -343,7 +372,7 @@ export const blocksToMarkdown = (blocks: OutputBlock[]): string => {
         break;
       }
       case "list": {
-        const lines = renderListItems(data.items ?? [], data.style === "ordered" || data.style === "checklist" ? data.style : "unordered", 0);
+        const lines = renderListItems(data.items ?? [], data.style === "ordered" || data.style === "checklist" ? data.style : "unordered", 0, inline);
         if (lines.length) parts.push(lines.join("\n"));
         break;
       }
@@ -360,14 +389,15 @@ export const blocksToMarkdown = (blocks: OutputBlock[]): string => {
         break;
       }
       case "table": {
-        const table = renderTable(data);
+        const table = renderTable(data, inline);
         if (table) parts.push(table);
         break;
       }
       case "button": {
         const link = buttonLink(String(data.link ?? ""));
         const text = String(data.text ?? "").replace(/\s+/g, " ").trim();
-        if (link && text) parts.push(`<a class="gitupcms-button" href="${escapeAttr(link)}" style="${escapeAttr(data.style || BUTTON_STYLE)}">${inline(escapeHtml(text))}</a>`);
+        const look = data.class || data.style ? data : tailwind ? { class: BUTTON_CLASS } : { style: BUTTON_STYLE };
+        if (link && text) parts.push(`<a class="${escapeAttr(look.class || "gitupcms-button")}" href="${escapeAttr(link)}"${look.style ? ` style="${escapeAttr(look.style)}"` : ""}>${inline(escapeHtml(text))}</a>`);
         break;
       }
       case "code": {
@@ -397,6 +427,11 @@ const normalizeRow = (line: string) => {
 const normalize = (markdown: string) =>
   markdown
     .replace(/\r\n/g, "\n")
+    // The same color as a class or as a style.
+    .replace(new RegExp(COLOR_CLASS, "g"), (tag, hex, name) => {
+      const color = classColor([tag, hex, name]);
+      return color ? colorTag(color, false) : tag;
+    })
     .replace(/^.*\|.*$/gm, normalizeRow)
     .replace(/\b__(\S(?:.*?\S)?)__\b/g, "**$1**")
     .replace(/\b_((?:\S(?:.*?\S)?))_\b/g, "*$1*")

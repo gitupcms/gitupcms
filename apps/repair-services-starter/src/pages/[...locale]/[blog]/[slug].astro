@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import DetailPage from "@/components/site/DetailPage.astro";
+import Prose from "@/components/site/Prose.astro";
 import GitupcmsComments from "@/components/GitupcmsComments.astro";
 import { entryPaths } from "@/lib/collections";
 import { href, settings, siteText, translations } from '@/lib/i18n';
@@ -50,9 +51,9 @@ const organization = { "@type": "Organization", name: s.brand, url: new URL(href
       publisher: organization,
     })}
   />
-  <div data-gitupcms-body={entry.filePath ?? `src/content/posts/${entry.id}.md`}>
+  <Prose data-gitupcms-body={entry.filePath ?? `src/content/posts/${entry.id}.md`}>
     <Content />
-    </div>
+  </Prose>
   <GitupcmsComments />
 </DetailPage>
 </Layout>

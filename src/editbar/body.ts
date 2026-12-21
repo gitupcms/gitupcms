@@ -1,7 +1,7 @@
 import EditorJS from "@editorjs/editorjs";
 import { blocksToMarkdown, canEditVisually, markdownToBlocks, type OutputBlock } from "../lib/editorjs.ts";
-import { editorTexts, editorTools, fileToDataUrl, TOOLS_CSS } from "../lib/editorjs-tools.ts";
-import { acceptContainer, blockTexts, commonAncestor, normalizeText, splitFrontmatter } from "./state.ts";
+import { editorTexts, editorTools, fileToDataUrl, previewOf, TOOLS_CSS } from "../lib/editorjs-tools.ts";
+import { acceptContainer, blockTexts, commonAncestor, normalizeText, splitFrontmatter, type PendingImage } from "./state.ts";
 
 type PendingFile = { path: string; sha: string | null; content: string };
 type Ctx = {
@@ -10,6 +10,8 @@ type Ctx = {
   t: (key: string) => string;
   pending: {
     file(path: string): PendingFile | null;
+    addImage(image: PendingImage): void;
+    images(): PendingImage[];
     syncBody(file: { path: string; sha: string | null; head: string | null; body: string; originalBody: string | null }): number;
   };
   setMessage(text: string): void;
@@ -116,7 +118,7 @@ export const initBody = (ctx: Ctx) => {
         child instanceof HTMLElement && (BODY_TAGS.has(child.tagName.toLowerCase()) || matched.some((m) => child.contains(m))),
     );
 
-  const locate = async (): Promise<{ el: HTMLElement; parts: HTMLElement[]; path: string; content: string; sha: string | null } | null> => {
+  const locate = async (): Promise<{ el: HTMLElement; parts: HTMLElement[]; path: string; content: string; sha: string | null; tailwind: boolean } | null> => {
     const candidates = collectCandidates();
     const texts = textsForLocate(candidates);
     if (!texts.length) return null;
@@ -160,7 +162,7 @@ export const initBody = (ctx: Ctx) => {
       })
     )
       return null;
-    return { el: container, parts: bodyChildren(container, matched), path: data.path, content: data.content, sha: typeof data.sha === "string" ? data.sha : null };
+    return { el: container, parts: bodyChildren(container, matched), path: data.path, content: data.content, sha: typeof data.sha === "string" ? data.sha : null, tailwind: data.tailwind === true };
   };
 
   /** Where an image is shown from while editing: uploads are on the site only after its next build. */
@@ -171,12 +173,14 @@ export const initBody = (ctx: Ctx) => {
     const res = await fetch(ctx.api, {
       method: "POST",
       headers: { Authorization: `Bearer ${ctx.token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "upload", path, name: file.name, data }),
+      body: JSON.stringify({ action: "upload", path, name: file.name, data, taken: ctx.pending.images().map((i) => i.path) }),
     });
     const json = await res.json().catch(() => null);
     if (!res.ok || !json?.data?.url) throw new Error(json?.error);
-    previews.set(json.data.url, data);
-    return json.data.url as string;
+    const { url, blob, path: at } = json.data as { url: string; blob: string; path: string };
+    previews.set(url, data);
+    ctx.pending.addImage({ path: at, blob, url, preview: await previewOf(data) });
+    return url;
   };
 
   const releaseClaim = () => {
@@ -189,7 +193,7 @@ export const initBody = (ctx: Ctx) => {
     const id = ++runId;
     let foundEl = document.querySelector<HTMLElement>("[data-gitupcms-body]");
     let foundPath = foundEl?.getAttribute("data-gitupcms-body") || null;
-    let located: { content: string; sha: string | null } | null = null;
+    let located: { content: string; sha: string | null; tailwind: boolean } | null = null;
     let parts: HTMLElement[] | null = null;
 
     if (!foundEl || !foundPath) {
@@ -198,7 +202,7 @@ export const initBody = (ctx: Ctx) => {
       if (!found) return;
       foundEl = found.el;
       foundPath = found.path;
-      located = { content: found.content, sha: found.sha };
+      located = { content: found.content, sha: found.sha, tailwind: found.tailwind };
       parts = found.parts;
       claim = found.el;
       foundEl.setAttribute("data-gitupcms-body", foundPath);
@@ -213,6 +217,7 @@ export const initBody = (ctx: Ctx) => {
     let serverOk = false;
     let serverContent: string | null = null;
     let serverSha: string | null = null;
+    let tailwind = located?.tailwind ?? false;
     if (located) {
       serverOk = true;
       serverContent = located.content;
@@ -229,6 +234,7 @@ export const initBody = (ctx: Ctx) => {
         if (res.ok && data && typeof data.content === "string") {
           serverOk = true;
           serverContent = data.content;
+          tailwind = data.tailwind === true;
           serverSha = typeof data.sha === "string" ? data.sha : null;
         }
       } catch {}
@@ -288,6 +294,7 @@ export const initBody = (ctx: Ctx) => {
       // A relative image (../../assets/a.png) has another address on the built site: take it from the page's own images.
       const urls = blocks.filter((b) => b.type === "image").map((b) => b.data.file.url as string);
       const shown = (parts ?? [el]).flatMap((part) => (part instanceof HTMLImageElement ? [part] : [...part.querySelectorAll("img")]));
+      for (const image of ctx.pending.images()) if (!previews.has(image.url)) previews.set(image.url, image.preview);
       if (urls.length === shown.length) urls.forEach((url, i) => previews.has(url) || previews.set(url, shown[i].currentSrc || shown[i].src));
       if (!hasLeftGutter(el)) el.setAttribute("data-gitupcms-gutter", "");
       if (holder) {
@@ -305,7 +312,7 @@ export const initBody = (ctx: Ctx) => {
           if (destroyed || !editor) return;
           try {
             const saved = await editor.save();
-            const markdown = blocksToMarkdown(saved.blocks as OutputBlock[]);
+            const markdown = blocksToMarkdown(saved.blocks as OutputBlock[], { tailwind });
             if (destroyed || markdown === last) return;
             last = markdown;
             ctx.pending.syncBody({ path, sha, head, body: markdown, originalBody });

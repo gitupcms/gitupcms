@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { blocksToMarkdown, buttonLink, canEditVisually, markdownToBlocks, preserveOuterWhitespace } from "./editorjs.ts";
+import { BUTTON_CLASS, blocksToMarkdown, buttonLink, hasTailwind4, canEditVisually, markdownToBlocks, preserveOuterWhitespace } from "./editorjs.ts";
 
 const roundTrip = (md: string) => blocksToMarkdown(markdownToBlocks(md));
 
@@ -173,4 +173,29 @@ test("saving keeps the blank lines around the body and drops empty list items", 
   assert.equal(canEditVisually("a\n\n- x\n-\n"), true);
   assert.equal(canEditVisually("- x\n-\n- y"), true);
   assert.equal(canEditVisually("a\n-"), false);
+});
+
+test("on a Tailwind 4 site colors and new buttons are classes, and both forms open in the editor", () => {
+  const colored = (md: string) => blocksToMarkdown(markdownToBlocks(md), { tailwind: true });
+  assert.equal(colored('a <span style="color: #d08700;">b</span>'), 'a <span class="text-yellow-600">b</span>');
+  assert.equal(colored('a <span style="color: #CA8A04;">b</span>'), 'a <span class="text-[#ca8a04]">b</span>');
+  assert.equal(colored('a <span style="color: var(--x);">b</span>'), 'a <span style="color: var(--x);">b</span>');
+  for (const md of ['a <span class="text-yellow-600">b</span>', 'a <span class="text-[#ca8a04]">b</span>', 'a <span style="color: #ca8a04;">b</span>']) assert.equal(canEditVisually(md), true, md);
+  assert.equal(colored('a <span class="text-yellow-600">b</span>'), 'a <span class="text-yellow-600">b</span>');
+  assert.equal(canEditVisually('a <span class="text-lg">b</span>'), false);
+
+  const button = blocksToMarkdown([{ type: "button", data: { text: "Go", link: "/x" } }], { tailwind: true });
+  assert.equal(button, `<a class="${BUTTON_CLASS}" href="/x">Go</a>`);
+  assert.equal(canEditVisually(button), true);
+  assert.equal(roundTrip(button), button);
+  const styled = blocksToMarkdown([{ type: "button", data: { text: "Go", link: "/x" } }]);
+  assert.match(styled, /^<a class="gitupcms-button" href="\/x" style="/);
+  assert.equal(colored(styled), styled);
+});
+
+test("Tailwind 4 is read from package.json", () => {
+  assert.equal(hasTailwind4('{"dependencies":{"@tailwindcss/vite":"^4.1.17"}}'), true);
+  assert.equal(hasTailwind4('{"devDependencies":{"tailwindcss": "^4.1.17"}}'), true);
+  assert.equal(hasTailwind4('{"dependencies":{"tailwindcss":"^3.4.0","tailwind-merge":"^4.0.0"}}'), false);
+  assert.equal(hasTailwind4(null), false);
 });

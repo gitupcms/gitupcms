@@ -6,16 +6,34 @@ import Quote from "@editorjs/quote";
 import CodeTool from "@editorjs/code";
 import ImageTool from "@editorjs/image";
 import Table from "@editorjs/table";
-import { BUTTON_STYLE, buttonLink } from "./editorjs.ts";
+import { BUTTON_STYLE, buttonLink, PALETTE } from "./editorjs.ts";
 import type { Key } from "./i18n";
 
 type T = (key: Key) => string;
 type Options = {
   t: T;
-  /** Saves an image to the site's media folder; returns the URL the Markdown should use. */
+  /** Stages an image for the site's media folder; returns the URL the Markdown should use. */
   upload: (file: File) => Promise<string>;
   /** Address to show an image at while editing (private repos, files not deployed yet). */
   preview: (url: string) => string;
+};
+
+/** A small copy of an image, to show it until the site is built with the real one. Falls back to the file itself. */
+export const previewOf = async (dataUrl: string) => {
+  if (dataUrl.length < 60_000) return dataUrl;
+  try {
+    const image = new Image();
+    image.src = dataUrl;
+    await image.decode();
+    const scale = Math.min(1, 900 / image.naturalWidth);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    canvas.getContext("2d")!.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/webp", 0.7);
+  } catch {
+    return dataUrl;
+  }
 };
 
 export const fileToDataUrl = (file: Blob) =>
@@ -26,7 +44,7 @@ export const fileToDataUrl = (file: Blob) =>
     reader.readAsDataURL(file);
   });
 
-const COLORS = ["#000000", "#6B7280", "#DC2626", "#EA580C", "#CA8A04", "#16A34A", "#0891B2", "#2563EB", "#7C3AED", "#DB2777", "#FFFFFF"];
+const COLORS = Object.keys(PALETTE);
 
 const UNSET = "#010203";
 
@@ -140,10 +158,10 @@ const buttonTool = ({ t }: Options) =>
     static get toolbox() {
       return { title: "Button", icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="8" rx="2.5"/><path d="M9 12h6" stroke-linecap="round"/></svg>' };
     }
-    private data: { text: string; link: string; style?: string };
+    private data: { text: string; link: string; style?: string; class?: string };
     private block: any;
     constructor({ data, block }: any) {
-      this.data = { text: data?.text ?? "", link: data?.link ?? "", ...(data?.style ? { style: data.style } : {}) };
+      this.data = { text: data?.text ?? "", link: data?.link ?? "", ...(data?.style ? { style: data.style } : {}), ...(data?.class ? { class: data.class } : {}) };
       this.block = block;
     }
     render() {

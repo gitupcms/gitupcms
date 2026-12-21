@@ -1,11 +1,11 @@
 # Repair Services Starter
 
-A plumbing, heating and electrical repair company template for WuppyCMS, modelled on the design
+A plumbing, heating and electrical repair company template for Gitupcms, modelled on the design
 language of a large London maintenance firm: a dark navy header, pill-shaped calls to action, a
 full-bleed photo hero, a service grid, trustpilot-style reviews, statistics, a borough search band,
 an offer banner, a news slider and a multi-column footer.
 
-It uses Astro, Tailwind CSS v4, bejamas/ui and the WuppyCMS content wiring.
+It uses Astro, Tailwind CSS v4, bejamas/ui and the Gitupcms content wiring.
 
 ## Pages
 
@@ -64,7 +64,7 @@ in `site/en.json` as text, not as logos: keep only the ones the client actually 
   `--color-brand: #ed1b2f`, `--color-mist: #edf0f7`, `--color-mist-deep: #e9edf3`,
   `--color-ink: #212529`, `--color-muted: #656d85`, `--color-trust: #00b67a`
 - `.shell` — the page container (max 1550px, fluid gutters)
-- `.rich-text` — long-form copy from the `services` and `posts` collections
+- `src/components/site/Prose.astro` — Tailwind classes for Markdown bodies (`services`, `posts`, `locations`)
 
 ## Mega menus
 
@@ -135,7 +135,7 @@ To search another collection, add its entries to the `items` array in `search.as
 ## JavaScript
 
 Scripts are limited to the Bejamas UI components in `src/ui/**` (for example the carousel arrows),
-the JSON-LD blocks and `WuppycmsBridge`. Nothing else ships, so the pages render and read correctly
+the JSON-LD blocks and the edit loader (`GitupcmsEdit`). Nothing else ships, so the pages render and read correctly
 in the CMS editing copy and the instant preview:
 
 - **Anything that opens on click and closes on an outside click is a bejamas component**, never a
@@ -160,7 +160,7 @@ in the CMS editing copy and the instant preview:
 Check before shipping a change:
 
 ```sh
-grep -rn "<script" src | grep -v "ld+json\|src/ui/" | grep -v WuppycmsBridge
+grep -rn "<script" src | grep -v "ld+json\|src/ui/" | grep -v GitupcmsEdit
 ```
 
 ## Comments
@@ -174,7 +174,7 @@ widget (with that site's own key) and switches the Comments plugin on. Keep the 
 Every page that needs JSON-LD ships it; keep it when you edit or add pages.
 
 - Breadcrumbs: any `<nav aria-label="Breadcrumb">` gets a `BreadcrumbList` automatically (the SEO middleware in
-  `src/components/wuppy/seo.mjs`), unless the page writes its own.
+  `src/components/gitupcms/seo.mjs`), unless the page writes its own.
 - Blog post: `BlogPosting` (`blog/[slug].astro`). Service: `Service` (`services/[slug].astro`). Services list: `ItemList` of `Service`.
 - Write JSON-LD with `ldJson()` and `imageUrl()` from `src/lib/schema.ts`, with only facts the site has.
 - Set `site` in `astro.config.mjs` to the real domain: the schema URLs are built from it.

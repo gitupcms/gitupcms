@@ -6,10 +6,12 @@ import EditorJsField from "./EditorJsField";
 import { canEditVisually } from "@/lib/editorjs";
 import { t } from "@/lib/i18n-react";
 
-type Props = { id: string; label: string; value: string; onChange: (value: string) => void; api: string; entryPath: string };
+import type { StagedImage } from "@/lib/staged";
+
+type Props = { images: StagedImage[]; tailwind?: boolean; id: string; label: string; value: string; onChange: (value: string) => void; api: string; entryPath: string };
 
 /** Body field: rich text ("Editor") or raw markdown ("Source"), like Pages CMS. */
-export default function MarkdownField({ id, label, value, onChange, api, entryPath }: Props) {
+export default function MarkdownField({ id, label, value, onChange, api, entryPath, images, tailwind }: Props) {
   // Bodies the visual editor would rewrite (HTML, MDX, escapes) open in Source.
   const visualOk = canEditVisually(value);
   const [mode, setMode] = useState<"editor" | "source">(() => (visualOk ? "editor" : "source"));
@@ -50,7 +52,7 @@ export default function MarkdownField({ id, label, value, onChange, api, entryPa
         </p>
       )}
       {mode === "editor" ? (
-        <EditorJsField id={id} label={label} value={value ?? ""} onChange={onChange} api={api} entryPath={entryPath} />
+        <EditorJsField id={id} label={label} value={value ?? ""} onChange={onChange} api={api} entryPath={entryPath} images={images} tailwind={tailwind} />
       ) : (
         <div className="overflow-hidden rounded-lg border">
           <CodeMirror

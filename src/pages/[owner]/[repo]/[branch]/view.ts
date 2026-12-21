@@ -1,6 +1,8 @@
 import type { APIRoute } from "astro";
 import { devPreview, devPreviewEnabled } from "@/lib/devserver";
+import { EDIT_COMPONENT_PATH } from "@/lib/editloader";
 import { renewReturn, signEditToken } from "@/lib/edittoken";
+import { readBlob } from "@/lib/github";
 import { loadSite } from "@/lib/site";
 import { previewUrl } from "@/lib/visual";
 
@@ -33,7 +35,11 @@ export const GET: APIRoute = async (ctx) => {
     if (site.canEdit && user) {
       const origin = new URL(live).origin;
       const token = signEditToken({ userId: user.id, owner: site.owner, repo: site.repo, branch: site.branch, origin });
-      target.searchParams.set("gitupcms_edit", token);
+      // After "#" the token reaches no server log. Sites whose loader is older read it from the query until their next Redeploy.
+      const loader = site.tree.entries.find((e) => e.type === "blob" && e.path === EDIT_COMPONENT_PATH);
+      const source = loader && (await readBlob(site.octokit, site.owner, site.repo, loader).catch(() => null));
+      if (source?.includes("inHash")) target.hash = `gitupcms_edit=${token}`;
+      else target.searchParams.set("gitupcms_edit", token);
     }
     return ctx.redirect(target.href, 302);
   }

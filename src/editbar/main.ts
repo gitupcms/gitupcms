@@ -1,4 +1,4 @@
-import { decodePayload, emptyPending, normalizePending, pendingCount, pendingKey, remainingMinutes, setPendingFile, syncPendingBody, upsertPendingEdit, type Pending, type PendingEdit, type PendingFile } from "./state.ts";
+import { addPendingImage, decodePayload, emptyPending, normalizePending, pendingCount, pendingKey, remainingMinutes, setPendingFile, syncPendingBody, upsertPendingEdit, usedImages, type Pending, type PendingEdit, type PendingFile, type PendingImage } from "./state.ts";
 import { initBody } from "./body.ts";
 import { initInline } from "./inline.ts";
 
@@ -49,7 +49,9 @@ const renew = () => {
   location.replace(viewUrl(token!));
 };
 
-if (token && !payload) dropToken();
+// In a frame the bar could be clicked for the editor without them seeing it.
+if (window.top !== window || (payload && payload.origin !== location.origin)) token = null;
+else if (token && !payload) dropToken();
 else if (token && payload && payload.exp * 1000 <= Date.now()) renew();
 else if (token) mount();
 
@@ -182,7 +184,7 @@ function mount() {
       const res = await fetch(API, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "publish", files: pending.files, edits: pending.edits, count: pendingCount(pending) }),
+        body: JSON.stringify({ action: "publish", files: [...pending.files, ...usedImages(pending).map(({ path, blob }) => ({ path, blob }))], edits: pending.edits, count: pendingCount(pending) }),
       });
       const data = await res.json().catch(() => null);
       if (res.status === 401) {
@@ -193,7 +195,8 @@ function mount() {
       if (res.ok) {
         pending = emptyPending();
         savePending();
-        message = t("editbar.published");
+        const failed = data?.data?.failed?.[0]?.reason;
+        message = typeof failed === "string" ? failed : t("editbar.published");
         if (editing) {
           setEditing(false);
           setEditing(true);
@@ -232,6 +235,13 @@ function mount() {
       render();
       return pendingCount(pending);
     },
+    addImage(image: PendingImage) {
+      pending = addPendingImage(pending, image);
+      savePending();
+    },
+    images() {
+      return pending.images;
+    },
     count() {
       return pendingCount(pending);
     },
@@ -249,10 +259,4 @@ function mount() {
 
   // Once expired the bar stays with "Refresh": closing it would take unpublished edits out of sight.
   setInterval(render, 30_000);
-
-  (window as any).gitupcmsEdit = {
-    token,
-    payload,
-    pending: pendingApi,
-  };
 }

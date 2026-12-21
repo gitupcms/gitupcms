@@ -21,7 +21,7 @@ jobs:
       - name: Rebuild when a scheduled page is due
         env:
           GH_TOKEN: ${{ github.token }}
-          DEPLOY_HOOK: ${{ secrets.GITUPCMS_DEPLOY_HOOK }}
+          DEPLOY_HOOK: ${{ secrets.GITUPCMS_DEPLOY_HOOK || secrets.WUPPY_DEPLOY_HOOK }}
         run: |
           due=$(node -e '
             const fs = require("fs");

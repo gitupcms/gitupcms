@@ -1,15 +1,16 @@
 import { createHash } from "node:crypto";
 import type { APIRoute } from "astro";
-import { commitMessage, json } from "@/lib/api";
+import { json } from "@/lib/api";
 import { toFieldValue } from "@/components/editor/paths";
 import { complete } from "@/lib/ai";
 import { syncDevPreview } from "@/lib/devserver";
 import { translateChanges } from "@/lib/translate";
 import { answerWithFiles } from "@/lib/need";
-import { commitFiles, HttpError, readBlobs, saveFile, type Change } from "@/lib/github";
+import { commitFiles, HttpError, readBlobs, type Change } from "@/lib/github";
 import { commitForReview, reviewMode } from "@/lib/review";
-import { loadSite, requireEditor, type Site } from "@/lib/site";
+import { loadSite, requireEditor, usesTailwind, type Site } from "@/lib/site";
 import { applyEdit, pickBodySource, replaceText, textSources } from "@/lib/textedit";
+import { imageProblem, looksLikeCode, tokenMayWrite, unsafeSvg } from "@/lib/staged";
 import { mergeStagedFiles, publishInput, publishMessage } from "@/lib/publish";
 import { yamlOk } from "@/lib/yamlcheck";
 import { addsBeside, placementError, placementHint, renderingComponents } from "@/lib/placement";
@@ -77,7 +78,7 @@ const read = async (site: Site, paths: string[]) => {
 };
 
 /** Live text edits resolved into `files` (staged files first, so text changes layer on them). */
-const applyTextChanges = async (site: Site, body: any, files: Map<string, string>) => {
+const applyTextChanges = async (site: Site, body: any, files: Map<string, string>, fromSite = false) => {
   const page = await routeFile(site, str(body.page, 500));
   const pairs = new Map<string, { before: string; after: string }[]>();
   const done = (path: string, content: string, before: string, after: string) => (files.set(path, content), pairs.set(path, [...(pairs.get(path) ?? []), { before, after }]));
@@ -89,7 +90,7 @@ const applyTextChanges = async (site: Site, body: any, files: Map<string, string
     const source = c.source ? repoPathOf(site, str(c.source, 1000)) : null;
     const contentOf = async (path: string) => files.get(path) ?? (await read(site, [path])).get(path) ?? "";
     // The element's own file (known under astro dev) first: its text may also come from props or content.
-    if (source && isEditable(source)) {
+    if (source && isEditable(source) && !(fromSite && looksLikeCode(source, to))) {
       const next = replaceText(await contentOf(source), from, to, source);
       if (next != null) {
         done(source, next, from, to);
@@ -108,6 +109,10 @@ const applyTextChanges = async (site: Site, body: any, files: Map<string, string
       continue;
     }
     const path = candidates[0];
+    if (fromSite && looksLikeCode(path, to)) {
+      failed.push({ from, reason: site.t("visual.err.notEditable", { path }) });
+      continue;
+    }
     const next = replaceText(await contentOf(path), from, to, path);
     if (next == null) failed.push({ from, reason: site.t("visual.err.notUnique", { path }) });
     else done(path, next, from, to);
@@ -399,7 +404,7 @@ const apply = async (site: Site, body: any) => {
  * Publish: staged AI file changes + inline text edits in one commit. Staged files layer in order on the same path;
  * text edits resolve against those staged contents. Same trust rules as apply.
  */
-const publish = async (site: Site, body: any) => {
+const publish = async (site: Site, body: any, fromSite = false) => {
   let fileList: any[];
   let editList: any[];
   try {
@@ -408,8 +413,16 @@ const publish = async (site: Site, body: any) => {
     throw new HttpError(site.t("visual.err.nothingSave"), 400);
   }
   const media = site.schema.media[0]?.input ?? "public/images";
+  const images: Change[] = [];
+  const current = fromSite ? await read(site, fileList.map((f) => str(f?.path, 300)).filter(isEditable)) : null;
   for (const f of fileList) {
     const path = str(f.path, 300);
+    if (f.blob) {
+      if (imageProblem({ path, blob: f.blob }, media, (p) => site.sha(p))) throw new HttpError(site.t("visual.err.imageFolder", { path, folder: media }), 400);
+      images.push({ path, sha: f.blob });
+      continue;
+    }
+    if (fromSite && (f.binary || !isEditable(path) || typeof f.content !== "string" || !tokenMayWrite(path, f.content, current!.get(path) ?? null))) throw new HttpError(site.t("visual.err.notEditable", { path }), 403);
     if (f.binary) {
       if (!path.startsWith(`${media}/`) || path.includes("..") || site.sha(path) || !/\.(png|jpg|webp|gif|avif|svg)$/.test(path)) throw new HttpError(site.t("visual.err.imageFolder", { path, folder: media }), 400);
       if (typeof f.content !== "string" || f.content.length > MAX_IMAGE * 1.4 || !/^[A-Za-z0-9+/=]+$/.test(f.content)) throw new HttpError(site.t("visual.err.invalidImage", { path }), 400);
@@ -422,7 +435,7 @@ const publish = async (site: Site, body: any) => {
   let staged: ReturnType<typeof mergeStagedFiles>;
   try {
     staged = mergeStagedFiles(
-      fileList.map((f) => ({ path: str(f.path, 300), sha: f.sha ?? null, content: f.content, edits: Array.isArray(f.edits) ? f.edits : [], binary: !!f.binary })),
+      fileList.filter((f) => !f.blob).map((f) => ({ path: str(f.path, 300), sha: f.sha ?? null, content: f.content, edits: Array.isArray(f.edits) ? f.edits : [], binary: !!f.binary })),
     );
   } catch (err: any) {
     throw new HttpError(errorText(site.t, err), 409);
@@ -444,7 +457,7 @@ const publish = async (site: Site, body: any) => {
     }
     for (const [page, changes] of byPage) {
       if (changes.length > 100) throw new HttpError(site.t("visual.err.nothingSave"), 400);
-      const res = await applyTextChanges(site, { page, changes, translate: body.translate }, files);
+      const res = await applyTextChanges(site, { page, changes, translate: body.translate }, files, fromSite);
       failed.push(...res.failed);
       translateErrors.push(...res.translateErrors);
     }
@@ -455,6 +468,7 @@ const publish = async (site: Site, body: any) => {
     const s = staged.get(path);
     return { path, content: s?.binary ? s.content : Buffer.from(files.get(path) ?? "", "utf8").toString("base64") };
   });
+  changes.push(...images);
   const count = Number.isInteger(body.count) && body.count > 0 ? body.count : fileList.length + editList.length;
   const committed = await commitWithUndo(site, publishMessage(str(body.message, 200), count), changes);
   return { saved: allPaths, paths: allPaths, failed, translateErrors, ...committed };
@@ -673,12 +687,13 @@ const readSource = async (site: Site, body: any) => {
   const path = str(body.path, 300);
   if (!isEditable(path)) throw new HttpError(site.t("visual.err.notEditable", { path }), 400);
   const content = (await read(site, [path])).get(path) ?? null;
-  return { path, sha: site.sha(path) ?? null, content };
+  return { path, sha: site.sha(path) ?? null, content, tailwind: await usesTailwind(site) };
 };
 
 /**
- * { path: the entry being written, name, data } -> a new image in the site's media folder, as its own commit (like an
- * upload in Media), and the URL the entry's Markdown should use for it.
+ * { path: the entry being written, name, data, taken: paths staged before } -> where a new image goes in the site's media
+ * folder, its git blob, and the URL the entry's Markdown should use. Not committed yet: publishing or saving the entry
+ * commits both together, so the site deploys once.
  */
 const upload = async (site: Site, body: any) => {
   const entry = str(body.path, 300);
@@ -689,9 +704,11 @@ const upload = async (site: Site, body: any) => {
   const ext = match[1] === "jpeg" ? "jpg" : match[1] === "svg+xml" ? "svg" : match[1];
   if (media.types?.length && !media.types.includes(ext)) throw new HttpError(`Allowed file types: ${media.types.join(", ")}.`, 415);
   if (media.maxSizeMb && match[2].length * 0.75 > media.maxSizeMb * 1024 * 1024) throw new HttpError(`File is larger than ${media.maxSizeMb} MB.`, 413);
-  const path = freePath((p) => site.sha(p), media.input, `${fileStem(body.name)}.${ext}`);
-  await saveFile(site.octokit, { ...repo(site), path, content: match[2], base64: true, message: commitMessage("Upload", path) });
-  return { path, url: toFieldValue(path, entry, media) };
+  if (ext === "svg" && unsafeSvg(Buffer.from(match[2], "base64").toString("utf8"))) throw new HttpError(site.t("visual.err.invalidImage", { path: str(body.name, 200) }), 400);
+  const taken = new Set(Array.isArray(body.taken) ? body.taken : []);
+  const path = freePath((p) => site.sha(p) || taken.has(p), media.input, `${fileStem(body.name)}.${ext}`);
+  const { data: blob } = await site.octokit.git.createBlob({ owner: site.owner, repo: site.repo, content: match[2], encoding: "base64" });
+  return { path, blob: blob.sha, url: toFieldValue(path, entry, media) };
 };
 
 /** Finds the Markdown source of the page's blog body from long texts rendered in it. */
@@ -748,13 +765,15 @@ export const POST: APIRoute = async (ctx) => {
     requireEditor(site);
     const body = await ctx.request.json();
     if (ctx.locals.editToken && body.action !== "read" && body.action !== "locate" && body.action !== "upload" && body.action !== "publish") throw new HttpError("This action is not available from the site.", 403);
+    // The token is for page text: it reads no code of the site.
+    if (ctx.locals.editToken && body.action === "read" && !/\.mdx?$/.test(str(body.path, 300))) throw new HttpError("This action is not available from the site.", 403);
     if (body.action === "read") return readSource(site, body);
     if (body.action === "locate") return locate(site, body);
     if (body.action === "upload") return upload(site, body);
     if (body.action === "ai") return void (stream = streamAi(site, body));
     if (body.action === "text") return saveText(site, body);
     if (body.action === "apply") return apply(site, body);
-    if (body.action === "publish") return publish(site, body);
+    if (body.action === "publish") return publish(site, body, !!ctx.locals.editToken);
     if (body.action === "undo") return undo(site, body);
     if (body.action === "image") return replaceImage(site, body);
     if (body.action === "blocks") return blocks(site, body);

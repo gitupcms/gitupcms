@@ -1,7 +1,7 @@
 # Dental Clinic Starter
 
-A dental clinic website template for WuppyCMS, modeled on a modern implantology and smile-design
-practice. It uses Astro, Tailwind CSS v4, bejamas/ui and the WuppyCMS content wiring.
+A dental clinic website template for Gitupcms, modeled on a modern implantology and smile-design
+practice. It uses Astro, Tailwind CSS v4, bejamas/ui and the Gitupcms content wiring.
 
 ## Languages
 
@@ -44,7 +44,7 @@ A template update never overwrites this file.
 Every page that needs JSON-LD ships it; keep it when you edit or add pages.
 
 - Breadcrumbs: any `<nav aria-label="Breadcrumb">` gets a `BreadcrumbList` automatically (the SEO middleware in
-  `src/components/wuppy/seo.mjs`), unless the page writes its own.
+  `src/components/gitupcms/seo.mjs`), unless the page writes its own.
 - Blog post: `BlogPosting` (`blog/[slug].astro`). Treatment: `Service` (`treatments/[slug].astro`). Treatments list: `ItemList` of `Service`.
 - Write JSON-LD with `ldJson()` and `imageUrl()` from `src/lib/schema.ts`, with only facts the site has (no invented ratings or prices).
 - Set `site` in `astro.config.mjs` to the real domain: the schema URLs are built from it.

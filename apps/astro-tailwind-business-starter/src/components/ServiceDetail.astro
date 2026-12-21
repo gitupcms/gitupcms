@@ -4,6 +4,7 @@ import { render } from 'astro:content'
 import { ArrowRight, BadgeCheck, CircleCheck, FileCheck, Phone, ShieldCheck } from '@lucide/astro'
 import ProjectForm from './ProjectForm.astro'
 import SiteImage from './SiteImage.astro'
+import Prose from '@/components/Prose.astro'
 import { href, localized, phoneHref, settings, siteText, whatsappHref } from '@/lib/i18n'
 import { imageUrl, ldJson } from '@/lib/schema'
 
@@ -75,7 +76,7 @@ const provider = {
     <article class="detail-main">
       <p class="section-kicker">{t.service.scope}</p>
       <h2>{t.service.title}</h2>
-      <div class="post-content"><Content /></div>
+      <Prose><Content /></Prose>
       <p>{t.service.body}</p>
       <h3>{t.service.checks}</h3>
       <ul>{t.service.checkItems.map((item) => <li>{item}</li>)}</ul>

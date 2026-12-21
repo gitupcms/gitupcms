@@ -3,6 +3,7 @@ import { ArrowRight, Check, Clock3, ShieldCheck } from '@lucide/astro'
 import { render, type CollectionEntry } from 'astro:content'
 import BlogCard from './BlogCard.astro'
 import SiteImage from './SiteImage.astro'
+import Prose from '@/components/Prose.astro'
 import { tag } from '@/components/i18n/languages'
 import { href, localized, settings, siteText, whatsappHref } from '@/lib/i18n'
 import { imageUrl, ldJson } from '@/lib/schema'
@@ -125,9 +126,9 @@ const postUrl = new URL(Astro.url.pathname, site).href
       </figure>
     </div>
 
-    <div class="post-content mt-12" data-gitupcms-body={post.filePath ?? `src/content/posts/${post.id}.md`}>
+    <Prose class="mt-12" data-gitupcms-body={post.filePath ?? `src/content/posts/${post.id}.md`}>
       <Content />
-    </div>
+    </Prose>
 
     <section class="mt-16 border-t border-neutral-200 pt-12">
       <p class="text-[13px] font-bold uppercase tracking-[0.14em] text-primary">02 · {t.process.badge}</p>

@@ -3,6 +3,7 @@ import { render } from "astro:content";
 import { Icon } from "astro-icon/components";
 import Layout from "@/layouts/Layout.astro";
 import DetailPage from "@/components/site/DetailPage.astro";
+import Prose from "@/components/site/Prose.astro";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/ui/accordion";
 import { entryPaths, entries } from "@/lib/collections";
 import { href, settings, siteText, translations } from '@/lib/i18n';
@@ -86,7 +87,9 @@ const provider = {
       <p class="!mb-0 text-[16px] font-medium leading-[1.65] text-ink">{entry.data.tldr}</p>
     </div>
 
-    <Content />
+    <Prose>
+      <Content />
+    </Prose>
 
     {
       services.length > 0 && (
