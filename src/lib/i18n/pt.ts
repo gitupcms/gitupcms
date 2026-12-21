@@ -1444,6 +1444,8 @@ export default {
   "visual.deployHint": "Compilar este ramo e publicá-lo nos seus Cloudflare Workers",
   "visual.deploy": "Implementar",
   "visual.redeploy": "Implantar novamente",
+  "visual.gitConnected": "Conectado ao Git: os commits são publicados automaticamente",
+  "visual.gitInstallApp": "Instalar o aplicativo GitHub da Cloudflare",
   "visual.viewDeployed": "Ver site implantado",
   "visual.live": "Publicado",
   "visual.fb.changed": "Alterado na pré-visualização",

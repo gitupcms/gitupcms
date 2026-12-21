@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { json } from "@/lib/api";
 import { auth, CLOUDFLARE_CI_SCOPE, CLOUDFLARE_DEPLOY_SCOPE } from "@/lib/auth";
-import { deployToWorkers, hasScopes, workerName } from "@/lib/cloudflare";
+import { connectGit, deployToWorkers, firstCloudflareAccount, hasScopes, workerName } from "@/lib/cloudflare";
 import { db } from "@/lib/db";
 import { buildSite, devPreviewEnabled } from "@/lib/devserver";
 import { HttpError } from "@/lib/github";
@@ -10,7 +10,7 @@ import { upgradeMessage } from "@/lib/plans";
 import { loadSite, requireEditor } from "@/lib/site";
 import { saveDeployResult } from "@/lib/visual";
 
-type Deploy = { step: Key; vars?: Record<string, number>; progress: number; running: boolean; url?: string; error?: string };
+type Deploy = { step: Key; vars?: Record<string, number>; progress: number; running: boolean; url?: string; error?: string; git?: { connected: boolean; reason?: "githubApp" | "token" | "other"; detail?: string } };
 // shortcut: deploy state lives in memory, so a CMS restart forgets the last result (and stops a running build).
 const deploys: Map<string, Deploy> = ((globalThis as any).__gitupcmsDeploys ??= new Map());
 
@@ -58,6 +58,15 @@ export const POST: APIRoute = (ctx) =>
       d.step = "visual.step.deployed";
       d.vars = undefined;
       d.progress = 100;
+      try {
+        const accountId = await firstCloudflareAccount(token);
+        const result = await connectGit(token, accountId, site, workerName(site.repo));
+        d.git = result.ok
+          ? { connected: true }
+          : { connected: false, reason: result.reason ?? "other", ...(result.detail ? { detail: result.detail } : {}) };
+      } catch (e: any) {
+        d.git = { connected: false, reason: "other", detail: String(e?.message ?? e).slice(0, 1000) };
+      }
     })()
       .catch((e) => (d.error = String(e.stderr || errorText(site.t, e)).trim().slice(-1500)))
       .finally(() => (d.running = false));

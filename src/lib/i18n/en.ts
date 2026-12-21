@@ -1444,6 +1444,8 @@ export default {
   "visual.deployHint": "Build this branch and put it live on your Cloudflare Workers",
   "visual.deploy": "Deploy",
   "visual.redeploy": "Redeploy",
+  "visual.gitConnected": "Connected to Git: commits publish automatically",
+  "visual.gitInstallApp": "Install the Cloudflare GitHub app",
   "visual.viewDeployed": "View deployed site",
   "visual.live": "Live",
   "visual.fb.changed": "Changed on preview",

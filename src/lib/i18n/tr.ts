@@ -1444,6 +1444,8 @@ export default {
   "visual.deployHint": "Bu dalı derle ve Cloudflare Workers'ında yayına al",
   "visual.deploy": "Yayına al",
   "visual.redeploy": "Yeniden yayınla",
+  "visual.gitConnected": "Git'e bağlı: commit'ler otomatik yayınlanır",
+  "visual.gitInstallApp": "Cloudflare GitHub uygulamasını kur",
   "visual.viewDeployed": "Yayındaki siteyi gör",
   "visual.live": "Canlı",
   "visual.fb.changed": "Önizlemede değişti",

@@ -141,6 +141,8 @@ export const loadSite = async (ctx: Ctx) => {
     owner,
     repo,
     branch,
+    ownerId: String(info.owner.id),
+    repoId: String(info.id),
     user,
     t: ctx.locals.t,
     octokit,

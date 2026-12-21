@@ -5,7 +5,7 @@ import { t } from "@/lib/i18n-react";
 
 const STARTED = "gitupcms-deploy-started";
 
-type Deploy = { step: string; progress: number; running: boolean; url?: string; error?: string };
+type Deploy = { step: string; progress: number; running: boolean; url?: string; error?: string; git?: { connected: boolean; reason?: string; detail?: string } };
 
 /** "Deploy": builds the branch and puts it on the user's Cloudflare Workers, connecting Cloudflare first if needed. */
 export default function DeployButton({ api, deployedUrl, onDone, onDeployed }: { api: string; deployedUrl?: string | null; onDone: (text: string, error: boolean) => void; onDeployed?: (url: string) => void }) {
@@ -80,6 +80,12 @@ export default function DeployButton({ api, deployedUrl, onDone, onDeployed }: {
       {deployed && !running && (
         <a href={deployed} target="_blank" rel="noreferrer" title={t("visual.viewDeployed")} aria-label={t("visual.viewDeployed")} className={button("ghost", "sm")}>
           <ExternalLink />
+        </a>
+      )}
+      {deploy?.git && !running && deploy.git.connected && <span className="text-xs text-muted-foreground">{t("visual.gitConnected")}</span>}
+      {deploy?.git && !running && !deploy.git.connected && deploy.git.reason === "githubApp" && (
+        <a href="https://github.com/apps/cloudflare-workers-and-pages" target="_blank" rel="noreferrer" className="text-xs underline">
+          {t("visual.gitInstallApp")}
         </a>
       )}
     </>

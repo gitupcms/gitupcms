@@ -25,6 +25,16 @@ const putDeployed = db.prepare(
   "INSERT INTO site_setting (owner, repo, deployed_url, preview_url) VALUES (?, ?, ?, ?) ON CONFLICT (owner, repo) DO UPDATE SET deployed_url = excluded.deployed_url, preview_url = COALESCE(NULLIF(preview_url, ''), excluded.preview_url)",
 );
 
+const getTrigger = db.prepare("SELECT git_trigger_uuid FROM site_setting WHERE owner = ? AND repo = ?");
+const putTrigger = db.prepare(
+  "INSERT INTO site_setting (owner, repo, git_trigger_uuid) VALUES (?, ?, ?) ON CONFLICT (owner, repo) DO UPDATE SET git_trigger_uuid = excluded.git_trigger_uuid",
+);
+
+/** Saved Cloudflare Workers Builds trigger UUID for the site, if any. */
+export const gitTriggerUuid = (site: Site): string | null =>
+  (getTrigger.get(site.owner, site.repo) as { git_trigger_uuid: string | null } | undefined)?.git_trigger_uuid ?? null;
+export const saveGitTrigger = (site: Site, uuid: string) => putTrigger.run(site.owner, site.repo, uuid);
+
 export const savePreviewUrl = (site: Site, url: string | null) => putSetting.run(site.owner, site.repo, url);
 export const saveDeployedUrl = (site: Site, url: string | null) => putDeployed.run(site.owner, site.repo, url, null);
 /** A finished deploy: records deployed_url and fills an empty preview_url with it (a saved preview stays). */

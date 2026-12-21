@@ -6,8 +6,10 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { extensionOf } from "./detect.ts";
-import { HttpError } from "./github.ts";
+import { commitFiles, HttpError } from "./github.ts";
 import { TextError, type Key } from "./i18n.ts";
+import type { Site } from "./site.ts";
+import { gitTriggerUuid, saveGitTrigger } from "./visual.ts";
 
 const API = "https://api.cloudflare.com/client/v4";
 /** True when the OAuth scope list (comma-separated, as Better Auth stores it) has every required scope. */
@@ -124,4 +126,163 @@ export const deployToWorkers = async (token: string, dist: string, name: string,
   await cf(token, `${base}/scripts/${name}`, { method: "PUT", body: form });
   await cf(token, `${base}/scripts/${name}/subdomain`, { method: "POST", body: JSON.stringify({ enabled: true, previews_enabled: false }) });
   return `https://${name}.${subdomain}.workers.dev`;
+};
+
+/** First Cloudflare account the granted token can see (same shortcut as deployToWorkers). */
+export const firstCloudflareAccount = async (token: string) => {
+  const [account] = (await cf(token, "/accounts")) as { id: string }[];
+  if (!account) throw new Error("Cloudflare account not found");
+  return account.id;
+};
+
+export type ConnectStep = { step: "wrangler" | "connection" | "worker" | "token" | "trigger"; ok: boolean; status: number; errors: string[] };
+export type ConnectResult = { ok: boolean; steps: ConnectStep[]; reason?: "githubApp" | "token" | "other"; detail?: string; triggerUuid?: string };
+
+const rawCf = async (token: string, path: string, init: RequestInit = {}) => {
+  const res = await fetch(API + path, {
+    ...init,
+    headers: { authorization: `Bearer ${token}`, ...(typeof init.body === "string" ? { "content-type": "application/json" } : {}) },
+  });
+  const text = await res.text();
+  let body: any = null;
+  try {
+    body = JSON.parse(text);
+  } catch {}
+  const errors: string[] = Array.isArray(body?.errors)
+    ? body.errors.map((e: { code?: number | string; message?: string }) => [e.code, e.message].filter((v) => v !== undefined && v !== "").join(": ") || JSON.stringify(e))
+    : body?.success === false
+      ? [res.statusText || "Cloudflare error"]
+      : [];
+  return { ok: res.ok && body?.success !== false, status: res.status, result: body?.result, errors };
+};
+
+const githubAppMissing = (text: string) => /github[^.;]*app|app[^.;]*github|not\s+installed|not\s+connected|installation/i.test(text);
+
+const wranglerConfig = (name: string) =>
+  JSON.stringify(
+    {
+      name,
+      compatibility_date: new Date().toISOString().slice(0, 10),
+      assets: { directory: "./dist", html_handling: "auto-trailing-slash", not_found_handling: "404-page" },
+    },
+    null,
+    2,
+  ) + "\n";
+
+/**
+ * Connects the deployed Worker to its GitHub repo so Cloudflare Workers Builds rebuilds and publishes on every push.
+ * Idempotent: the repo connection is replaced, an existing trigger UUID is reused.
+ */
+export const connectGit = async (token: string, accountId: string, site: Site, worker: string): Promise<ConnectResult> => {
+  const steps: ConnectStep[] = [];
+  const due = (reason: "githubApp" | "token" | "other", detail: string, extra: Partial<ConnectResult> = {}): ConnectResult => ({
+    ok: false,
+    steps,
+    reason,
+    detail: detail.slice(0, 1000),
+    ...extra,
+  });
+
+  const hasWrangler = site.tree.entries.some((e) => e.path === "wrangler.jsonc");
+  if (hasWrangler) steps.push({ step: "wrangler", ok: true, status: 200, errors: [] });
+  else {
+    try {
+      await commitFiles(site.octokit, {
+        owner: site.owner,
+        repo: site.repo,
+        branch: site.branch,
+        author: site.author,
+        message: "Add wrangler.jsonc for Cloudflare Workers Builds (via Gitupcms)",
+        changes: [{ path: "wrangler.jsonc", content: Buffer.from(wranglerConfig(worker)).toString("base64") }],
+      });
+      steps.push({ step: "wrangler", ok: true, status: 200, errors: [] });
+    } catch (e: any) {
+      const errors = [String(e?.message ?? e)];
+      steps.push({ step: "wrangler", ok: false, status: e?.status ?? 0, errors });
+      return due("other", errors.join("; "));
+    }
+  }
+
+  const base = `/accounts/${accountId}`;
+  const connection = await rawCf(token, `${base}/builds/repos/connections`, {
+    method: "PUT",
+    body: JSON.stringify({
+      provider_account_id: String(site.ownerId),
+      provider_account_name: site.owner,
+      provider_type: "github",
+      repo_id: String(site.repoId),
+      repo_name: site.repo,
+    }),
+  });
+  steps.push({ step: "connection", ok: connection.ok, status: connection.status, errors: connection.errors });
+  if (!connection.ok) {
+    const detail = connection.errors.join("; ") || `Cloudflare error ${connection.status}`;
+    return due(githubAppMissing(detail) ? "githubApp" : "other", detail);
+  }
+  const repoConnectionUuid = connection.result?.repo_connection_uuid;
+  if (!repoConnectionUuid) {
+    steps[steps.length - 1].ok = false;
+    steps[steps.length - 1].errors.push("missing repo_connection_uuid");
+    return due("other", "missing repo_connection_uuid");
+  }
+
+  const scripts = await rawCf(token, `${base}/workers/scripts`);
+  const script = scripts.ok ? (scripts.result as { id: string; tag?: string; tags?: string[] | null }[] | undefined)?.find((s) => s.id === worker) : undefined;
+  const externalScriptId = script?.tag;
+  steps.push({ step: "worker", ok: Boolean(scripts.ok && externalScriptId), status: scripts.status, errors: scripts.errors });
+  if (!scripts.ok || !externalScriptId) {
+    const detail = scripts.errors.join("; ") || (scripts.ok ? `Worker "${worker}" has no tag` : `Cloudflare error ${scripts.status}`);
+    if (scripts.ok) steps[steps.length - 1].errors.push(detail);
+    return due("other", detail);
+  }
+
+  let tokens = await rawCf(token, `${base}/builds/tokens`);
+  let buildTokenUuid: string | undefined = (tokens.result as { build_token_uuid?: string }[] | undefined)?.[0]?.build_token_uuid;
+  if (tokens.ok && !buildTokenUuid) {
+    const created = await rawCf(token, `${base}/builds/tokens`, { method: "POST", body: JSON.stringify({}) });
+    buildTokenUuid = created.result?.build_token_uuid ?? (Array.isArray(created.result) ? created.result[0]?.build_token_uuid : undefined);
+    if (!created.ok || !buildTokenUuid) {
+      const detail = created.errors.join("; ") || "Could not create a Cloudflare build token";
+      steps.push({ step: "token", ok: false, status: created.status, errors: created.errors.length ? created.errors : [detail] });
+      return due("token", detail);
+    }
+  }
+  steps.push({ step: "token", ok: Boolean(tokens.ok && buildTokenUuid), status: tokens.status, errors: tokens.errors });
+  if (!tokens.ok || !buildTokenUuid) {
+    const detail = tokens.errors.join("; ") || "Could not read a Cloudflare build token";
+    if (tokens.ok) steps[steps.length - 1].errors.push(detail);
+    return due("token", detail);
+  }
+
+  const saved = gitTriggerUuid(site);
+  if (saved) {
+    steps.push({ step: "trigger", ok: true, status: 200, errors: [] });
+    return { ok: true, steps, triggerUuid: saved };
+  }
+
+  const trigger = await rawCf(token, `${base}/builds/triggers`, {
+    method: "POST",
+    body: JSON.stringify({
+      trigger_name: "Production",
+      branch_includes: [site.branch],
+      branch_excludes: [],
+      path_includes: ["*"],
+      path_excludes: [],
+      build_command: "npm install && npm run build",
+      deploy_command: "npx wrangler deploy",
+      root_directory: "/",
+      external_script_id: externalScriptId,
+      repo_connection_uuid: repoConnectionUuid,
+      build_token_uuid: buildTokenUuid,
+    }),
+  });
+  const triggerUuid = trigger.result?.trigger_uuid;
+  steps.push({ step: "trigger", ok: Boolean(trigger.ok && triggerUuid), status: trigger.status, errors: trigger.errors });
+  if (!trigger.ok || !triggerUuid) {
+    const detail = trigger.errors.join("; ") || `Cloudflare error ${trigger.status}`;
+    if (trigger.ok) steps[steps.length - 1].errors.push("missing trigger_uuid");
+    return due("other", detail);
+  }
+  saveGitTrigger(site, triggerUuid);
+  return { ok: true, steps, triggerUuid };
 };

@@ -1444,6 +1444,8 @@ export default {
   "visual.deployHint": "Compila questo branch e pubblicalo sui tuoi Cloudflare Workers",
   "visual.deploy": "Pubblica",
   "visual.redeploy": "Ridispiega",
+  "visual.gitConnected": "Connesso a Git: i commit vengono pubblicati automaticamente",
+  "visual.gitInstallApp": "Installa l'app GitHub di Cloudflare",
   "visual.viewDeployed": "Vedi sito pubblicato",
   "visual.live": "Online",
   "visual.fb.changed": "Modificato nell’anteprima",

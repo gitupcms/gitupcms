@@ -684,3 +684,8 @@ The start screen is only the composer with the three chips. While a template ins
 - OAuth scope'u `workers-ci.write` olarak düzeltildi (`CLOUDFLARE_CI_SCOPE`, auth.ts). Önceki ad Cloudflare tarafından invalid_scope ile reddedildi; Cloudflare resmi listesinde Edit = write, Read = workers-ci.read.
 - Token'da bu izin yoksa Deploy "Cloudflare'e bağlan" akışını yeniden açar (deploy.ts). Builds bağlantısı (repo connection/trigger) henüz YAPILMADI, 2. aşama.
 - Builds API probu (tek seferlik): mevcut izinle builds uçları 403 verdi; workers/scripts 200 verdi.
+
+## Worker'ı git'e bağlama (connectGit)
+- Deploy sonrası connectGit: wrangler.jsonc yoksa repo'ya commit eder, repo bağlantısı (PUT builds/repos/connections), Worker tag, build token (listele, yoksa POST dene), trigger (POST builds/triggers). Hata Deploy'u bozmaz; durum `d.git` ile butona gelir.
+- DENENMEDİ canlıda: build token'ın OAuth ile alınabilmesi/oluşturulması, Cloudflare GitHub uygulaması eksikken dönen hata metni (githubApp sınıflaması regex ile tahmin), ilk Cloudflare build'inin (npm install && npm run build, npx wrangler deploy) başarısı.
+- Butonda yalnız "bağlı" notu ve githubApp bağlantısı var; token/other hatasının ayrıntısı (detail) arayüzde gösterilmiyor.

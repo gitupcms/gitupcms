@@ -91,6 +91,9 @@ db.exec(`CREATE TABLE IF NOT EXISTS site_setting (
 try {
   db.exec("ALTER TABLE site_setting ADD COLUMN deployed_url TEXT");
 } catch {}
+try {
+  db.exec("ALTER TABLE site_setting ADD COLUMN git_trigger_uuid TEXT");
+} catch {}
 
 // Plugins switched on per site (see plugins.ts).
 db.exec(`CREATE TABLE IF NOT EXISTS site_plugin (
