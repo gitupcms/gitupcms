@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AlertOctagon, AlertTriangle, Bot, Check, ChevronDown, Circle, FileText, Gauge, History, Info, ListChecks, Loader2, Play, Settings, Sparkles, Square, Type, Undo2, X } from "lucide-react";
 import { button, inputClass, sectionLabel } from "@/components/ui/island";
 import { Select } from "@/components/ui/select/react";
@@ -585,6 +585,26 @@ function Log({ list, busy, onUndo }: { list: Change[]; busy: string | null; onUn
 }
 
 const scoreTone = (n: number) => (n >= 90 ? "border-emerald-500 text-emerald-600 dark:text-emerald-400" : n >= 50 ? "border-amber-500 text-amber-600 dark:text-amber-400" : "border-red-500 text-red-600 dark:text-red-400");
+/** t() with React nodes (like links) in its {placeholders}. */
+const tx = (key: Key, nodes: Record<string, ReactNode>) =>
+  t(key).split(/\{(\w+)\}/).map((part, i) => (i % 2 ? <Fragment key={i}>{part in nodes ? nodes[part] : `{${part}}`}</Fragment> : part));
+
+const linkClass = "text-foreground underline underline-offset-4 hover:text-foreground";
+
+/** The "no address for PageSpeed" warning, with links to Deploy (AI Editor) and its Preview URL setting. */
+function NoUrlAlert({ api }: { api: string }) {
+  // api is /api/<owner>/<repo>/<branch>/seo
+  const base = api.replace(/^\/api/, "").replace(/\/seo$/, "");
+  return (
+    <p role="alert" className="text-muted-foreground rounded-lg border p-3 text-sm">
+      {tx("seo.ps.noUrlLink", {
+        deploy: <a href={`${base}/editor`} className={linkClass}>{t("seo.ps.noUrl.deploy")}</a>,
+        settings: <a href={`${base}/editor?preview=1`} className={linkClass}>{t("seo.ps.noUrl.settings")}</a>,
+      })}
+    </p>
+  );
+}
+
 const PS_ICON = { bad: { icon: AlertTriangle, tone: "text-red-500" }, medium: { icon: Square, tone: "text-amber-500" }, info: { icon: Circle, tone: "text-muted-foreground" } } as const;
 
 function Score({ label, value }: { label: string; value: number | null }) {
@@ -620,15 +640,18 @@ function PageSpeed({ api, ps, ai, busy, onFix }: { api: string; ps: State["pages
       const r = await post(api, { action: "pagespeed", strategy: s, force: !!results[s] });
       setResults((p) => ({ ...p, [s]: { url: r.url, at: r.at, result: r.result } }));
     } catch (e: any) {
-      setError(e.message);
+      if (e.message === t("seo.ps.noUrl")) setNoUrl(true);
+      else setError(e.message);
     }
     setWorking(false);
   };
+  const [noUrl, setNoUrl] = useState(false);
   const address = data?.url ?? ps.siteUrl;
   return (
     <>
       <p className="text-muted-foreground text-sm">{t("seo.ps.intro")}</p>
-      {!ps.siteUrl && !data && <p role="alert" className="text-muted-foreground rounded-lg border p-3 text-sm">{t("seo.ps.noUrl")}</p>}
+      {!ps.siteUrl && !data && <NoUrlAlert api={api} />}
+      {noUrl && <NoUrlAlert api={api} />}
       <div className="flex flex-wrap items-center gap-2">
         <Select aria-label={t("seo.ps.mobile")} value={strategy} onChange={setStrategy} options={[{ value: "mobile", label: t("seo.ps.mobile") }, { value: "desktop", label: t("seo.ps.desktop") }]} />
         <button type="button" className={button("primary")} disabled={working || !!busy || !ps.siteUrl} onClick={() => void run()}>

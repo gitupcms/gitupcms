@@ -303,7 +303,10 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
       {t("visual.translate")}
     </label>
   );
-  const [settings, setSettings] = useState(!initialPreview && !localPreview && canAdmin && localStorage.getItem("gitupcms-instant") === "0");
+  // ?preview=1 opens the Preview URL setting (links from Gitupcms SEO's "no address" warning).
+  const [settings, setSettings] = useState(
+    (new URLSearchParams(location.search).has("preview") || (!initialPreview && !localPreview && localStorage.getItem("gitupcms-instant") === "0")) && canAdmin,
+  );
   const [loading, setLoading] = useState(true);
   // Instant preview: the page is rendered in this browser (src/lib/instant.ts), with unsaved AI changes on top.
   // Renders in the browser, no preview server. On unless turned off, or the live preview (scripts running) is available.
