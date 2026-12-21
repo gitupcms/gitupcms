@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { json } from "@/lib/api";
-import { auth, CLOUDFLARE_CI_SCOPE, CLOUDFLARE_DEPLOY_SCOPE } from "@/lib/auth";
-import { connectGit, deployToWorkers, firstCloudflareAccount, hasScopes, workerName } from "@/lib/cloudflare";
+import { auth, CLOUDFLARE_CI_READ_SCOPE, CLOUDFLARE_CI_SCOPE, CLOUDFLARE_DEPLOY_SCOPE } from "@/lib/auth";
+import { connectGit, deployToWorkers, firstCloudflareAccount, hasScopes, workerBuildStatus, workerName } from "@/lib/cloudflare";
 import { db } from "@/lib/db";
 import { buildSite, devPreviewEnabled } from "@/lib/devserver";
 import { HttpError } from "@/lib/github";
@@ -18,7 +18,7 @@ const deploys: Map<string, Deploy> = ((globalThis as any).__gitupcmsDeploys ??= 
 const cloudflareToken = async (userId: string) => {
   const account = db.prepare("SELECT id, scope FROM account WHERE userId = ? AND providerId = 'cloudflare'").get(userId) as { id: string; scope: string | null } | undefined;
   // Connected before a scope (deploy or Workers CI) was asked for: connect again.
-  if (!account || !hasScopes(account.scope, [CLOUDFLARE_DEPLOY_SCOPE, CLOUDFLARE_CI_SCOPE])) return null;
+  if (!account || !hasScopes(account.scope, [CLOUDFLARE_DEPLOY_SCOPE, CLOUDFLARE_CI_SCOPE, CLOUDFLARE_CI_READ_SCOPE])) return null;
   return auth.api.getAccessToken({ body: { accountId: account.id, userId } }).then(
     (t) => t.accessToken ?? null,
     () => null,
@@ -32,6 +32,7 @@ const shown = (d: Deploy | undefined, t: (key: Key, vars?: Record<string, number
 export const GET: APIRoute = (ctx) =>
   json(async () => {
     const site = await loadSite(ctx);
+    if (ctx.url?.searchParams?.get("builds") === "1") return workerBuildStatus(site, await cloudflareToken(ctx.locals.user!.id));
     return shown(deploys.get(`${site.owner}/${site.repo}/${site.branch}`), site.t);
   });
 

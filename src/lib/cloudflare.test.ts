@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 process.env.DB_PATH = join(mkdtempSync(join(tmpdir(), "gitupcms-")), "test.db");
-const { addPackageManager, assetManifest, connectGit, hasScopes, PNPM_VERSION, redirectRules, workerName } = await import("./cloudflare.ts");
+const { addPackageManager, assetManifest, buildLogTail, buildState, connectGit, hasScopes, latestBuild, PNPM_VERSION, redirectRules, workerBuildStatus, workerName } = await import("./cloudflare.ts");
+const { PNPM_ENV_LOCK } = await import("./pnpmEnvLock.ts");
 const { gitTriggerUuid, saveGitTrigger } = await import("./visual.ts");
 
 test("workerName turns a repo name into a valid Worker name", () => {
@@ -148,10 +149,13 @@ test("addPackageManager adds pnpm to package.json without reformatting", () => {
 
 const fakeSiteWithFiles = (owner: string, repo: string, files: Record<string, string>) => {
   const { site, blobs } = fakeSite(owner, repo);
-  site.tree.entries = Object.entries(files).map(([path, text], i) => ({ path, type: "blob", sha: `${repo}-${i}-${path}-${text}` }));
-  site.octokit.graphql = async () => {
+  site.tree.entries = Object.entries(files).map(([path, text], i) => ({ path, type: "blob", sha: `${repo}-${i}-${path}-${Buffer.from(text).toString("base64")}` }));
+  site.octokit.graphql = async (query: string) => {
     const repository: Record<string, unknown> = {};
-    Object.entries(files).forEach(([, text], i) => (repository[`b${i}`] = { text, isBinary: false }));
+    for (const match of query.matchAll(/b(\d+): object\(oid: "([^"]+)"\)/g)) {
+      const entry = site.tree.entries.find((e: any) => e.sha === match[2]);
+      repository[`b${match[1]}`] = { text: entry ? files[entry.path] : undefined, isBinary: false };
+    }
     return { repository };
   };
   return { site, blobs };
@@ -175,15 +179,16 @@ test("connectGit commits packageManager with wrangler.jsonc for pnpm-only sites"
   try {
     const res = await connectGit("secret-token", "acc-1", site, "site");
     assert.equal(res.ok, true);
-    assert.equal(blobs.length, 2);
+    assert.equal(blobs.length, 3);
     const pkg = JSON.parse(Buffer.from(blobs[1], "base64").toString("utf8"));
     assert.equal(pkg.packageManager, "pnpm@12.26.0");
+    assert.equal(Buffer.from(blobs[2], "base64").toString("utf8"), PNPM_ENV_LOCK + "lockfileVersion: '9.0'\n");
   } finally {
     mock.restore();
   }
 });
 
-test("connectGit commits only package.json when wrangler.jsonc already exists", async () => {
+test("connectGit commits package.json and the env lock when wrangler.jsonc already exists", async () => {
   const { site, blobs } = fakeSiteWithFiles("frank", "site", {
     "package.json": '{\n  "name": "site"\n}\n',
     "wrangler.jsonc": '{ "name": "site" }\n',
@@ -193,19 +198,37 @@ test("connectGit commits only package.json when wrangler.jsonc already exists", 
   try {
     const res = await connectGit("secret-token", "acc-1", site, "site");
     assert.equal(res.ok, true);
-    assert.equal(blobs.length, 1);
+    assert.equal(blobs.length, 2);
     const pkg = JSON.parse(Buffer.from(blobs[0], "base64").toString("utf8"));
     assert.equal(pkg.packageManager, `pnpm@${PNPM_VERSION}`);
+    assert.equal(Buffer.from(blobs[1], "base64").toString("utf8"), PNPM_ENV_LOCK + "lockfileVersion: '9.0'\n");
   } finally {
     mock.restore();
   }
 });
 
-test("connectGit makes no commit when wrangler.jsonc and packageManager both exist", async () => {
+test("connectGit commits only pnpm-lock.yaml when packageManager exists but the lockfile lacks the env document", async () => {
+  const { site, blobs } = fakeSiteWithFiles("hal", "site", {
+    "package.json": `{\n  "name": "site",\n  "packageManager": "pnpm@${PNPM_VERSION}"\n}\n`,
+    "wrangler.jsonc": '{ "name": "site" }\n',
+    "pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+  });
+  const mock = connectMock();
+  try {
+    const res = await connectGit("secret-token", "acc-1", site, "site");
+    assert.equal(res.ok, true);
+    assert.equal(blobs.length, 1);
+    assert.equal(Buffer.from(blobs[0], "base64").toString("utf8"), PNPM_ENV_LOCK + "lockfileVersion: '9.0'\n");
+  } finally {
+    mock.restore();
+  }
+});
+
+test("connectGit makes no commit when wrangler.jsonc, packageManager and the env lock all exist", async () => {
   const { site, blobs } = fakeSiteWithFiles("gina", "site", {
     "package.json": `{\n  "name": "site",\n  "packageManager": "pnpm@${PNPM_VERSION}"\n}\n`,
     "wrangler.jsonc": '{ "name": "site" }\n',
-    "pnpm-lock.yaml": "x",
+    "pnpm-lock.yaml": PNPM_ENV_LOCK + "lockfileVersion: '9.0'\n",
   });
   let commits = 0;
   const original = site.octokit.git.createCommit;
@@ -226,7 +249,7 @@ test("connectGit leaves package.json alone when another lockfile or packageManag
     { "package.json": '{\n  "name": "site"\n}\n', "pnpm-lock.yaml": "x", "yarn.lock": "x" },
     { "package.json": '{\n  "name": "site"\n}\n', "pnpm-lock.yaml": "x", "package-lock.json": "x" },
     { "package.json": '{\n  "name": "site"\n}\n' },
-    { "package.json": `{\n  "name": "site",\n  "packageManager": "pnpm@${PNPM_VERSION}"\n}\n`, "pnpm-lock.yaml": "x" },
+    { "package.json": `{\n  "name": "site",\n  "packageManager": "pnpm@${PNPM_VERSION}"\n}\n`, "pnpm-lock.yaml": PNPM_ENV_LOCK + "lockfileVersion: '9.0'\n" },
     { "package.json": "{broken", "pnpm-lock.yaml": "x" },
   ];
   for (const files of cases) {
@@ -272,6 +295,83 @@ test("connectGit skips trigger creation when git_trigger_uuid is already saved",
     assert.equal(res.triggerUuid, "trig-existing");
     assert.equal(mock.calls.some((c) => c.url.endsWith("/builds/triggers")), false);
     assert.equal(res.steps.find((s) => s.step === "trigger")?.ok, true);
+  } finally {
+    mock.restore();
+  }
+});
+
+
+test("buildState maps Cloudflare status/outcome, unknown values as running", () => {
+  assert.equal(buildState("success"), "success");
+  assert.equal(buildState("succeeded"), "success");
+  assert.equal(buildState(undefined, "deployed"), "success");
+  assert.equal(buildState("failed"), "failed");
+  assert.equal(buildState("failure"), "failed");
+  assert.equal(buildState("error"), "failed");
+  assert.equal(buildState("cancelled"), "failed");
+  assert.equal(buildState("running"), "running");
+  assert.equal(buildState("queued"), "running");
+  assert.equal(buildState(null, undefined), "running");
+});
+
+test("buildLogTail normalizes array/object/text, redacts secrets and keeps the last 3000 chars", () => {
+  assert.equal(buildLogTail("plain"), "plain");
+  assert.equal(buildLogTail(["a", { message: "b" }, { lines: ["c"] }]), "a\nb\nc");
+  assert.equal(buildLogTail({ lines: ["x", "y"] }), "x\ny");
+  assert.equal(buildLogTail({ message: "boom" }), "boom");
+  assert.equal(buildLogTail({ result: { lines: ["r1", "r2"] } }), "r1\nr2");
+  const tail = buildLogTail("x".repeat(4000) + "END");
+  assert.equal(tail.length, 3000);
+  assert.equal(tail.endsWith("END"), true);
+  assert.equal(buildLogTail("token=secret-token acc=acc-1", ["secret-token", "acc-1"]), "token=[redacted] acc=[redacted]");
+});
+
+test("latestBuild picks the newest build and fetches its log tail on failure", async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (input: any) => {
+    const url = String(input);
+    if (url.endsWith("/builds/workers/tag-1/builds"))
+      return Response.json({
+        success: true,
+        result: [
+          { build_uuid: "old", status: "success", created_on: "2026-01-01T00:00:00Z" },
+          { build_uuid: "new", build_outcome: "failed", created_on: "2026-01-02T00:00:00Z" },
+        ],
+      });
+    if (url.endsWith("/builds/builds/new/logs")) return new Response("line1\nsecret-token acc-1 fail", { status: 200 });
+    throw new Error(`unexpected ${url}`);
+  }) as any;
+  try {
+    const build = await latestBuild("secret-token", "acc-1", "tag-1");
+    assert.equal(build?.uuid, "new");
+    assert.equal(build?.state, "failed");
+    assert.equal(build?.at, "2026-01-02T00:00:00Z");
+    assert.match(build?.log ?? "", /line1/);
+    assert.equal(build?.log?.includes("secret-token"), false);
+    assert.equal(build?.log?.includes("acc-1"), false);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+test("workerBuildStatus requires editor access", async () => {
+  const site = { canEdit: false, repo: "site", t: (k: string) => k };
+  await assert.rejects(() => workerBuildStatus(site, "secret-token"), (e: any) => e.status === 403 && e.message === "site.err.readOnly");
+  assert.deepEqual(await workerBuildStatus({ ...site, canEdit: true }, null), { state: "none" });
+});
+
+test("workerBuildStatus reports the Worker tag build state without leaking secrets", async () => {
+  const mock = cfFetch((url) => {
+    if (url.endsWith("/accounts")) return { body: { success: true, result: [{ id: "acc-1" }] } };
+    if (url.endsWith("/accounts/acc-1/workers/scripts")) return { body: { success: true, result: [{ id: "site", tag: "tag-9" }] } };
+    if (url.endsWith("/builds/workers/tag-9/builds")) return { body: { success: true, result: [{ uuid: "b1", status: "success", createdOn: "2026-01-03T00:00:00Z" }] } };
+    throw new Error(`unexpected ${url}`);
+  });
+  try {
+    const res = await workerBuildStatus({ canEdit: true, repo: "site", t: (k: string) => k }, "secret-token");
+    assert.deepEqual(res, { state: "success", at: "2026-01-03T00:00:00Z" });
+    assert.equal(JSON.stringify(res).includes("secret-token"), false);
+    assert.equal(JSON.stringify(res).includes("acc-1"), false);
   } finally {
     mock.restore();
   }

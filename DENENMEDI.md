@@ -693,3 +693,7 @@ The start screen is only the composer with the three chips. While a template ins
 ## packageManager sabitleme (Cloudflare build)
 - Cloudflare pnpm@9.10.0 seçip `pnpm-workspace.yaml`'daki `allowBuilds`'i reddetti ("packages field missing or empty"). Starter'lara `packageManager: pnpm@12.26.0`; mevcut siteler için connectGit her deploy'da (pnpm-lock.yaml varsa, packageManager yoksa) package.json'a ekler.
 - DENENMEDİ canlıda: Cloudflare'in pnpm@12.26.0'ı (Corepack) kurması ve build'in geçmesi.
+
+## pnpm ortam kilidi (frozen-lockfile)
+- packageManager pnpm@12.26.0 eklenince Cloudflare `--frozen-lockfile` kilidin başında 177 satırlık ortam belgesi bekliyor (ERR_PNPM_FROZEN_LOCKFILE_WITH_OUTDATED_LOCKFILE). Blok cms/src/lib/pnpmEnvLock.ts'te sabit; connectGit eksik kilitlere ekler, 4 starter kilidi yenilendi. glossworks klonunda yerelde doğrulandı.
+- DENENMEDİ canlıda: Cloudflare'in bu kilitle build'i geçmesi. Build durumu eşlemesi (buildState) gerçek Cloudflare alan adlarıyla denenmedi ("deploying" başarı sayılabilir).

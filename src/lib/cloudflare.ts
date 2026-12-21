@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { extensionOf } from "./detect.ts";
 import { commitFiles, HttpError, readBlob } from "./github.ts";
 import { TextError, type Key } from "./i18n.ts";
+import { PNPM_VERSION, withPnpmEnvLock } from "./pnpmEnvLock.ts";
 import type { Site } from "./site.ts";
 import { gitTriggerUuid, saveGitTrigger } from "./visual.ts";
 
@@ -17,9 +18,50 @@ export const hasScopes = (scope: string | null | undefined, required: string[]) 
   const granted = new Set((scope ?? "").split(",").map((s) => s.trim()).filter(Boolean));
   return required.every((s) => granted.has(s));
 };
+export type BuildState = "running" | "success" | "failed";
+/** Maps Cloudflare's loosely documented build status/outcome values; unknown values count as still running. */
+export const buildState = (...values: unknown[]): BuildState => {
+  const text = values
+    .filter((v) => typeof v === "string" || typeof v === "number")
+    .map(String)
+    .join(" ")
+    .toLowerCase();
+  if (/fail|error|cancel|unsuccess/.test(text)) return "failed";
+  if (/success|succeed|deploy/.test(text)) return "success";
+  return "running";
+};
+
+const logText = (value: unknown): string => {
+  if (value == null) return "";
+  if (typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  if (Array.isArray(value)) return value.map(logText).filter(Boolean).join("\n");
+  if (typeof value === "object") {
+    const o = value as Record<string, unknown>;
+    for (const key of ["lines", "logs", "log", "output", "text", "message", "content", "result"]) {
+      if (key in o) {
+        const text = logText(o[key]);
+        if (text) return text;
+      }
+    }
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return "";
+    }
+  }
+  return "";
+};
+
+/** Turns any Cloudflare logs response shape into plain text, redacts secrets and keeps the last 3000 characters. */
+export const buildLogTail = (raw: unknown, hidden: string[] = []): string => {
+  let text = logText(raw).replace(/\r\n?/g, "\n");
+  for (const secret of hidden) if (secret) text = text.split(secret).join("[redacted]");
+  return text.slice(-3000);
+};
 /** Workers deployed by Gitupcms carry this tag, so a deploy never overwrites a Worker of the same name made elsewhere. */
 const TAG = "gitupcms";
-export const PNPM_VERSION = "12.26.0";
+export { PNPM_VERSION };
 
 /**
  * Adds `packageManager` to a package.json without reformatting it: inserts the field right after the
@@ -154,6 +196,61 @@ export const firstCloudflareAccount = async (token: string) => {
   return account.id;
 };
 
+/** The Workers Builds tag of a Worker (connectGit and build status both need it). */
+export const findWorkerTag = async (token: string, accountId: string, worker: string) => {
+  const scripts = await rawCf(token, `/accounts/${accountId}/workers/scripts`);
+  const script = scripts.ok ? (scripts.result as { id: string; tag?: string }[] | undefined)?.find((s) => s.id === worker) : undefined;
+  return { ok: scripts.ok, status: scripts.status, errors: scripts.errors, tag: script?.tag };
+};
+
+export type LatestBuild = { uuid: string; state: BuildState; at?: string; log?: string };
+
+const buildLog = async (token: string, accountId: string, uuid: string) => {
+  const res = await fetch(`${API}/accounts/${accountId}/builds/builds/${uuid}/logs`, { headers: { authorization: `Bearer ${token}` } });
+  if (!res.ok) return "";
+  const text = await res.text().catch(() => "");
+  let raw: unknown = text;
+  try {
+    const body = JSON.parse(text);
+    raw = body && typeof body === "object" && "result" in body ? body.result : body;
+  } catch {}
+  return buildLogTail(raw, [token, accountId]);
+};
+
+/** Latest Workers Build for a Worker tag, with the log tail when it failed. */
+export const latestBuild = async (token: string, accountId: string, workerTag: string): Promise<LatestBuild | null> => {
+  const result: any = await cf(token, `/accounts/${accountId}/builds/workers/${encodeURIComponent(workerTag)}/builds`);
+  const rows: any[] = Array.isArray(result) ? result : Array.isArray(result?.builds) ? result.builds : Array.isArray(result?.items) ? result.items : [];
+  const builds: LatestBuild[] = rows.map((b) => {
+    const at = b?.createdOn ?? b?.created_on ?? b?.created_at ?? b?.created;
+    return {
+      uuid: String(b?.uuid ?? b?.build_uuid ?? b?.id ?? ""),
+      state: buildState(b?.status, b?.outcome, b?.build_outcome, b?.result),
+      at: typeof at === "string" ? at : at instanceof Date ? at.toISOString() : undefined,
+    };
+  });
+  if (!builds.length) return null;
+  const ranked = builds.map((b, i) => ({ b, i, t: b.at ? Date.parse(b.at) : NaN }));
+  const dated = ranked.filter((r) => !Number.isNaN(r.t));
+  const newest = dated.length ? dated.reduce((a, b) => (b.t > a.t ? b : a)) : ranked[0];
+  const build = newest.b;
+  if (build.state === "failed" && build.uuid) build.log = await buildLog(token, accountId, build.uuid);
+  return build;
+};
+
+/** Latest Workers Build state for a site; only editors may read it. */
+export const workerBuildStatus = async (site: { canEdit: boolean; t: (key: Key) => string; repo: string }, token: string | null) => {
+  if (!site.canEdit) throw new HttpError(site.t("site.err.readOnly"), 403);
+  if (!token) return { state: "none" as const };
+  const accountId = await firstCloudflareAccount(token).catch(() => null);
+  if (!accountId) return { state: "none" as const };
+  const tag = (await findWorkerTag(token, accountId, workerName(site.repo))).tag;
+  if (!tag) return { state: "none" as const };
+  const build = await latestBuild(token, accountId, tag);
+  if (!build) return { state: "none" as const };
+  return { state: build.state, ...(build.log ? { log: build.log } : {}), ...(build.at ? { at: build.at } : {}) };
+};
+
 export type ConnectStep = { step: "wrangler" | "connection" | "worker" | "token" | "trigger"; ok: boolean; status: number; errors: string[] };
 export type ConnectResult = { ok: boolean; steps: ConnectStep[]; reason?: "githubApp" | "token" | "other"; detail?: string; triggerUuid?: string };
 
@@ -208,11 +305,24 @@ export const connectGit = async (token: string, accountId: string, site: Site, w
     if (!hasWrangler) changes.push({ path: "wrangler.jsonc", content: Buffer.from(wranglerConfig(worker)).toString("base64") });
     const entries = site.tree.entries;
     const pkgEntry = entries.find((e: any) => e.path === "package.json" && e.type === "blob");
-    const pnpmOnly = entries.some((e: any) => e.path === "pnpm-lock.yaml") && !entries.some((e: any) => e.path === "package-lock.json" || e.path === "yarn.lock");
+    const lockEntry = entries.find((e: any) => e.path === "pnpm-lock.yaml" && e.type === "blob");
+    const pnpmOnly = !!lockEntry && !entries.some((e: any) => e.path === "package-lock.json" || e.path === "yarn.lock");
     if (pkgEntry && pnpmOnly) {
       const text = await readBlob(site.octokit, site.owner, site.repo, pkgEntry).catch(() => null);
       const patched = text == null ? null : addPackageManager(text);
       if (patched != null) changes.push({ path: "package.json", content: Buffer.from(patched).toString("base64") });
+      let hasPackageManager = patched != null;
+      if (!hasPackageManager && text != null) {
+        try {
+          const parsed = JSON.parse(text);
+          hasPackageManager = !!parsed && typeof parsed === "object" && !Array.isArray(parsed) && "packageManager" in parsed;
+        } catch {}
+      }
+      if (hasPackageManager) {
+        const lockText = await readBlob(site.octokit, site.owner, site.repo, lockEntry).catch(() => null);
+        const patchedLock = lockText == null ? null : withPnpmEnvLock(lockText);
+        if (patchedLock != null) changes.push({ path: "pnpm-lock.yaml", content: Buffer.from(patchedLock).toString("base64") });
+      }
     }
     if (changes.length > 0) {
       await commitFiles(site.octokit, {
@@ -254,9 +364,8 @@ export const connectGit = async (token: string, accountId: string, site: Site, w
     return due("other", "missing repo_connection_uuid");
   }
 
-  const scripts = await rawCf(token, `${base}/workers/scripts`);
-  const script = scripts.ok ? (scripts.result as { id: string; tag?: string; tags?: string[] | null }[] | undefined)?.find((s) => s.id === worker) : undefined;
-  const externalScriptId = script?.tag;
+  const scripts = await findWorkerTag(token, accountId, worker);
+  const externalScriptId = scripts.tag;
   steps.push({ step: "worker", ok: Boolean(scripts.ok && externalScriptId), status: scripts.status, errors: scripts.errors });
   if (!scripts.ok || !externalScriptId) {
     const detail = scripts.errors.join("; ") || (scripts.ok ? `Worker "${worker}" has no tag` : `Cloudflare error ${scripts.status}`);

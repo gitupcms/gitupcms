@@ -10,6 +10,8 @@ import { canReceiveCode } from "./workspaces";
 export const CLOUDFLARE_DEPLOY_SCOPE = "workers-scripts.admin";
 /** Workers Builds API (connecting a Worker to git) needs Workers CI: Edit; Cloudflare's OAuth scope name for Edit is "workers-ci.write" (Read is workers-ci.read). */
 export const CLOUDFLARE_CI_SCOPE = "workers-ci.write";
+/** Reading Workers Builds status and logs needs the read scope too. */
+export const CLOUDFLARE_CI_READ_SCOPE = "workers-ci.read";
 
 const env = (name: string) => process.env[name] ?? import.meta.env[name];
 
@@ -52,7 +54,7 @@ const options = {
                 authorizationUrl: "https://dash.cloudflare.com/oauth2/auth",
                 tokenUrl: "https://dash.cloudflare.com/oauth2/token",
                 // offline_access: a refresh token, so a deploy works after the 1-hour access token expires.
-                scopes: ["offline_access", "user-details.read", "account-settings.read", CLOUDFLARE_DEPLOY_SCOPE, CLOUDFLARE_CI_SCOPE],
+                scopes: ["offline_access", "user-details.read", "account-settings.read", CLOUDFLARE_DEPLOY_SCOPE, CLOUDFLARE_CI_SCOPE, CLOUDFLARE_CI_READ_SCOPE],
                 // The API's /user (user-details.read), not OIDC userinfo: the client has no openid scope.
                 getUserInfo: async (tokens) => {
                   const res = await fetch("https://api.cloudflare.com/client/v4/user", { headers: { authorization: `Bearer ${tokens.accessToken}` } });
