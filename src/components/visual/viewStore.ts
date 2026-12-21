@@ -38,3 +38,25 @@ export function initialView(savedTab: string, search: string, studio?: boolean, 
   if (savedTab === "admin" && studio && adminUrl) return "admin";
   return "preview";
 }
+
+export function editorPromptKey(api: string) {
+  return `gitupcms-editor-prompt:${api}`;
+}
+
+type PromptStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+const promptStorage = () => (typeof sessionStorage === "undefined" ? null : sessionStorage);
+
+/** Hands a prompt from another CMS screen to the AI Editor, once. */
+export function stashEditorPrompt(api: string, prompt: string, storage: PromptStorage | null = promptStorage()) {
+  storage?.setItem(editorPromptKey(api), prompt);
+}
+
+/** Reads and removes the prompt; a second call returns null. */
+export function takeEditorPrompt(api: string, storage: PromptStorage | null = promptStorage()): string | null {
+  if (!storage) return null;
+  const key = editorPromptKey(api);
+  const value = storage.getItem(key);
+  if (value !== null) storage.removeItem(key);
+  return value;
+}

@@ -10,6 +10,7 @@ import type { PsInsight, PsResult } from "@/lib/seo/pagespeed";
 import { t, type Key } from "@/lib/i18n-react";
 import { card, groupsOf, KIND, path, SEVERITY, when, where } from "./shared";
 import { AgentGrid, AgentView, useAgents, type Agents } from "./Agents";
+import { stashEditorPrompt } from "../visual/viewStore";
 
 type State = {
   run: Run | null;
@@ -105,6 +106,11 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
     const n = (await post(api, { action: "run" })).facts.length;
     return t(n === 1 ? "seo.checkedPage" : "seo.checkedPages", { n });
   };
+  const fixInEditor = (prompt: string) => {
+    const editorApi = api.replace(/\/seo$/, "");
+    stashEditorPrompt(editorApi, prompt);
+    location.assign(`${editorApi.replace(/^\/api/, "")}/editor?view=preview`);
+  };
   const ask = (prompt: string, url?: string) =>
     act("ask", async () => {
       setReply(null);
@@ -180,7 +186,7 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
               <>
                 {tab === "overview" && run && <Overview run={run} s={s} busy={busy} agents={agents} onAgent={setAgentId} onFix={(p) => ask(p)} go={setTab} />}
                 {tab === "issues" && run && <Issues run={run} ai={s.ai} busy={busy} onFix={ask} />}
-                {tab === "pagespeed" && <PageSpeed api={api} ps={s.pagespeed} ai={s.ai} busy={busy} onFix={(p) => ask(p)} />}
+                {tab === "pagespeed" && <PageSpeed api={api} ps={s.pagespeed} ai={s.ai} busy={busy} onFix={fixInEditor} />}
                 {tab === "approvals" && <Approvals list={s.proposed} busy={busy} act={act} api={api} outcome={outcome} />}
                 {tab === "meta" && run && <Meta pages={run.facts} keywords={s.keywords} ai={s.ai} busy={busy} onSave={save} onAsk={ask} />}
                 {tab === "robots" && <Robots s={s} busy={busy} onSave={save} onBots={(group, allow) => act(`bots:${group}`, async () => outcome(await post(api, { action: "bots", group, allow })))} />}
@@ -621,7 +627,7 @@ function Score({ label, value }: { label: string; value: number | null }) {
 function insightPrompt(i: PsInsight, url: string | null) {
   const where = url ? ` on ${url}` : " on the site";
   const res = i.resources.length ? ` Affected resources: ${i.resources.map((r) => `${r.url}${r.value ? ` (${r.value})` : ""}`).join(", ")}.` : "";
-  return `Fix this PageSpeed insight${where}: ${i.title}. ${i.description}${res}`;
+  return `Fix this PageSpeed insight${where}: ${i.title}. ${i.description}${res} Edit the site's source files to fix this; don't only describe it.`;
 }
 
 function PageSpeed({ api, ps, ai, busy, onFix }: { api: string; ps: State["pagespeed"]; ai: boolean; busy: string | null; onFix: (p: string) => void }) {

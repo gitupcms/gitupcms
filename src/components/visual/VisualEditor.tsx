@@ -33,7 +33,7 @@ import {
 import { button, inputClass, sectionLabel } from "@/components/ui/island";
 import { encodeImage } from "@/components/media/encode";
 import { timeAgo } from "@/lib/time";
-import { editorView, initialView } from "./viewStore";
+import { editorView, initialView, takeEditorPrompt } from "./viewStore";
 import { instantRender } from "@/lib/instant";
 import { countImageRefs } from "@/lib/imageref";
 import { Select } from "@/components/ui/select/react";
@@ -248,6 +248,8 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
   const [chatId, setChatId] = useState<string>(() => crypto.randomUUID());
   const [showHistory, setShowHistory] = useState(false);
   const [prompt, setPrompt] = useState("");
+  const [queuedPrompt, setQueuedPrompt] = useState<string | null>(null);
+  const promptTaken = useRef(false);
   // Components dropped on the chat: the AI edits their files. They stay (every send) until removed with the X.
   const [comps, setComps] = useState<string[]>([]);
   const [dropping, setDropping] = useState(false);
@@ -418,6 +420,13 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
     }
     hydrated.current = true;
   }, []);
+  // A prompt handed over by Gitupcms SEO (PageSpeed "Fix with AI") is sent once, after hydration.
+  useEffect(() => {
+    if (promptTaken.current) return;
+    promptTaken.current = true;
+    const text = takeEditorPrompt(api);
+    if (text) setQueuedPrompt(text);
+  }, [api]);
 
   const doc = () => frame.current?.contentDocument ?? null;
   const go = (to: string) => {
@@ -845,6 +854,15 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
     setRun(null);
     setBusy(false);
   };
+
+  // Send the queued prompt once the AI chat and the preview are ready, so the user sees it in the chat.
+  const previewReady = !loading || (!preview && !localPreview && !instant);
+  useEffect(() => {
+    if (!queuedPrompt || !canEdit || !ai || !previewReady || locked) return;
+    setQueuedPrompt(null);
+    setPrompt(queuedPrompt);
+    void send(queuedPrompt);
+  }, [queuedPrompt, canEdit, ai, previewReady, locked, preview, localPreview, instant, loading]);
 
   const setProposal = (i: number, patch: Partial<Extract<Message, { role: "assistant" }>>) =>
     setMessages((all) => all.map((m, j) => (j === i && m.role === "assistant" ? { ...m, ...patch } : m)));
