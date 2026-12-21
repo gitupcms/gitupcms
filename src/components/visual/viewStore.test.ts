@@ -18,10 +18,10 @@ test("editor store persists and restores values", () => {
   assert.equal(editorView("/api/o/r/saved").path.get(), "/collection/site");
 });
 
-test("initialView lets ?preview and ?deploy override the saved tab", () => {
+test("initialView lets ?preview and ?view=preview override the saved tab", () => {
   assert.equal(initialView("admin", "?preview=1", true, "http://admin"), "preview");
-  assert.equal(initialView("admin", "?deploy=1", true, "http://admin"), "preview");
-  assert.equal(initialView("code", "?deploy=1", true, "http://admin"), "preview");
+  assert.equal(initialView("admin", "?view=preview", true, "http://admin"), "preview");
+  assert.equal(initialView("code", "?view=preview", true, "http://admin"), "preview");
   assert.equal(initialView("admin", "", true, "http://admin"), "admin");
   assert.equal(initialView("code", "", true, "http://admin"), "code");
   assert.equal(initialView("admin", "", false, "http://admin"), "preview");

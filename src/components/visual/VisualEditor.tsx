@@ -395,7 +395,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
   }, [path]);
   useEffect(() => {
     const search = location.search;
-    const forcedPreview = new URLSearchParams(search).has("preview") || new URLSearchParams(search).has("deploy");
+    const forcedPreview = new URLSearchParams(search).has("preview") || new URLSearchParams(search).get("view") === "preview";
     const v = initialView(viewStore.tab.get(), search, studio, adminUrl);
     if (v === "preview") {
       setView("preview");
