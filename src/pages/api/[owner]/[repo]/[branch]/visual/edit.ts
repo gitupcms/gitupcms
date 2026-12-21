@@ -1,11 +1,12 @@
 import { createHash } from "node:crypto";
 import type { APIRoute } from "astro";
-import { json } from "@/lib/api";
+import { commitMessage, json } from "@/lib/api";
+import { toFieldValue } from "@/components/editor/paths";
 import { complete } from "@/lib/ai";
 import { syncDevPreview } from "@/lib/devserver";
 import { translateChanges } from "@/lib/translate";
 import { answerWithFiles } from "@/lib/need";
-import { commitFiles, HttpError, readBlobs, type Change } from "@/lib/github";
+import { commitFiles, HttpError, readBlobs, saveFile, type Change } from "@/lib/github";
 import { commitForReview, reviewMode } from "@/lib/review";
 import { loadSite, requireEditor, type Site } from "@/lib/site";
 import { applyEdit, pickBodySource, replaceText, textSources } from "@/lib/textedit";
@@ -38,7 +39,7 @@ const attachmentsOf = (site: Site, body: any) => {
     const match = IMAGE_DATA.exec(str(a.data, MAX_IMAGE * 1.4));
     if (!match) throw new HttpError(site.t("visual.err.attachment", { n: i + 1 }), 400);
     const ext = match[1] === "jpeg" ? "jpg" : match[1] === "svg+xml" ? "svg" : match[1];
-    const stem = str(a.name, 100).replace(/\.[^.]*$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "image";
+    const stem = fileStem(a.name);
     const path = freePath((p) => site.sha(p) || taken.has(p), media.input, `${stem}.${ext}`);
     taken.add(path);
     const url = media.input.startsWith("public") ? `${media.output.replace(/\/$/, "")}/${path.slice(media.input.length + 1)}` : path;
@@ -68,6 +69,7 @@ const commitWithUndo = async (site: Site, message: string, changes: Change[]): P
 };
 
 const repo = (site: Site) => ({ owner: site.owner, repo: site.repo, branch: site.branch, author: site.author });
+const fileStem = (name: unknown) => str(name, 100).replace(/\.[^.]*$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "image";
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
 const read = async (site: Site, paths: string[]) => {
   const entries = paths.map((path) => site.tree.entries.find((e) => e.path === path && e.type === "blob")).filter((e) => !!e);
@@ -638,7 +640,7 @@ const replaceImage = async (site: Site, body: any) => {
     const match = IMAGE_DATA.exec(str(body.image?.data, MAX_IMAGE * 1.4));
     if (!match) throw new HttpError(site.t("visual.err.imageSize"), 400);
     const ext = match[1] === "jpeg" ? "jpg" : match[1] === "svg+xml" ? "svg" : match[1];
-    const stem = str(body.image?.name, 100).replace(/\.[^.]*$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "image";
+    const stem = fileStem(body.image?.name);
     next = freePath((p) => site.sha(p), dir, `${stem}.${ext}`);
     changes.push({ path: next, content: match[2] });
   }
@@ -672,6 +674,24 @@ const readSource = async (site: Site, body: any) => {
   if (!isEditable(path)) throw new HttpError(site.t("visual.err.notEditable", { path }), 400);
   const content = (await read(site, [path])).get(path) ?? null;
   return { path, sha: site.sha(path) ?? null, content };
+};
+
+/**
+ * { path: the entry being written, name, data } -> a new image in the site's media folder, as its own commit (like an
+ * upload in Media), and the URL the entry's Markdown should use for it.
+ */
+const upload = async (site: Site, body: any) => {
+  const entry = str(body.path, 300);
+  if (!isEditable(entry)) throw new HttpError(site.t("visual.err.notEditable", { path: entry }), 400);
+  const match = IMAGE_DATA.exec(str(body.data, MAX_IMAGE * 1.4));
+  if (!match) throw new HttpError(site.t("visual.err.imageSize"), 400);
+  const media = site.schema.media[0] ?? { input: "public/images" };
+  const ext = match[1] === "jpeg" ? "jpg" : match[1] === "svg+xml" ? "svg" : match[1];
+  if (media.types?.length && !media.types.includes(ext)) throw new HttpError(`Allowed file types: ${media.types.join(", ")}.`, 415);
+  if (media.maxSizeMb && match[2].length * 0.75 > media.maxSizeMb * 1024 * 1024) throw new HttpError(`File is larger than ${media.maxSizeMb} MB.`, 413);
+  const path = freePath((p) => site.sha(p), media.input, `${fileStem(body.name)}.${ext}`);
+  await saveFile(site.octokit, { ...repo(site), path, content: match[2], base64: true, message: commitMessage("Upload", path) });
+  return { path, url: toFieldValue(path, entry, media) };
 };
 
 /** Finds the Markdown source of the page's blog body from long texts rendered in it. */
@@ -727,9 +747,10 @@ export const POST: APIRoute = async (ctx) => {
     const site = await loadSite(ctx);
     requireEditor(site);
     const body = await ctx.request.json();
-    if (ctx.locals.editToken && body.action !== "read" && body.action !== "locate" && body.action !== "publish") throw new HttpError("This action is not available from the site.", 403);
+    if (ctx.locals.editToken && body.action !== "read" && body.action !== "locate" && body.action !== "upload" && body.action !== "publish") throw new HttpError("This action is not available from the site.", 403);
     if (body.action === "read") return readSource(site, body);
     if (body.action === "locate") return locate(site, body);
+    if (body.action === "upload") return upload(site, body);
     if (body.action === "ai") return void (stream = streamAi(site, body));
     if (body.action === "text") return saveText(site, body);
     if (body.action === "apply") return apply(site, body);

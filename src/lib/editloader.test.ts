@@ -12,6 +12,7 @@ test("editLoaderSource embeds the app URL and removes the token from the URL", (
   assert.ok(src.indexOf("if (!token) return;") < src.indexOf("createElement"));
   assert.ok(src.includes("exp * 1000 <= Date.now()"));
   assert.ok(src.includes("/edit-bar.js?lang="));
+  assert.match(src, /@layer base \{\s+:where\(\.rich-text/);
   assert.equal(EDIT_COMPONENT_PATH, "src/components/GitupcmsEdit.astro");
 });
 

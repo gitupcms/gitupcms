@@ -120,6 +120,8 @@ export const blockTexts = (blocks: readonly TextBlock[]): string[] => {
     const data = block?.data ?? {};
     if (block?.type === "paragraph" || block?.type === "header" || block?.type === "quote") add(data.text);
     else if (block?.type === "list") addItems(data.items);
+    else if (block?.type === "table") for (const row of data.content ?? []) for (const cell of row) add(cell);
+    else if (block?.type === "button") out.push(normalizeText(String(data.text ?? "")));
   }
   return out;
 };

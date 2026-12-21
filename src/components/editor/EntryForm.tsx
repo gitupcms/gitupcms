@@ -182,7 +182,7 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
   const renderField = (field: Field, value: any, onChange: (v: any) => void, id: string, bare = false): ReactNode => {
     switch (field.type) {
       case "markdown":
-        return <MarkdownField id={id} label={labelOf(field.name)} value={value ?? ""} onChange={onChange} />;
+        return <MarkdownField id={id} label={labelOf(field.name)} value={value ?? ""} onChange={onChange} api={api} entryPath={entryPath} />;
       case "text":
         return <textarea id={id} className={textareaClass} value={value ?? ""} onChange={(e) => onChange(e.target.value)} />;
       case "number":

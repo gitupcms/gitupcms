@@ -8,9 +8,9 @@ export const appUrl = () => (env("BETTER_AUTH_URL") || "http://localhost:4321").
 
 export const EDIT_COMPONENT_PATH = "src/components/GitupcmsEdit.astro";
 
-/** Source of the GitupcmsEdit.astro placeholder component a site gets; it renders nothing. */
+/** Source of the GitupcmsEdit.astro component a site gets: no markup, only the loader and the table style. */
 export const editLoaderSource = (app = appUrl()) => `---
-// Added by Gitupcms: loads the edit bar on the live site when an edit token is present. Renders nothing.
+// Added by Gitupcms: loads the edit bar on the live site when an edit token is present, and styles tables in posts.
 ---
 <script is:inline>
 (() => {
@@ -44,6 +44,15 @@ export const editLoaderSource = (app = appUrl()) => `---
   document.head.appendChild(script);
 })();
 </script>
+<style is:global>
+  /* Tables written in the editor: borders where the site has no table style of its own (its own rules win). */
+  @layer base {
+    :where(.rich-text, .prose, [data-gitupcms-body], article) table { width: 100%; margin: 1.5em 0; border-collapse: collapse; }
+    :where(.rich-text, .prose, [data-gitupcms-body], article) :is(th, td) { padding: 0.6em 0.8em; border: 1px solid rgb(128 128 128 / 0.35); text-align: left; vertical-align: top; }
+    :where(.rich-text, .prose, [data-gitupcms-body], article) th { font-weight: 600; background: rgb(128 128 128 / 0.12); }
+    :where(.rich-text, .prose, [data-gitupcms-body], article) thead:not(:has(th:not(:empty))) { display: none; }
+  }
+</style>
 `;
 
 /**

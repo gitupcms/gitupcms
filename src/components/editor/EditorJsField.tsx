@@ -1,18 +1,21 @@
 import { useEffect, useRef } from "react";
 import { blocksToMarkdown, markdownToBlocks, preserveTrailingWhitespace, type OutputBlock } from "@/lib/editorjs";
 import { t } from "@/lib/i18n-react";
+import { toRepoPath } from "./paths";
 import "./EditorJsField.css";
 
-type Props = { id: string; label: string; value: string; onChange: (value: string) => void };
+type Props = { id: string; label: string; value: string; onChange: (value: string) => void; api: string; entryPath: string };
 
 type EditorInstance = { save: () => Promise<{ blocks: OutputBlock[] }>; destroy: () => void };
 
 /** Body field visual editor: Editor.js over markdown blocks. */
-export default function EditorJsField({ id, label, value, onChange }: Props) {
+export default function EditorJsField({ id, label, value, onChange, api, entryPath }: Props) {
   const holder = useRef<HTMLDivElement>(null);
   const onChangeRef = useRef(onChange);
   const valueRef = useRef(value);
   onChangeRef.current = onChange;
+  const entryPathRef = useRef(entryPath);
+  entryPathRef.current = entryPath;
   useEffect(() => {
     valueRef.current = value;
   }, [value]);
@@ -31,29 +34,34 @@ export default function EditorJsField({ id, label, value, onChange }: Props) {
         return;
       }
 
-      const [core, header, list, quote, code, inlineCode] = await Promise.all([
-        import("@editorjs/editorjs"),
-        import("@editorjs/header"),
-        import("@editorjs/list"),
-        import("@editorjs/quote"),
-        import("@editorjs/code"),
-        import("@editorjs/inline-code"),
-      ]);
+      const [core, { editorTools, editorTexts, fileToDataUrl, TOOLS_CSS }] = await Promise.all([import("@editorjs/editorjs"), import("@/lib/editorjs-tools")]);
       if (cancelled || !holder.current) return;
 
+      if (!document.getElementById("editorjs-tools-css")) document.head.append(Object.assign(document.createElement("style"), { id: "editorjs-tools-css", textContent: TOOLS_CSS }));
       const EditorJS = core.default;
       const instance = new EditorJS({
         holder: holder.current,
         data: { blocks },
         placeholder: t("editor.md.placeholder"),
         inlineToolbar: true,
-        tools: {
-          header: { class: header.default, inlineToolbar: true, config: { levels: [1, 2, 3, 4, 5, 6], defaultLevel: 2 } },
-          list: { class: list.default, inlineToolbar: true, config: { defaultStyle: "unordered" } },
-          quote: { class: quote.default, inlineToolbar: true },
-          code: { class: code.default },
-          inlineCode: { class: inlineCode.default },
-        },
+        i18n: editorTexts(t),
+        tools: editorTools({
+          t,
+          upload: async (file) => {
+            const res = await fetch(`${api}/visual/edit`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "upload", path: entryPathRef.current, name: file.name, data: await fileToDataUrl(file) }),
+            });
+            const json = await res.json().catch(() => null);
+            if (!res.ok || !json?.data?.url) throw new Error(json?.error);
+            return json.data.url;
+          },
+          preview: (url) => {
+            const path = toRepoPath(url, entryPathRef.current);
+            return path ? `${api}/raw?path=${encodeURIComponent(path)}` : url;
+          },
+        }),
         onChange: async () => {
           if (cancelled || !editor) return;
           try {

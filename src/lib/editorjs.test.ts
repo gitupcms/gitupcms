@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { blocksToMarkdown, canEditVisually, markdownToBlocks } from "./editorjs.ts";
+import { blocksToMarkdown, buttonLink, canEditVisually, markdownToBlocks } from "./editorjs.ts";
 
 const roundTrip = (md: string) => blocksToMarkdown(markdownToBlocks(md));
 
@@ -73,11 +73,15 @@ test("code blocks keep markdown characters and markup untouched", () => {
 });
 
 test("unsupported bodies fall back to source", () => {
-  assert.equal(canEditVisually("| a | b |\n| - | - |\n| 1 | 2 |"), false);
+  assert.equal(canEditVisually("| a | b |\n| :- | -: |\n| 1 | 2 |"), false);
   assert.equal(canEditVisually("<div>raw html</div>"), false);
   assert.equal(canEditVisually('import X from "y"'), false);
   assert.equal(canEditVisually("<Component />"), false);
-  assert.equal(canEditVisually("![alt](/images/x.png)"), false);
+  assert.equal(canEditVisually('![alt](/images/x.png "title")'), false);
+  assert.equal(canEditVisually("text ![alt](/images/x.png) text"), false);
+  assert.equal(canEditVisually('a <span class="x">b</span>'), false);
+  assert.equal(canEditVisually('a <span style="color: red;">b'), false);
+  assert.equal(canEditVisually('<a href="/x">b</a>'), false);
   assert.equal(canEditVisually("---"), false);
 });
 
@@ -108,4 +112,54 @@ test("empty markdown produces no blocks and empty output", () => {
   assert.deepEqual(markdownToBlocks(""), []);
   assert.equal(blocksToMarkdown([]), "");
   assert.equal(canEditVisually(""), true);
+});
+
+const same = (md: string) => {
+  assert.equal(roundTrip(md), md);
+  assert.equal(canEditVisually(md), true, md);
+};
+
+test("text color is a span in Markdown and a font tag in the editor", () => {
+  const md = 'a <span style="color: #dc2626;">red **bold**</span> b';
+  assert.equal(markdownToBlocks(md)[0].data.text, 'a <font style="color: #dc2626;">red <b>bold</b></font> b');
+  same(md);
+  same('<span style="color: rgb(1, 2, 3);">whole paragraph</span>');
+  same('- item <span style="color: var(--brand);">x</span>');
+  const text = (html: string) => blocksToMarkdown([{ type: "paragraph", data: { text: html } }]);
+  assert.equal(text('<font style="background-color: red;">x</font>'), "x");
+  assert.equal(text('<font color="#2563eb">x</font>'), '<span style="color: #2563eb;">x</span>');
+  assert.equal(text('<font style="color: url(javascript:1);">x</font>'), "x");
+  assert.equal(text('<font style="background-color: red; color: blue;">x</font>'), '<span style="color: blue;">x</span>');
+});
+
+test("images: caption is the alt text", () => {
+  const md = "![A roof \\[2\\]](/images/x.png)";
+  assert.deepEqual(markdownToBlocks(md)[0], { type: "image", data: { file: { url: "/images/x.png" }, caption: "A roof [2]" } });
+  same(md);
+  same("![](../../assets/a.webp)");
+  assert.equal(blocksToMarkdown([{ type: "image", data: { file: { url: "/a (1).png" }, caption: "x<br><b>y</b>" } }]), "![x y](/a%20%281%29.png)");
+  assert.equal(blocksToMarkdown([{ type: "image", data: { file: { url: "" }, caption: "" } }]), "");
+});
+
+test("tables: headings, no headings, pipes and line breaks in cells", () => {
+  const md = "| a | b |\n| --- | --- |\n| **1** | x \\| y |\n| two<br />lines |  |";
+  const { data } = markdownToBlocks(md)[0];
+  assert.deepEqual(data, { withHeadings: true, content: [["a", "b"], ["<b>1</b>", "x | y"], ["two<br>lines", ""]] });
+  same(md);
+  same("|  |  |\n| --- | --- |\n| 1 | 2 |");
+  assert.equal(canEditVisually("a | b\n-|-----\n1   | 2"), true);
+  assert.equal(blocksToMarkdown([{ type: "table", data: { withHeadings: true, content: [["", ""]] } }]), "");
+});
+
+test("buttons are styled links with safe addresses", () => {
+  const button = (data: object) => blocksToMarkdown([{ type: "button", data }]);
+  const md = button({ text: 'Get *a* <quote> & "go"', link: "/contact/?a=1&b=2" });
+  assert.match(md, /^<a class="gitupcms-button" href="\/contact\/\?a=1&amp;b=2" style="/);
+  assert.deepEqual({ ...markdownToBlocks(md)[0].data, style: "" }, { text: 'Get *a* <quote> & "go"', link: "/contact/?a=1&b=2", style: "" });
+  same(md);
+  same(md.replace(/style="[^"]*"/, 'style="color:red"'));
+  assert.equal(button({ text: "x", link: "javascript:alert(1)" }), "");
+  assert.equal(button({ text: "", link: "/x" }), "");
+  assert.equal(buttonLink("example.com/a"), "https://example.com/a");
+  assert.equal(buttonLink("tel:+905465135855"), "tel:+905465135855");
 });

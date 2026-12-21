@@ -12,8 +12,28 @@ const escapeHtml = (text: string) =>
 
 const escapeAttr = (text: string) => escapeHtml(text).replace(/"/g, "&quot;");
 
-const inlineToHtml = (tokens: any[]): string => {
+const COLOR = String.raw`#[0-9a-fA-F]{3,8}|rgba?\([\d\s.,%/]+\)|var\(--[\w-]+\)|[a-zA-Z]+`;
+const COLOR_SPAN = new RegExp(`^<span style="color: (${COLOR});">$`);
+
+/**
+ * A button is a styled link, so it looks like one on any site without CSS of its own. The style is kept with the
+ * block: a button written with an older style still opens in the editor.
+ */
+export const BUTTON_STYLE =
+  "display:inline-block;padding:0.75em 1.5em;border:1px solid currentColor;border-radius:0.5em;background:var(--primary,#111827);color:var(--primary-foreground,#ffffff);font-weight:600;line-height:1.2;text-decoration:none";
+const BUTTON_TAG = /^<a class="gitupcms-button" href="([^"]*)" style="([^"]*)">$/;
+
+/** A link a button may use (web, mail, phone, or a place on the site), or null. "example.com" becomes https. */
+export const buttonLink = (value: string): string | null => {
+  const link = value.trim();
+  if (!link || /[\s"<>]/.test(link)) return null;
+  if (/^(?:https?:\/\/.|mailto:.|tel:.|\/|#|\?|\.{1,2}\/)/i.test(link)) return link;
+  return /^[\w-]+(?:\.[\w-]+)+(?:[/?#].*)?$/.test(link) ? `https://${link}` : null;
+};
+
+const inlineToHtml = (tokens: any[], cell = false): string => {
   let out = "";
+  let colors = 0;
   for (const token of tokens ?? []) {
     switch (token.type) {
       case "text":
@@ -37,10 +57,24 @@ const inlineToHtml = (tokens: any[]): string => {
         out += `<a href="${escapeAttr(token.href ?? "")}">${inner}</a>`;
         break;
       }
+      case "html": {
+        const raw = String(token.raw ?? token.text ?? "");
+        const color = COLOR_SPAN.exec(raw)?.[1];
+        if (color) {
+          out += `<font style="color: ${color};">`;
+          colors++;
+        } else if (raw === "</span>" && colors > 0) {
+          out += "</font>";
+          colors--;
+        } else if (cell && raw === "<br />") out += "<br>";
+        else throw new Error("inline HTML is not supported");
+        break;
+      }
       default:
         throw new Error(`unsupported inline token: ${token.type}`);
     }
   }
+  if (colors) throw new Error("unclosed color");
   return out;
 };
 
@@ -75,6 +109,18 @@ export const markdownToBlocks = (md: string): OutputBlock[] => {
         break;
       case "paragraph": {
         if (/^\s*(?:import|export)\b/m.test(token.raw ?? "")) throw new Error("MDX import is not supported");
+        const inner = token.tokens ?? [];
+        if (inner.length === 1 && inner[0].type === "image") {
+          if (inner[0].title) throw new Error("image title is not supported");
+          blocks.push({ type: "image", data: { file: { url: inner[0].href ?? "" }, caption: escapeHtml(inner[0].text ?? "") } });
+          break;
+        }
+        const button = BUTTON_TAG.exec(inner[0]?.raw ?? "");
+        if (button && inner.at(-1)?.raw === "</a>") {
+          const text = decodeEntities(inlineToHtml(inner.slice(1, -1)));
+          blocks.push({ type: "button", data: { text, link: decodeEntities(button[1]), style: decodeEntities(button[2]) } });
+          break;
+        }
         const text = tokenInlineToHtml(token);
         if (text) blocks.push({ type: "paragraph", data: { text } });
         break;
@@ -113,6 +159,14 @@ export const markdownToBlocks = (md: string): OutputBlock[] => {
           type: "quote",
           data: { text: token.tokens.map(tokenInlineToHtml).join("<br>"), caption: "", alignment: "left" },
         });
+        break;
+      }
+      case "table": {
+        if (token.align?.some(Boolean)) throw new Error("table alignment is not supported");
+        const row = (cells: any[]) => cells.map((cell) => inlineToHtml(cell.tokens ?? [], true));
+        const head = row(token.header);
+        const withHeadings = head.some(Boolean);
+        blocks.push({ type: "table", data: { withHeadings, content: [...(withHeadings ? [head] : []), ...token.rows.map(row)] } });
         break;
       }
       case "code":
@@ -165,8 +219,8 @@ const escapeMd = (text: string) => {
 const htmlToInlineMarkdown = (html: string): string => {
   let out = "";
   let i = 0;
-  const stack: { kind: "b" | "i" | "a"; marker: string }[] = [];
-  const closeMarker = (kind: "b" | "i" | "a") => {
+  const stack: { kind: "b" | "i" | "a" | "color"; marker: string }[] = [];
+  const closeMarker = (kind: "b" | "i" | "a" | "color") => {
     for (let k = stack.length - 1; k >= 0; k--) {
       if (stack[k].kind === kind) {
         const [entry] = stack.splice(k, 1);
@@ -206,6 +260,10 @@ const htmlToInlineMarkdown = (html: string): string => {
       } else if (tag === "i" || tag === "em") {
         out += "*";
         stack.push({ kind: "i", marker: "*" });
+      } else if (tag === "font" || tag === "span") {
+        const color = new RegExp(`(?:^|[\\s;"'])color\\s*[:=]\\s*["']?(${COLOR})\\s*(?:[;"']|$)`).exec(decodeEntities(attrs))?.[1];
+        if (color) out += `<span style="color: ${color};">`;
+        stack.push({ kind: "color", marker: color ? "</span>" : "" });
       } else if (tag === "code") {
         const close = html.indexOf("</code>", gt + 1);
         if (close === -1) throw new Error("unclosed <code>");
@@ -223,6 +281,8 @@ const htmlToInlineMarkdown = (html: string): string => {
       out += closeMarker("b");
     } else if (tag === "i" || tag === "em") {
       out += closeMarker("i");
+    } else if (tag === "font" || tag === "span") {
+      out += closeMarker("color");
     } else if (tag === "a") {
       out += closeMarker("a");
     }
@@ -233,6 +293,23 @@ const htmlToInlineMarkdown = (html: string): string => {
 };
 
 const inline = (html: string) => htmlToInlineMarkdown(html ?? "");
+
+const plainText = (html: string) => decodeEntities(html.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
+
+/** A URL inside ![](…): spaces and brackets would end it. */
+const imageUrl = (url: string) => url.trim().replace(/[\s()<>]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}`);
+
+const renderTable = (data: any): string => {
+  const rows: string[][] = (Array.isArray(data.content) ? data.content : []).map((row: string[]) =>
+    row.map((cell) => inline(cell).trim().replace(/\|/g, "\\|").replace(/\n/g, "<br />")),
+  );
+  const width = Math.max(0, ...rows.map((row) => row.length));
+  if (!width || !rows.some((row) => row.some(Boolean))) return "";
+  // Markdown tables always have a heading row: without headings it is left empty.
+  if (!data.withHeadings) rows.unshift([]);
+  const line = (cells: string[]) => `| ${Array.from({ length: width }, (_, i) => cells[i] ?? "").join(" | ")} |`;
+  return [line(rows[0]), line(Array(width).fill("---")), ...rows.slice(1).map(line)].join("\n");
+};
 
 const renderListItems = (items: any[], style: string, depth: number): string[] => {
   const lines: string[] = [];
@@ -275,6 +352,22 @@ export const blocksToMarkdown = (blocks: OutputBlock[]): string => {
         if (lines.length) parts.push(lines.join("\n"));
         break;
       }
+      case "image": {
+        const url = imageUrl(String(data.file?.url ?? ""));
+        if (url) parts.push(`![${plainText(data.caption ?? "").replace(/[\\[\]]/g, "\\$&")}](${url})`);
+        break;
+      }
+      case "table": {
+        const table = renderTable(data);
+        if (table) parts.push(table);
+        break;
+      }
+      case "button": {
+        const link = buttonLink(String(data.link ?? ""));
+        const text = String(data.text ?? "").replace(/\s+/g, " ").trim();
+        if (link && text) parts.push(`<a class="gitupcms-button" href="${escapeAttr(link)}" style="${escapeAttr(data.style || BUTTON_STYLE)}">${inline(escapeHtml(text))}</a>`);
+        break;
+      }
       case "code": {
         const language = typeof data.language === "string" ? data.language : "";
         const code = String(data.code ?? "");
@@ -292,9 +385,17 @@ export const blocksToMarkdown = (blocks: OutputBlock[]): string => {
 export const preserveTrailingWhitespace = (next: string, original: string) =>
   next.replace(/\s*$/, "") + (/\s*$/.exec(original)?.[0] ?? "");
 
+/** Table rows compare by cell: column padding and the dash count don't matter. */
+const normalizeRow = (line: string) => {
+  if (!/(?<!\\)\|/.test(line)) return line;
+  const cells = line.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "").split(/(?<!\\)\|/);
+  return cells.map((cell) => cell.trim().replace(/^-+$/, "-")).join("|");
+};
+
 const normalize = (markdown: string) =>
   markdown
     .replace(/\r\n/g, "\n")
+    .replace(/^.*\|.*$/gm, normalizeRow)
     .replace(/\b__(\S(?:.*?\S)?)__\b/g, "**$1**")
     .replace(/\b_((?:\S(?:.*?\S)?))_\b/g, "*$1*")
     .replace(/^(\s*)[*+] /gm, "$1- ")

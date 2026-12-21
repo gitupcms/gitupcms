@@ -169,3 +169,18 @@
   [data-editorjs-field] .codex-editor .ce-toolbox .ce-popover { left: 0; right: auto; }
   [data-editorjs-field] .codex-editor .codex-editor__redactor { margin-right: 0; }
 }
+
+/* Table row/column menu */
+[data-editorjs-field] .codex-editor .tc-popover {
+  --color-background: var(--popover);
+  --color-background-hover: var(--muted);
+  --color-border: var(--border);
+  color: var(--popover-foreground);
+}
+[data-editorjs-field] .codex-editor .tc-toolbox {
+  --toggler-dots-color-hovered: var(--foreground);
+}
+/* Editor.js paints selected text light blue, unreadable under light text */
+.dark [data-editorjs-field] .codex-editor ::selection {
+  background-color: color-mix(in oklab, var(--primary) 45%, transparent);
+}

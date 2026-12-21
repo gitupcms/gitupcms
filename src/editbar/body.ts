@@ -1,10 +1,6 @@
 import EditorJS from "@editorjs/editorjs";
-import Header from "@editorjs/header";
-import InlineCode from "@editorjs/inline-code";
-import List from "@editorjs/list";
-import Quote from "@editorjs/quote";
-import CodeTool from "@editorjs/code";
 import { blocksToMarkdown, canEditVisually, markdownToBlocks, type OutputBlock } from "../lib/editorjs.ts";
+import { editorTexts, editorTools, fileToDataUrl, TOOLS_CSS } from "../lib/editorjs-tools.ts";
 import { acceptContainer, blockTexts, commonAncestor, normalizeText, splitFrontmatter } from "./state.ts";
 
 type PendingFile = { path: string; sha: string | null; content: string };
@@ -64,7 +60,7 @@ export const initBody = (ctx: Ctx) => {
     if (document.getElementById(STYLE_ID)) return;
     const style = document.createElement("style");
     style.id = STYLE_ID;
-    style.textContent = STYLE;
+    style.textContent = STYLE + TOOLS_CSS;
     document.head.appendChild(style);
   };
 
@@ -86,7 +82,7 @@ export const initBody = (ctx: Ctx) => {
     const root = document.querySelector("main") ?? document.querySelector("article") ?? document.body;
     if (!root) return [];
     const out: Candidate[] = [];
-    for (const el of root.querySelectorAll<HTMLElement>("p, li, h2, h3, h4, blockquote")) {
+    for (const el of root.querySelectorAll<HTMLElement>("p, li, h2, h3, h4, blockquote, td, th")) {
       if (el.closest("#gitupcms-edit-bar")) continue;
       if (el.closest("header, nav, footer")) continue;
       if (el.closest("[data-gitupcms-body]")) continue;
@@ -165,6 +161,22 @@ export const initBody = (ctx: Ctx) => {
     )
       return null;
     return { el: container, parts: bodyChildren(container, matched), path: data.path, content: data.content, sha: typeof data.sha === "string" ? data.sha : null };
+  };
+
+  /** Where an image is shown from while editing: uploads are on the site only after its next build. */
+  const previews = new Map<string, string>();
+
+  const upload = async (path: string, file: File) => {
+    const data = await fileToDataUrl(file);
+    const res = await fetch(ctx.api, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${ctx.token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "upload", path, name: file.name, data }),
+    });
+    const json = await res.json().catch(() => null);
+    if (!res.ok || !json?.data?.url) throw new Error(json?.error);
+    previews.set(json.data.url, data);
+    return json.data.url as string;
   };
 
   const releaseClaim = () => {
@@ -273,6 +285,10 @@ export const initBody = (ctx: Ctx) => {
 
     try {
       const blocks = markdownToBlocks(body);
+      // A relative image (../../assets/a.png) has another address on the built site: take it from the page's own images.
+      const urls = blocks.filter((b) => b.type === "image").map((b) => b.data.file.url as string);
+      const shown = (parts ?? [el]).flatMap((part) => (part instanceof HTMLImageElement ? [part] : [...part.querySelectorAll("img")]));
+      if (urls.length === shown.length) urls.forEach((url, i) => previews.has(url) || previews.set(url, shown[i].currentSrc || shown[i].src));
       if (!hasLeftGutter(el)) el.setAttribute("data-gitupcms-gutter", "");
       if (holder) {
         hidden[0].before(holder);
@@ -283,13 +299,8 @@ export const initBody = (ctx: Ctx) => {
         holder: holder ?? el,
         data: { blocks },
         inlineToolbar: true,
-        tools: {
-          header: { class: Header, inlineToolbar: true, config: { levels: [1, 2, 3, 4, 5, 6], defaultLevel: 2 } },
-          list: { class: List, inlineToolbar: true, config: { defaultStyle: "unordered" } },
-          quote: { class: Quote, inlineToolbar: true },
-          code: { class: CodeTool },
-          inlineCode: { class: InlineCode },
-        },
+        i18n: editorTexts(ctx.t),
+        tools: editorTools({ t: ctx.t, upload: (file) => upload(path, file), preview: (url) => previews.get(url) ?? url }),
         onChange: async () => {
           if (destroyed || !editor) return;
           try {
