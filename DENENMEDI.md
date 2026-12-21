@@ -704,4 +704,5 @@ The start screen is only the composer with the three chips. While a template ins
 
 ## Apply commitsiz, Publish tek commit
 - AI önerisinde "Apply" artık commit atmaz (staged, localStorage `gitupcms-staged:<api>`); üstteki "Publish (N)" staged öneriler + metin edit'lerini tek commit olarak atar (`action:"publish"`).
-- Canlı tarayıcıda denenecek: Apply -> önizleme, yenileme sonrası staged kalması, Publish tek commit, yayımlanmış commit için Undo.
+- Canlı tarayıcıda glossworks üzerinde doğrulandı: Apply commit atmaz, Instant önizleme staged metni gösterir, yenileme sonrası staged ve önizleme kalır, staged Undo commitsiz geri alır, Publish tek commit atar (4c4ae01), yayımlanmış commit Undo ile geri alınır (cb6d498).
+- Not: Instant kapalı uzak önizleme sunucusu commitsiz değişikliği göstermez; staged görmek için Instant açık olmalı.
