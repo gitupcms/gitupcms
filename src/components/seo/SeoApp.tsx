@@ -598,7 +598,7 @@ function NoUrlAlert({ api }: { api: string }) {
   return (
     <p role="alert" className="text-muted-foreground rounded-lg border p-3 text-sm">
       {tx("seo.ps.noUrlLink", {
-        deploy: <a href={`${base}/editor`} className={linkClass}>{t("seo.ps.noUrl.deploy")}</a>,
+        deploy: <a href={`${base}/editor?deploy=1`} className={linkClass}>{t("seo.ps.noUrl.deploy")}</a>,
         settings: <a href={`${base}/editor?preview=1`} className={linkClass}>{t("seo.ps.noUrl.settings")}</a>,
       })}
     </p>

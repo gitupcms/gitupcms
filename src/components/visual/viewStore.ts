@@ -27,3 +27,14 @@ export function editorView(api: string) {
     device: editorField(api, "device"),
   };
 }
+
+export type EditorView = "preview" | "code" | "admin";
+
+/** Which view opens: ?preview=1 and ?deploy=1 force Preview over the saved tab. */
+export function initialView(savedTab: string, search: string, studio?: boolean, adminUrl?: string): EditorView {
+  const params = new URLSearchParams(search);
+  if (params.has("preview") || params.has("deploy")) return "preview";
+  if (savedTab === "code") return "code";
+  if (savedTab === "admin" && studio && adminUrl) return "admin";
+  return "preview";
+}

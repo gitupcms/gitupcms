@@ -33,7 +33,7 @@ import {
 import { button, inputClass, sectionLabel } from "@/components/ui/island";
 import { encodeImage } from "@/components/media/encode";
 import { timeAgo } from "@/lib/time";
-import { editorView } from "./viewStore";
+import { editorView, initialView } from "./viewStore";
 import { instantRender } from "@/lib/instant";
 import { countImageRefs } from "@/lib/imageref";
 import { Select } from "@/components/ui/select/react";
@@ -394,9 +394,15 @@ export default function VisualEditor({ api, previewUrl: initialPreview, localPre
     if (hydrated.current && path) viewStore.path.set(path);
   }, [path]);
   useEffect(() => {
-    const tab = viewStore.tab.get();
-    if (tab === "code") setView("code");
-    if (tab === "admin" && studio && adminUrl) {
+    const search = location.search;
+    const forcedPreview = new URLSearchParams(search).has("preview") || new URLSearchParams(search).has("deploy");
+    const v = initialView(viewStore.tab.get(), search, studio, adminUrl);
+    if (v === "preview") {
+      setView("preview");
+      if (forcedPreview) viewStore.tab.set("preview");
+    }
+    if (v === "code") setView("code");
+    if (v === "admin" && adminUrl) {
       setView("admin");
       setAdminSrc(savedAdminPath() ?? adminUrl);
     }
