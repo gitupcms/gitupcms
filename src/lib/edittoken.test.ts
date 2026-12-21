@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { editCorsHeaders, editOriginAllowed, rememberEditOrigin, signEditToken, verifyEditToken } from "./edittoken.ts";
+import { editCorsHeaders, signEditToken, verifyEditToken } from "./edittoken.ts";
 
 const secret = () => randomBytes(32).toString("hex");
 const sign = (overrides: Partial<{ userId: string; owner: string; repo: string; branch: string; origin: string }> = {}, opts: { secret?: string; ttlSec?: number; now?: number } = {}) =>
@@ -68,15 +68,4 @@ test("CORS headers reflect the origin and never use a wildcard", () => {
   });
   assert.equal(editCorsHeaders("*")["Access-Control-Allow-Origin"], undefined);
   assert.ok(!Object.values(editCorsHeaders(origin)).includes("*"));
-});
-
-test("remembered origin matches repo, branch, origin and expiry", () => {
-  const now = 1_700_000_000_000;
-  const exp = Math.floor(now / 1000) + 60;
-  rememberEditOrigin("acme", "site", "main", "https://x.workers.dev", exp);
-  assert.equal(editOriginAllowed("acme", "site", "main", "https://x.workers.dev", now), true);
-  assert.equal(editOriginAllowed("acme", "site", "main", "https://evil.example", now), false);
-  assert.equal(editOriginAllowed("acme", "other", "main", "https://x.workers.dev", now), false);
-  assert.equal(editOriginAllowed("acme", "site", "dev", "https://x.workers.dev", now), false);
-  assert.equal(editOriginAllowed("acme", "site", "main", "https://x.workers.dev", now + 61_000), false);
 });

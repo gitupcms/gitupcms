@@ -6,7 +6,7 @@ import { HttpError } from "@/lib/github";
 import "@/lib/seo/schedule";
 import { langFromCookie, translator } from "@/lib/i18n";
 import { livePreviewEnabled, startPreviewProxy } from "@/lib/previewproxy";
-import { editCorsHeaders, editOriginAllowed, verifyEditToken } from "@/lib/edittoken";
+import { editCorsHeaders, verifyEditToken } from "@/lib/edittoken";
 
 startPreviewProxy();
 
@@ -52,8 +52,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
       const [owner, repo, branch] = parts;
       const origin = context.request.headers.get("origin") ?? "";
       if (context.request.method === "OPTIONS") {
-        if (origin && editOriginAllowed(owner, repo, branch, origin))
-          return new Response(null, { status: 204, headers: editCorsHeaders(origin) });
+        // A preflight has no token, so any origin may ask; the POST itself still needs a token signed for that origin,
+        // and no cookies are allowed. Keeps open edit bars working after a server restart.
+        if (origin) return new Response(null, { status: 204, headers: editCorsHeaders(origin) });
         return Response.json({ error: "Origin not allowed." }, { status: 403 });
       }
       const authorization = context.request.headers.get("authorization");

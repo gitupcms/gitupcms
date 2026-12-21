@@ -36,7 +36,7 @@ function mount() {
   const API = `${APP}/api/${site}/visual/edit`;
   const PENDING_KEY = pendingKey(payload!.o, payload!.r, payload!.b);
   const STYLE = `
-    :host { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 2147483001; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    :host { position: fixed; width: max-content; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 2147483001; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
     .bar { display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); flex-wrap: wrap; justify-content: center; background: #18181b; color: #fafafa; border: 1px solid #3f3f46; border-radius: 999px; padding: 6px 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); font-size: 13px; line-height: 1.2; }
     button { font: inherit; color: inherit; background: #27272a; border: 1px solid #3f3f46; border-radius: 999px; padding: 7px 12px; cursor: pointer; }
     button:hover { background: #3f3f46; }

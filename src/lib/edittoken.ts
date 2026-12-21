@@ -60,22 +60,3 @@ export const editCorsHeaders = (origin: string): Record<string, string> => {
     "Access-Control-Max-Age": "600",
   };
 };
-
-// Preflight (OPTIONS) carries no Authorization header, so the origin a token was issued for is remembered here.
-// shortcut: in-memory, lost on restart / single instance; move to DB if the CMS runs on several nodes
-const editOrigins = ((globalThis as any).__gitupcmsEditOrigins ??= new Map<string, { origin: string; exp: number }>()) as Map<
-  string,
-  { origin: string; exp: number }
->;
-
-const originKey = (owner: string, repo: string, branch: string) => `${owner}\0${repo}\0${branch}`;
-
-export const rememberEditOrigin = (owner: string, repo: string, branch: string, origin: string, exp: number) => {
-  if (!owner || !repo || !branch || !origin || !Number.isFinite(exp)) return;
-  editOrigins.set(originKey(owner, repo, branch), { origin, exp });
-};
-
-export const editOriginAllowed = (owner: string, repo: string, branch: string, origin: string, now = Date.now()) => {
-  const entry = editOrigins.get(originKey(owner, repo, branch));
-  return Boolean(entry && entry.origin === origin && entry.exp > now / 1000);
-};

@@ -30,9 +30,28 @@ const STYLE = `
 [data-gitupcms-body] .cdx-block { padding: .25rem 0; }
 [data-gitupcms-body] .cdx-list { padding-left: 1.5rem; }
 [data-gitupcms-body] .cdx-quote { border-left: 2px solid currentColor; padding-left: 1rem; }
-[data-gitupcms-body] .ce-toolbar__actions { right: 0; }
+@media (min-width: 651px) {
+  [data-gitupcms-body] .codex-editor .ce-toolbar__actions { right: 100%; }
+  [data-gitupcms-body] .codex-editor .ce-toolbar__plus { left: 0; }
+  [data-gitupcms-body] .codex-editor .ce-toolbox .ce-popover { left: 0; right: auto; }
+  [data-gitupcms-body] .codex-editor .codex-editor__redactor { margin-right: 0; }
+  [data-gitupcms-gutter] .codex-editor { margin-left: 58px; }
+}
+/* On phones the block menu is a bottom sheet: the bar would cover it. */
+body:is(.ce-scroll-locked, .ce-scroll-locked--hard) ~ #gitupcms-edit-bar { display: none; }
 [data-gitupcms-body] .inline-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 `;
+
+const GUTTER = 58;
+
+/** True when the "+" and drag buttons (and the "/" menu under them) fit left of the text without being cut off. */
+const hasLeftGutter = (el: HTMLElement) => {
+  let edge = 0;
+  for (let p: HTMLElement | null = el; p && p !== document.body; p = p.parentElement) {
+    if (getComputedStyle(p).overflowX !== "visible") edge = Math.max(edge, p.getBoundingClientRect().left);
+  }
+  return el.getBoundingClientRect().left - edge >= GUTTER;
+};
 
 /** Edits a blog post body with Editor.js while Edit is on; the body element's classes stay for the site typography. */
 export const initBody = (ctx: Ctx) => {
@@ -113,8 +132,10 @@ export const initBody = (ctx: Ctx) => {
         body: JSON.stringify({ action: "locate", page: location.pathname, texts }),
       });
       const json = await res.json().catch(() => null);
-      if (res.ok) data = json?.data;
+      if (!res.ok) throw new Error();
+      data = json?.data;
     } catch {
+      setNotice("editbar.error");
       return null;
     }
     if (!data || typeof data.path !== "string" || typeof data.content !== "string") return null;
@@ -242,6 +263,7 @@ export const initBody = (ctx: Ctx) => {
         holder.remove();
         for (const part of hidden) part.style.removeProperty("display");
       } else el.innerHTML = originalHTML;
+      el.removeAttribute("data-gitupcms-gutter");
       if (claimed) {
         claimed.removeAttribute("data-gitupcms-body");
         if (claim === claimed) claim = null;
@@ -251,6 +273,7 @@ export const initBody = (ctx: Ctx) => {
 
     try {
       const blocks = markdownToBlocks(body);
+      if (!hasLeftGutter(el)) el.setAttribute("data-gitupcms-gutter", "");
       if (holder) {
         hidden[0].before(holder);
         for (const part of hidden) part.style.setProperty("display", "none");

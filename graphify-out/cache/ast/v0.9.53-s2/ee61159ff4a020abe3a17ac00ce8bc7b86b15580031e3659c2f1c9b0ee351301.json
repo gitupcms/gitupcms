@@ -1,1 +1,0 @@
-{"nodes": [{"id": "$graphify-root$_apps_startup_template_src_components_site_agenciesvisual_astro", "label": "AgenciesVisual.astro", "file_type": "code", "source_file": "apps/startup-template/src/components/site/AgenciesVisual.astro", "source_location": "L1"}], "edges": [], "raw_calls": [], "parse_errors": {"first_error_line": 2, "multiline_error": false}}

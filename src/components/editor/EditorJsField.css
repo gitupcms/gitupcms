@@ -112,6 +112,21 @@
   color: var(--foreground);
 }
 
+/* Editor.js colors its menus from these; without them the text stays black in dark mode. */
+[data-editorjs-field] .codex-editor .ce-popover {
+  --color-background: var(--popover);
+  --color-border: var(--border);
+  --color-text-primary: var(--popover-foreground);
+  --color-text-secondary: var(--muted-foreground);
+  --color-background-item-hover: var(--muted);
+}
+[data-editorjs-field] .cdx-search-field {
+  background: var(--muted);
+  border-color: var(--border);
+}
+[data-editorjs-field] .cdx-search-field__input {
+  color: var(--foreground);
+}
 [data-editorjs-field] .ce-popover,
 [data-editorjs-field] .ce-inline-toolbar,
 [data-editorjs-field] .ce-popover__container {
@@ -146,6 +161,11 @@
   border: 1px solid var(--border);
   border-radius: calc(var(--radius) * 0.6);
 }
-[data-editorjs-field] .ce-toolbar__actions {
-  right: 0;
+/* "+" and drag buttons sit left of the text, so the "/" menu opens where the user types. */
+@media (min-width: 651px) {
+  [data-editorjs-field] .codex-editor { margin-left: 58px; }
+  [data-editorjs-field] .codex-editor .ce-toolbar__actions { right: 100%; }
+  [data-editorjs-field] .codex-editor .ce-toolbar__plus { left: 0; }
+  [data-editorjs-field] .codex-editor .ce-toolbox .ce-popover { left: 0; right: auto; }
+  [data-editorjs-field] .codex-editor .codex-editor__redactor { margin-right: 0; }
 }

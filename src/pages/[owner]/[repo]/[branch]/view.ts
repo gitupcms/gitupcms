@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { devPreview, devPreviewEnabled } from "@/lib/devserver";
-import { EDIT_TOKEN_TTL, rememberEditOrigin, signEditToken } from "@/lib/edittoken";
+import { signEditToken } from "@/lib/edittoken";
 import { loadSite } from "@/lib/site";
 import { previewUrl } from "@/lib/visual";
 
@@ -30,9 +30,7 @@ export const GET: APIRoute = async (ctx) => {
     const user = ctx.locals.user;
     if (site.canEdit && user) {
       const origin = new URL(live).origin;
-      const exp = Math.floor(Date.now() / 1000) + EDIT_TOKEN_TTL;
-      const token = signEditToken({ userId: user.id, owner: site.owner, repo: site.repo, branch: site.branch, origin }, { ttlSec: EDIT_TOKEN_TTL });
-      rememberEditOrigin(site.owner, site.repo, site.branch, origin, exp);
+      const token = signEditToken({ userId: user.id, owner: site.owner, repo: site.repo, branch: site.branch, origin });
       target.searchParams.set("gitupcms_edit", token);
     }
     return ctx.redirect(target.href, 302);
