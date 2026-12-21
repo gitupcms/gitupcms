@@ -1700,6 +1700,7 @@ export default {
   "editbar.edit": "Düzenle",
   "editbar.remaining": "{minutes} dk kaldı",
   "editbar.refresh": "Yenile",
+  "editbar.discard": "Vazgeç",
   "editbar.publish": "Yayınla ({count})",
   "editbar.published": "Yayınlandı — site yaklaşık bir dakika içinde yeniden derlenir",
   "editbar.expired": "Düzenleme oturumu doldu",

@@ -1700,6 +1700,7 @@ export default {
   "editbar.edit": "Modifier",
   "editbar.remaining": "{minutes} min restantes",
   "editbar.refresh": "Actualiser",
+  "editbar.discard": "Annuler",
   "editbar.publish": "Publier ({count})",
   "editbar.published": "Publié — le site est reconstruit dans une minute",
   "editbar.expired": "Session d’édition expirée",

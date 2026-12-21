@@ -73,12 +73,17 @@ function mount() {
   const publishBtn = document.createElement("button");
   publishBtn.type = "button";
 
+  const discardBtn = document.createElement("button");
+  discardBtn.type = "button";
+  discardBtn.textContent = t("editbar.discard");
+  discardBtn.setAttribute("aria-label", t("editbar.discard"));
+
   const msg = document.createElement("span");
   msg.className = "msg";
   msg.setAttribute("role", "status");
   msg.setAttribute("aria-live", "polite");
 
-  bar.append(editBtn, remaining, refreshBtn, publishBtn, msg);
+  bar.append(editBtn, remaining, refreshBtn, discardBtn, publishBtn, msg);
   shadow.append(style, bar);
   document.documentElement.appendChild(host);
 
@@ -115,6 +120,8 @@ function mount() {
     remaining.textContent = t("editbar.remaining", { minutes: remainingMinutes(payload!.exp) });
     publishBtn.textContent = t("editbar.publish", { count });
     publishBtn.disabled = busy || count === 0;
+    discardBtn.hidden = count === 0;
+    discardBtn.disabled = busy;
     publishBtn.setAttribute("aria-label", t("editbar.publish", { count }));
     msg.textContent = message;
   };
@@ -131,6 +138,13 @@ function mount() {
     render();
   });
   refreshBtn.addEventListener("click", () => location.reload());
+  // Unpublished edits live in localStorage; dropping them and reloading restores the published page.
+  discardBtn.addEventListener("click", () => {
+    if (busy) return;
+    pending = emptyPending();
+    savePending();
+    location.reload();
+  });
 
   publishBtn.addEventListener("click", async () => {
     if (busy || pendingCount(pending) === 0) return;

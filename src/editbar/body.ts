@@ -93,7 +93,15 @@ export const initBody = (ctx: Ctx) => {
     return paragraphs.length >= 2 ? paragraphs : longestTexts(candidates);
   };
 
-  const locate = async (): Promise<{ el: HTMLElement; path: string; content: string; sha: string | null } | null> => {
+  // Direct children of the located container that render the Markdown body; the rest (scripts, comments widget) stays.
+  const BODY_TAGS = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "blockquote", "pre", "hr", "table", "figure"]);
+  const bodyChildren = (container: HTMLElement, matched: HTMLElement[]) =>
+    [...container.children].filter(
+      (child): child is HTMLElement =>
+        child instanceof HTMLElement && (BODY_TAGS.has(child.tagName.toLowerCase()) || matched.some((m) => child.contains(m))),
+    );
+
+  const locate = async (): Promise<{ el: HTMLElement; parts: HTMLElement[]; path: string; content: string; sha: string | null } | null> => {
     const candidates = collectCandidates();
     const texts = textsForLocate(candidates);
     if (!texts.length) return null;
@@ -127,14 +135,15 @@ export const initBody = (ctx: Ctx) => {
       !acceptContainer({
         matched: matched.length,
         blocks: blockList.length,
-        containerTextLength: normalizeText(container.textContent ?? "").length,
+        // innerText skips <script> (JSON-LD often sits inside the body wrapper); textContent would count it.
+        containerTextLength: normalizeText(container.innerText ?? container.textContent ?? "").length,
         bodyTextLength: blockList.reduce((n, t) => n + t.length, 0),
         tag: container.tagName,
         hasH1: !!container.querySelector("h1"),
       })
     )
       return null;
-    return { el: container, path: data.path, content: data.content, sha: typeof data.sha === "string" ? data.sha : null };
+    return { el: container, parts: bodyChildren(container, matched), path: data.path, content: data.content, sha: typeof data.sha === "string" ? data.sha : null };
   };
 
   const releaseClaim = () => {
@@ -148,6 +157,7 @@ export const initBody = (ctx: Ctx) => {
     let foundEl = document.querySelector<HTMLElement>("[data-gitupcms-body]");
     let foundPath = foundEl?.getAttribute("data-gitupcms-body") || null;
     let located: { content: string; sha: string | null } | null = null;
+    let parts: HTMLElement[] | null = null;
 
     if (!foundEl || !foundPath) {
       const found = await locate();
@@ -156,6 +166,7 @@ export const initBody = (ctx: Ctx) => {
       foundEl = found.el;
       foundPath = found.path;
       located = { content: found.content, sha: found.sha };
+      parts = found.parts;
       claim = found.el;
       foundEl.setAttribute("data-gitupcms-body", foundPath);
     }
@@ -213,6 +224,9 @@ export const initBody = (ctx: Ctx) => {
     const claimed = claim;
     window.dispatchEvent(new CustomEvent("gitupcms:body-claimed", { detail: { el } }));
     const originalHTML = el.innerHTML;
+    // Located body: Editor.js goes in a holder beside the hidden body elements, so other children keep working.
+    const holder = parts?.length ? document.createElement("div") : null;
+    const hidden = parts ?? [];
     let destroyed = false;
     let editor: EditorInstance | null = null;
     let last = body;
@@ -224,7 +238,10 @@ export const initBody = (ctx: Ctx) => {
         editor?.destroy();
       } catch {}
       editor = null;
-      el.innerHTML = originalHTML;
+      if (holder) {
+        holder.remove();
+        for (const part of hidden) part.style.removeProperty("display");
+      } else el.innerHTML = originalHTML;
       if (claimed) {
         claimed.removeAttribute("data-gitupcms-body");
         if (claim === claimed) claim = null;
@@ -234,10 +251,13 @@ export const initBody = (ctx: Ctx) => {
 
     try {
       const blocks = markdownToBlocks(body);
-      el.innerHTML = "";
+      if (holder) {
+        hidden[0].before(holder);
+        for (const part of hidden) part.style.setProperty("display", "none");
+      } else el.innerHTML = "";
       const Editor: any = EditorJS;
       const instance = new Editor({
-        holder: el,
+        holder: holder ?? el,
         data: { blocks },
         inlineToolbar: true,
         tools: {
