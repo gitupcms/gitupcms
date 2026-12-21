@@ -49,6 +49,23 @@ export const verifyEditToken = (token: string, { secret, now = Date.now() }: { s
   return { u: payload.u, o: payload.o, r: payload.r, b: payload.b, origin: payload.origin, exp: payload.exp };
 };
 
+const RENEW_DAYS = 30;
+
+/**
+ * Where to send a browser back to when its edit session can't be renewed: the site page it came from, with
+ * `gitupcms_edit=none`. The origin comes from the signed (usually expired) token, so this is never an open redirect.
+ */
+export const renewReturn = (url: URL, { secret, now = Date.now() }: { secret?: string; now?: number } = {}): string | null => {
+  const token = url.searchParams.get("renew");
+  const payload = token && verifyEditToken(token, { secret, now: now - RENEW_DAYS * 86_400_000 });
+  if (!payload) return null;
+  const path = url.searchParams.get("path") ?? "";
+  const target = new URL(/^\/(?!\/)/.test(path) ? path : "/", payload.origin);
+  if (target.origin !== payload.origin) return null;
+  target.searchParams.set("gitupcms_edit", "none");
+  return target.href;
+};
+
 /** CORS headers for the one origin the token was issued for. Never "*". */
 export const editCorsHeaders = (origin: string): Record<string, string> => {
   if (!origin || origin === "*") return { Vary: "Origin" };

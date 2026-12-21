@@ -27,9 +27,31 @@ const dropToken = () => {
 
 let token = readToken();
 const payload = decodePayload(token);
-if (!token || !payload || payload.exp * 1000 <= Date.now()) {
-  if (token) dropToken();
-} else mount();
+
+/** The CMS page that signs a new edit token and sends the browser back to this page. */
+const viewUrl = (renew?: string) =>
+  `${APP}/${[payload!.o, payload!.r, payload!.b].map(encodeURIComponent).join("/")}/view?${new URLSearchParams({ path: location.pathname + location.search, ...(renew ? { renew } : {}) })}`;
+
+const RENEW_KEY = "gitupcms-edit-renewed";
+/**
+ * The token lasts an hour; an editor still signed in to the CMS gets a new one without noticing. Once per tab (or on a
+ * reload), so a browser that is signed out isn't sent back and forth on every page.
+ */
+const renew = () => {
+  if (window.top !== window) return;
+  try {
+    const reload = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "reload";
+    if (sessionStorage.getItem(RENEW_KEY) && !reload) return;
+    sessionStorage.setItem(RENEW_KEY, "1");
+  } catch {
+    return;
+  }
+  location.replace(viewUrl(token!));
+};
+
+if (token && !payload) dropToken();
+else if (token && payload && payload.exp * 1000 <= Date.now()) renew();
+else if (token) mount();
 
 function mount() {
   const site = `${payload!.o}/${payload!.r}/${payload!.b}`;
@@ -98,6 +120,9 @@ function mount() {
   } catch {}
   let busy = false;
   let message = "";
+  try {
+    sessionStorage.removeItem(RENEW_KEY);
+  } catch {}
 
   const savePending = () => {
     try {
@@ -117,9 +142,10 @@ function mount() {
   const render = () => {
     const count = pendingCount(pending);
     editBtn.setAttribute("aria-pressed", editing ? "true" : "false");
-    remaining.textContent = t("editbar.remaining", { minutes: remainingMinutes(payload!.exp) });
+    const minutes = remainingMinutes(payload!.exp);
+    remaining.textContent = minutes ? t("editbar.remaining", { minutes }) : t("editbar.expired");
     publishBtn.textContent = t("editbar.publish", { count });
-    publishBtn.disabled = busy || count === 0;
+    publishBtn.disabled = busy || count === 0 || !minutes;
     discardBtn.hidden = count === 0;
     discardBtn.disabled = busy;
     publishBtn.setAttribute("aria-label", t("editbar.publish", { count }));
@@ -137,7 +163,8 @@ function mount() {
     setEditing(!editing);
     render();
   });
-  refreshBtn.addEventListener("click", () => location.reload());
+  // Refresh also starts a new hour; signed out of the CMS, it goes through its sign-in page and comes back.
+  refreshBtn.addEventListener("click", () => location.assign(viewUrl()));
   // Unpublished edits live in localStorage; dropping them and reloading restores the published page.
   discardBtn.addEventListener("click", () => {
     if (busy) return;
@@ -220,14 +247,8 @@ function mount() {
   setEditing(editing);
   render();
 
-  const timer = setInterval(() => {
-    if (remainingMinutes(payload!.exp) <= 0) {
-      clearInterval(timer);
-      teardown();
-      return;
-    }
-    render();
-  }, 30_000);
+  // Once expired the bar stays with "Refresh": closing it would take unpublished edits out of sight.
+  setInterval(render, 30_000);
 
   (window as any).gitupcmsEdit = {
     token,

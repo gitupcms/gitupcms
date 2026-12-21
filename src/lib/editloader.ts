@@ -20,23 +20,15 @@ export const editLoaderSource = (app = appUrl()) => `---
   try { url = new URL(location.href); } catch { url = null; }
   const incoming = url ? url.searchParams.get("gitupcms_edit") : null;
   if (incoming) {
-    try { localStorage.setItem(KEY, incoming); } catch {}
+    // "none": the CMS could not renew the session (not signed in there); the old token stays for a later try.
+    if (incoming !== "none") try { localStorage.setItem(KEY, incoming); } catch {}
     url.searchParams.delete("gitupcms_edit");
     history.replaceState(history.state, "", (url.pathname || "/") + url.search + url.hash);
   }
   let token = null;
   try { token = localStorage.getItem(KEY); } catch {}
   if (!token) return;
-  const value = token.split(".")[0] || "";
-  let payload = null;
-  try {
-    const b64 = value.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (value.length % 4)) % 4);
-    payload = JSON.parse(atob(b64));
-  } catch {}
-  if (!payload || typeof payload.exp !== "number" || !Number.isFinite(payload.exp) || payload.exp * 1000 <= Date.now()) {
-    try { localStorage.removeItem(KEY); } catch {}
-    return;
-  }
+  // An expired token loads the bar too: it asks the CMS for a new one, so an editor who is signed in keeps the bar.
   const lang = (document.documentElement.lang || "en").slice(0, 2).toLowerCase();
   const script = document.createElement("script");
   script.src = APP + "/edit-bar.js?lang=" + encodeURIComponent(lang);

@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { devPreview, devPreviewEnabled } from "@/lib/devserver";
-import { signEditToken } from "@/lib/edittoken";
+import { renewReturn, signEditToken } from "@/lib/edittoken";
 import { loadSite } from "@/lib/site";
 import { previewUrl } from "@/lib/visual";
 
@@ -19,6 +19,8 @@ export const GET: APIRoute = async (ctx) => {
   try {
     site = await loadSite(ctx);
   } catch (e: any) {
+    const back = renewReturn(ctx.url);
+    if (back) return ctx.redirect(back, 302);
     return page(e.message, e.status ?? 500);
   }
   // ?path=/en/blog/x/ (the AI Editor's page): that page of the site. Only a path, never another host.

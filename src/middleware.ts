@@ -6,7 +6,7 @@ import { HttpError } from "@/lib/github";
 import "@/lib/seo/schedule";
 import { langFromCookie, translator } from "@/lib/i18n";
 import { livePreviewEnabled, startPreviewProxy } from "@/lib/previewproxy";
-import { editCorsHeaders, verifyEditToken } from "@/lib/edittoken";
+import { editCorsHeaders, renewReturn, verifyEditToken } from "@/lib/edittoken";
 
 startPreviewProxy();
 
@@ -105,6 +105,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   if (!session && !OPTIONAL.some((p) => pathname.startsWith(p))) {
     if (pathname.startsWith("/api/")) return Response.json({ error: "Not signed in." }, { status: 401 });
+    // A site renewing its edit session on its own must not land a visitor on our sign-in page.
+    const back = /^\/[^/]+\/[^/]+\/[^/]+\/view\/?$/.test(pathname) ? renewReturn(context.url) : null;
+    if (back) return context.redirect(back);
     return context.redirect(`/sign-in?redirect=${encodeURIComponent(pathname + context.url.search)}`);
   }
   if (session) {

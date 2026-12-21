@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { editCorsHeaders, signEditToken, verifyEditToken } from "./edittoken.ts";
+import { editCorsHeaders, renewReturn, signEditToken, verifyEditToken } from "./edittoken.ts";
 
 const secret = () => randomBytes(32).toString("hex");
 const sign = (overrides: Partial<{ userId: string; owner: string; repo: string; branch: string; origin: string }> = {}, opts: { secret?: string; ttlSec?: number; now?: number } = {}) =>
@@ -68,4 +68,17 @@ test("CORS headers reflect the origin and never use a wildcard", () => {
   });
   assert.equal(editCorsHeaders("*")["Access-Control-Allow-Origin"], undefined);
   assert.ok(!Object.values(editCorsHeaders(origin)).includes("*"));
+});
+
+test("renewReturn goes back only to the origin of a token we signed, up to 30 days after it expired", () => {
+  const s = secret();
+  const now = Date.now();
+  const token = sign({}, { secret: s, ttlSec: 60, now });
+  const back = (renew: string, path: string, at = now + 86_400_000) =>
+    renewReturn(new URL(`https://cms.example/acme/site/main/view?${new URLSearchParams({ renew, path })}`), { secret: s, now: at });
+  assert.equal(back(token, "/blog/a/?x=1"), "https://x.workers.dev/blog/a/?x=1&gitupcms_edit=none");
+  for (const path of ["//evil.example/", "https://evil.example/", "/\\evil.example/", ""]) assert.ok((back(token, path) ?? "https://x.workers.dev/").startsWith("https://x.workers.dev/"), path);
+  assert.equal(back(`${token}x`, "/"), null);
+  assert.equal(back("", "/"), null);
+  assert.equal(back(token, "/", now + 31 * 86_400_000), null);
 });
