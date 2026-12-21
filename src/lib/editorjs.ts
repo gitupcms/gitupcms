@@ -315,6 +315,8 @@ const renderListItems = (items: any[], style: string, depth: number): string[] =
   const lines: string[] = [];
   let n = 1;
   for (const item of items ?? []) {
+    // The empty item Editor.js leaves at the end of a list being typed.
+    if (!inline(item.content ?? "").trim() && !item.items?.length) continue;
     const indent = "  ".repeat(depth);
     const marker = style === "ordered" ? `${n++}.` : style === "checklist" ? `- [${item.meta?.checked ? "x" : " "}]` : "-";
     lines.push(`${indent}${marker} ${inline(item.content ?? "")}`.trimEnd());
@@ -381,9 +383,9 @@ export const blocksToMarkdown = (blocks: OutputBlock[]): string => {
   return parts.join("\n\n");
 };
 
-/** Keeps the original body's trailing whitespace sequence (e.g. final newline) on the new body. */
-export const preserveTrailingWhitespace = (next: string, original: string) =>
-  next.replace(/\s*$/, "") + (/\s*$/.exec(original)?.[0] ?? "");
+/** Keeps the original body's blank lines at the start and its trailing whitespace (e.g. final newline) on the new body. */
+export const preserveOuterWhitespace = (next: string, original: string) =>
+  (original.trim() ? /^(?:[ \t]*\r?\n)*/.exec(original)![0] : "") + next.replace(/^(?:[ \t]*\r?\n)+|\s+$/g, "") + /\s*$/.exec(original)![0];
 
 /** Table rows compare by cell: column padding and the dash count don't matter. */
 const normalizeRow = (line: string) => {
@@ -400,6 +402,8 @@ const normalize = (markdown: string) =>
     .replace(/\b_((?:\S(?:.*?\S)?))_\b/g, "*$1*")
     .replace(/^(\s*)[*+] /gm, "$1- ")
     .replace(/[ \t]+$/gm, "")
+    // Empty list items are dropped on save (see renderListItems).
+    .replace(/^[ \t]*(?:-|\d+\.)(?: \[ \])?(?:\n|$)/gm, "")
     .replace(/\n{3,}/g, "\n\n")
     .replace(/\\([\\`*_\[\]])/g, "$1")
     .trim();

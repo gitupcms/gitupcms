@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { blocksToMarkdown, buttonLink, canEditVisually, markdownToBlocks } from "./editorjs.ts";
+import { blocksToMarkdown, buttonLink, canEditVisually, markdownToBlocks, preserveOuterWhitespace } from "./editorjs.ts";
 
 const roundTrip = (md: string) => blocksToMarkdown(markdownToBlocks(md));
 
@@ -162,4 +162,15 @@ test("buttons are styled links with safe addresses", () => {
   assert.equal(button({ text: "", link: "/x" }), "");
   assert.equal(buttonLink("example.com/a"), "https://example.com/a");
   assert.equal(buttonLink("tel:+905465135855"), "tel:+905465135855");
+});
+
+test("saving keeps the blank lines around the body and drops empty list items", () => {
+  assert.equal(preserveOuterWhitespace("a\n\nb", "\nold\n"), "\na\n\nb\n");
+  assert.equal(preserveOuterWhitespace("a", "old"), "a");
+  assert.equal(preserveOuterWhitespace("a", "\n"), "a\n");
+  const items = [{ content: "x", items: [] }, { content: "", items: [] }];
+  assert.equal(blocksToMarkdown([{ type: "list", data: { style: "ordered", items } }]), "1. x");
+  assert.equal(canEditVisually("a\n\n- x\n-\n"), true);
+  assert.equal(canEditVisually("- x\n-\n- y"), true);
+  assert.equal(canEditVisually("a\n-"), false);
 });

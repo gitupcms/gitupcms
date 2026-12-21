@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { blocksToMarkdown, markdownToBlocks, preserveTrailingWhitespace, type OutputBlock } from "@/lib/editorjs";
+import { blocksToMarkdown, markdownToBlocks, preserveOuterWhitespace, type OutputBlock } from "@/lib/editorjs";
 import { t } from "@/lib/i18n-react";
 import { toRepoPath } from "./paths";
 import "./EditorJsField.css";
@@ -66,7 +66,7 @@ export default function EditorJsField({ id, label, value, onChange, api, entryPa
           if (cancelled || !editor) return;
           try {
             const saved = await editor.save();
-            const markdown = preserveTrailingWhitespace(blocksToMarkdown(saved.blocks as OutputBlock[]), valueRef.current);
+            const markdown = preserveOuterWhitespace(blocksToMarkdown(saved.blocks as OutputBlock[]), valueRef.current);
             // Only real changes write back, so opening an entry never rewrites its body.
             if (markdown === valueRef.current) return;
             valueRef.current = markdown;

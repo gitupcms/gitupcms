@@ -1,6 +1,6 @@
 /** Pure logic of the edit bar: token payload decoding, remaining time and pending changes. */
 
-import { preserveTrailingWhitespace } from "../lib/editorjs.ts";
+import { preserveOuterWhitespace } from "../lib/editorjs.ts";
 
 export type EditPayload = { u: string; o: string; r: string; b: string; origin: string; exp: number };
 
@@ -189,7 +189,7 @@ export const syncPendingBody = (
   pending: Pending,
   file: { path: string; sha: string | null; head: string | null; body: string; originalBody: string | null },
 ): Pending => {
-  const body = file.originalBody === null ? file.body : preserveTrailingWhitespace(file.body, file.originalBody);
+  const body = file.originalBody === null ? file.body : preserveOuterWhitespace(file.body, file.originalBody);
   if (file.originalBody !== null && body === file.originalBody) return removePendingFile(pending, file.path);
   return setPendingFile(pending, { path: file.path, sha: file.sha, content: joinFrontmatter(file.head, body) });
 };
