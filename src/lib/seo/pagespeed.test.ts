@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cacheKey, makeCache, maskKey, parsePageSpeed } from "./pagespeed.ts";
+import { cacheKey, insightPrompt, insightsFor, makeCache, maskKey, parsePageSpeed, type PsInsight } from "./pagespeed.ts";
 
 test("parsePageSpeed reads scores, passing audits left out, worst insights first", () => {
   const json = {
@@ -83,4 +83,15 @@ test("a request chain lists its files in order, an accessibility audit says what
   assert.deepEqual(audit({ items: [{ type: "network-tree", chains }] }), wanted);
   assert.deepEqual(audit({ items: [{ type: "list-section", value: { type: "network-tree", chains } }] }), wanted);
   assert.deepEqual(audit({ items: [{ node: { selector: "p.x", explanation: "Fix any of the following:\n  Contrast of 3.9 (foreground #888)" } }] }), [{ url: "p.x", value: "Contrast of 3.9 (foreground #888)" }]);
+});
+
+test("each speed skill gets its own findings; a scan saved without categories has none to split", () => {
+  const i = (id: string, category?: string, severity = "poor") => ({ id, title: id, description: "", score: 0, severity, displayValue: null, resources: [], category }) as unknown as PsInsight;
+  const all = [i("color-contrast", "accessibility"), i("network-dependency-tree-insight", "performance"), i("note", "performance", "info")];
+  assert.deepEqual(insightsFor("accessibility", all)?.map((x) => x.id), ["color-contrast"]);
+  assert.deepEqual(insightsFor("performance", all)?.map((x) => x.id), ["network-dependency-tree-insight"]);
+  assert.equal(insightsFor("pagespeed", all)?.length, 2);
+  assert.equal(insightsFor("accessibility", [i("color-contrast")]), null);
+  assert.equal(insightsFor("web-quality-audit", [i("color-contrast")])?.length, 1);
+  assert.match(insightPrompt(all[0], "https://a.test/", "accessibility"), /^Follow [^\n]*skills\/accessibility\/SKILL\.md/);
 });

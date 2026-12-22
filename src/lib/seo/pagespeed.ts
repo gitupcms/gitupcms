@@ -2,6 +2,8 @@
  * Google PageSpeed Insights answer → the SEO panel's PageSpeed view: the four category scores, the audits worth
  * fixing (score below 1) with their affected resources, and a small in-memory cache (same url + strategy, 1 hour).
  */
+import { followSkill, type SpeedSkill } from "./skills.ts";
+
 export type PsSeverity = "bad" | "medium" | "info";
 export type PsResource = { url: string; value: string | null };
 export type PsInsight = {
@@ -13,6 +15,8 @@ export type PsInsight = {
   severity: PsSeverity;
   displayValue: string | null;
   resources: PsResource[];
+  /** Lighthouse category; missing in scans saved before it was kept. */
+  category?: "performance" | "accessibility" | "best-practices" | "seo";
 };
 export type PsResult = {
   scores: { performance: number | null; accessibility: number | null; bestPractices: number | null; seo: number | null };
@@ -73,6 +77,7 @@ export const parsePageSpeed = (json: any): PsResult => {
     agentic = { passed: refs.filter((r) => audits[r?.id] && audits[r.id].score === 1).length, total: refs.length };
   }
 
+  const categoryOf = (id: string) => (["accessibility", "best-practices", "seo", "performance"] as const).find((c) => (cats[c]?.auditRefs ?? []).some((r: any) => r?.id === id)) ?? "performance";
   const insights: PsInsight[] = [];
   for (const [id, a] of Object.entries<any>(audits)) {
     if (!a || typeof a.score !== "number" || a.score >= 1) continue;
@@ -85,6 +90,7 @@ export const parsePageSpeed = (json: any): PsResult => {
       severity: severityOf(a.score),
       displayValue: typeof a.displayValue === "string" && a.displayValue ? a.displayValue : null,
       resources: resourcesOf(a.details),
+      category: categoryOf(id),
     });
   }
   insights.sort((a, b) => a.score - b.score || a.title.localeCompare(b.title));
@@ -94,6 +100,22 @@ export const parsePageSpeed = (json: any): PsResult => {
     agentic,
     insights,
   };
+};
+
+const VITALS = /lcp|largest-contentful|cls|layout-shift|inp-|interaction|blocking|input-delay|network-dependency/;
+/** The insights a speed skill is about, the ones worth fixing (orange or red) only; null when the scan is too old to tell. */
+export const insightsFor = (skill: SpeedSkill, insights: PsInsight[]): PsInsight[] | null => {
+  const open = insights.filter((i) => i.severity !== "info");
+  if (skill === "pagespeed" || skill === "web-quality-audit") return open;
+  if (skill === "core-web-vitals") return open.filter((i) => VITALS.test(i.id));
+  return open.some((i) => !i.category) ? null : open.filter((i) => i.category === skill);
+};
+/** What the AI Editor is asked for one insight. The skills come first: a long prompt is cut at its end. */
+export const insightPrompt = (i: PsInsight, url: string | null, skill: SpeedSkill = "pagespeed") => {
+  const own = i.category === "accessibility" || i.category === "best-practices" || i.category === "performance" ? i.category : null;
+  const skills = [...new Set<SpeedSkill>(["pagespeed", ...(skill === "web-quality-audit" ? [] : [skill]), ...(own ? [own] : [])])];
+  const res = i.resources.length ? ` Affected resources: ${i.resources.map((r) => `${r.url}${r.value ? ` (${r.value})` : ""}`).join(", ")}.` : "";
+  return `${followSkill(...skills)} Fix this PageSpeed insight${url ? ` on ${url}` : " on the site"}: ${i.title}. ${i.description}${res} Edit the site's source files to fix this; don't only describe it.`;
 };
 
 export const HOUR = 3_600_000;

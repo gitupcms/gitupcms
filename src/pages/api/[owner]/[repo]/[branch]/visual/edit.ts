@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { APIRoute } from "astro";
 import { json } from "@/lib/api";
+import { eventStream } from "@/lib/eventstream";
 import { toFieldValue } from "@/components/editor/paths";
 import { complete } from "@/lib/ai";
 import { syncDevPreview } from "@/lib/devserver";
@@ -12,7 +13,8 @@ import { loadSite, requireEditor, usesTailwind, type Site } from "@/lib/site";
 import { applyEdit, pickBodySource, replaceText, textSources } from "@/lib/textedit";
 import { imageProblem, looksLikeCode, tokenMayWrite, unsafeSvg } from "@/lib/staged";
 import { mergeStagedFiles, publishInput, publishMessage } from "@/lib/publish";
-import { SKILLS, skillText } from "@/lib/seo/skillfiles";
+import { SKILLS } from "@/lib/seo/skillfiles";
+import { isReference, referenceText, skillText } from "@/lib/seo/skilltext";
 import { namedSkills, SKILL_IDS, skillPath } from "@/lib/seo/skills";
 import { yamlOk } from "@/lib/yamlcheck";
 import { addsBeside, placementError, placementHint, renderingComponents } from "@/lib/placement";
@@ -223,6 +225,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   }
   for (const [path, content] of stagedBase) if (contents.has(path)) contents.set(path, content);
   const skills = namedSkills(instruction);
+  const references: string[] = [];
   let budget = 160_000;
   const files = paths.slice(0, 6).filter((p) => {
     const c = contents.get(p);
@@ -248,7 +251,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     `Page: ${page}`,
     `Request: ${instruction}`,
     `Skills (path: when to use it):\n${SKILL_IDS.map((id) => `${skillPath(id)}: ${SKILLS[id].description}`).join("\n")}`,
-    skills.length ? `Skills to follow:\n${skillText(skills)}` : "",
+    skills.length ? `Skills to follow:\n${[skillText(skills), ...references.map(referenceText)].join("\n\n")}` : "",
     elements.length
       ? `Selected elements:\n${elements.map((e, i) => `#${i + 1}${e.source ? ` (rendered by ${repoPathOf(site, str(e.source, 1000)) ?? e.source}${Number(e.line) > 0 ? ` line ${Number(e.line)}` : ""})` : e.likely ? ` (probably rendered by ${e.likely})` : ""}; ${placementHint(e.position)}:\n${str(e.html, 3000)}`).join("\n\n")}`
       : attached.length
@@ -315,9 +318,11 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   let parsed: any = await answerWithFiles<any>(await parseReply(), async (asked) => {
     const need = asked.map((p) => str(p, 300).replace(/^\/+/, "")).filter((p) => isEditable(p) && site.sha(p) && !files.includes(p)).slice(0, 3);
     const guides = namedSkills(asked.map(String).join("\n")).filter((id) => !skills.includes(id));
-    if (!need.length && !guides.length) return null;
+    const asides = asked.map(String).filter((p) => isReference(p) && !references.includes(p)).slice(0, 2);
+    if (!need.length && !guides.length && !asides.length) return null;
     skills.push(...guides);
-    guides.forEach((id) => emit({ type: "action", label: site.t("visual.act.read", { path: skillPath(id) }) }));
+    references.push(...asides);
+    [...guides.map(skillPath), ...asides].forEach((path) => emit({ type: "action", label: site.t("visual.act.read", { path }) }));
     const more = await read(site, need);
     for (const [path, content] of more) if (content != null && (budget -= content.length) >= 0) contents.set(path, stagedBase.get(path) ?? content), files.push(path), emit({ type: "action", label: site.t("visual.act.read", { path }) });
     prompt = promptFor();
@@ -751,27 +756,7 @@ const locate = async (site: Site, body: any) => {
 };
 
 /** Streams the AI action as NDJSON: progress events, then { type: "result", data } or { type: "error", error }. */
-const streamAi = (site: Site, body: any) => {
-  const encoder = new TextEncoder();
-  return new Response(
-    new ReadableStream({
-      // Not awaited: the adapter only starts sending once start() returns.
-      start(controller) {
-        const send = (event: object) => controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
-        void (async () => {
-          try {
-            send({ type: "result", data: await proposeAi(site, body, send) });
-          } catch (e: any) {
-            if (!(e instanceof HttpError)) console.error(e);
-            send({ type: "error", error: errorText(site.t, e) || site.t("redirects.wrong") });
-          }
-          controller.close();
-        })();
-      },
-    }),
-    { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" } },
-  );
-};
+const streamAi = (site: Site, body: any) => eventStream(site.t, (send) => proposeAi(site, body, send));
 
 export const POST: APIRoute = async (ctx) => {
   let stream: Response | null = null;

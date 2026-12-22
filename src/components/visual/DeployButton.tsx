@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type RefObject } from "react";
 import { CloudUpload, ExternalLink, Loader2, Sparkles } from "lucide-react";
 import { button } from "@/components/ui/island";
 import { t } from "@/lib/i18n-react";
@@ -10,7 +10,7 @@ type Deploy = { step: string; progress: number; running: boolean; url?: string; 
 type Build = { state: "running" | "success" | "failed" | "none"; log?: string; at?: string };
 
 /** "Deploy": builds the branch and puts it on the user's Cloudflare Workers, connecting Cloudflare first if needed. */
-export default function DeployButton({ api, deployedUrl, onDone, onDeployed }: { api: string; deployedUrl?: string | null; onDone: (text: string, error: boolean) => void; onDeployed?: (url: string) => void }) {
+export default function DeployButton({ api, startRef, deployedUrl, onDone, onDeployed }: { api: string; /** Lets the editor's /deploy press this button. */ startRef?: RefObject<(() => void) | null>; deployedUrl?: string | null; onDone: (text: string, error: boolean) => void; onDeployed?: (url: string) => void }) {
   const [deploy, setDeploy] = useState<Deploy | null>(null);
   const [deployed, setDeployed] = useState(deployedUrl ?? null);
   const [busy, setBusy] = useState(false);
@@ -51,6 +51,12 @@ export default function DeployButton({ api, deployedUrl, onDone, onDeployed }: {
       if (mine) void start();
     } else fetch(`${api}/deploy`).then((r) => r.json()).then(({ data }) => data?.running && setDeploy(data), () => {});
   }, []);
+
+  useEffect(() => {
+    if (!startRef) return;
+    startRef.current = () => void start();
+    return () => void (startRef.current = null);
+  });
 
   // Polls while the build runs, then reports the result once.
   useEffect(() => {

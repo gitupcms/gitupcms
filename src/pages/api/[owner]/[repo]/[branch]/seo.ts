@@ -22,8 +22,8 @@ import { crawl } from "@/lib/seo/crawl";
 import { findingsOf } from "@/lib/seo/checks";
 import { readAlt, showsImage, writeAlt } from "@/lib/seo/alt";
 import { addSitemap, hasSitemap, removeSitemap, SITEMAP_FILE, SITEMAP_SOURCE } from "@/lib/seo/sitemap";
-import { skillText } from "@/lib/seo/skillfiles";
-import { namedSkills, SKILL_IDS } from "@/lib/seo/skills";
+import { fullSkillText, skillText } from "@/lib/seo/skilltext";
+import { namedSkills, SEO_SKILLS } from "@/lib/seo/skills";
 import * as store from "@/lib/seo/store";
 import { cacheKey, HOUR, makeCache, maskKey, parsePageSpeed, type PsResult } from "@/lib/seo/pagespeed";
 import { astroBase, BOTS, blocked, defaultRobots, findTarget, readField, routePath, setBots, writeField, type Field } from "@/lib/seo/targets";
@@ -334,9 +334,9 @@ const ask = async (site: Site, prompt: string, url?: string) => {
   const scope = run.facts.filter((p) => !url || p.url === url);
   const wantsAlt = /\balt\b|image|picture|photo|görsel|resim|fotoğraf/i.test(prompt) || (!!url && run.findings.some((f) => f.url === url && f.code === "img-alt"));
   const seen = wantsAlt ? await imagesToSee([...new Set(scope.flatMap((p) => p.images.filter((i) => i.alt === null).map((i) => i.src)))]) : [];
-  // An agent's button names its skill; a request in the user's own words gets them all (pagespeed is about source files, which this AI can't edit).
+  // An agent's button names its skill; a request in the user's own words gets them all.
   const named = namedSkills(prompt);
-  const skills = skillText(named.length ? named : SKILL_IDS.filter((id) => id !== "pagespeed"));
+  const skills = named.length ? fullSkillText(named) : skillText(SEO_SKILLS);
   const user = `Skills:\n${skills}\n\n${brief(run, settings, kw, robots, llms, ctx.origin, url)}${seen.length ? `\n\nAttached images, in order: ${seen.map((i) => i.src).join(", ")}` : ""}\n\nRequest: ${prompt}`;
   const answer = parseAnswer(await complete(SYSTEM, user, { timeoutMs: 180_000, images: seen.map((i) => i.data) }));
 

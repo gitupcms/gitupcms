@@ -4,11 +4,12 @@
  * on hover; drag to reorder, or onto Archived to pause it (its issues leave Overview). Click one for its issues.
  */
 import { useEffect, useId, useState, type DragEvent, type ReactNode } from "react";
-import { Archive, ArchiveRestore, BookOpen, ChevronDown, ChevronLeft, Gauge, GripVertical, Image as ImageIcon, Link2, Loader2, Search, Sparkles, Target, Type } from "lucide-react";
+import { Accessibility, Activity, Archive, ArchiveRestore, BookOpen, ChevronDown, ChevronLeft, ClipboardCheck, Gauge, GripVertical, Image as ImageIcon, Link2, Loader2, Search, ShieldCheck, Sparkles, Target, Type, Zap } from "lucide-react";
 import { button, tabList, tabTrigger } from "@/components/ui/island";
 import type { Finding, Severity } from "@/lib/seo/checks";
 import { SKILLS } from "@/lib/seo/skillfiles";
-import { followSkill, skillPath, type SkillId } from "@/lib/seo/skills";
+import { insightsFor, type PsInsight } from "@/lib/seo/pagespeed";
+import { followSkill, isSpeedSkill, skillPath, type SkillId } from "@/lib/seo/skills";
 import type { Change, Run } from "@/lib/seo/store";
 import { t, type Key } from "@/lib/i18n-react";
 import { card, groupsOf, KIND, path, SEVERITY, when, where } from "./shared";
@@ -23,8 +24,15 @@ export const AGENTS: Agent[] = [
   { id: "keywords", nameKey: "seo.agent.keywords", icon: Target, aboutKey: "seo.agent.keywords.about", match: (f) => f.category === "keywords", kinds: ["keyword"], improve: "Suggest a focus keyword for each page, then use it in its title and description." },
   { id: "links", nameKey: "seo.agent.links", icon: Link2, aboutKey: "seo.agent.links.about", match: (f) => f.category === "links", kinds: ["redirect"], improve: "Fix broken links with redirects." },
   { id: "indexing", nameKey: "seo.agent.indexing", icon: Search, aboutKey: "seo.agent.indexing.about", match: (f) => f.category === "indexing" && f.code !== "llms-missing", kinds: ["sitemap", "robots"], improve: "Fix the indexing issues: sitemap, robots.txt, canonical and noindex." },
-  // Its issues come from the last PageSpeed scan, not the site check; its folder opens the PageSpeed section.
-  { id: "pagespeed", nameKey: "seo.sec.pagespeed", icon: Gauge, aboutKey: "seo.ps.intro", match: () => false, kinds: [], improve: "" },
+  // Their issues come from the last PageSpeed scan, not the site check; their folders open the PageSpeed section.
+  ...([
+    ["pagespeed", "seo.sec.pagespeed", Gauge],
+    ["performance", "seo.ps.performance", Zap],
+    ["core-web-vitals", "seo.agent.vitals", Activity],
+    ["accessibility", "seo.ps.accessibility", Accessibility],
+    ["best-practices", "seo.ps.bestPractices", ShieldCheck],
+    ["web-quality-audit", "seo.agent.audit", ClipboardCheck],
+  ] as const).map(([id, nameKey, icon]): Agent => ({ id, nameKey, icon, aboutKey: "seo.ps.intro", match: () => false, kinds: [], improve: "" })),
 ];
 
 /** The skill an agent follows, folded. */
@@ -99,12 +107,13 @@ function Folder({ icon, muted = false, children }: { icon: ReactNode; muted?: bo
 const Badge = ({ n }: { n: number }) => <span aria-hidden className="bg-foreground text-background absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold tabular-nums">{n}</span>;
 
 /** The folders row (top of Overview). */
-export function AgentGrid({ run, agents, speedIssues, onOpen }: { run: Run; agents: Agents; /** null: no PageSpeed scan yet. */ speedIssues: number | null; onOpen: (id: SkillId) => void }) {
+export function AgentGrid({ run, agents, insights, onOpen }: { run: Run; agents: Agents; /** The last PageSpeed scan's, null: none yet. */ insights: PsInsight[] | null; onOpen: (id: SkillId) => void }) {
   const [drag, setDrag] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [showArchived, setShowArchived] = useState(false);
-  const open = (a: Agent) => (a.id === "pagespeed" ? (speedIssues ?? 0) : run.findings.filter(a.match).length);
-  const unknown = (a: Agent) => a.id === "pagespeed" && speedIssues === null;
+  const speed = (id: SkillId) => (insights && isSpeedSkill(id) ? insightsFor(id, insights) : null);
+  const open = (a: Agent) => (isSpeedSkill(a.id) ? (speed(a.id)?.length ?? 0) : run.findings.filter(a.match).length);
+  const unknown = (a: Agent) => isSpeedSkill(a.id) && !speed(a.id);
   const end = () => (setDrag(null), setOver(null));
   const target = (id: string) => ({
     onDragOver: (e: DragEvent) => {

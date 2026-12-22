@@ -746,3 +746,11 @@ The start screen is only the composer with the three chips. While a template ins
 - PageSpeed maddeleri artık istek zincirini ve öğe başına açıklamayı (kontrast oranı, renkler) da taşıyor.
 - Canlıda glossworks ile denendi: PageSpeed yeniden tarandı, dört kırmızı/turuncu maddenin hepsine skill ile düzeltme önerisi geldi; kontrast önerisi düğmeden uygulanıp geri alındı. "Siteyi hızlandır" diye serbest yazınca AI Editör skill'i kendisi istedi.
 - DENENMEDİ: önerilerin yayınlanıp yeniden taranması (Publish'e basılmadı).
+
+## AI Editor komutları (2026-12-23)
+
+- `/` yazınca liste açılır. Komutlar `src/lib/commands.ts`, admin işlemleri `src/lib/adminops.ts`, AI adımı `visual/command.ts`. Yeni komut = listeye bir satır + 7 dilde `cmd.<id>`.
+- Canlı denendi (glossworks, hiçbir şey yayınlanmadı): `/pagespeed` (4 bulgu, 4 düzeltme; sonra atıldı), `/new-post` (iki tur soru, yazı, önizleme), `/seo` (80 öneri; Vazgeç panelden de sildi), `/redirect` (Vazgeç), `/feedback` (deneme pini Onayla ile silindi), `/open`, `/help`, boş `/publish`, `/comments`, `/images`.
+- Yalnız ilk adımı (okuma, soru, öneri) denendi, Onayla'ya basılmadı: posts, new-page, menu, media, plugins, languages, collections, settings, locations, rewrite, template-update, reviews, actions, members. `/deploy` ve dolu `/publish` çalıştırılmadı.
+- Bulunup düzeltilenler: Chrome'da `scrollIntoView` promise döndüğü için liste kapanınca editör çöküyordu; uzun okumalarda sahibin ilk cümlesi konuşmadan düşüyordu; gizli etiketler sayfaya ikinci kaydırma çubuğu açıyordu.
+- Şifre, API anahtarı, ödeme planı ve çalışma alanı silme komutla yapılmaz; ilgili ekran açılır.

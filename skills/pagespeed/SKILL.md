@@ -42,6 +42,7 @@ Find the LCP element first. The breakdown says which part is slow.
 
 - Use Astro's `<Image>` or `<Picture>` for files in `src/`, with `width`, `height`, `widths` and `sizes`.
 - `sizes` is the width the image is really shown at, for each breakpoint. Work it out from the classes around it: screen width minus the paddings, divided by the columns. In a range where the image grows, use `calc()`, not one fixed number that is too small at the top of the range. On a phone that is usually `calc(100vw - 2rem)`, not `100vw`: the smaller value picks a smaller file.
+- Never buy bytes with blur: phones show 2-3 pixels per CSS pixel, so `widths` goes up to at least twice the largest shown width, and `quality` stays at 60 or more (leave a lower one as it is). Correct `sizes` and AVIF first; when those are right already, say so and change nothing.
 - AVIF first, WebP as the fallback. About 480, 720 and 960 px cover a card or an article cover.
 - Files in `public/` are served as they are. If the image can live in `src/assets/`, use it from there; otherwise say in the summary that it needs resizing.
 - Everything below the first view: `loading="lazy"` and `decoding="async"`.

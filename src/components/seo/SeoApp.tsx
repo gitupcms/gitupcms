@@ -6,8 +6,8 @@ import { post } from "@/lib/post";
 import { paginate } from "@/components/app/ListDetail";
 import type { Finding, PageFacts, Severity } from "@/lib/seo/checks";
 import type { Change, Run, SeoSettings } from "@/lib/seo/store";
-import type { PsInsight, PsResult } from "@/lib/seo/pagespeed";
-import { followSkill, type SkillId } from "@/lib/seo/skills";
+import { insightPrompt, insightsFor, type PsResult } from "@/lib/seo/pagespeed";
+import { isSpeedSkill, type SkillId, type SpeedSkill } from "@/lib/seo/skills";
 import { t, type Key } from "@/lib/i18n-react";
 import { card, groupsOf, KIND, path, SEVERITY, when, where } from "./shared";
 import { AgentGrid, AgentView, SkillCard, useAgents, type Agents } from "./Agents";
@@ -79,6 +79,8 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
   const [message, setMessage] = useState<{ text: string; error?: boolean; check?: boolean } | null>(null);
   const [reply, setReply] = useState<string | null>(null);
   const [agentId, setAgentId] = useState<string | null>(null);
+  // The speed folder the PageSpeed section was opened from: only its insights and its skill.
+  const [speed, setSpeed] = useState<SpeedSkill>("pagespeed");
   const agents = useAgents(`gitupcmsseo:agents:${api}`);
 
   const load = () => post(api, { action: "state" }).then(setS, (e) => setMessage({ error: true, text: e.message }));
@@ -136,7 +138,7 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
         <div className="flex h-14 shrink-0 items-center border-b px-4 font-semibold">Gitupcms SEO</div>
         <nav className="flex gap-1 overflow-x-auto p-2 md:flex-col" aria-label={t("seo.sections")}>
           {SECTIONS.filter((x) => x.id !== "settings" || canAdmin).map((x) => (
-            <button key={x.id} type="button" onClick={() => (setTab(x.id), setAgentId(null))} aria-current={tab === x.id && !agent ? "step" : undefined} className="hover:bg-sidebar-accent aria-[current=step]:bg-sidebar-accent flex shrink-0 items-center gap-3 rounded-lg px-2 py-2 text-left">
+            <button key={x.id} type="button" onClick={() => (setTab(x.id), setAgentId(null), setSpeed("pagespeed"))} aria-current={tab === x.id && !agent ? "step" : undefined} className="hover:bg-sidebar-accent aria-[current=step]:bg-sidebar-accent flex shrink-0 items-center gap-3 rounded-lg px-2 py-2 text-left">
               <span className={`bg-background flex size-8 shrink-0 items-center justify-center rounded-lg border ${x.color}`}>
                 <x.icon className="size-4" />
               </span>
@@ -185,9 +187,9 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
               </div>
             ) : (
               <>
-                {tab === "overview" && run && <Overview run={run} s={s} busy={busy} agents={agents} onAgent={(id) => (id === "pagespeed" ? setTab("pagespeed") : setAgentId(id))} onFix={(p) => ask(p)} go={setTab} />}
+                {tab === "overview" && run && <Overview run={run} s={s} busy={busy} agents={agents} onAgent={(id) => (isSpeedSkill(id) ? (setSpeed(id), setTab("pagespeed")) : setAgentId(id))} onFix={(p) => ask(p)} go={setTab} />}
                 {tab === "issues" && run && <Issues run={run} ai={s.ai} busy={busy} onFix={ask} />}
-                {tab === "pagespeed" && <PageSpeed api={api} ps={s.pagespeed} ai={s.ai} busy={busy} onFix={fixInEditor} onScan={load} />}
+                {tab === "pagespeed" && <PageSpeed skill={speed} api={api} ps={s.pagespeed} ai={s.ai} busy={busy} onFix={fixInEditor} onScan={load} />}
                 {tab === "approvals" && <Approvals list={s.proposed} busy={busy} act={act} api={api} outcome={outcome} />}
                 {tab === "meta" && run && <Meta pages={run.facts} keywords={s.keywords} ai={s.ai} busy={busy} onSave={save} onAsk={ask} />}
                 {tab === "robots" && <Robots s={s} busy={busy} onSave={save} onBots={(group, allow) => act(`bots:${group}`, async () => outcome(await post(api, { action: "bots", group, allow })))} />}
@@ -249,7 +251,7 @@ function Overview({ run, s, busy, agents, onAgent, onFix, go }: { run: Run; s: S
   const pending = run.facts.filter((p) => p.pending?.length).length;
   return (
     <>
-      <AgentGrid run={run} agents={agents} speedIssues={speed ? speed.result.insights.filter((i) => i.severity !== "info").length : null} onOpen={onAgent} />
+      <AgentGrid run={run} agents={agents} insights={speed?.result.insights ?? null} onOpen={onAgent} />
       <div className="grid gap-3 sm:grid-cols-4">
         <div className="flex flex-col gap-1 rounded-lg border p-4">
           <span className="text-muted-foreground text-sm">{t("seo.score")}</span>
@@ -626,14 +628,7 @@ function Score({ label, value }: { label: string; value: number | null }) {
   );
 }
 
-function insightPrompt(i: PsInsight, url: string | null) {
-  const where = url ? ` on ${url}` : " on the site";
-  const res = i.resources.length ? ` Affected resources: ${i.resources.map((r) => `${r.url}${r.value ? ` (${r.value})` : ""}`).join(", ")}.` : "";
-  // The skill first: a long prompt is cut at its end.
-  return `${followSkill("pagespeed")} Fix this PageSpeed insight${where}: ${i.title}. ${i.description}${res} Edit the site's source files to fix this; don't only describe it.`;
-}
-
-function PageSpeed({ api, ps, ai, busy, onFix, onScan }: { api: string; ps: State["pagespeed"]; ai: boolean; busy: string | null; onFix: (p: string) => void; /** Reloads the state, so the folder shows the new count. */ onScan: () => void }) {
+function PageSpeed({ skill, api, ps, ai, busy, onFix, onScan }: { skill: SpeedSkill; api: string; ps: State["pagespeed"]; ai: boolean; busy: string | null; onFix: (p: string) => void; /** Reloads the state, so the folder shows the new count. */ onScan: () => void }) {
   const [strategy, setStrategy] = useState("mobile");
   const [results, setResults] = useState<Record<string, { url: string; at?: number; result: PsResult } | undefined>>(() => ({
     mobile: ps.last.mobile ?? undefined,
@@ -656,11 +651,12 @@ function PageSpeed({ api, ps, ai, busy, onFix, onScan }: { api: string; ps: Stat
     setWorking(false);
   };
   const [noUrl, setNoUrl] = useState(false);
+  const insights = data ? (skill === "pagespeed" ? data.result.insights : (insightsFor(skill, data.result.insights) ?? data.result.insights)) : [];
   const address = data?.url ?? ps.siteUrl;
   return (
     <>
       <p className="text-muted-foreground text-sm">{t("seo.ps.intro")}</p>
-      <SkillCard id="pagespeed" />
+      <SkillCard id={skill} />
       {!ps.siteUrl && !data && <NoUrlAlert api={api} />}
       {noUrl && <NoUrlAlert api={api} />}
       <div className="flex flex-wrap items-center gap-2">
@@ -694,9 +690,9 @@ function PageSpeed({ api, ps, ai, busy, onFix, onScan }: { api: string; ps: Stat
           </section>
           <section className={card}>
             <p className="border-b px-4 py-3 text-sm font-medium">{t("seo.ps.insights")}</p>
-            {data.result.insights.length ? (
+            {insights.length ? (
               <ul className="divide-y">
-                {data.result.insights.map((i) => {
+                {insights.map((i) => {
                   const x = PS_ICON[i.severity];
                   return (
                     <li key={i.id}>
@@ -725,7 +721,7 @@ function PageSpeed({ api, ps, ai, busy, onFix, onScan }: { api: string; ps: Stat
                             </div>
                           )}
                           {ai ? (
-                            <button type="button" className={`${button("outline", "sm")} self-start`} disabled={!!busy} onClick={() => onFix(insightPrompt(i, data.url))}>
+                            <button type="button" className={`${button("outline", "sm")} self-start`} disabled={!!busy} onClick={() => onFix(insightPrompt(i, data.url, skill))}>
                               <Sparkles /> {t("seo.fixWithAi")}
                             </button>
                           ) : (

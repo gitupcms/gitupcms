@@ -46,6 +46,16 @@ import FeedbackPanel from "./FeedbackPanel";
 import DeployButton from "./DeployButton";
 import type { PickerLibrary } from "@/components/editor/EntryForm";
 import { layerStagedFiles } from "./staged";
+import { aboutCommand, CommandList, ConfirmCard, type CallState } from "./CommandCards";
+import ClarifyingQuestions from "@/components/app/ClarifyingQuestions";
+import { AGENTS } from "@/components/seo/Agents";
+import { KIND, where } from "@/components/seo/shared";
+import { COMMANDS, matchCommands, parseCommand, type Command } from "@/lib/commands";
+import type { Call, LogLine, Step } from "@/lib/commandstep";
+import type { ClarifyingQuestion, QuestionAnswer } from "@/lib/questionnaire";
+import { insightPrompt, insightsFor, type PsResult } from "@/lib/seo/pagespeed";
+import { followSkill, isSpeedSkill } from "@/lib/seo/skills";
+import type { Change } from "@/lib/seo/store";
 
 // Only loaded when an image is replaced: EntryForm brings the Markdown editor along.
 const MediaPicker = lazy(() => import("@/components/editor/EntryForm").then((m) => ({ default: m.MediaPicker })));
@@ -67,9 +77,12 @@ type Proposal = {
 type Attachment = { name: string; data: string };
 /** Blob shas around a commit: undo puts `before` back while the file is still at `after`. */
 type UndoFile = { path: string; before: string | null; after: string | null };
+/** A command's conversation with the AI: sent back whole each turn. */
+type Talk = { command: string; log: LogLine[] };
 type Message =
   | { role: "user"; text: string; picks: string[]; images?: number }
-  | { role: "assistant"; text: string; error?: boolean; /** An apply/undo/image failure, hidden by the next action. */ transient?: boolean; hidden?: boolean; proposal?: Proposal; state?: "pending" | "applying" | "staged" | "applied" | "discarded" | "expired" | "undoing" | "undone"; /** Stable id of a staged proposal (its file contents live in localStorage). */ sid?: string; revert?: () => void; run?: Run; undo?: UndoFile[]; review?: { number: number; url: string }; admin?: string };
+  | { role: "assistant"; text: string; error?: boolean; /** An apply/undo/image failure, hidden by the next action. */ transient?: boolean; hidden?: boolean; proposal?: Proposal; state?: "pending" | "applying" | "staged" | "applied" | "discarded" | "expired" | "undoing" | "undone"; /** Stable id of a staged proposal (its file contents live in localStorage). */ sid?: string; revert?: () => void; run?: Run; undo?: UndoFile[]; review?: { number: number; url: string }; admin?: string; talk?: Talk; ask?: ClarifyingQuestion[]; calls?: Call[]; callState?: CallState; /** An invite link: shown once, not kept. */ links?: string[] };
+type AssistantMessage = Extract<Message, { role: "assistant" }>;
 type Chat = { id: string; title: string; at: number; messages: Message[] };
 
 const MAX_CHATS = 30;
@@ -113,6 +126,8 @@ const storable = (messages: Message[]): Message[] =>
       : {
           ...m,
           revert: undefined,
+          links: undefined,
+          callState: m.callState === "running" ? "failed" : m.callState,
           state: m.state === "pending" || m.state === "applying" ? "expired" : m.state === "undoing" ? "applied" : m.state,
           proposal: m.proposal && { ...m.proposal, html: [], files: m.proposal.files.map((f) => ({ ...f, content: "" })) },
         },
@@ -266,8 +281,17 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
   const [chats, setChats] = useState<Chat[]>(() => loadChats(historyKey, stagedKey));
   const [chatId, setChatId] = useState<string>(() => chats.find((c) => c.messages.some((m) => m.role === "assistant" && m.state === "staged"))?.id ?? crypto.randomUUID());
   const [messages, setMessages] = useState<Message[]>(() => chats.find((c) => c.id === chatId)?.messages ?? []);
+  const latest = useRef(messages);
+  latest.current = messages;
   const [showHistory, setShowHistory] = useState(false);
   const [prompt, setPrompt] = useState("");
+  const commands = useMemo(() => COMMANDS.filter((c) => canAdmin || !c.admin), [canAdmin]);
+  // The list while a command is typed; Escape closes it until the text changes.
+  const [commandAt, setCommandAt] = useState(0);
+  const [commandsClosed, setCommandsClosed] = useState(false);
+  const offered = commandsClosed ? [] : matchCommands(prompt, commands, aboutCommand);
+  const chosen = offered[Math.min(commandAt, offered.length - 1)];
+  const type = (text: string) => (setPrompt(text), setCommandAt(0), setCommandsClosed(false));
   const [queuedPrompt, setQueuedPrompt] = useState<string | null>(null);
   const promptTaken = useRef(false);
   // Components dropped on the chat: the AI edits their files. They stay (every send) until removed with the X.
@@ -826,43 +850,16 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
     return () => undo.reverse().forEach((u) => u());
   };
 
-  /** `instruction`: a fixed request (Delete) that leaves the typed prompt and attachments alone. */
-  const send = async (instruction?: string) => {
-    const typed = instruction === undefined;
-    const text = (instruction ?? prompt).trim();
-    if (!text || locked) return;
-    const picked = state.current.picks;
-    const images = typed ? attachments : [];
-    const files = typed ? comps : [];
-    say({ role: "user", text, picks: [...picked.map((p) => p.label), ...files.map((f) => f.split("/").pop()!)], images: images.length || undefined });
-    if (typed) setPrompt(""), setAttachments([]);
-    setShowHistory(false);
-    setBusy(true);
+  /** Posts to an endpoint that answers in events (progress, then the result), showing them as they come. A failure carries its run. */
+  const streamed = async <T,>(url: string, body: unknown): Promise<{ data: T; run: Run }> => {
     let live: Run = { steps: [], current: 0, actions: [], thoughts: "", started: Date.now() };
     const update = (patch: Partial<Run>) => setRun((live = { ...live, ...patch }));
     update({});
     try {
-      // Staged changes are the base for this request, so the AI edits on top of them.
-      const stagedLists = messages.flatMap((m) => (m.role === "assistant" && m.state === "staged" && m.proposal ? [m.proposal.files.filter((f) => !f.binary)] : []));
-      const stagedLayered = layerStagedFiles(stagedLists, () => "");
-      const staged = [...new Set(stagedLists.flatMap((fs) => fs.map((f) => f.path)))].map((path) => ({ path, content: stagedLayered[path] }));
-      const response = await fetch(`${api}/visual/edit`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "ai",
-          instruction: text,
-          page: state.current.path,
-          elements: picked.map(({ html, text, source, line, position, context }) => ({ html, text, source, line, position, context })),
-          attachments: images,
-          components: files,
-          translate,
-          staged,
-        }),
-      });
+      const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       if (!response.ok || !response.body) throw new Error((await response.json().catch(() => ({}))).error ?? t("visual.unexpected"));
       // NDJSON: progress events, then the result (or an error).
-      let res: Proposal | null = null;
+      let res: T | null = null;
       let rest = "";
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
       for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
@@ -879,29 +876,207 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
         }
       }
       if (!res) throw new Error(t("visual.cutOff"));
-      const shown = res.files.filter((f) => f.binary).map((f) => ({ url: f.url!, data: dataUrl(f.path, f.content) }));
-      // Instant renders from `overrides`; otherwise the server's HTML replaces the picked elements.
-      const revert = instant || !res.files.length ? undefined : previewHtml(picked, res.html, shown);
-      clearPicks();
-      const admin = studio ? res.admin : undefined;
-      if (admin) openAdmin(admin);
-      say({
-        role: "assistant",
-        text: res.summary || (res.files.length ? t("visual.hereIsChange") : t("visual.couldNotChange")),
-        error: !res.files.length && !admin,
-        admin,
-        proposal: res,
-        state: res.files.length ? "pending" : undefined,
-        revert,
-        run: { ...live, ended: Date.now() },
-      });
+      return { data: res, run: { ...live, ended: Date.now() } };
     } catch (err: any) {
-      say({ role: "assistant", text: err.message, error: true, run: live.steps.length ? { ...live, ended: Date.now(), failed: true } : undefined });
+      throw Object.assign(err, { run: live.steps.length ? { ...live, ended: Date.now(), failed: true } : undefined });
+    } finally {
+      setRun(null);
+    }
+  };
+
+  /**
+   * Asks the AI for a file change and puts its answer in the chat. `staged`: applied at once (a command's fixes), on top
+   * of `base`, the proposals staged earlier in the same command. `title` goes above the answer.
+   */
+  const propose = async (instruction: string, o: { picked?: Pick[]; images?: Attachment[]; files?: string[]; base?: Proposal[]; staged?: boolean; title?: string } = {}) => {
+    const { picked = [], images = [], files = [], base = [] } = o;
+    // Staged changes are the base for this request, so the AI edits on top of them.
+    const lists = [...latest.current.flatMap((m) => (m.role === "assistant" && m.state === "staged" && m.proposal && !base.includes(m.proposal) ? [m.proposal] : [])), ...base].map((p) => p.files.filter((f) => !f.binary));
+    const layered = layerStagedFiles(lists, () => "");
+    const staged = [...new Set(lists.flatMap((fs) => fs.map((f) => f.path)))].map((path) => ({ path, content: layered[path] }));
+    const { data: res, run } = await streamed<Proposal>(`${api}/visual/edit`, {
+      action: "ai",
+      instruction,
+      page: state.current.path,
+      elements: picked.map(({ html, text, source, line, position, context }) => ({ html, text, source, line, position, context })),
+      attachments: images,
+      components: files,
+      translate,
+      staged,
+    });
+    const shown = res.files.filter((f) => f.binary).map((f) => ({ url: f.url!, data: dataUrl(f.path, f.content) }));
+    // Instant renders from `overrides`; otherwise the server's HTML replaces the picked elements.
+    const revert = instant || !res.files.length ? undefined : previewHtml(picked, res.html, shown);
+    const admin = studio ? res.admin : undefined;
+    if (admin) openAdmin(admin);
+    const text = res.summary || (res.files.length ? t("visual.hereIsChange") : t("visual.couldNotChange"));
+    say({
+      role: "assistant",
+      text: o.title ? `${o.title}\n${text}` : text,
+      error: !res.files.length && !admin,
+      admin,
+      proposal: res,
+      state: !res.files.length ? undefined : o.staged ? "staged" : "pending",
+      sid: res.files.length && o.staged ? crypto.randomUUID() : undefined,
+      revert,
+      run,
+    });
+    return res;
+  };
+
+  /** `instruction`: a fixed request (Delete) that leaves the typed prompt and attachments alone. */
+  const send = async (instruction?: string, typedCommand?: string) => {
+    const typed = instruction === undefined;
+    const text = (instruction ?? typedCommand ?? prompt).trim();
+    if (!text || locked) return;
+    const command = typed ? parseCommand(text, commands) : null;
+    const last = latest.current.at(-1);
+    // A command's conversation goes on until its work is handed over (an edit, a screen) or another command starts.
+    const talk = typed && !command && !picks.length && last?.role === "assistant" ? last.talk : undefined;
+    const picked = state.current.picks;
+    const images = typed && !talk && !command ? attachments : [];
+    const files = typed && !talk && !command ? comps : [];
+    say({ role: "user", text, picks: [...(command || talk ? [] : picked.map((p) => p.label)), ...files.map((f) => f.split("/").pop()!)], images: images.length || undefined });
+    if (typed) setPrompt("");
+    if (images.length) setAttachments([]);
+    setShowHistory(false);
+    setBusy(true);
+    try {
+      if (command) await runCommand(command.command, command.rest);
+      else if (talk) {
+        closeCards();
+        await step({ command: talk.command, log: [...talk.log, { role: "user", text }] });
+      } else {
+        await propose(text, { picked, images, files });
+        clearPicks();
+      }
+    } catch (err: any) {
+      say({ role: "assistant", text: err.message, error: true, run: err.run, talk });
       // The request is kept to send again.
       if (typed) setPrompt((p) => p || text), setAttachments((a) => (a.length ? a : images));
     }
-    setRun(null);
     setBusy(false);
+  };
+
+  /** An answered (or passed over) question or confirmation can't be used again. */
+  const closeCards = () => {
+    for (const m of latest.current) if (m.role === "assistant" && m.callState === "pending") dropProposed(m);
+    setMessages((all) => all.map((m) => (m.role === "assistant" && (m.ask || m.callState === "pending") ? { ...m, ask: undefined, callState: m.calls ? "declined" : undefined } : m)));
+  };
+  /** SEO fixes wait on the server for approval: declined here, they must not stay in the SEO panel. */
+  const dropProposed = (m: AssistantMessage) => {
+    for (const c of m.calls ?? []) if (c.op === "seo.approve") void post(`${api}/seo`, { action: "reject", ids: c.input.ids }).catch(() => {});
+  };
+
+  /** One turn of a command the AI leads (src/pages/api/…/visual/command.ts). */
+  const step = async (talk: Talk) => {
+    const { data, run } = await streamed<Step & { log: LogLine[] }>(`${api}/visual/command`, { action: "step", command: talk.command, log: talk.log, page: state.current.path });
+    const next: Talk = { command: talk.command, log: [...talk.log, ...data.log] };
+    // Handed over to the file editor or a screen: what is typed next is a normal request again.
+    const over = data.edit || data.open;
+    if (data.say || !over) say({ role: "assistant", text: data.say, run, ask: data.ask, calls: data.calls, callState: data.calls ? "pending" : undefined, talk: over ? undefined : next, admin: data.open });
+    if (data.open) openAdmin(data.open);
+    if (data.edit) {
+      const res = await propose(data.edit);
+      if (res.files.length && data.page) selectView("preview"), go(data.page);
+    }
+  };
+  /** Runs work started from a card, with the chat locked and its failure shown. */
+  const work = async (fn: () => Promise<unknown>, talk?: Talk) => {
+    setBusy(true);
+    try {
+      await fn();
+    } catch (err: any) {
+      say({ role: "assistant", text: err.message, error: true, run: err.run, talk });
+    }
+    setBusy(false);
+  };
+  const answer = (m: AssistantMessage, answers: QuestionAnswer[]) => {
+    const text = answers.map((a) => `${a.question} ${[...a.selected, a.custom.trim()].filter(Boolean).join(", ") || t("cmd.skipped")}`).join("\n");
+    closeCards();
+    say({ role: "user", text, picks: [] });
+    void work(() => step({ command: m.talk!.command, log: [...m.talk!.log, { role: "user", text }] }), m.talk);
+  };
+  const confirmCalls = (i: number, m: AssistantMessage) =>
+    work(async () => {
+      setProposal(i, { callState: "running" });
+      let results: { op: string; ok: boolean; text: string; private?: string }[];
+      try {
+        ({ results } = await post(`${api}/visual/command`, { action: "run", calls: m.calls }));
+      } catch (e) {
+        setProposal(i, { callState: "pending" });
+        throw e;
+      }
+      const ok = results.every((r) => r.ok);
+      setProposal(i, { callState: ok ? "done" : "failed", links: results.flatMap((r) => (r.private ? [new URL(r.private, location.origin).href] : [])) });
+      if (ok) reload();
+      if (m.talk) await step({ command: m.talk.command, log: [...m.talk.log, ...results.map((r): LogLine => ({ role: "result", text: `${r.op}: ${r.ok ? "done" : "failed"}. ${r.text}` }))] });
+      else if (!ok) throw new Error(results.at(-1)!.text);
+    }, m.talk);
+  const declineCalls = (i: number, m: AssistantMessage) => {
+    dropProposed(m);
+    setProposal(i, { callState: "declined", talk: m.talk && { ...m.talk, log: [...m.talk.log, { role: "result", text: "The owner declined." }] } });
+  };
+
+  // A command that works through several findings can be stopped between them.
+  const stopped = useRef(false);
+  const [stopping, setStopping] = useState(false);
+  const [isSpeedRun, setSpeedRun] = useState(false);
+  const startDeploy = useRef<(() => void) | null>(null);
+  const runCommand = async (c: Command, rest: string) => {
+    closeCards();
+    stopped.current = false;
+    if (c.kind === "agent") return step({ command: c.id, log: rest ? [{ role: "user", text: rest }] : [] });
+    if (c.kind === "local") {
+      if (c.id === "help") return say({ role: "assistant", text: commands.map((x) => `/${x.id}: ${aboutCommand(x.id)}`).join("\n") });
+      if (c.id === "publish") return publishCount ? publish() : say({ role: "assistant", text: t("cmd.nothingToPublish") });
+      return startDeploy.current ? startDeploy.current() : say({ role: "assistant", text: t("cmd.noDeploy"), error: true });
+    }
+    const wish = rest ? ` The owner adds: ${rest}` : "";
+    if (isSpeedSkill(c.skill)) {
+      const skill = c.skill;
+      setRun({ steps: [t("cmd.scanning")], current: 0, actions: [], thoughts: "", started: Date.now() });
+      let scan: { url: string; result: PsResult };
+      try {
+        scan = await post(`${api}/seo`, { action: "pagespeed", strategy: /\b(desktop|masaüstü|escritorio|ordinateur)\b/i.test(rest) ? "desktop" : "mobile", force: true });
+      } finally {
+        setRun(null);
+      }
+      const { performance, accessibility, bestPractices, seo } = scan.result.scores;
+      const found = (insightsFor(skill, scan.result.insights) ?? []).slice(0, 8);
+      say({ role: "assistant", text: `${t("cmd.scores", { performance: performance ?? "–", accessibility: accessibility ?? "–", bestPractices: bestPractices ?? "–", seo: seo ?? "–" })}\n${found.length ? t("cmd.found", { n: found.length }) : t("cmd.nothingFound")}` });
+      const fixes: Proposal[] = [];
+      setStopping(false), setSpeedRun(true);
+      for (const i of found) {
+        if (stopped.current) break;
+        try {
+          const res = await propose(`${insightPrompt(i, scan.url, skill)}${wish}`, { staged: true, base: fixes, title: i.title });
+          if (res.files.length) fixes.push(res);
+        } catch (e: any) {
+          // One that fails leaves the others their turn.
+          say({ role: "assistant", text: `${i.title}\n${e.message}`, error: true, run: e.run });
+        }
+      }
+      setSpeedRun(false);
+      if (found.length) say({ role: "assistant", text: t(fixes.length ? "cmd.fixed" : "cmd.noneFixed", { n: fixes.length, total: found.length }) });
+      return;
+    }
+    const agent = AGENTS.find((a) => a.id === c.skill)!;
+    setRun({ steps: [t("cmd.checking"), t("cmd.writing")], current: 0, actions: [], thoughts: "", started: Date.now() });
+    try {
+      const found = (await post(`${api}/seo`, { action: "run" })).findings.filter(agent.match).length;
+      if (!found && !rest) return say({ role: "assistant", text: t("seo.agentAllGood", { name: t(agent.nameKey) }) });
+      setRun((r) => r && { ...r, current: 1 });
+      const r = await post(`${api}/seo`, { action: "ask", prompt: `${agent.improve} ${followSkill(agent.id)}${wish}`.slice(0, 2000) });
+      const changes: Change[] = r.ids.length && !r.applied && !r.review ? (await post(`${api}/seo`, { action: "state" })).proposed.filter((p: Change) => r.ids.includes(p.id)) : [];
+      say({
+        role: "assistant",
+        text: [r.reply, r.applied?.length ? t("seo.committedMany", { n: r.applied.length }) : !r.ids.length ? t("seo.noChangesProposed") : ""].filter(Boolean).join("\n"),
+        ...(changes.length ? { calls: [{ op: "seo.approve", title: t("cmd.approve", { n: changes.length }), input: { ids: changes.map((x) => x.id), changes: changes.map((x) => `${KIND(x.kind)} · ${where(x)}: ${x.after}`) } }], callState: "pending" as const } : {}),
+      });
+    } finally {
+      setRun(null);
+    }
   };
 
   // Send the queued prompt once the AI chat and the preview are ready, so the user sees it in the chat.
@@ -909,7 +1084,6 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
   useEffect(() => {
     if (!queuedPrompt || !canEdit || !ai || !previewReady || locked) return;
     setQueuedPrompt(null);
-    setPrompt(queuedPrompt);
     void send(queuedPrompt);
   }, [queuedPrompt, canEdit, ai, previewReady, locked, preview, localPreview, instant, loading]);
 
@@ -1072,7 +1246,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
           </div>
         )}
 
-        <div ref={log} className={`${showHistory ? "hidden" : "flex"} min-h-40 flex-1 flex-col gap-3 overflow-y-auto p-4`}>
+        <div ref={log} className={`${showHistory ? "hidden" : "flex"} relative min-h-40 flex-1 flex-col gap-3 overflow-y-auto p-4`}>
           {!messages.length && (
             <div className="text-muted-foreground grid min-w-0 grid-cols-1 gap-2 text-sm">
               <p>{canEdit ? t("visual.introEdit") : t("visual.introView")}</p>
@@ -1099,7 +1273,9 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
             ) : (
               <div key={i} className={`grid min-w-0 grid-cols-1 gap-2 rounded-xl border px-3 py-2 text-sm ${m.error ? "border-destructive/40" : ""}`}>
                 {m.run && <RunView run={m.run} />}
-                <p className={`wrap-anywhere ${m.error ? "text-destructive" : ""}`}>{m.text}</p>
+                {m.text && <p className={`whitespace-pre-line wrap-anywhere ${m.error ? "text-destructive" : ""}`}>{m.text}</p>}
+                {m.ask && <ClarifyingQuestions questions={m.ask} busy={locked} onSubmit={(a) => answer(m, a)} onDismiss={closeCards} />}
+                {m.calls && <ConfirmCard calls={m.calls} state={m.callState ?? "declined"} links={m.links} disabled={locked} onConfirm={() => void confirmCalls(i, m)} onDecline={() => declineCalls(i, m)} />}
                 {m.proposal?.files.map((f) => (
                   <details key={f.path} open={Boolean(f.sha) && !f.binary} className="rounded-lg border text-xs">
                     <summary className="cursor-pointer px-2 py-1.5 font-mono break-all">
@@ -1159,6 +1335,11 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
           {busy && run && (
             <div className="grid min-w-0 grid-cols-1 rounded-xl border px-3 py-2">
               <RunView run={run} />
+              {isSpeedRun && (
+                <button type="button" className={`${button("ghost", "sm")} mt-1.5 justify-self-start`} onClick={() => ((stopped.current = true), setStopping(true))} disabled={stopping}>
+                  <X /> {t(stopping ? "cmd.stopping" : "cmd.stop")}
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -1254,13 +1435,28 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
             <input ref={fileInput} type="file" accept="image/*" multiple hidden onChange={(e) => (attach(e.target.files), (e.target.value = ""))} />
             {translateToggle}
             <form className="relative" onSubmit={(e) => (e.preventDefault(), send())}>
+              {chosen && <CommandList id="editor-commands" list={offered} active={offered.indexOf(chosen)} onActive={setCommandAt} onPick={(c) => type(`/${c.id} `)} />}
               <textarea
                 aria-label={t("visual.prompt")}
-                placeholder={picks.length ? t("visual.prompt") : t("visual.promptEmpty")}
+                placeholder={picks.length ? t("visual.prompt") : `${t("visual.promptEmpty")} ${t("cmd.hint")}`}
                 rows={3}
                 value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), send())}
+                onChange={(e) => type(e.target.value)}
+                onKeyDown={(e) => {
+                  if (chosen && !e.nativeEvent.isComposing) {
+                    const move = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+                    if (move) return e.preventDefault(), setCommandAt((commandAt + move + offered.length) % offered.length);
+                    if (e.key === "Escape") return e.preventDefault(), setCommandsClosed(true);
+                    if (e.key === "Tab") return e.preventDefault(), type(`/${chosen.id} `);
+                    if (e.key === "Enter" && !e.shiftKey && !locked) return e.preventDefault(), void send(undefined, `/${chosen.id}`);
+                  }
+                  if (e.key === "Enter" && !e.shiftKey) e.preventDefault(), void send();
+                }}
+                role="combobox"
+                aria-expanded={!!chosen}
+                aria-controls="editor-commands"
+                aria-activedescendant={chosen ? `editor-commands-${offered.indexOf(chosen)}` : undefined}
+                aria-autocomplete="list"
                 className={`${inputClass} resize-none py-2 pr-22`}
               />
               <button
@@ -1350,7 +1546,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
               <button type="button" disabled={!publishCount || publishing} onClick={publish} className={button("primary", "sm")}>
                 {publishing ? <Loader2 className="animate-spin" /> : null} {t("visual.publish")} ({publishCount})
               </button>
-              {deploy && <DeployButton api={api} deployedUrl={deployed} onDeployed={(url) => setDeployed(url)} onDone={(text, error) => say({ role: "assistant", text, error })} />}
+              {deploy && <DeployButton api={api} startRef={startDeploy} deployedUrl={deployed} onDeployed={(url) => setDeployed(url)} onDone={(text, error) => say({ role: "assistant", text, error })} />}
             </>
           )}
           {view === "preview" && (
