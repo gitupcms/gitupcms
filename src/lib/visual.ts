@@ -12,7 +12,7 @@ const SOURCE_EXT = new Set(["astro", "tsx", "jsx", "ts", "js", "mjs", "md", "mdx
 const MAX_SOURCE = 256 * 1024;
 
 /** Files the editor may read and write: site source under src/ (and public/ html), never config or CI. */
-export const isEditable = (path: string) => /^(src|public)\//.test(path) && (SOURCE_EXT.has(extensionOf(path)) || /^src\/server\/.+\.sql$/.test(path)) && !path.split("/").some((s) => s === ".." || s.startsWith("."));
+export const isEditable = (path: string) => /^(src|public)\//.test(path) && SOURCE_EXT.has(extensionOf(path)) && !path.split("/").some((s) => s === ".." || s.startsWith("."));
 
 export const sourceFiles = (site: Site) =>
   site.tree.entries.filter((e) => e.type === "blob" && isEditable(e.path) && (e.size ?? 0) <= MAX_SOURCE);

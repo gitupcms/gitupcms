@@ -729,6 +729,8 @@ The start screen is only the composer with the three chips. While a template ins
 - Temaların `src/assets/site-images` altındaki görselleri yönetimde kırık görünüyordu; `raw.ts` artık orayı da deniyor.
 
 ## AI Editör'de uygulama yazma (2026-12-22)
+> KALDIRILDI (2026-12-23, kullanıcı isteği, şimdilik). Kod git geçmişinde: `3e31d04`. Aşağıdakiler geri getirilirse geçerli. `app_secret` tablosu veritabanında duruyor, kod artık okumuyor.
+
 - `app-kit/`: kit (Better Auth e-posta bağlantısı, iyzico, sipariş, middleware), örnek (`recipes/courses`), AI kılavuzu (`GUIDE.md`), kontroller (`check.mjs`), sahte iyzico + e-posta (`services.mjs`), elle deneme kopyası (`serve.mjs`).
 - AI Editör: istek sunucu gerektiriyorsa AI `{"app": true}` der, `src/lib/appai.ts` devreye girer. Apply sonrası kontroller kendiliğinden başlar; kırmızıysa AI en fazla 2 kez düzeltir. Publish, `appcheck.ts` aynı kodu yeşil görmeden 409 verir.
 - Kontrollerin kırmızıya döndüğü `node app-kit/check.mutants.mjs <site>` ile kanıtlandı (21 bilerek bozma).

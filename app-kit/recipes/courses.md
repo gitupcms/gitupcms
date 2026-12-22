@@ -1,1 +1,0 @@
-Selling online courses: course list and page, sign-in, payment with iyzico, "Kurslarım" with lessons, progress and PDF downloads; owner pages for students (search, CSV export, manual access), orders (refund) and courses (add, edit, upload).

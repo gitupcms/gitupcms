@@ -45,14 +45,10 @@ export const previewId = (key: string) => sign(`id:${key}`).replace(/[^a-z0-9]/g
 /** Where each subdomain goes (set every time the editor opens the page, so it follows astro dev restarts). */
 const targets = ((globalThis as any).__gitupcmsPreviewTargets ??= new Map<string, string>()) as Map<string, string>;
 
-/** Previews whose own cookies pass (a test copy people sign in to). */
-const withCookies = ((globalThis as any).__gitupcmsPreviewCookies ??= new Set<string>()) as Set<string>;
-
 /** The URL that opens `path` of the site's preview (`base`) in the editor's frame. */
-export const enterUrl = (key: string, base: string, path: string, cookies = false) => {
+export const enterUrl = (key: string, base: string, path: string) => {
   const h = host()!;
   const id = previewId(key);
-  if (cookies) withCookies.add(id);
   targets.set(id, new URL(base).origin);
   const t = signed(`${id}.${Math.floor(Date.now() / 1000) + ENTER_TTL}`);
   return `${h.scheme}://${id}.${h.suffix}/__gitupcms/enter?t=${encodeURIComponent(t)}&to=${encodeURIComponent(path)}`;
@@ -110,25 +106,15 @@ const resolve = (req: IncomingMessage) => {
 // Upstream headers the browser must not get: cookies a site sets for a parent domain could reach the CMS.
 const DROP = new Set(["set-cookie", "content-length", "content-encoding", "transfer-encoding", "connection", "keep-alive", "x-frame-options", "content-security-policy"]);
 
-/** The site's own cookies, without ours. */
-export const siteCookies = (header: string | undefined) => (header ?? "").split(/;\s*/).filter((c) => c && !c.startsWith(`${COOKIE}=`)).join("; ");
-/** A cookie of a test copy stays on its own subdomain: never for a parent domain, and never one of ours. */
-export const ownCookie = (cookie: string) => (cookie.trim().startsWith(`${COOKIE}=`) ? null : cookie.replace(/;\s*domain=[^;]*/gi, ""));
-
-const proxy = (req: IncomingMessage, res: ServerResponse, target: string, cookies = false) => {
+const proxy = (req: IncomingMessage, res: ServerResponse, target: string) => {
   const url = new URL(req.url ?? "/", target);
   const headers = { ...req.headers, host: url.host, "accept-encoding": "identity" } as Record<string, any>;
   delete headers.cookie; // the preview cookie is ours, not the site's
-  // A form of the page itself keeps an origin (the copy's own, which it expects); any other page's is dropped, so the copy refuses it.
-  const sameOrigin = cookies && req.headers.origin === `${host()!.scheme}://${req.headers.host}`;
   delete headers.origin;
-  if (sameOrigin) headers.origin = url.origin;
-  if (cookies) headers.cookie = siteCookies(req.headers.cookie);
   delete headers.referer;
   const upstream = (url.protocol === "https:" ? httpsRequest : httpRequest)(url, { method: req.method, headers }, (up) => {
     const out: Record<string, any> = {};
     for (const [k, v] of Object.entries(up.headers)) if (!DROP.has(k)) out[k] = v;
-    if (cookies) out["set-cookie"] = (up.headers["set-cookie"] ?? []).map(ownCookie).filter((c) => c !== null);
     out["content-security-policy"] = `frame-ancestors ${cmsOrigin()}`;
     out["access-control-allow-origin"] = cmsOrigin(); // fonts of the editing copy, which is on the CMS's origin
     if (!(up.headers["content-type"] ?? "").includes("text/html")) {
@@ -176,7 +162,7 @@ const handle = (req: IncomingMessage, res: ServerResponse) => {
   const font = /\.(woff2?|ttf|otf)$/i.test(url.pathname);
   if (!font && !verify(cookieOf(req), preview.id)) return message(res, 403, "Open this preview from Gitupcms.");
   if (!preview.target) return message(res, 503, "Starting the preview…", true);
-  proxy(req, res, preview.target, withCookies.has(preview.id));
+  proxy(req, res, preview.target);
 };
 
 /** Starts the proxy once per process, on PREVIEW_PROXY_PORT (default 4322), for the reverse proxy in front. */

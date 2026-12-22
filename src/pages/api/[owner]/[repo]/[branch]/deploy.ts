@@ -1,9 +1,8 @@
 import type { APIRoute } from "astro";
 import { json } from "@/lib/api";
-import { APP_FILE } from "@/lib/app";
-import { prepareSiteApp } from "@/lib/appcloud";
-import { CLOUDFLARE_APP_SCOPES, cloudflareToken } from "@/lib/cftoken";
-import { connectGit, deployToWorkers, firstCloudflareAccount, workerBuildStatus, workerName } from "@/lib/cloudflare";
+import { auth, CLOUDFLARE_CI_READ_SCOPE, CLOUDFLARE_CI_SCOPE, CLOUDFLARE_DEPLOY_SCOPE } from "@/lib/auth";
+import { connectGit, deployToWorkers, firstCloudflareAccount, hasScopes, workerBuildStatus, workerName } from "@/lib/cloudflare";
+import { db } from "@/lib/db";
 import { buildSite, devPreviewEnabled } from "@/lib/devserver";
 import { HttpError } from "@/lib/github";
 import { errorText, type Key } from "@/lib/i18n";
@@ -14,6 +13,17 @@ import { saveDeployResult } from "@/lib/visual";
 type Deploy = { step: Key; vars?: Record<string, number>; progress: number; running: boolean; url?: string; error?: string; git?: { connected: boolean; reason?: "githubApp" | "token" | "other"; detail?: string } };
 // shortcut: deploy state lives in memory, so a CMS restart forgets the last result (and stops a running build).
 const deploys: Map<string, Deploy> = ((globalThis as any).__gitupcmsDeploys ??= new Map());
+
+/** The user's Cloudflare access token (refreshed when it expired), or null when Cloudflare is not connected. */
+const cloudflareToken = async (userId: string) => {
+  const account = db.prepare("SELECT id, scope FROM account WHERE userId = ? AND providerId = 'cloudflare'").get(userId) as { id: string; scope: string | null } | undefined;
+  // Connected before a scope (deploy or Workers CI) was asked for: connect again.
+  if (!account || !hasScopes(account.scope, [CLOUDFLARE_DEPLOY_SCOPE, CLOUDFLARE_CI_SCOPE, CLOUDFLARE_CI_READ_SCOPE])) return null;
+  return auth.api.getAccessToken({ body: { accountId: account.id, userId } }).then(
+    (t) => t.accessToken ?? null,
+    () => null,
+  );
+};
 
 /** A deploy as the editor shows it: its step in the viewer's language. */
 const shown = (d: Deploy | undefined, t: (key: Key, vars?: Record<string, number>) => string) => (d ? { ...d, step: t(d.step, d.vars) } : null);
@@ -33,10 +43,8 @@ export const POST: APIRoute = (ctx) =>
     requireEditor(site);
     if (!site.plan.publish) throw new HttpError(upgradeMessage("Deploying", "solo"), 402);
     if (!process.env.CLOUDFLARE_CLIENT_ID || !devPreviewEnabled()) throw new HttpError(site.t("visual.err.deployOff"), 400);
-    // An app also needs its database there.
-    const scopes = site.sha(APP_FILE) ? CLOUDFLARE_APP_SCOPES : [];
-    const token = await cloudflareToken(ctx.locals.user!.id, scopes);
-    if (!token) return { connect: true, scopes };
+    const token = await cloudflareToken(ctx.locals.user!.id);
+    if (!token) return { connect: true };
     const key = `${site.owner}/${site.repo}/${site.branch}`;
     if (deploys.get(key)?.running) return shown(deploys.get(key), site.t);
     // One build at a time: a build takes a CPU and a gigabyte of memory.
@@ -46,9 +54,7 @@ export const POST: APIRoute = (ctx) =>
     (async () => {
       const dist = await buildSite(site, d);
       d.progress = 92;
-      if (site.sha(APP_FILE)) d.step = "app.step.database";
-      const app = site.sha(APP_FILE) ? await prepareSiteApp(site, token) : undefined;
-      d.url = await deployToWorkers(token, dist, workerName(site.repo), (step, vars) => ((d.step = step), (d.vars = vars)), app?.bindings);
+      d.url = await deployToWorkers(token, dist, workerName(site.repo), (step, vars) => ((d.step = step), (d.vars = vars)));
       saveDeployResult(site, d.url);
       d.step = "visual.step.deployed";
       d.vars = undefined;
