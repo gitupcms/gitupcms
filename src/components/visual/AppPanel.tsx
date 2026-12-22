@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CircleCheck, CircleX, ExternalLink, FlaskConical, Loader2, Sparkles } from "lucide-react";
+import { CircleCheck, CircleX, ExternalLink, FlaskConical, KeyRound, Loader2, Sparkles } from "lucide-react";
 import { button, sectionLabel } from "@/components/ui/island";
 import { t, type Key } from "@/lib/i18n-react";
 
@@ -22,7 +22,7 @@ export const connectCloudflare = async (scopes: string[], back = location.href) 
  * The checks an app has to pass before Publish: started for every new version, shown in plain words, and given back to the
  * AI when they fail (twice at most). `version` names the unpublished changes; a pass only counts for that version.
  */
-export default function AppPanel({ api, version, busy, start, onFix, onPassed, connect }: {
+export default function AppPanel({ api, version, busy, start, onFix, onPassed, connect, onKeys }: {
   api: string;
   version: string;
   /** The AI is writing. */
@@ -32,6 +32,8 @@ export default function AppPanel({ api, version, busy, start, onFix, onPassed, c
   onPassed: (version: string | null) => void;
   /** Scopes to connect Cloudflare with, after Publish said they are missing. */
   connect: string[] | null;
+  /** Opens the page for the payment and e-mail keys (site admins). */
+  onKeys?: () => void;
 }) {
   const key = `gitupcms-app-check:${api}`;
   const [status, setStatus] = useState<AppStatus | null>(null);
@@ -135,6 +137,9 @@ export default function AppPanel({ api, version, busy, start, onFix, onPassed, c
           </div>
         )}
         {current?.passed && <p className="font-medium">{t("app.passed")}</p>}
+        {onKeys && (
+          <button type="button" className={`${button("outline", "sm")} justify-self-start`} onClick={onKeys}><KeyRound /> {t("app.keys")}</button>
+        )}
         {current?.canTry && (
           <div className="grid gap-1.5">
             <p className="text-muted-foreground">{t("app.try")}</p>

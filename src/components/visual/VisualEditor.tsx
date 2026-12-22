@@ -1213,6 +1213,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
             onFix={(problems, n) => void send(`These checks of the app failed. Fix the cause.\n\n${problems}`, { label: t("app.fixing", { n }) })}
             onPassed={setPassedVersion}
             connect={appScopes}
+            onKeys={studio && canAdmin && adminUrl ? () => openAdmin(`${adminUrl}/app-keys`) : undefined}
           />
         )}
 
