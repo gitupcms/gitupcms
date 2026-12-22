@@ -74,3 +74,13 @@ test("cache expires after its hour and keys on url + strategy", () => {
   now += 1;
   assert.equal(c.get(k), null);
 });
+
+test("a request chain lists its files in order, an accessibility audit says what is wrong with the element", () => {
+  const leaf = { url: "https://ex.com/b.js", navStartToEndTime: 900 };
+  const chains = { r: { url: "https://ex.com/", navStartToEndTime: 300, children: { x: { url: "https://ex.com/x.css", navStartToEndTime: 400 }, a: { url: "https://ex.com/a.js", navStartToEndTime: 600, children: { b: leaf } } } } };
+  const audit = (details: unknown) => parsePageSpeed({ lighthouseResult: { audits: { a: { title: "A", score: 0, details } } } }).insights[0].resources;
+  const wanted = [{ url: "https://ex.com/", value: "300 ms" }, { url: "https://ex.com/a.js", value: "600 ms" }, { url: "https://ex.com/b.js", value: "900 ms" }];
+  assert.deepEqual(audit({ items: [{ type: "network-tree", chains }] }), wanted);
+  assert.deepEqual(audit({ items: [{ type: "list-section", value: { type: "network-tree", chains } }] }), wanted);
+  assert.deepEqual(audit({ items: [{ node: { selector: "p.x", explanation: "Fix any of the following:\n  Contrast of 3.9 (foreground #888)" } }] }), [{ url: "p.x", value: "Contrast of 3.9 (foreground #888)" }]);
+});

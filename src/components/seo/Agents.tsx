@@ -1,17 +1,20 @@
 /**
- * Gitupcms SEO agents: the check's findings split into jobs (SEO fixes, GEO, images …), shown as folders. A folder opens
+ * Gitupcms SEO agents: the check's findings split into jobs (SEO fixes, GEO, images …), shown as folders. Each is a
+ * skill (`skills/<id>/SKILL.md`) its fixes follow. A folder opens
  * on hover; drag to reorder, or onto Archived to pause it (its issues leave Overview). Click one for its issues.
  */
 import { useEffect, useId, useState, type DragEvent, type ReactNode } from "react";
-import { Archive, ArchiveRestore, ChevronLeft, GripVertical, Image as ImageIcon, Link2, Loader2, Search, Sparkles, Target, Type } from "lucide-react";
+import { Archive, ArchiveRestore, BookOpen, ChevronDown, ChevronLeft, Gauge, GripVertical, Image as ImageIcon, Link2, Loader2, Search, Sparkles, Target, Type } from "lucide-react";
 import { button, tabList, tabTrigger } from "@/components/ui/island";
 import type { Finding, Severity } from "@/lib/seo/checks";
+import { SKILLS } from "@/lib/seo/skillfiles";
+import { followSkill, skillPath, type SkillId } from "@/lib/seo/skills";
 import type { Change, Run } from "@/lib/seo/store";
 import { t, type Key } from "@/lib/i18n-react";
 import { card, groupsOf, KIND, path, SEVERITY, when, where } from "./shared";
 
 /** `nameKey`/`aboutKey` are resolved with `t()` at render; `improve` is the prompt sent to the AI, kept in English. */
-export type Agent = { id: string; nameKey: Key; icon: typeof Type; aboutKey: Key; match: (f: Finding) => boolean; kinds: Change["kind"][]; improve: string };
+export type Agent = { id: SkillId; nameKey: Key; icon: typeof Type; aboutKey: Key; match: (f: Finding) => boolean; kinds: Change["kind"][]; improve: string };
 
 export const AGENTS: Agent[] = [
   { id: "seo", nameKey: "seo.agent.seo", icon: Type, aboutKey: "seo.agent.seo.about", match: (f) => f.category === "meta" || (f.category === "content" && f.code !== "img-alt"), kinds: ["title", "description"], improve: "Fix every title, description and content issue." },
@@ -20,7 +23,22 @@ export const AGENTS: Agent[] = [
   { id: "keywords", nameKey: "seo.agent.keywords", icon: Target, aboutKey: "seo.agent.keywords.about", match: (f) => f.category === "keywords", kinds: ["keyword"], improve: "Suggest a focus keyword for each page, then use it in its title and description." },
   { id: "links", nameKey: "seo.agent.links", icon: Link2, aboutKey: "seo.agent.links.about", match: (f) => f.category === "links", kinds: ["redirect"], improve: "Fix broken links with redirects." },
   { id: "indexing", nameKey: "seo.agent.indexing", icon: Search, aboutKey: "seo.agent.indexing.about", match: (f) => f.category === "indexing" && f.code !== "llms-missing", kinds: ["sitemap", "robots"], improve: "Fix the indexing issues: sitemap, robots.txt, canonical and noindex." },
+  // Its issues come from the last PageSpeed scan, not the site check; its folder opens the PageSpeed section.
+  { id: "pagespeed", nameKey: "seo.sec.pagespeed", icon: Gauge, aboutKey: "seo.ps.intro", match: () => false, kinds: [], improve: "" },
 ];
+
+/** The skill an agent follows, folded. */
+export const SkillCard = ({ id }: { id: SkillId }) => (
+  <details className={`${card} group`}>
+    <summary className="flex cursor-pointer items-center gap-2 px-4 py-3 text-sm">
+      <BookOpen className="text-muted-foreground size-4 shrink-0" />
+      <span className="font-medium">{t("seo.skill")}</span>
+      <span className="text-muted-foreground min-w-0 flex-1 truncate font-mono text-xs">{skillPath(id)}</span>
+      <ChevronDown className="text-muted-foreground size-4 shrink-0 transition-transform group-open:rotate-180" />
+    </summary>
+    <pre className="text-muted-foreground max-h-96 overflow-auto border-t px-4 py-3 font-mono text-xs leading-relaxed whitespace-pre-wrap">{SKILLS[id].body}</pre>
+  </details>
+);
 
 /** Order and archived agents, per site. shortcut: kept in this browser (localStorage), move to the site's SEO settings if teams need one layout. */
 export const useAgents = (key: string) => {
@@ -81,11 +99,12 @@ function Folder({ icon, muted = false, children }: { icon: ReactNode; muted?: bo
 const Badge = ({ n }: { n: number }) => <span aria-hidden className="bg-foreground text-background absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold tabular-nums">{n}</span>;
 
 /** The folders row (top of Overview). */
-export function AgentGrid({ run, agents, onOpen }: { run: Run; agents: Agents; onOpen: (id: string) => void }) {
+export function AgentGrid({ run, agents, speedIssues, onOpen }: { run: Run; agents: Agents; /** null: no PageSpeed scan yet. */ speedIssues: number | null; onOpen: (id: SkillId) => void }) {
   const [drag, setDrag] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [showArchived, setShowArchived] = useState(false);
-  const open = (a: Agent) => run.findings.filter(a.match).length;
+  const open = (a: Agent) => (a.id === "pagespeed" ? (speedIssues ?? 0) : run.findings.filter(a.match).length);
+  const unknown = (a: Agent) => a.id === "pagespeed" && speedIssues === null;
   const end = () => (setDrag(null), setOver(null));
   const target = (id: string) => ({
     onDragOver: (e: DragEvent) => {
@@ -120,7 +139,7 @@ export function AgentGrid({ run, agents, onOpen }: { run: Run; agents: Agents; o
       </span>
       <Folder icon={<a.icon />} muted={muted}>{!muted && open(a) > 0 && <Badge n={open(a)} />}</Folder>
       <span className="w-full truncate text-sm font-medium">{t(a.nameKey)}</span>
-      <span className={`w-full truncate text-xs ${open(a) ? "text-muted-foreground" : "text-emerald-600 dark:text-emerald-400"}`}>{muted ? t("seo.paused") : open(a) ? t(open(a) > 1 ? "seo.issues" : "seo.issue", { n: open(a) }) : t("seo.allGood")}</span>
+      <span className={`w-full truncate text-xs ${open(a) || unknown(a) ? "text-muted-foreground" : "text-emerald-600 dark:text-emerald-400"}`}>{muted ? t("seo.paused") : unknown(a) ? t("seo.notScanned") : open(a) ? t(open(a) > 1 ? "seo.issues" : "seo.issue", { n: open(a) }) : t("seo.allGood")}</span>
     </button>
   );
   return (
@@ -167,8 +186,9 @@ function Ring({ counts }: { counts: Record<Severity, number> }) {
 }
 
 /** One agent: its open issues (To do) and the changes it made (Done). */
-export function AgentView({ agent, run, log, ai, busy, archived, onBack, onFix, onArchive }: { agent: Agent; run: Run; log: Change[]; ai: boolean; busy: string | null; archived: boolean; onBack: () => void; onFix: (prompt: string, url?: string) => void; onArchive: (on: boolean) => void }) {
+export function AgentView({ agent, run, log, ai, busy, archived, onBack, onFix: fix, onArchive }: { agent: Agent; run: Run; log: Change[]; ai: boolean; busy: string | null; archived: boolean; onBack: () => void; onFix: (prompt: string, url?: string) => void; onArchive: (on: boolean) => void }) {
   const [tab, setTab] = useState<"todo" | "done">("todo");
+  const onFix = (prompt: string, url?: string) => fix(`${prompt} ${followSkill(agent.id)}`, url);
   const findings = run.findings.filter(agent.match);
   const done = log.filter((c) => agent.kinds.includes(c.kind) && c.status === "applied");
   const counts = { critical: 0, warning: 0, suggestion: 0 };
@@ -207,6 +227,7 @@ export function AgentView({ agent, run, log, ai, busy, archived, onBack, onFix, 
             </div>
             <Ring counts={counts} />
           </section>
+          <SkillCard id={agent.id} />
           {groups.map((g) => (
             <section key={g[0].code} className={card}>
               <div className="flex items-start gap-3 border-b px-4 py-3">

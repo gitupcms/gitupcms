@@ -7,9 +7,10 @@ import { paginate } from "@/components/app/ListDetail";
 import type { Finding, PageFacts, Severity } from "@/lib/seo/checks";
 import type { Change, Run, SeoSettings } from "@/lib/seo/store";
 import type { PsInsight, PsResult } from "@/lib/seo/pagespeed";
+import { followSkill, type SkillId } from "@/lib/seo/skills";
 import { t, type Key } from "@/lib/i18n-react";
 import { card, groupsOf, KIND, path, SEVERITY, when, where } from "./shared";
-import { AgentGrid, AgentView, useAgents, type Agents } from "./Agents";
+import { AgentGrid, AgentView, SkillCard, useAgents, type Agents } from "./Agents";
 import { stashEditorPrompt } from "../visual/viewStore";
 
 type State = {
@@ -184,9 +185,9 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
               </div>
             ) : (
               <>
-                {tab === "overview" && run && <Overview run={run} s={s} busy={busy} agents={agents} onAgent={setAgentId} onFix={(p) => ask(p)} go={setTab} />}
+                {tab === "overview" && run && <Overview run={run} s={s} busy={busy} agents={agents} onAgent={(id) => (id === "pagespeed" ? setTab("pagespeed") : setAgentId(id))} onFix={(p) => ask(p)} go={setTab} />}
                 {tab === "issues" && run && <Issues run={run} ai={s.ai} busy={busy} onFix={ask} />}
-                {tab === "pagespeed" && <PageSpeed api={api} ps={s.pagespeed} ai={s.ai} busy={busy} onFix={fixInEditor} />}
+                {tab === "pagespeed" && <PageSpeed api={api} ps={s.pagespeed} ai={s.ai} busy={busy} onFix={fixInEditor} onScan={load} />}
                 {tab === "approvals" && <Approvals list={s.proposed} busy={busy} act={act} api={api} outcome={outcome} />}
                 {tab === "meta" && run && <Meta pages={run.facts} keywords={s.keywords} ai={s.ai} busy={busy} onSave={save} onAsk={ask} />}
                 {tab === "robots" && <Robots s={s} busy={busy} onSave={save} onBots={(group, allow) => act(`bots:${group}`, async () => outcome(await post(api, { action: "bots", group, allow })))} />}
@@ -240,14 +241,15 @@ function AskBar({ chips, ai, busy, disabled, reply, onAsk }: { chips: string[]; 
 }
 
 
-function Overview({ run, s, busy, agents, onAgent, onFix, go }: { run: Run; s: State; busy: string | null; agents: Agents; onAgent: (id: string) => void; onFix: (p: string) => void; go: (t: Tab) => void }) {
+function Overview({ run, s, busy, agents, onAgent, onFix, go }: { run: Run; s: State; busy: string | null; agents: Agents; onAgent: (id: SkillId) => void; onFix: (p: string) => void; go: (t: Tab) => void }) {
   // Archived (paused) agents' issues leave the next steps.
   const groups = groupsOf(run.findings.filter((f) => !agents.archived.some((a) => a.match(f))));
   const by = (sev: Severity) => run.findings.filter((f) => f.severity === sev).length;
+  const speed = s.pagespeed.last.mobile ?? s.pagespeed.last.desktop;
   const pending = run.facts.filter((p) => p.pending?.length).length;
   return (
     <>
-      <AgentGrid run={run} agents={agents} onOpen={onAgent} />
+      <AgentGrid run={run} agents={agents} speedIssues={speed ? speed.result.insights.filter((i) => i.severity !== "info").length : null} onOpen={onAgent} />
       <div className="grid gap-3 sm:grid-cols-4">
         <div className="flex flex-col gap-1 rounded-lg border p-4">
           <span className="text-muted-foreground text-sm">{t("seo.score")}</span>
@@ -627,10 +629,11 @@ function Score({ label, value }: { label: string; value: number | null }) {
 function insightPrompt(i: PsInsight, url: string | null) {
   const where = url ? ` on ${url}` : " on the site";
   const res = i.resources.length ? ` Affected resources: ${i.resources.map((r) => `${r.url}${r.value ? ` (${r.value})` : ""}`).join(", ")}.` : "";
-  return `Fix this PageSpeed insight${where}: ${i.title}. ${i.description}${res} Edit the site's source files to fix this; don't only describe it.`;
+  // The skill first: a long prompt is cut at its end.
+  return `${followSkill("pagespeed")} Fix this PageSpeed insight${where}: ${i.title}. ${i.description}${res} Edit the site's source files to fix this; don't only describe it.`;
 }
 
-function PageSpeed({ api, ps, ai, busy, onFix }: { api: string; ps: State["pagespeed"]; ai: boolean; busy: string | null; onFix: (p: string) => void }) {
+function PageSpeed({ api, ps, ai, busy, onFix, onScan }: { api: string; ps: State["pagespeed"]; ai: boolean; busy: string | null; onFix: (p: string) => void; /** Reloads the state, so the folder shows the new count. */ onScan: () => void }) {
   const [strategy, setStrategy] = useState("mobile");
   const [results, setResults] = useState<Record<string, { url: string; at?: number; result: PsResult } | undefined>>(() => ({
     mobile: ps.last.mobile ?? undefined,
@@ -645,6 +648,7 @@ function PageSpeed({ api, ps, ai, busy, onFix }: { api: string; ps: State["pages
     try {
       const r = await post(api, { action: "pagespeed", strategy: s, force: !!results[s] });
       setResults((p) => ({ ...p, [s]: { url: r.url, at: r.at, result: r.result } }));
+      onScan();
     } catch (e: any) {
       if (e.message === t("seo.ps.noUrl")) setNoUrl(true);
       else setError(e.message);
@@ -656,6 +660,7 @@ function PageSpeed({ api, ps, ai, busy, onFix }: { api: string; ps: State["pages
   return (
     <>
       <p className="text-muted-foreground text-sm">{t("seo.ps.intro")}</p>
+      <SkillCard id="pagespeed" />
       {!ps.siteUrl && !data && <NoUrlAlert api={api} />}
       {noUrl && <NoUrlAlert api={api} />}
       <div className="flex flex-wrap items-center gap-2">

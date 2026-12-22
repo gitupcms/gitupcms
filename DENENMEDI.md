@@ -739,3 +739,10 @@ The start screen is only the composer with the three chips. While a template ins
 - DENENMEDİ (kullanıcının izni/anahtarı gerekiyor): Publish'in Cloudflare bağlama adımı; gerçek Cloudflare'de D1/R2 kurulumu ve ilk uygulama Deploy'u; `d1.write` ve `workers-r2-storage.write` izin adları (yanlışsa `CLOUDFLARE_APP_SCOPES` ile değişir; OAuth uygulamasına da eklenmeli); gerçek iyzico sandbox ödemesi; Resend ile gerçek e-posta; panelde canlı yönetim sayfası çerçevesi (Safari dahil).
 - İnceleme modunda (PR) tablo değişiklikleri birleştirmeden sonra Deploy'a basınca çalışır; Workers Builds kendi başına tablo kurmaz.
 - Kontrol sonucu bellekte: CMS yeniden başlarsa kontroller tekrar çalıştırılmalı.
+
+## SEO ajanları = skill klasörleri (2026-12-23)
+- Her ajanın `skills/<id>/SKILL.md` dosyası var (seo, geo, images, keywords, links, indexing, pagespeed). Kurallar oradan okunuyor; `seo.ts` içinde yalnız cevap biçimi kaldı.
+- Ajan düğmeleri isteğe `Follow skills/<id>/SKILL.md.` ekler; serbest yazılan SEO isteği pagespeed dışındaki skill'lerin hepsini alır. AI Editör skill listesini görür, gerekirse `need` ile ister.
+- PageSpeed maddeleri artık istek zincirini ve öğe başına açıklamayı (kontrast oranı, renkler) da taşıyor.
+- Canlıda glossworks ile denendi: PageSpeed yeniden tarandı, dört kırmızı/turuncu maddenin hepsine skill ile düzeltme önerisi geldi; kontrast önerisi düğmeden uygulanıp geri alındı. "Siteyi hızlandır" diye serbest yazınca AI Editör skill'i kendisi istedi.
+- DENENMEDİ: önerilerin yayınlanıp yeniden taranması (Publish'e basılmadı).

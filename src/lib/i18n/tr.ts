@@ -473,6 +473,8 @@ export default {
   "seo.pausedCount": "{n} duraklatıldı",
   "seo.openCount": "{n} açık",
   "seo.open": "açık",
+  "seo.skill": "Beceri",
+  "seo.notScanned": "Henüz taranmadı",
   "seo.todo": "Yapılacak",
   "seo.done": "Yapıldı",
   "seo.restore": "Geri yükle",

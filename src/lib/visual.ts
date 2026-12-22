@@ -8,7 +8,7 @@ import type { Key } from "./i18n";
 import type { Site } from "./site";
 import { countText, countWholeText } from "./textedit.ts";
 
-const SOURCE_EXT = new Set(["astro", "tsx", "jsx", "ts", "js", "mjs", "md", "mdx", "mdoc", "json", "yaml", "yml", "html", "svelte", "vue"]);
+const SOURCE_EXT = new Set(["astro", "tsx", "jsx", "ts", "js", "mjs", "md", "mdx", "mdoc", "json", "yaml", "yml", "html", "svelte", "vue", "css"]);
 const MAX_SOURCE = 256 * 1024;
 
 /** Files the editor may read and write: site source under src/ (and public/ html), never config or CI. */
@@ -89,7 +89,7 @@ export const repoPathOf = (site: Site, file: string) => {
 };
 
 /** Source files that contain `text`, unique matches first. */
-export const locateText = async (site: Site, text: string, files: TreeEntry[] = sourceFiles(site)) => {
+export const locateText = async (site: Site, text: string, files: TreeEntry[] = sourceFiles(site).filter((e) => !e.path.endsWith(".css"))) => {
   const contents = await readBlobs(site.octokit, site.owner, site.repo, files);
   return files
     .map((f) => ({ path: f.path, count: countText(contents.get(f.path) ?? "", text, f.path), whole: countWholeText(contents.get(f.path) ?? "", text, f.path) }))

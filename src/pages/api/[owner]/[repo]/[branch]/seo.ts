@@ -19,9 +19,11 @@ import { sitePaths } from "@/lib/manage";
 import { previewUrl } from "@/lib/visual";
 import { assertPublicUrl } from "@/lib/publicurl";
 import { crawl } from "@/lib/seo/crawl";
-import { DESCRIPTION, findingsOf, TITLE } from "@/lib/seo/checks";
+import { findingsOf } from "@/lib/seo/checks";
 import { readAlt, showsImage, writeAlt } from "@/lib/seo/alt";
 import { addSitemap, hasSitemap, removeSitemap, SITEMAP_FILE, SITEMAP_SOURCE } from "@/lib/seo/sitemap";
+import { skillText } from "@/lib/seo/skillfiles";
+import { namedSkills, SKILL_IDS } from "@/lib/seo/skills";
 import * as store from "@/lib/seo/store";
 import { cacheKey, HOUR, makeCache, maskKey, parsePageSpeed, type PsResult } from "@/lib/seo/pagespeed";
 import { astroBase, BOTS, blocked, defaultRobots, findTarget, readField, routePath, setBots, writeField, type Field } from "@/lib/seo/targets";
@@ -275,15 +277,9 @@ Answer with one JSON object and nothing else:
  "llms": null | "<the whole new llms.txt>"}
 Rules:
 - Only the pages, fields and files the request is about. No change when the current value is already good. Leave out the keys you don't use.
-- Titles ${TITLE.min}-${TITLE.max} characters, descriptions ${DESCRIPTION.min}-${DESCRIPTION.max}: specific to the page's own text, in the page's language, using its focus keyword when it has one, no keyword stuffing, no clickbait, no quotes around them. Every page different.
-- ogImage: only an image URL the page already shows (its images list); otherwise leave it out and say so.
-- schema: one JSON-LD object (as a JSON string) with "@context": "https://schema.org", the type that fits the page (Organization or WebSite for the home page, AboutPage, ContactPage, Service, Article/BlogPosting, FAQPage only when the page has questions and answers), and only facts the page states. Use the public address in URLs.
-- keyword: the 1-4 word phrase someone would search to find this page, in its language.
-- alts: what the image shows, in the page's language, under 125 characters, no "image of". Look at the attached images when there are some.
-- redirects: only for broken links, to the page that best replaces the missing one.
-- sitemap: true to add a sitemap when the check says there's none.
-- robots.txt: keep what it allows unless asked; keep the Sitemap line. AI crawler user agents: search ${BOTS.search.join(", ")}; assistants ${BOTS.assistants.join(", ")}; training ${BOTS.training.join(", ")}.
-- llms.txt follows llmstxt.org: "# Site name", a "> one-line summary", then "## Sections" with "- [Page title](url): one line" links to the main pages.
+- Work the way the skills under "Skills" say.
+- ogImage: only an image URL the page already shows (its images list). redirects: only from a broken link the check lists, to a page it lists. schema: one JSON-LD object as a JSON string.
+- robots.txt: AI crawler user agents are search ${BOTS.search.join(", ")}; assistants ${BOTS.assistants.join(", ")}; training ${BOTS.training.join(", ")}.
 - Things you can't change here (headings, page text, links in the text, canonical): say what to change and where in "reply".`;
 
 /** The check, cut down to what the AI needs. */
@@ -338,7 +334,10 @@ const ask = async (site: Site, prompt: string, url?: string) => {
   const scope = run.facts.filter((p) => !url || p.url === url);
   const wantsAlt = /\balt\b|image|picture|photo|görsel|resim|fotoğraf/i.test(prompt) || (!!url && run.findings.some((f) => f.url === url && f.code === "img-alt"));
   const seen = wantsAlt ? await imagesToSee([...new Set(scope.flatMap((p) => p.images.filter((i) => i.alt === null).map((i) => i.src)))]) : [];
-  const user = `${brief(run, settings, kw, robots, llms, ctx.origin, url)}${seen.length ? `\n\nAttached images, in order: ${seen.map((i) => i.src).join(", ")}` : ""}\n\nRequest: ${prompt}`;
+  // An agent's button names its skill; a request in the user's own words gets them all (pagespeed is about source files, which this AI can't edit).
+  const named = namedSkills(prompt);
+  const skills = skillText(named.length ? named : SKILL_IDS.filter((id) => id !== "pagespeed"));
+  const user = `Skills:\n${skills}\n\n${brief(run, settings, kw, robots, llms, ctx.origin, url)}${seen.length ? `\n\nAttached images, in order: ${seen.map((i) => i.src).join(", ")}` : ""}\n\nRequest: ${prompt}`;
   const answer = parseAnswer(await complete(SYSTEM, user, { timeoutMs: 180_000, images: seen.map((i) => i.data) }));
 
   const known = new Map(run.facts.map((p) => [p.url, p]));

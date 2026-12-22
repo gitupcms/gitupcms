@@ -12,6 +12,8 @@ import { loadSite, requireEditor, usesTailwind, type Site } from "@/lib/site";
 import { applyEdit, pickBodySource, replaceText, textSources } from "@/lib/textedit";
 import { imageProblem, looksLikeCode, tokenMayWrite, unsafeSvg } from "@/lib/staged";
 import { mergeStagedFiles, publishInput, publishMessage } from "@/lib/publish";
+import { SKILLS, skillText } from "@/lib/seo/skillfiles";
+import { namedSkills, SKILL_IDS, skillPath } from "@/lib/seo/skills";
 import { yamlOk } from "@/lib/yamlcheck";
 import { addsBeside, placementError, placementHint, renderingComponents } from "@/lib/placement";
 import { freePath } from "@/lib/media";
@@ -136,7 +138,7 @@ const saveText = async (site: Site, body: any) => {
   return { saved: [], failed, translateErrors, undo: [] };
 };
 
-const SYSTEM = `You edit the source code of an Astro website (.astro, .tsx/.jsx React islands, Markdown and JSON/YAML content).
+const SYSTEM = `You edit the source code of an Astro website (.astro, .tsx/.jsx React islands, CSS, Markdown and JSON/YAML content).
 Reply with JSON only, no prose and no code fences:
 {"summary": "one sentence, in the same language as the Request", "edits": [{"path": "...", "search": "...", "replace": "..."}], "html": ["..."]}
 Rules:
@@ -145,6 +147,7 @@ Rules:
 - Content, menus, site texts, settings and pages are files in the repository (src/content/**, src/pages/**): do such requests as edits, asking for the file with "need" when it is under "Other files".
 - Work that is not a file change (switching a plugin on or off, an SEO scan, approving comments, feedback, actions, publishing or deploying, configuration, workspace settings, inviting members or clients, uploading media, redirects) is done in the admin: reply only {"summary": "one sentence in the same language as the Request, saying what to do there", "admin": "<path>"} with a path copied from "Admin screens". If no screen fits, say so in the summary.
 - If the change belongs in a file you were not given (for example the component that renders a selected element), reply only {"need": ["src/..."]} with up to 3 paths from "Other files"; you will get them and answer again.
+- "Skills" lists how-to guides. When one covers the request and its text is not given, ask for its path with "need" together with the files you need, then follow it. These rules win where a skill disagrees.
 - Only edit the files given (or new ones under src/). Keep the existing code style, Tailwind classes and content language.
 - A new section or block follows the site's design system and code system, shown under "Design reference": write it as its own component in src/components/ (like the site's existing sections), import it in the page and place it there with one short tag; use the same wrappers (container/shell class), spacing, typography, colors and tokens as the reference, and read text the way the reference does (a translation dictionary stays the place for text). Never invent generic Tailwind styling and never put a whole section's markup inline in the page.
 - Interactive UI (lightbox or enlarged image, gallery preview, any panel opened from an element, accordion, tabs, dialog, tooltip, select, …) uses the matching component of the site's UI kit (Bejamas UI), listed under "UI kit installed in src/ui" in the Design reference: import it from "@/ui/<name>". A lightbox or enlarged-image view is a Popover (see the next rule). Never hand-write a modal, lightbox, accordion or tab with <dialog>, custom JS or a <script>. If the needed component is not in that list, say in your summary that it must be added with "bejamas add <name>" and still write the section with it.
@@ -219,12 +222,14 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     if (isEditable(path) && typeof s?.content === "string" && s.content.length <= 512 * 1024) stagedBase.set(path, s.content);
   }
   for (const [path, content] of stagedBase) if (contents.has(path)) contents.set(path, content);
+  const skills = namedSkills(instruction);
   let budget = 160_000;
   const files = paths.slice(0, 6).filter((p) => {
     const c = contents.get(p);
     return c != null && (budget -= c.length) >= 0;
   });
   files.forEach((p) => emit({ type: "action", label: site.t("visual.act.read", { path: p }) }));
+  skills.forEach((id) => emit({ type: "action", label: site.t("visual.act.read", { path: skillPath(id) }) }));
   attachments.forEach((a: { path: string }) => emit({ type: "action", label: site.t("visual.act.image", { name: a.path.split("/").pop()! }) }));
 
   // How the site's own sections are written: two of them and the global styles, so new sections look and read like them.
@@ -242,6 +247,8 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   const promptFor = () => [
     `Page: ${page}`,
     `Request: ${instruction}`,
+    `Skills (path: when to use it):\n${SKILL_IDS.map((id) => `${skillPath(id)}: ${SKILLS[id].description}`).join("\n")}`,
+    skills.length ? `Skills to follow:\n${skillText(skills)}` : "",
     elements.length
       ? `Selected elements:\n${elements.map((e, i) => `#${i + 1}${e.source ? ` (rendered by ${repoPathOf(site, str(e.source, 1000)) ?? e.source}${Number(e.line) > 0 ? ` line ${Number(e.line)}` : ""})` : e.likely ? ` (probably rendered by ${e.likely})` : ""}; ${placementHint(e.position)}:\n${str(e.html, 3000)}`).join("\n\n")}`
       : attached.length
@@ -307,13 +314,21 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   };
   let parsed: any = await answerWithFiles<any>(await parseReply(), async (asked) => {
     const need = asked.map((p) => str(p, 300).replace(/^\/+/, "")).filter((p) => isEditable(p) && site.sha(p) && !files.includes(p)).slice(0, 3);
-    if (!need.length) return null;
+    const guides = namedSkills(asked.map(String).join("\n")).filter((id) => !skills.includes(id));
+    if (!need.length && !guides.length) return null;
+    skills.push(...guides);
+    guides.forEach((id) => emit({ type: "action", label: site.t("visual.act.read", { path: skillPath(id) }) }));
     const more = await read(site, need);
     for (const [path, content] of more) if (content != null && (budget -= content.length) >= 0) contents.set(path, stagedBase.get(path) ?? content), files.push(path), emit({ type: "action", label: site.t("visual.act.read", { path }) });
     prompt = promptFor();
     reply = await complete(SYSTEM, prompt, { timeoutMs: 300_000, images: attachments.map((a: { data: string }) => a.data), onReasoning: (text) => emit({ type: "thought", text }) });
     return parseReply();
   });
+  // Still asking for files after every round: what it has read must do, else the user gets an empty answer.
+  if (Array.isArray(parsed.need) && !(Array.isArray(parsed.edits) && parsed.edits.length)) {
+    reply = await complete(SYSTEM, `${prompt}\n\nNo more files can be given. Answer now with "summary" and "edits" (not "need"), from the files above. If they are not enough, leave "edits" empty and say in the summary what to change and where.`, { timeoutMs: 300_000, images: attachments.map((a: { data: string }) => a.data), onReasoning: (text) => emit({ type: "thought", text }) });
+    parsed = await parseReply();
+  }
   let wrong = misplaced(parsed);
   if (wrong.length) {
     emit({ type: "action", label: site.t("visual.act.moving") });

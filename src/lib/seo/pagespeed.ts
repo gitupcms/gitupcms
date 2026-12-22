@@ -28,9 +28,19 @@ const plain = (text: string) => text.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").rep
 const formatValue = (n: number, type: string | undefined) =>
   type === "bytes" ? `${Math.round(n / 1024)} KB` : type === "ms" || type === "timespan" ? `${Math.round(n)} ms` : String(Math.round(n * 100) / 100);
 
+/** The deepest request chain of a "network dependency tree" audit, first file to last. */
+const longestChain = (chains: any, depth = 0): any[] => {
+  if (!chains || typeof chains !== "object" || depth > 20) return [];
+  const paths = Object.values<any>(chains).filter((c) => c?.url).map((c) => [c, ...longestChain(c.children, depth + 1)]);
+  const end = (p: any[]) => Number(p.at(-1)?.navStartToEndTime) || 0;
+  return paths.sort((a, b) => end(b) - end(a))[0] ?? [];
+};
+
 /** The resources an audit blames, biggest saving first, at most 5. */
 const resourcesOf = (details: any): PsResource[] => {
   const items: any[] = Array.isArray(details?.items) ? details.items : [];
+  const tree = items.map((it) => (it?.type === "network-tree" ? it : it?.value)).find((it) => it?.type === "network-tree");
+  if (tree) return longestChain(tree.chains).slice(0, 8).map((c) => ({ url: String(c.url), value: Number.isFinite(c.navStartToEndTime) ? formatValue(c.navStartToEndTime, "ms") : null }));
   const headings: any[] = Array.isArray(details?.headings) ? details.headings : [];
   const metrics = headings.filter((h) => h && typeof h.key === "string" && ["bytes", "ms", "numeric", "timespan"].includes(h.valueType));
   const rows: { url: string; n: number; value: string | null }[] = [];
@@ -43,7 +53,9 @@ const resourcesOf = (details: any): PsResource[] => {
       const v = it[h.key];
       if (typeof v === "number" && Number.isFinite(v) && v > 0 && v > best.n) best = { n: v, value: formatValue(v, h.valueType) };
     }
-    rows.push({ url, n: best.n === -Infinity ? 0 : best.n, value: best.value });
+    // Accessibility audits say what is wrong per element ("contrast of 3.9 (foreground #…)"); its first line only says "Fix any of the following".
+    const why = String(it.node?.explanation ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
+    rows.push({ url, n: best.n === -Infinity ? 0 : best.n, value: best.value ?? ((why[1] ?? why[0] ?? "").slice(0, 300) || null) });
   }
   return rows.sort((a, b) => b.n - a.n).slice(0, 5).map(({ url, value }) => ({ url, value }));
 };

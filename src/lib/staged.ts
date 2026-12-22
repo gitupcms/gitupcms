@@ -19,7 +19,7 @@ const ACTIVE = /<\s*(?:script|iframe|object|embed)\b|<[^>]+\son\w+\s*=|(?:java|v
 const MDX = /[{}]|^\s*(?:import|export)\b/;
 
 /** Text a site's edit token may not put into a code file: it could be read as code there. Prose in brackets with a space is fine. */
-export const looksLikeCode = (path: string, text: string) => /\.(?:astro|[cm]?[jt]sx?|svelte|vue|html|mdx)$/.test(path) && /[`{}<>=]|\w\(|^\s*(?:import|export)\b/m.test(text);
+export const looksLikeCode = (path: string, text: string) => /\.(?:astro|[cm]?[jt]sx?|svelte|vue|html|mdx|css)$/.test(path) && /[`{}<>=]|\w\(|^\s*(?:import|export)\b/m.test(text);
 
 /**
  * What a site's edit token may write. The token lives in the browser on the site itself, where every script of the

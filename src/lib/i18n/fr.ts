@@ -473,6 +473,8 @@ export default {
   "seo.pausedCount": "{n} en pause",
   "seo.openCount": "{n} ouverts",
   "seo.open": "ouverts",
+  "seo.skill": "Compétence",
+  "seo.notScanned": "Pas encore analysé",
   "seo.todo": "À faire",
   "seo.done": "Fait",
   "seo.restore": "Restaurer",
