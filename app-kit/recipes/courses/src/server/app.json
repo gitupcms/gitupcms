@@ -1,0 +1,28 @@
+{
+  "routes": [
+    { "path": "/kurslar", "access": "public" },
+    { "path": "/kurslar/[course]", "access": "public" },
+    { "path": "/giris", "access": "public" },
+    { "path": "/cikis", "access": "user" },
+    { "path": "/satin-al/[course]", "access": "user" },
+    { "path": "/odeme/sonuc", "access": "user" },
+    { "path": "/kurslarim", "access": "user" },
+    { "path": "/kurslarim/[course]", "access": "paid", "item": "course:[course]", "denied": "/kurslar/[course]/" },
+    { "path": "/kurslarim/[course]/[lesson]", "access": "paid", "item": "course:[course]", "denied": "/kurslar/[course]/" },
+    { "path": "/kurslarim/[course]/[lesson]/dosya", "access": "paid", "item": "course:[course]", "denied": "/kurslar/[course]/" },
+    { "path": "/yonetim/ogrenciler", "access": "owner" },
+    { "path": "/yonetim/ogrenciler.csv", "access": "owner" },
+    { "path": "/yonetim/siparisler", "access": "owner" },
+    { "path": "/yonetim/kurslar", "access": "owner" },
+    { "path": "/yonetim/kurslar/[course]", "access": "owner" }
+  ],
+  "panel": [
+    { "path": "/yonetim/ogrenciler/", "label": "Öğrenciler", "icon": "users" },
+    { "path": "/yonetim/siparisler/", "label": "Siparişler", "icon": "receipt" },
+    { "path": "/yonetim/kurslar/", "label": "Kurslar", "icon": "book-open" }
+  ],
+  "test": {
+    "params": { "course": "ornek-kurs", "lesson": "1" },
+    "sell": [{ "path": "/satin-al/[course]", "item": "course:[course]", "price": "SELECT price FROM course WHERE slug = '[course]'" }]
+  }
+}

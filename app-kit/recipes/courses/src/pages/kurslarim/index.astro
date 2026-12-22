@@ -1,0 +1,28 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import { db } from "@/server/kit/env";
+import type { User } from "@/server/kit/auth";
+export const prerender = false;
+const user = (Astro.locals as unknown as { user: User }).user;
+const mine = (await db.prepare(`SELECT DISTINCT c.slug, c.title, (SELECT COUNT(*) FROM lesson l WHERE l.course = c.slug) AS lessons,
+    (SELECT COUNT(*) FROM lesson_done d WHERE d.course = c.slug AND d.user_id = ?1) AS done
+  FROM gc_order o JOIN course c ON o.item = 'course:' || c.slug WHERE o.user_id = ?1 AND o.status = 'paid' ORDER BY c.title`).bind(user.id).all<{ slug: string; title: string; lessons: number; done: number }>()).results;
+---
+
+<Layout locale="tr" title="Kurslarım" description="Satın aldığınız kurslar.">
+  <PageHero title="Kurslarım" intro={user.email} />
+  <section class="shell my-10 lg:my-14">
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {mine.map((c) => (
+        <a href={`/kurslarim/${c.slug}/`} class="rounded-[24px] bg-mist p-7 hover:shadow-lg">
+          <h2 class="text-[20px] font-semibold">{c.title}</h2>
+          <progress class="mt-5 h-2 w-full accent-navy" value={c.done} max={c.lessons || 1} aria-label={`${c.title} ilerlemesi`}></progress>
+          <p class="mt-2 text-[14px] text-muted">{c.done}/{c.lessons} ders bitti</p>
+        </a>
+      ))}
+    </div>
+    {!mine.length && <p class="text-[16px]">Henüz kursunuz yok. <a class="underline" href="/kurslar/">Kurslara bakın</a></p>}
+    <form method="post" action="/cikis/" class="mt-10"><button class="cursor-pointer text-[14px] text-muted underline">Çıkış yap</button></form>
+  </section>
+</Layout>

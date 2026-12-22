@@ -1,0 +1,31 @@
+---
+/** An owner page of the site's app (students, orders …): the live site's own page in a frame, opened with a one-minute signed link. */
+import Repo from "@/layouts/Repo.astro";
+import { APP_FILE, appInfo } from "@/lib/app";
+import { ownerUrl } from "@/lib/appsecrets";
+import { readBlobs } from "@/lib/github";
+import { loadSitePage } from "@/lib/site";
+import { deployedUrl } from "@/lib/visual";
+
+const { t } = Astro.locals;
+const site = await loadSitePage(Astro);
+if (site instanceof Response) return site;
+if (!site.canAdmin) return new Response(t("site.err.admin"), { status: 403 });
+const file = site.tree.entries.find((e) => e.path === APP_FILE);
+const { panel } = appInfo(file ? (await readBlobs(site.octokit, site.owner, site.repo, [file])).get(APP_FILE) : null);
+// Only pages the app lists, so no other address of the site gets a signed link.
+const page = panel.find((p) => p.path.replace(/^\/|\/$/g, "") === (Astro.params.path ?? "").replace(/\/$/, ""));
+if (!page) return new Response("Not found", { status: 404 });
+const live = await deployedUrl(site);
+Astro.response.headers.set("Cache-Control", "no-store");
+---
+
+<Repo site={site} title={page.label} crumbs={[{ label: page.label }]}>
+  {
+    live ? (
+      <iframe src={ownerUrl(site, live, page.path)} title={page.label} referrerpolicy="no-referrer" class="h-[calc(100dvh-7rem)] w-full rounded-lg border bg-white" />
+    ) : (
+      <p class="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">{t("app.notLive")}</p>
+    )
+  }
+</Repo>

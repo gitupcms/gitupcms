@@ -19,6 +19,7 @@ COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/package.json ./
 COPY --chown=node:node apps ./apps
 COPY --chown=node:node kit ./kit
+COPY --chown=node:node app-kit ./app-kit
 COPY --chown=node:node public ./public
 USER node
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=4321 DB_PATH=/data/gitupcms.db PREVIEW_DIR=/data/previews

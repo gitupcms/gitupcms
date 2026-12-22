@@ -27,7 +27,7 @@ export default function DeployButton({ api, deployedUrl, onDone, onDeployed }: {
         // Back here with ?deploy=1 after Cloudflare's consent page, which starts the deploy.
         const back = new URL(location.href);
         back.searchParams.set("deploy", "1");
-        const link = await fetch("/api/auth/link-social", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider: "cloudflare", callbackURL: back.href }) });
+        const link = await fetch("/api/auth/link-social", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider: "cloudflare", callbackURL: back.href, scopes: data.scopes ?? [] }) });
         const { url, message } = await link.json().catch(() => ({}));
         if (!url) throw new Error(message || t("visual.cloudflareFailed"));
         // ?deploy=1 only deploys when this browser started the connection (not from a shared link).

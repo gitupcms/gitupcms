@@ -1,0 +1,20 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import { courseOf, doneOf, lessonsOf } from "@/server/app/courses";
+import type { User } from "@/server/kit/auth";
+export const prerender = false;
+const user = (Astro.locals as unknown as { user: User }).user;
+const course = await courseOf(Astro.params.course!);
+if (!course) return new Response("Kurs bulunamadı", { status: 404 });
+const [lessons, done] = await Promise.all([lessonsOf(course.slug), doneOf(user.id, course.slug)]);
+---
+
+<Layout locale="tr" title={course.title} description={course.summary}>
+  <PageHero title={course.title} intro={`${done.size}/${lessons.length} ders bitti`} breadcrumb={[{ label: "Kurslarım", href: "/kurslarim/" }, { label: course.title, href: Astro.url.pathname }]} />
+  <ol class="shell my-10 divide-y divide-hairline lg:my-14">
+    {lessons.map((l) => (
+      <li><a href={`/kurslarim/${course.slug}/${l.number}/`} class="flex items-center gap-4 py-5 text-[17px] hover:underline"><span class="text-muted tabular-nums">{l.number}</span><span class="flex-1">{l.title}</span>{done.has(l.number) && <span class="text-[13px] font-semibold text-green-700">Bitti</span>}</a></li>
+    ))}
+  </ol>
+</Layout>

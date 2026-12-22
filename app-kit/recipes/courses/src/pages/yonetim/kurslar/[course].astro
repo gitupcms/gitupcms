@@ -1,0 +1,73 @@
+---
+import Panel from "@/server/app/Panel.astro";
+import { db, files } from "@/server/kit/env";
+import { courseOf, embedOf, kurus, lessonsOf } from "@/server/app/courses";
+export const prerender = false;
+const MAX_FILE = 50 * 1024 * 1024;
+const slug = Astro.params.course!;
+let course = await courseOf(slug);
+if (!course) return new Response("Kurs bulunamadı", { status: 404 });
+let message = "";
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const text = (name: string, max = 20_000) => String(form.get(name) ?? "").trim().slice(0, max);
+  if (form.get("do") === "course") {
+    const price = kurus(text("price"));
+    if (!text("title") || !price) message = "Kurs adı ve geçerli bir fiyat gerekli.";
+    else {
+      await db.prepare("UPDATE course SET title = ?, summary = ?, description = ?, price = ?, published = ? WHERE slug = ?").bind(text("title", 150), text("summary", 300), text("description"), price, form.get("published") ? 1 : 0, slug).run();
+      message = "Kaydedildi.";
+      course = (await courseOf(slug))!;
+    }
+  } else if (form.get("do") === "lesson") {
+    const number = Number(text("number")) || (await lessonsOf(slug)).reduce((n, l) => Math.max(n, l.number), 0) + 1;
+    const file = form.get("file");
+    const video = text("video", 300);
+    if (!text("title")) message = "Ders adını yazın.";
+    else if (video && !embedOf(video)) message = "Video için YouTube veya Vimeo bağlantısı kullanın.";
+    else if (file instanceof File && file.size && !files) message = "Dosya yüklemek için Cloudflare hesabınızda R2'yi açın, sonra siteyi yeniden yayınlayın.";
+    else if (file instanceof File && file.size > MAX_FILE) message = "Dosya en fazla 50 MB olabilir.";
+    else {
+      await db.prepare("INSERT INTO lesson (course, number, title, body, video) VALUES (?, ?, ?, ?, ?) ON CONFLICT (course, number) DO UPDATE SET title = excluded.title, body = excluded.body, video = excluded.video").bind(slug, number, text("title", 150), text("body", 100_000), video || null).run();
+      if (files && file instanceof File && file.size) {
+        const old = (await lessonsOf(slug)).find((l) => l.number === number)?.file_key;
+        const key = `${slug}/${number}/${crypto.randomUUID()}`;
+        await files.put(key, await file.arrayBuffer());
+        await db.prepare("UPDATE lesson SET file_key = ?, file_name = ? WHERE course = ? AND number = ?").bind(key, file.name.slice(0, 200), slug, number).run();
+        if (old) await files.delete(old);
+      }
+      message = "Ders kaydedildi.";
+    }
+  }
+}
+const lessons = await lessonsOf(slug);
+const blank = { number: 0, title: "", body: "", video: "", file_name: "" };
+---
+
+<Panel title={course.title}>
+  <a slot="actions" class="text-[14px] text-muted underline" href="/yonetim/kurslar/">Tüm kurslar</a>
+  {message && <p role="status" class="mb-4 rounded-[10px] bg-mist px-4 py-3 text-[14px]">{message}</p>}
+  <form method="post" class="grid max-w-2xl gap-4">
+    <input type="hidden" name="do" value="course" />
+    <label class="grid gap-1 text-[13px] text-muted">Kurs adı<input class="h-11 w-full rounded-[10px] border border-hairline bg-white px-3 text-[15px] text-ink" name="title" value={course.title} required /></label>
+    <label class="grid gap-1 text-[13px] text-muted">Kısa açıklama<input class="h-11 w-full rounded-[10px] border border-hairline bg-white px-3 text-[15px] text-ink" name="summary" value={course.summary} /></label>
+    <label class="grid gap-1 text-[13px] text-muted">Açıklama<textarea class="h-11 w-full rounded-[10px] border border-hairline bg-white px-3 text-[15px] text-ink h-32 py-2" name="description">{course.description}</textarea></label>
+    <label class="grid gap-1 text-[13px] text-muted">Fiyat (TL)<input class="h-11 w-full rounded-[10px] border border-hairline bg-white px-3 text-[15px] text-ink" name="price" inputmode="decimal" value={(course.price / 100).toFixed(2).replace(".", ",")} required /></label>
+    <label class="flex items-center gap-2 text-[15px]"><input type="checkbox" name="published" checked={Boolean(course.published)} /> Satışta</label>
+    <button class="inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] bg-navy px-5 text-[15px] font-semibold text-white hover:opacity-90 w-fit">Kaydet</button>
+  </form>
+  <h2 class="mt-10 mb-3 text-xl font-semibold">Dersler</h2>
+  {[...lessons, blank].map((l) => (
+    <details class="border-t border-hairline py-3">
+      <summary class="cursor-pointer text-[15px] font-medium">{l.number ? `${l.number}. ${l.title}` : "+ Yeni ders"}</summary>
+      <form method="post" enctype="multipart/form-data" class="mt-4 grid max-w-2xl gap-4">
+        <input type="hidden" name="do" value="lesson" /><input type="hidden" name="number" value={l.number || ""} />
+        <label class="grid gap-1 text-[13px] text-muted">Ders adı<input class="h-11 w-full rounded-[10px] border border-hairline bg-white px-3 text-[15px] text-ink" name="title" value={l.title} required /></label>
+        <label class="grid gap-1 text-[13px] text-muted">Metin<textarea class="h-11 w-full rounded-[10px] border border-hairline bg-white px-3 text-[15px] text-ink h-40 py-2" name="body">{l.body}</textarea></label>
+        <label class="grid gap-1 text-[13px] text-muted">Video (YouTube veya Vimeo bağlantısı)<input class="h-11 w-full rounded-[10px] border border-hairline bg-white px-3 text-[15px] text-ink" name="video" value={l.video ?? ""} /></label>
+        <label class="grid gap-1 text-[13px] text-muted">Dosya (PDF vb.{l.file_name ? `, şu an: ${l.file_name}` : ""})<input type="file" name="file" /></label>
+        <button class="inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] bg-navy px-5 text-[15px] font-semibold text-white hover:opacity-90 w-fit">Dersi kaydet</button>
+      </form>
+    </details>
+  ))}
+</Panel>

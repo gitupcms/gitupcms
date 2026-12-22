@@ -1,0 +1,30 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import { localPath, sendSignInLink } from "@/server/kit/auth";
+export const prerender = false;
+const next = localPath(Astro.url.searchParams.get("sonra"), "/kurslarim/");
+if ((Astro.locals as { user?: unknown }).user) return Astro.redirect(next, 303);
+let sent = false;
+let error = Astro.url.searchParams.has("error") ? "Bağlantının süresi dolmuş veya daha önce kullanılmış. Yeni bir bağlantı isteyin." : "";
+if (Astro.request.method === "POST") {
+  const result = await sendSignInLink(Astro.request, String((await Astro.request.formData()).get("email") ?? "").trim().toLowerCase(), next);
+  sent = result === "sent";
+  if (!sent) error = result === "wait" ? "Çok fazla istek geldi. Bir dakika sonra tekrar deneyin." : "E-posta gönderilemedi. Adresi kontrol edip birazdan tekrar deneyin.";
+}
+---
+
+<Layout locale="tr" title="Giriş" description="Kurslarınıza e-posta bağlantısıyla girin.">
+  <PageHero title="Giriş" intro="E-postanızı yazın, size bir giriş bağlantısı gönderelim. Şifre yok." />
+  <section class="shell my-10 lg:my-14">
+    <div class="max-w-md rounded-[24px] bg-mist p-7" role={sent || error ? "status" : undefined}>
+      {sent ? <p class="text-[17px]">Bağlantıyı gönderdik. E-postanızı açıp bağlantıya tıklayın.</p> : (
+        <form method="post" class="grid gap-4">
+          {error && <p class="text-[15px] text-red-700">{error}</p>}
+          <label class="grid gap-2 text-[14px] font-medium">E-posta<input class="h-11 w-full rounded-[10px] border border-hairline bg-white px-3 text-[15px] text-ink" type="email" name="email" autocomplete="email" required /></label>
+          <button class="inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] bg-navy px-5 text-[15px] font-semibold text-white hover:opacity-90">Giriş bağlantısı gönder</button>
+        </form>
+      )}
+    </div>
+  </section>
+</Layout>

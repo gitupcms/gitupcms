@@ -1,0 +1,27 @@
+---
+import "@/styles/globals.css";
+import app from "@/server/app.json";
+interface Props { title: string }
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen bg-white font-sans text-ink antialiased">
+    <nav aria-label="Yönetim" class="flex gap-1 overflow-x-auto border-b border-hairline px-4 py-2 md:px-8">
+      {app.panel.map((p) => (
+        <a href={p.path} aria-current={Astro.url.pathname.startsWith(p.path) ? "page" : undefined} class="rounded-lg px-3 py-2 text-sm whitespace-nowrap text-muted hover:bg-mist aria-[current]:bg-mist aria-[current]:font-semibold aria-[current]:text-ink">{p.label}</a>
+      ))}
+    </nav>
+    <main class="mx-auto w-full max-w-6xl px-4 py-6 md:px-8">
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-3"><h1 class="text-2xl font-semibold">{title}</h1><slot name="actions" /></div>
+      <slot />
+    </main>
+  </body>
+</html>

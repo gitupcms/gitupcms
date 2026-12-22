@@ -3,6 +3,12 @@ import type { APIRoute } from "astro";
 import { json } from "@/lib/api";
 import { toFieldValue } from "@/components/editor/paths";
 import { complete } from "@/lib/ai";
+import { appWrangler } from "@/lib/app";
+import { proposeApp } from "@/lib/appai";
+import { needsCheck, passedSupport, startCheck } from "@/lib/appcheck";
+import { prepareSiteApp } from "@/lib/appcloud";
+import { CLOUDFLARE_APP_SCOPES, cloudflareToken } from "@/lib/cftoken";
+import { workerName } from "@/lib/cloudflare";
 import { syncDevPreview } from "@/lib/devserver";
 import { translateChanges } from "@/lib/translate";
 import { answerWithFiles } from "@/lib/need";
@@ -159,6 +165,7 @@ Rules:
   <style is:global>
     [data-slot='popover-positioner']:has(> [data-lightbox]) { position: fixed !important; inset: 0 !important; transform: none !important; display: grid; place-items: center; }
   </style>
+- A request that needs a server (selling, payment, bookings, sign-in, members, orders, saving what visitors send, a page only some people may open, a screen for the owner to manage such data), or a change to such an app the site already has (its files are under src/server/ and the pages src/server/app.json lists): reply only {"app": true}. You then get the tools for it. A plain contact form or link does not need this.
 - Never write your own JavaScript: no <script> (except the JSON-LD structured-data scripts and the UI kit components' own), no inline event handlers, no animation or scroll libraries, no client: islands. Animation, sticky bars, carousel arrows, reveal effects and similar are done with CSS (Tailwind utilities, sticky, scroll-snap, ::scroll-button(), details, :has()). If something cannot be done without a script, say so in your summary and leave it out.
 - Location pages (Geo-Pages, src/content/locations/<locale>/<slug>.md): each page targets one service in one place, so its title is the service plus the place ("Drain cleaning in Phoenix") and it opens with a short TLDR. Every page is written for its own place: why the business serves it, directions from real landmarks there, local organisations or jobs nearby, FAQ questions that name the place. Never copy another location page and swap the name (search engines treat that as doorway pages); if you do not know enough about a place, write less and say so in your summary instead of inventing facts. Keep the cross-links: location pages link to the services with keyword anchor text ("Drain cleaning in Phoenix", not "click here"), service pages list where they are offered. Add a new location in every language the site has, with the same file name. Schema stays as the templates write it: Service with areaServed and FAQPage on the place page, ItemList on the index.
 - Internal links on a multilingual site are built with href(locale, '/services/…') (or menuHref), always with the English path: never hard-code a language prefix or a translated section such as '/tr/hizmetler/'. If the site has src/content/paths.json, section folders under src/pages/[...locale]/ are dynamic ([services]/, [about].astro; '-' becomes '_' in the folder name), and a new section gets its translated URL segment there for en, de, fr, es, pt-br, it and tr (ASCII, lowercase, dash-separated; English is the folder name, so it needs no entry).
@@ -182,6 +189,8 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   const attachments = attachmentsOf(site, body);
   emit({ type: "plan", steps: PLAN.map((k) => site.t(k)) });
   emit({ type: "step", index: 0 });
+  // A fix for failed app checks goes straight to the app's own instructions.
+  if (body.app === true) return appProposal(site, body, attachments, emit);
 
   const paths: string[] = [];
   const add = (p: string | null | undefined) => p && isEditable(p) && !paths.includes(p) && paths.push(p);
@@ -305,7 +314,9 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
       return parse(reply);
     }
   };
-  let parsed: any = await answerWithFiles<any>(await parseReply(), async (asked) => {
+  const first = await parseReply();
+  if (first.app === true) return appProposal(site, body, attachments, emit);
+  let parsed: any = await answerWithFiles<any>(first, async (asked) => {
     const need = asked.map((p) => str(p, 300).replace(/^\/+/, "")).filter((p) => isEditable(p) && site.sha(p) && !files.includes(p)).slice(0, 3);
     if (!need.length) return null;
     const more = await read(site, need);
@@ -314,6 +325,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     reply = await complete(SYSTEM, prompt, { timeoutMs: 300_000, images: attachments.map((a: { data: string }) => a.data), onReasoning: (text) => emit({ type: "thought", text }) });
     return parseReply();
   });
+  if (parsed.app === true) return appProposal(site, body, attachments, emit);
   let wrong = misplaced(parsed);
   if (wrong.length) {
     emit({ type: "action", label: site.t("visual.act.moving") });
@@ -378,6 +390,30 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   };
 };
 
+/** The AI's app as a proposal, like proposeAi's. */
+const appProposal = async (site: Site, body: any, attachments: ReturnType<typeof attachmentsOf>, emit: Emit) => {
+  const staged = new Map<string, string>();
+  for (const s of Array.isArray(body.staged) ? body.staged.slice(0, 200) : []) {
+    const path = str(s?.path, 300);
+    if (isEditable(path) && typeof s?.content === "string" && s.content.length <= 512 * 1024) staged.set(path, s.content);
+  }
+  const page = str(body.page, 500) || "/";
+  const images = attachments.map((a: { data: string }) => a.data);
+  const { summary, files, errors } = await proposeApp(site, { instruction: str(body.instruction, 20_000).trim(), page, route: await routeFile(site, page), staged, images, imageUrls: attachments.map((a: { url: string }) => a.url) }, emit);
+  emit({ type: "step", index: 4 });
+  return {
+    summary,
+    html: [],
+    files: [
+      ...[...files].map(([path, f]) => ({ path, sha: site.sha(path) ?? null, content: f.content, edits: f.edits })),
+      ...attachments
+        .filter((a: { path: string }) => [...files.values()].some((f) => countImageRefs(f.content, a.path.split("/").pop()!, a.path) > 0))
+        .map((a: { path: string; url: string; base64: string }) => ({ path: a.path, url: a.url, sha: null, content: a.base64, binary: true, edits: [] })),
+    ],
+    errors,
+  };
+};
+
 /** { files: [{ path, sha, content }], message } -> one commit; a file changed since the proposal is refused. */
 const apply = async (site: Site, body: any) => {
   if (!Array.isArray(body.files) || !body.files.length || body.files.length > 100) throw new HttpError(site.t("visual.err.nothingApply"), 400);
@@ -396,6 +432,8 @@ const apply = async (site: Site, body: any) => {
     // commitFiles takes base64.
     return { path, content: Buffer.from(String(f.content), "utf8").toString("base64") };
   });
+  // App code goes through Publish, where its checks count.
+  if (needsCheck(site, changes)) throw new HttpError(site.t("app.err.notPassed"), 409);
   const message = `${str(body.message, 200).replace(/\s+/g, " ").trim() || "Visual edit"} (via Gitupcms)`;
   return { paths: changes.map((c) => c.path), ...(await commitWithUndo(site, message, changes)) };
 };
@@ -404,7 +442,7 @@ const apply = async (site: Site, body: any) => {
  * Publish: staged AI file changes + inline text edits in one commit. Staged files layer in order on the same path;
  * text edits resolve against those staged contents. Same trust rules as apply.
  */
-const publish = async (site: Site, body: any, fromSite = false) => {
+const publishChanges = async (site: Site, body: any, fromSite = false) => {
   let fileList: any[];
   let editList: any[];
   try {
@@ -463,15 +501,39 @@ const publish = async (site: Site, body: any, fromSite = false) => {
     }
   }
   const allPaths = [...new Set([...order, ...files.keys()])];
-  if (!allPaths.length) return { saved: [], paths: [], failed, translateErrors, undo: [] };
+  if (!allPaths.length) return { allPaths, changes: [] as Change[], files, failed, translateErrors, count: 0 };
   const changes: Change[] = allPaths.map((path) => {
     const s = staged.get(path);
     return { path, content: s?.binary ? s.content : Buffer.from(files.get(path) ?? "", "utf8").toString("base64") };
   });
   changes.push(...images);
   const count = Number.isInteger(body.count) && body.count > 0 ? body.count : fileList.length + editList.length;
+  return { allPaths, changes, files, failed, translateErrors, count };
+};
+
+const publish = async (site: Site, body: any, userId: string, fromSite = false) => {
+  const { allPaths, changes, files, failed, translateErrors, count } = await publishChanges(site, body, fromSite);
+  if (!allPaths.length) return { saved: [], paths: [], failed, translateErrors, undo: [] };
+  let storage = true;
+  const app = needsCheck(site, changes);
+  if (app) {
+    const support = new Map(passedSupport(site, changes));
+    const token = await cloudflareToken(userId, CLOUDFLARE_APP_SCOPES);
+    if (!token) return { connect: true, scopes: CLOUDFLARE_APP_SCOPES };
+    // Tables first, code after: the site never runs against a database that is behind it. A change that waits for review changes no tables yet.
+    const cloud = await prepareSiteApp(site, token, files, !reviewMode(site));
+    storage = Boolean(cloud.bucket);
+    support.set("wrangler.jsonc", appWrangler(workerName(site.repo), cloud));
+    for (const [path, content] of support) {
+      const base64 = Buffer.from(content, "utf8").toString("base64");
+      const at = changes.findIndex((c) => c.path === path);
+      if (at >= 0) changes.splice(at, 1);
+      if (blobSha(base64) !== site.sha(path)) changes.push({ path, content: base64 });
+    }
+  }
   const committed = await commitWithUndo(site, publishMessage(str(body.message, 200), count), changes);
-  return { saved: allPaths, paths: allPaths, failed, translateErrors, ...committed };
+  // No one-click undo: the database has already changed. The previous version is in the repository's history.
+  return { saved: allPaths, paths: allPaths, failed, translateErrors, ...committed, ...(app ? { undo: [], storage } : {}) };
 };
 
 /** { files: UndoFile[], message } -> puts each file back to its `before` blob, if nobody changed it since. */
@@ -773,7 +835,8 @@ export const POST: APIRoute = async (ctx) => {
     if (body.action === "ai") return void (stream = streamAi(site, body));
     if (body.action === "text") return saveText(site, body);
     if (body.action === "apply") return apply(site, body);
-    if (body.action === "publish") return publish(site, body, !!ctx.locals.editToken);
+    if (body.action === "publish") return publish(site, body, ctx.locals.user!.id, !!ctx.locals.editToken);
+    if (body.action === "appCheck") return startCheck(site, (await publishChanges(site, body)).changes);
     if (body.action === "undo") return undo(site, body);
     if (body.action === "image") return replaceImage(site, body);
     if (body.action === "blocks") return blocks(site, body);

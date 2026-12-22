@@ -727,3 +727,13 @@ The start screen is only the composer with the three chips. While a template ins
 - Canlıda deneme-servis ile denendi: 1600/1365/820/390 px, açık/koyu, SEO aç/kapa, eksik zorunlu alanda bölümün açılması, Editor/Source, "+" menüsü, seçim çubuğu, resim seçici, yeni yazı.
 - Kaydet isteği tarayıcıda yakalandı, GitHub'a gönderilmedi (kayıt API'si değişmedi).
 - Temaların `src/assets/site-images` altındaki görselleri yönetimde kırık görünüyordu; `raw.ts` artık orayı da deniyor.
+
+## AI Editör'de uygulama yazma (2026-12-22)
+- `app-kit/`: kit (Better Auth e-posta bağlantısı, iyzico, sipariş, middleware), örnek (`recipes/courses`), AI kılavuzu (`GUIDE.md`), kontroller (`check.mjs`), sahte iyzico + e-posta (`services.mjs`), elle deneme kopyası (`serve.mjs`).
+- AI Editör: istek sunucu gerektiriyorsa AI `{"app": true}` der, `src/lib/appai.ts` devreye girer. Apply sonrası kontroller kendiliğinden başlar; kırmızıysa AI en fazla 2 kez düzeltir. Publish, `appcheck.ts` aynı kodu yeşil görmeden 409 verir.
+- Kontrollerin kırmızıya döndüğü `node app-kit/check.mutants.mjs <site>` ile kanıtlandı (21 bilerek bozma).
+- Yerelde gerçek AI ile denendi: kurs satışı (örnekten) ve kaporalı randevu (örneksiz).
+- Canlıda (app.gitupcms.com, deneme-servis) denendi: AI yazdı, kontroller geçti, test kopyasında giriş, test ödemesi, ders ve öğrenci listesi çalıştı. Publish'e basılmadı.
+- DENENMEDİ (kullanıcının izni/anahtarı gerekiyor): Publish'in Cloudflare bağlama adımı; gerçek Cloudflare'de D1/R2 kurulumu ve ilk uygulama Deploy'u; `d1.write` ve `workers-r2-storage.write` izin adları (yanlışsa `CLOUDFLARE_APP_SCOPES` ile değişir; OAuth uygulamasına da eklenmeli); gerçek iyzico sandbox ödemesi; Resend ile gerçek e-posta; panelde canlı yönetim sayfası çerçevesi (Safari dahil).
+- İnceleme modunda (PR) tablo değişiklikleri birleştirmeden sonra Deploy'a basınca çalışır; Workers Builds kendi başına tablo kurmaz.
+- Kontrol sonucu bellekte: CMS yeniden başlarsa kontroller tekrar çalıştırılmalı.

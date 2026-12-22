@@ -1,0 +1,40 @@
+---
+import Panel from "@/server/app/Panel.astro";
+import { db } from "@/server/kit/env";
+import { refundOrder, type Order } from "@/server/kit/orders";
+import { day, tl } from "@/server/app/courses";
+export const prerender = false;
+let message = "";
+if (Astro.request.method === "POST") {
+  try {
+    message = (await refundOrder(String((await Astro.request.formData()).get("order") ?? ""), Astro.request)) ? "İade edildi, erişim kapandı." : "Bu sipariş iade edilemez.";
+  } catch (e) {
+    console.error(e);
+    message = "iyzico iadeyi kabul etmedi. Sipariş ve erişim değişmedi.";
+  }
+}
+const orders = (await db.prepare('SELECT o.*, u.email FROM gc_order o JOIN "user" u ON u.id = o.user_id ORDER BY o.created_at DESC LIMIT 200').all<Order & { email: string }>()).results;
+const total = (await db.prepare("SELECT COALESCE(SUM(amount), 0) AS sum FROM gc_order WHERE status = 'paid'").first<{ sum: number }>())!.sum;
+const LABEL = { paid: "Ödendi", pending: "Bekliyor", failed: "Başarısız", refunded: "İade" };
+---
+
+<Panel title="Siparişler">
+  <p slot="actions" class="text-[15px]">Toplam: <strong>{tl(total)}</strong></p>
+  {message && <p role="status" class="mb-4 rounded-[10px] bg-mist px-4 py-3 text-[14px]">{message}</p>}
+  <div class="overflow-x-auto rounded-[12px] border border-hairline">
+    <table class="w-full text-left text-[14px] [&_td]:border-t [&_td]:border-hairline [&_td]:px-3 [&_td]:py-3 [&_th]:px-3 [&_th]:py-2 [&_th]:font-medium [&_th]:text-muted">
+      <thead><tr><th>Tarih</th><th>Müşteri</th><th>Ürün</th><th>Tutar</th><th>Durum</th><th><span class="sr-only">İşlem</span></th></tr></thead>
+      <tbody>
+        {orders.map((o) => (
+          <tr>
+            <td class="whitespace-nowrap">{day(o.created_at)}</td><td>{o.email}</td><td>{o.title}</td><td>{tl(o.amount)}</td><td>{LABEL[o.status]}</td>
+            <td>{o.status === "paid" && o.provider === "iyzico" && (
+              <details><summary class="cursor-pointer text-red-700 underline">İade et</summary><form method="post" class="mt-2"><input type="hidden" name="order" value={o.id} /><button class="cursor-pointer rounded-[8px] bg-red-700 px-3 py-2 text-white">{tl(o.amount)} iade et ve erişimi kapat</button></form></details>
+            )}</td>
+          </tr>
+        ))}
+        {!orders.length && <tr><td colspan="6" class="text-muted">Sipariş yok.</td></tr>}
+      </tbody>
+    </table>
+  </div>
+</Panel>

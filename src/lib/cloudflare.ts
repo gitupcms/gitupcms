@@ -138,9 +138,59 @@ export const redirectRules = (dir: string) =>
 // Assets are served before the Worker runs; it only sees requests no file matches.
 const WORKER = "export default { fetch: (request, env) => env.ASSETS.fetch(request) };\n";
 
-/** Uploads `dist` as the Worker `name` and returns its workers.dev address. */
-export const deployToWorkers = async (token: string, dist: string, name: string, step: (key: Key, vars?: Record<string, number>) => void) => {
-  if (existsSync(join(dist, "_worker.js")) || existsSync(join(dist, "server")))
+/** The compatibility date and flags the site was built with. */
+const workerSettings = (server: string) => {
+  const { compatibility_date, compatibility_flags } = JSON.parse(readFileSync(join(server, "wrangler.json"), "utf8"));
+  return { compatibility_date, compatibility_flags };
+};
+
+/**
+ * An app's place on Cloudflare: its D1 database (made on the first run) with the migrations it has not run yet, and its private
+ * R2 bucket. R2 has to be switched on by the account's owner; without it `bucket` is null and only file uploads are off.
+ */
+export const prepareApp = async (token: string, name: string, pending: (applied: string[]) => { name: string; sql: string }[]) => {
+  const account = await firstCloudflareAccount(token);
+  const base = `/accounts/${account}`;
+  const title = `${name}-db`;
+  const found = ((await cf(token, `${base}/d1/database?name=${encodeURIComponent(title)}`)) as { uuid: string; name: string }[]).find((d) => d.name === title);
+  const database = found?.uuid ?? ((await cf(token, `${base}/d1/database`, { method: "POST", body: JSON.stringify({ name: title }) })) as { uuid: string }).uuid;
+  const query = (sql: string) => cf(token, `${base}/d1/database/${database}/query`, { method: "POST", body: JSON.stringify({ sql }) }) as Promise<{ results: any[] }[]>;
+  // The same table `wrangler d1 migrations` keeps.
+  await query("CREATE TABLE IF NOT EXISTS d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL)");
+  const applied = (await query("SELECT name FROM d1_migrations"))[0].results.map((r) => String(r.name));
+  for (const m of pending(applied)) {
+    // One request is one batch: a migration that fails leaves nothing behind.
+    await query(`${m.sql.trim().replace(/;?$/, ";")}\nINSERT INTO d1_migrations (name) VALUES ('${m.name.replace(/'/g, "''")}');`).catch((e) => {
+      throw new TextError("app.err.database", { error: `${m.name}: ${e.message}` });
+    });
+  }
+  const files = `${name}-files`;
+  const bucket = await cf(token, `${base}/r2/buckets/${files}`)
+    .catch(() => cf(token, `${base}/r2/buckets`, { method: "POST", body: JSON.stringify({ name: files }) }))
+    .then(() => files, () => null);
+  return { account, database, bucket };
+};
+
+/** Sends an app's keys to its Worker; false when the Worker is not there yet (its first deploy brings them along). */
+export const pushSecrets = async (token: string, account: string, name: string, secrets: Record<string, string>) => {
+  if (!(await findWorkerTag(token, account, name)).tag) return false;
+  for (const [key, text] of Object.entries(secrets)) await cf(token, `/accounts/${account}/workers/scripts/${name}/secrets`, { method: "PUT", body: JSON.stringify({ name: key, text, type: "secret_text" }) });
+  return true;
+};
+
+export type Binding = { type: string; name: string } & Record<string, string>;
+
+/** The modules of a built app: everything Astro wrote to dist/server, by its path there. */
+export const workerModules = (server: string) =>
+  filesIn(server)
+    .map((p) => p.slice(1))
+    .filter((p) => /\.m?js$/.test(p) && !p.split("/").some((s) => s.startsWith(".")));
+
+/** Uploads `dist` as the Worker `name` and returns its workers.dev address. `bindings`: an app's database, files and keys. */
+export const deployToWorkers = async (token: string, dist: string, name: string, step: (key: Key, vars?: Record<string, number>) => void, bindings?: Binding[]) => {
+  const server = bindings && join(dist, "server");
+  if (server) dist = join(dist, "client");
+  if (server ? !existsSync(join(server, "entry.mjs")) : existsSync(join(dist, "_worker.js")) || existsSync(join(dist, "server")))
     throw new TextError("visual.err.cfServer");
   // shortcut: deploys to the first account the user granted; add an account picker if people connect several.
   const [account] = (await cf(token, "/accounts")) as { id: string }[];
@@ -178,15 +228,17 @@ export const deployToWorkers = async (token: string, dist: string, name: string,
 
   step("visual.step.cfPublish");
   const metadata = {
-    main_module: "worker.js",
+    main_module: server ? "entry.mjs" : "worker.js",
     compatibility_date: "2026-01-01",
-    bindings: [{ type: "assets", name: "ASSETS" }],
+    ...(server ? workerSettings(server) : {}),
+    bindings: [{ type: "assets", name: "ASSETS" }, ...(bindings ?? [])],
     tags: [TAG],
     assets: { jwt, config: { html_handling: "auto-trailing-slash", not_found_handling: existsSync(join(dist, "404.html")) ? "404-page" : "none", ...rules } },
   };
   const form = new FormData();
   form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
-  form.append("worker.js", new File([WORKER], "worker.js", { type: "application/javascript+module" }));
+  if (server) for (const path of workerModules(server)) form.append(path, new File([readFileSync(join(server, path))], path, { type: "application/javascript+module" }));
+  else form.append("worker.js", new File([WORKER], "worker.js", { type: "application/javascript+module" }));
   await cf(token, `${base}/scripts/${name}`, { method: "PUT", body: form });
   await cf(token, `${base}/scripts/${name}/subdomain`, { method: "POST", body: JSON.stringify({ enabled: true, previews_enabled: false }) });
   return `https://${name}.${subdomain}.workers.dev`;

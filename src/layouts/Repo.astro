@@ -14,7 +14,7 @@ import SettingsDialog from "@/components/settings/SettingsDialog.astro";
 import ConfigureDialog from "@/components/configure/ConfigureDialog.astro";
 import type { Site } from "@/lib/site";
 import { managedWorkspaces } from "@/lib/workspaces";
-import { ArrowRightLeft, BellRing, Blocks, Check, MessageSquare, MessageSquareDot, ChevronRight, ChevronsUpDown, Cloud, ExternalLink, Database, FileStack, FileText, FolderOpen, GitPullRequest, Logs, Menu, Moon, PanelLeft, Plus, SearchCheck, Settings, SlidersHorizontal, Sun, WandSparkles } from "@lucide/astro";
+import { ArrowRightLeft, BellRing, Blocks, Check, MessageSquare, MessageSquareDot, ChevronRight, ChevronsUpDown, Cloud, ExternalLink, Database, FileStack, FileText, FolderOpen, GitPullRequest, Logs, Menu, Moon, PanelLeft, Plus, SearchCheck, AppWindow, KeyRound, Settings, SlidersHorizontal, Sun, WandSparkles } from "@lucide/astro";
 import { menuFiles } from "@/lib/manage";
 import { adminScreens, type Screen, type ScreenKind } from "@/lib/studio";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,8 @@ import { enabledPlugins } from "@/lib/plugins";
 import { pendingCount, siteByRepo } from "@/plugins/comments/lib/comments";
 import { proposedCount } from "@/lib/seo/store";
 import { openPins } from "@/lib/feedback";
+import { APP_FILE, appInfo } from "@/lib/app";
+import { readBlobs } from "@/lib/github";
 
 interface Props {
   site: Site;
@@ -44,6 +46,9 @@ const ICONS: Record<ScreenKind, typeof Blocks> = { pages: FileText, collection: 
 const BADGES: Partial<Record<ScreenKind, number>> = { comments: pending, seo: plugins.has("seo") ? proposedCount(site.owner, site.repo) : 0 };
 const item = (s: Screen) => ({ href: s.path, label: s.label, icon: ICONS[s.kind], badge: BADGES[s.kind] });
 const of = (...kinds: ScreenKind[]) => screens.filter((s) => kinds.includes(s.kind)).map(item);
+// The site's own app (AI Editor): its owner pages, shown from the live site.
+const appFile = site.canAdmin ? site.tree.entries.find((e) => e.path === APP_FILE) : undefined;
+const app = appFile ? appInfo((await readBlobs(site.octokit, site.owner, site.repo, [appFile])).get(APP_FILE)) : null;
 const pluginItems = of("comments", "seo", "plugins");
 const groups = [
   // Pages: every src/pages file (Astro's routes), Markdown ones editable like entries.
@@ -57,6 +62,10 @@ const groups = [
       { href: `${base}/editor?feedback`, label: t("nav.feedback"), icon: MessageSquareDot, badge: openPins(site.owner, site.repo), embedHide: true },
       ...of("reviews"),
     ],
+  },
+  {
+    label: t("app.title"),
+    items: app ? [...app.panel.map((p) => ({ href: `${base}/app${p.path.replace(/\/$/, "")}`, label: p.label, icon: AppWindow })), { href: `${base}/app-keys`, label: t("app.keys"), icon: KeyRound }] : [],
   },
   {
     label: t("nav.manage"),

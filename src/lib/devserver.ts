@@ -8,7 +8,7 @@ import { execFile, spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { homedir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import type { Site } from "./site";
 import type { Key } from "./i18n";
@@ -69,6 +69,9 @@ const installer = (dir: string): [string, string[]] => {
   return ["npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"]];
 };
 
+/** The host's certificate list: slim images have none, and Cloudflare's local runtime (an app's build and checks) does not start without one. */
+const CERTIFICATES = ["/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt", "/etc/ssl/cert.pem"].find((f) => existsSync(f));
+
 const containerName = (dir: string, role: string) => `gitupcms-${basename(dir)}-${role}`;
 
 /**
@@ -76,7 +79,7 @@ const containerName = (dir: string, role: string) => `gitupcms-${basename(dir)}-
  * uid, read-only root, no capabilities, capped memory/CPU/processes, port published on the host's loopback only.
  * Block the cloud metadata address on the host (DOCKER-USER chain), the containers can reach the internet for npm.
  */
-export const dockerArgs = (image: string, dir: string, role: string, cmd: string[], port?: number) => {
+export const dockerArgs = (image: string, dir: string, role: string, cmd: string[], port?: number, extra: string[] = []) => {
   const home = `${dir}.home`;
   mkdirSync(home, { recursive: true });
   return [
@@ -85,17 +88,19 @@ export const dockerArgs = (image: string, dir: string, role: string, cmd: string
     ...(role === "dev" ? ["--sig-proxy=false"] : []),
     "--user", `${process.getuid?.() ?? 1000}:${process.getgid?.() ?? 1000}`,
     "--read-only", "--tmpfs", "/tmp", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
-    "--memory", "1g", "--cpus", "1", "--pids-limit", "512",
+    "--memory", role === "app" || role === "install" ? "1536m" : "1g", "--cpus", "1", "--pids-limit", "512",
     "-v", `${dir}:/site`, "-v", `${home}:/home/site`, "-w", "/site",
-    "-e", "HOME=/home/site", "-e", `NODE_ENV=${role === "build" ? "production" : "development"}`, "-e", "ASTRO_TELEMETRY_DISABLED=1", "-e", "COREPACK_ENABLE_DOWNLOAD_PROMPT=0",
+    "-e", "HOME=/home/site", "-e", `NODE_ENV=${role === "build" || role === "app" ? "production" : "development"}`, "-e", "ASTRO_TELEMETRY_DISABLED=1", "-e", "COREPACK_ENABLE_DOWNLOAD_PROMPT=0",
     ...(port ? ["-p", `127.0.0.1:${port}:${SITE_PORT}`] : []),
+    ...(CERTIFICATES ? ["-v", `${CERTIFICATES}:/etc/ssl/certs/ca-certificates.crt:ro`, "-e", "SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt"] : []),
+    ...extra,
     image, ...cmd,
   ];
 };
 
 /** The command for `cmd` in the site's folder: as is, or inside the container. */
-const sandboxed = (dir: string, role: string, cmd: string[], port?: number): [string, string[]] =>
-  IMAGE ? ["docker", dockerArgs(IMAGE, dir, role, cmd, port)] : [cmd[0], cmd.slice(1)];
+const sandboxed = (dir: string, role: string, cmd: string[], port?: number, extra?: string[]): [string, string[]] =>
+  IMAGE ? ["docker", dockerArgs(IMAGE, dir, role, cmd, port, extra)] : [cmd[0], cmd.slice(1)];
 
 /** Removes a container a killed CMS left behind (no-op without one). */
 const removeContainer = (dir: string, role: string) => (IMAGE ? run("docker", ["rm", "-f", containerName(dir, role)], ROOT).catch(() => {}) : Promise.resolve());
@@ -331,6 +336,87 @@ export const buildSite = async (site: Site, r: { step: Key; progress: number }) 
   return join(dir, "dist");
 };
 
+const LOCKS = ["pnpm-lock.yaml", "package-lock.json", "yarn.lock", "bun.lock"];
+/** Test copies of apps people are trying, by folder. */
+const tries: Map<string, { proc: ChildProcess; at: number }> = ((globalThis as any).__gitupcmsTries ??= new Map());
+const MAX_TRIES = 2;
+const TRY_FOR = 30 * 60_000;
+const stopTry = async (dir: string) => {
+  const running = tries.get(dir);
+  tries.delete(dir);
+  // check.mjs stops its own server on SIGTERM; in a container everything goes with it.
+  running?.proc.kill();
+  await removeContainer(dir, "app");
+};
+
+/**
+ * app-kit/check.mjs on the branch with `overlay` written over it, in its own copy, sandboxed like the preview.
+ * When everything passed, that copy keeps running for half an hour to try by hand: `url`.
+ */
+export const runAppCheck = async (site: Site, overlay: Map<string, Buffer>, r: { step: Key; progress: number }, onLine: (line: { id: string; ok: boolean; detail?: string }) => void) => {
+  const dir = join(ROOT, `${keyOf(site)}--app`);
+  mkdirSync(ROOT, { recursive: true });
+  await leftovers;
+  await stopTry(dir);
+  while (tries.size >= MAX_TRIES) await stopTry([...tries].sort((a, b) => a[1].at - b[1].at)[0][0]);
+  r.step = "visual.step.download";
+  r.progress = 5;
+  await pull(site, dir);
+  // Files of the last check that are not in the branch.
+  await run("git", ["clean", "-fdq", "-e", "node_modules"], dir);
+  for (const [path, content] of overlay) {
+    const file = resolve(dir, path);
+    if (!file.startsWith(`${dir}/`)) throw new Error(`${path} is outside the site.`);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, content);
+  }
+  r.step = "visual.step.install";
+  r.progress = 15;
+  await removeContainer(dir, "install");
+  const progress = { dir, progress: 15 };
+  const tick = setInterval(() => (r.progress = Math.round(progress.progress * 0.6)), 1000);
+  await install(progress).finally(() => clearInterval(tick));
+  r.step = "app.step.checks";
+  r.progress = 55;
+  const port = await freePort();
+  const kit = join(process.cwd(), "app-kit");
+  const [cmd, args] = IMAGE
+    ? sandboxed(dir, "app", ["node", "/kit/check.mjs", "/site", "--serve", String(SITE_PORT)], port, ["-v", `${kit}:/kit:ro`, "-e", "GITUPCMS_BIND=0.0.0.0"])
+    : [process.execPath, [join(kit, "check.mjs"), dir, "--serve", String(port)]];
+  const proc = spawn(cmd, args, { cwd: dir, env: { ...childEnv(), NODE_ENV: "production" } });
+  let rest = "";
+  let log = "";
+  const served = await new Promise<boolean>((done, fail) => {
+    const timeout = setTimeout(() => (proc.kill(), void removeContainer(dir, "app"), fail(new Error("The checks took longer than 8 minutes."))), 8 * 60_000);
+    proc.stdout.on("data", (d) => {
+      const lines = (rest + d).split("\n");
+      rest = lines.pop()!;
+      for (const text of lines) {
+        let line;
+        try {
+          line = JSON.parse(text);
+        } catch {
+          continue;
+        }
+        if (typeof line?.id !== "string") continue;
+        onLine({ id: line.id, ok: line.ok === true, ...(line.detail ? { detail: String(line.detail).slice(0, 4000) } : {}) });
+        r.progress = Math.min(97, r.progress + 3);
+        if (line.id === "serve" && line.ok) clearTimeout(timeout), done(true);
+      }
+    });
+    proc.stderr.on("data", (d) => (log = (log + d).slice(-4000)));
+    proc.on("error", (e) => (clearTimeout(timeout), fail(e)));
+    // 0 or 1: the checks ran. Anything else: they could not run at all.
+    proc.on("close", (code) => (clearTimeout(timeout), code === 0 || code === 1 ? done(false) : fail(Object.assign(new Error(`The checks stopped (exit ${code}).`), { stderr: log }))));
+  });
+  r.progress = 100;
+  if (!served) return {};
+  tries.set(dir, { proc, at: Date.now() });
+  setTimeout(() => tries.get(dir)?.proc === proc && void stopTry(dir), TRY_FOR).unref();
+  const lock = LOCKS.find((f) => existsSync(join(dir, f)));
+  return { url: `http://localhost:${port}`, lock: lock && { path: lock, content: readFileSync(join(dir, lock), "utf8") } };
+};
+
 /** What a running start is doing, without starting one (for the new-site dialog). */
 export const devPreviewStatus = (site: Pick<Site, "owner" | "repo" | "branch">) => {
   const r = runners.get(keyOf(site));
@@ -339,4 +425,4 @@ export const devPreviewStatus = (site: Pick<Site, "owner" | "repo" | "branch">) 
   return { step: r.state === "ready" ? ("visual.step.ready" as Key) : r.step, progress: r.progress, ready: r.state === "ready" };
 };
 
-process.once("exit", () => runners.forEach((r) => r.proc?.kill()));
+process.once("exit", () => (runners.forEach((r) => r.proc?.kill()), tries.forEach((t) => t.proc.kill())));

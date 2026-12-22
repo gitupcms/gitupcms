@@ -46,6 +46,7 @@ import FeedbackPanel from "./FeedbackPanel";
 import DeployButton from "./DeployButton";
 import type { PickerLibrary } from "@/components/editor/EntryForm";
 import { layerStagedFiles } from "./staged";
+import AppPanel from "./AppPanel";
 
 // Only loaded when an image is replaced: EntryForm brings the Markdown editor along.
 const MediaPicker = lazy(() => import("@/components/editor/EntryForm").then((m) => ({ default: m.MediaPicker })));
@@ -72,6 +73,7 @@ type Message =
   | { role: "assistant"; text: string; error?: boolean; /** An apply/undo/image failure, hidden by the next action. */ transient?: boolean; hidden?: boolean; proposal?: Proposal; state?: "pending" | "applying" | "staged" | "applied" | "discarded" | "expired" | "undoing" | "undone"; /** Stable id of a staged proposal (its file contents live in localStorage). */ sid?: string; revert?: () => void; run?: Run; undo?: UndoFile[]; review?: { number: number; url: string }; admin?: string };
 type Chat = { id: string; title: string; at: number; messages: Message[] };
 
+const APP_FILE = "src/server/app.json";
 const MAX_CHATS = 30;
 const MAX_ATTACHMENTS = 4;
 
@@ -232,6 +234,26 @@ const snapshotDoc = (html: string, url: string, path: string) => {
   return `<!doctype html>${d.documentElement.outerHTML}`;
 };
 
+/** A proposal's files: each edit, or the whole new file. An app has many, so those start folded. */
+const MANY_FILES = 6;
+function ProposalFiles({ files }: { files: Proposal["files"] }) {
+  return files.map((f) => (
+    <details key={f.path} open={Boolean(f.sha) && !f.binary && files.length <= MANY_FILES} className="rounded-lg border text-xs">
+      <summary className="cursor-pointer px-2 py-1.5 font-mono break-all">
+        {f.path} <span className="text-muted-foreground">· {f.binary ? t("visual.newImage") : f.sha ? t("visual.editCount", { n: f.edits.length }) : t("visual.newFile")}</span>
+      </summary>
+      <div className="grid min-w-0 grid-cols-1 gap-1 border-t p-2">
+        {f.edits.map((e, j) => (
+          <div key={j} className="grid min-w-0 grid-cols-1 gap-0.5 font-mono text-[11px] leading-snug">
+            {e.search && <pre className="overflow-x-auto rounded bg-red-500/10 p-1.5 whitespace-pre-wrap text-red-600 line-through dark:text-red-400">{e.search}</pre>}
+            <pre className="overflow-x-auto rounded bg-green-500/10 p-1.5 whitespace-pre-wrap text-green-700 dark:text-green-400">{e.replace || t("visual.removed")}</pre>
+          </div>
+        ))}
+      </div>
+    </details>
+  ));
+}
+
 export default function VisualEditor({ api, previewUrl: initialPreview, deployedUrl: initialDeployed, localPreview, livePreview, routes, canEdit, canAdmin, deploy, ai, files, translatable, libraries, studio, adminUrl }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   // Desktop only: hides the chat column so the preview fills the screen; remembered across visits.
@@ -308,6 +330,9 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
   };
   const [codePath, setCodePath] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
+  // Apps (server pages, a database): Publish waits for their checks.
+  const [passedVersion, setPassedVersion] = useState<string | null>(null);
+  const [appScopes, setAppScopes] = useState<string[] | null>(null);
   // A new page opens with it (Pages → New page).
   const [components, setComponents] = useState(() => canEdit && new URLSearchParams(location.search).has("components"));
   const [layers, setLayers] = useState(false);
@@ -341,6 +366,9 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
   const stagedMessages = messages.filter((m) => m.role === "assistant" && m.state === "staged" && m.proposal?.files.length);
   const stagedCount = stagedMessages.length;
   const publishCount = stagedCount + edits.length;
+  const stagedPaths = stagedMessages.flatMap((m) => (m.role === "assistant" ? m.proposal!.files.map((f) => f.path) : []));
+  const appChange = (files.includes(APP_FILE) || stagedPaths.includes(APP_FILE)) && (edits.length > 0 || stagedPaths.some((p) => /\.(astro|[cm]?[jt]sx?|sql)$/.test(p) || p === APP_FILE));
+  const appVersion = appChange ? JSON.stringify([stagedMessages.map((m) => (m.role === "assistant" ? m.sid : "")), edits.map((e) => [e.page, e.from, e.to])]) : "";
   const overrides = useMemo(() => {
     const lists = messages.flatMap((m) => (m.role === "assistant" && liveStates.includes(m.state ?? "") && m.proposal ? [m.proposal.files] : []));
     return layerStagedFiles(lists, (path, content) => dataUrl(path, content));
@@ -730,6 +758,13 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
     reload();
   };
 
+  /** Everything Publish would send; the app checks get the same. */
+  const publishBody = () => ({
+    files: messages.flatMap((m) => (m.role === "assistant" && m.state === "staged" && m.proposal ? m.proposal.files.map(({ path, sha, content, binary, edits }) => ({ path, sha, content, binary, edits })) : [])),
+    edits: state.current.edits.map(({ page, from, to, source }) => ({ page, from, to, source })),
+    translate,
+  });
+
   const publish = async () => {
     const pending = state.current.edits;
     const staged = messages.flatMap((m) => (m.role === "assistant" && m.state === "staged" && m.proposal?.files.length ? [m.proposal] : []));
@@ -740,14 +775,8 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
     const questionBefore = (summary: string) => [...messages].reverse().find((x) => x.role === "user")?.text ?? summary;
     const summary = count === 1 ? (staged.length ? questionBefore(staged[0].summary || t("visual.hereIsChange")) : `Edit text on ${pending[0].page}`) : "";
     try {
-      const res = await post(`${api}/visual/edit`, {
-        action: "publish",
-        files: staged.flatMap((p) => p.files.map(({ path, sha, content, binary, edits }) => ({ path, sha, content, binary, edits }))),
-        edits: pending.map(({ page, from, to, source }) => ({ page, from, to, source })),
-        translate,
-        message: summary,
-        count,
-      });
+      const res = await post(`${api}/visual/edit`, { action: "publish", ...publishBody(), message: summary, count });
+      if (res.connect) return setAppScopes(res.scopes);
       const failed: TextEdit[] = [];
       const left = [...pending];
       for (const f of res.failed ?? []) {
@@ -784,6 +813,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
         text: [
           saved.length ? t(reviews.length ? "visual.sentEdits" : "visual.published", { n: count - failed.length, files: saved.join(", ") }) : "",
           failed.length ? t("visual.editsFailed", { n: failed.length }) : "",
+          res.storage === false ? t("app.noStorage") : "",
           res.translateErrors?.length ? t("visual.notTranslated", { errors: res.translateErrors.join("; ") }) : "",
         ].filter(Boolean).join(" "),
       });
@@ -826,15 +856,15 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
     return () => undo.reverse().forEach((u) => u());
   };
 
-  /** `instruction`: a fixed request (Delete) that leaves the typed prompt and attachments alone. */
-  const send = async (instruction?: string) => {
+  /** `instruction`: a fixed request (Delete) that leaves the typed prompt and attachments alone. `fix`: failed app checks, shown as `label` and applied by itself. */
+  const send = async (instruction?: string, fix?: { label: string }) => {
     const typed = instruction === undefined;
     const text = (instruction ?? prompt).trim();
     if (!text || locked) return;
     const picked = state.current.picks;
     const images = typed ? attachments : [];
     const files = typed ? comps : [];
-    say({ role: "user", text, picks: [...picked.map((p) => p.label), ...files.map((f) => f.split("/").pop()!)], images: images.length || undefined });
+    say({ role: "user", text: fix?.label ?? text, picks: [...picked.map((p) => p.label), ...files.map((f) => f.split("/").pop()!)], images: images.length || undefined });
     if (typed) setPrompt(""), setAttachments([]);
     setShowHistory(false);
     setBusy(true);
@@ -858,6 +888,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
           components: files,
           translate,
           staged,
+          app: fix ? true : undefined,
         }),
       });
       if (!response.ok || !response.body) throw new Error((await response.json().catch(() => ({}))).error ?? t("visual.unexpected"));
@@ -891,7 +922,8 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
         error: !res.files.length && !admin,
         admin,
         proposal: res,
-        state: res.files.length ? "pending" : undefined,
+        state: res.files.length ? (fix ? "staged" : "pending") : undefined,
+        sid: fix && res.files.length ? crypto.randomUUID() : undefined,
         revert,
         run: { ...live, ended: Date.now() },
       });
@@ -1100,21 +1132,12 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
               <div key={i} className={`grid min-w-0 grid-cols-1 gap-2 rounded-xl border px-3 py-2 text-sm ${m.error ? "border-destructive/40" : ""}`}>
                 {m.run && <RunView run={m.run} />}
                 <p className={`wrap-anywhere ${m.error ? "text-destructive" : ""}`}>{m.text}</p>
-                {m.proposal?.files.map((f) => (
-                  <details key={f.path} open={Boolean(f.sha) && !f.binary} className="rounded-lg border text-xs">
-                    <summary className="cursor-pointer px-2 py-1.5 font-mono break-all">
-                      {f.path} <span className="text-muted-foreground">· {f.binary ? t("visual.newImage") : f.sha ? t("visual.editCount", { n: f.edits.length }) : t("visual.newFile")}</span>
-                    </summary>
-                    <div className="grid min-w-0 grid-cols-1 gap-1 border-t p-2">
-                      {f.edits.map((e, j) => (
-                        <div key={j} className="grid min-w-0 grid-cols-1 gap-0.5 font-mono text-[11px] leading-snug">
-                          {e.search && <pre className="overflow-x-auto rounded bg-red-500/10 p-1.5 whitespace-pre-wrap text-red-600 line-through dark:text-red-400">{e.search}</pre>}
-                          <pre className="overflow-x-auto rounded bg-green-500/10 p-1.5 whitespace-pre-wrap text-green-700 dark:text-green-400">{e.replace || t("visual.removed")}</pre>
-                        </div>
-                      ))}
-                    </div>
+                {m.proposal && m.proposal.files.length > MANY_FILES ? (
+                  <details className="rounded-lg border text-xs">
+                    <summary className="cursor-pointer px-2 py-1.5">{t("app.files")} ({m.proposal.files.length})</summary>
+                    <div className="grid min-w-0 grid-cols-1 gap-1.5 border-t p-2"><ProposalFiles files={m.proposal.files} /></div>
                   </details>
-                ))}
+                ) : m.proposal ? <ProposalFiles files={m.proposal.files} /> : null}
                 {m.admin && studio && (
                   <button type="button" className={`${button("outline", "sm")} justify-self-start`} onClick={() => openAdmin(m.admin)}>
                     <LayoutDashboard /> {t("visual.openInAdmin")}
@@ -1179,6 +1202,18 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
               ))}
             </ul>
           </div>
+        )}
+
+        {appChange && canEdit && (
+          <AppPanel
+            api={api}
+            version={appVersion}
+            busy={busy || publishing}
+            start={() => post(`${api}/visual/edit`, { action: "appCheck", ...publishBody() })}
+            onFix={(problems, n) => void send(`These checks of the app failed. Fix the cause.\n\n${problems}`, { label: t("app.fixing", { n }) })}
+            onPassed={setPassedVersion}
+            connect={appScopes}
+          />
         )}
 
         {canEdit && ai && (
@@ -1347,7 +1382,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
                 <Layers /> {t("visual.layers")}
               </button>
               {(mode === "edit" || edits.length > 0) && translateToggle}
-              <button type="button" disabled={!publishCount || publishing} onClick={publish} className={button("primary", "sm")}>
+              <button type="button" disabled={!publishCount || publishing || (appChange && passedVersion !== appVersion)} title={appChange && passedVersion !== appVersion ? t("app.err.notPassed") : undefined} onClick={publish} className={button("primary", "sm")}>
                 {publishing ? <Loader2 className="animate-spin" /> : null} {t("visual.publish")} ({publishCount})
               </button>
               {deploy && <DeployButton api={api} deployedUrl={deployed} onDeployed={(url) => setDeployed(url)} onDone={(text, error) => say({ role: "assistant", text, error })} />}

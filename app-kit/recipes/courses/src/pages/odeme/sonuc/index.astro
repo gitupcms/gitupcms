@@ -1,0 +1,26 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import { db } from "@/server/kit/env";
+import type { User } from "@/server/kit/auth";
+import type { Order } from "@/server/kit/orders";
+export const prerender = false;
+const user = (Astro.locals as unknown as { user: User }).user;
+const order = await db.prepare("SELECT * FROM gc_order WHERE id = ? AND user_id = ?").bind(Astro.url.searchParams.get("siparis") ?? "", user.id).first<Order>();
+if (!order) return new Response("Sipariş bulunamadı", { status: 404 });
+const slug = order.item.replace(/^course:/, "");
+const text = {
+  paid: ["Ödemeniz alındı", "Kurs hesabınıza eklendi."],
+  pending: ["Ödemeniz kontrol ediliyor", "Onaylanınca kurs hesabınıza eklenir. Bu sayfayı birazdan yenileyin."],
+  failed: ["Ödeme tamamlanmadı", "Kurs açılmadı. Tekrar deneyebilirsiniz."],
+  refunded: ["Sipariş iade edildi", "Bu siparişin erişimi kapandı."],
+}[order.status];
+---
+
+<Layout locale="tr" title={text[0]} description={text[1]}>
+  <PageHero title={text[0]} intro={text[1]} />
+  <section class="shell my-10 lg:my-14">
+    {order.status === "paid" && <a class="inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] bg-navy px-5 text-[15px] font-semibold text-white hover:opacity-90" href={`/kurslarim/${slug}/`}>Kursa başla</a>}
+    {order.status === "failed" && <a class="inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] bg-navy px-5 text-[15px] font-semibold text-white hover:opacity-90" href={`/satin-al/${slug}/`}>Tekrar dene</a>}
+  </section>
+</Layout>

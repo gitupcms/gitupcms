@@ -1,0 +1,55 @@
+---
+import Panel from "@/server/app/Panel.astro";
+import { db } from "@/server/kit/env";
+import { grant, refundOrder } from "@/server/kit/orders";
+import { day, students, tl, type Course } from "@/server/app/courses";
+export const prerender = false;
+let message = "";
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  if (form.get("do") === "grant") {
+    const user = await db.prepare('SELECT id FROM "user" WHERE email = ?').bind(email).first<{ id: string }>();
+    const course = await db.prepare("SELECT slug, title FROM course WHERE slug = ?").bind(String(form.get("course"))).first<Course>();
+    if (!user) message = "Bu e-postayla giriş yapmış bir öğrenci yok. Önce siteye bir kez giriş yapmalı.";
+    else if (course) await grant(user.id, `course:${course.slug}`, course.title), (message = "Erişim verildi.");
+  } else if (form.get("do") === "revoke") {
+    const order = await db.prepare("SELECT id FROM gc_order WHERE id = ? AND provider = 'manual'").bind(String(form.get("order"))).first<{ id: string }>();
+    if (order && (await refundOrder(order.id, Astro.request))) message = "Erişim kapatıldı.";
+  }
+}
+const q = Astro.url.searchParams.get("q") ?? "";
+const course = Astro.url.searchParams.get("kurs") ?? "";
+const [list, courses] = await Promise.all([students(q, course), db.prepare("SELECT slug, title FROM course ORDER BY title").all<Course>().then((r) => r.results)]);
+---
+
+<Panel title="Öğrenciler">
+  <a slot="actions" class="rounded-[10px] border border-hairline px-4 py-2 text-[14px] font-medium hover:bg-mist" href={`/yonetim/ogrenciler.csv?${new URLSearchParams({ q, kurs: course })}`}>Excel'e aktar</a>
+  {message && <p role="status" class="mb-4 rounded-[10px] bg-mist px-4 py-3 text-[14px]">{message}</p>}
+  <form class="mb-4 flex flex-wrap gap-2">
+    <input class="h-11 w-full rounded-[10px] border border-hairline bg-white px-3 text-[15px] text-ink max-w-xs" type="search" name="q" value={q} placeholder="E-posta veya ad ara" aria-label="Ara" />
+    <select class="h-11 w-full rounded-[10px] border border-hairline bg-white px-3 text-[15px] text-ink max-w-xs" name="kurs" aria-label="Kurs"><option value="">Tüm kurslar</option>{courses.map((c) => <option value={c.slug} selected={c.slug === course}>{c.title}</option>)}</select>
+    <button class="inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] bg-navy px-5 text-[15px] font-semibold text-white hover:opacity-90">Filtrele</button>
+  </form>
+  <div class="overflow-x-auto rounded-[12px] border border-hairline">
+    <table class="w-full text-left text-[14px] [&_td]:border-t [&_td]:border-hairline [&_td]:px-3 [&_td]:py-3 [&_th]:px-3 [&_th]:py-2 [&_th]:font-medium [&_th]:text-muted">
+      <thead><tr><th>Öğrenci</th><th>Kurs</th><th>Tarih</th><th>Ödenen</th><th>İlerleme</th><th><span class="sr-only">İşlem</span></th></tr></thead>
+      <tbody>
+        {list.map((s) => (
+          <tr>
+            <td>{s.name && <span class="block font-medium">{s.name}</span>}{s.email}</td><td>{s.title}</td><td class="whitespace-nowrap">{day(s.paid_at)}</td>
+            <td>{s.provider === "manual" ? "Elle verildi" : tl(s.amount)}</td><td class="tabular-nums">{s.done}/{s.lessons}</td>
+            <td>{s.provider === "manual" && <form method="post"><input type="hidden" name="do" value="revoke" /><input type="hidden" name="order" value={s.order_id} /><button class="cursor-pointer text-red-700 underline">Erişimi kapat</button></form>}</td>
+          </tr>
+        ))}
+        {!list.length && <tr><td colspan="6" class="text-muted">Öğrenci yok.</td></tr>}
+      </tbody>
+    </table>
+  </div>
+  <form method="post" class="mt-8 flex flex-wrap items-end gap-2">
+    <input type="hidden" name="do" value="grant" />
+    <label class="grid gap-1 text-[13px] text-muted">Elle erişim ver<input class="h-11 w-full rounded-[10px] border border-hairline bg-white px-3 text-[15px] text-ink" type="email" name="email" placeholder="ogrenci@ornek.com" required /></label>
+    <select class="h-11 w-full rounded-[10px] border border-hairline bg-white px-3 text-[15px] text-ink max-w-xs" name="course" aria-label="Verilecek kurs">{courses.map((c) => <option value={c.slug}>{c.title}</option>)}</select>
+    <button class="inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] bg-navy px-5 text-[15px] font-semibold text-white hover:opacity-90">Erişim ver</button>
+  </form>
+</Panel>

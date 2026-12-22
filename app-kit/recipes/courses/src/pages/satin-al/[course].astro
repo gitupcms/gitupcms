@@ -1,0 +1,40 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import { courseOf, tl } from "@/server/app/courses";
+import type { User } from "@/server/kit/auth";
+import { checkout, hasPaid } from "@/server/kit/orders";
+export const prerender = false;
+const user = (Astro.locals as unknown as { user: User }).user;
+const course = await courseOf(Astro.params.course!);
+if (!course?.published) return new Response("Kurs bulunamadı", { status: 404 });
+const item = `course:${course.slug}`;
+if (await hasPaid(user.id, item)) return Astro.redirect(`/kurslarim/${course.slug}/`, 303);
+let error = "";
+if (Astro.request.method === "POST") {
+  const buyerName = String((await Astro.request.formData()).get("name") ?? "").trim().slice(0, 100);
+  if (buyerName.length < 3) error = "Adınızı ve soyadınızı yazın.";
+  else {
+    try {
+      // The price comes from the database; the form only sends the buyer's name.
+      return Astro.redirect((await checkout({ user, item, title: course.title, amount: course.price, buyerName, request: Astro.request }))!, 303);
+    } catch (e) {
+      console.error(e);
+      error = "Ödeme sayfası açılamadı. Kartınızdan para çekilmedi, birazdan tekrar deneyin.";
+    }
+  }
+}
+---
+
+<Layout locale="tr" title="Satın al" description={course.summary}>
+  <PageHero title={course.title} intro={`Tutar: ${tl(course.price)}`} breadcrumb={[{ label: "Kurslar", href: "/kurslar/" }, { label: course.title, href: `/kurslar/${course.slug}/` }, { label: "Satın al", href: Astro.url.pathname }]} />
+  <section class="shell my-10 lg:my-14">
+    <form method="post" class="grid max-w-md gap-4 rounded-[24px] bg-mist p-7">
+      {error && <p role="alert" class="text-[15px] text-red-700">{error}</p>}
+      <p class="text-[14px] text-muted">Hesap: {user.email}</p>
+      <label class="grid gap-2 text-[14px] font-medium">Ad soyad<input class="h-11 w-full rounded-[10px] border border-hairline bg-white px-3 text-[15px] text-ink" name="name" autocomplete="name" minlength="3" maxlength="100" value={user.name} required /></label>
+      <button class="inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] bg-navy px-5 text-[15px] font-semibold text-white hover:opacity-90">{tl(course.price)} öde</button>
+      <p class="text-[13px] text-muted">Kart bilginizi iyzico'nun sayfasında girersiniz, bize ulaşmaz.</p>
+    </form>
+  </section>
+</Layout>
