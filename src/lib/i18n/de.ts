@@ -531,7 +531,7 @@ export default {
   "seo.ps.working": "Seite wird geprüft…",
   "seo.ps.scanned": "Geprüft: {date}",
   "seo.ps.key": "PageSpeed-API-Schlüssel",
-  "seo.ps.keyHint": "Jeder kann einen eigenen Schlüssel nutzen. Er wird verschlüsselt auf dem Server gespeichert und nie wieder angezeigt.",
+  "seo.ps.keyHint": "Jeder kann einen eigenen Schlüssel nutzen. Er wird verschlüsselt auf dem Server gespeichert und nie wieder angezeigt. Er gilt für alle Websites dieses Kontos, außer eine hat einen eigenen.",
   "seo.ps.keySaved": "Gespeichert: {mask}",
   "seo.ps.keyRemove": "Schlüssel entfernen",
   "seo.ps.keyPlaceholder": "Schlüssel einfügen",

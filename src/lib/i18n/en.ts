@@ -531,7 +531,7 @@ export default {
   "seo.ps.working": "Testing the page…",
   "seo.ps.scanned": "Scanned {date}",
   "seo.ps.key": "PageSpeed API key",
-  "seo.ps.keyHint": "Everyone can use their own key. It's stored encrypted on the server and never shown again.",
+  "seo.ps.keyHint": "Everyone can use their own key. It's stored encrypted on the server and never shown again. It works on every site of this account, unless a site has its own.",
   "seo.ps.keySaved": "Saved: {mask}",
   "seo.ps.keyRemove": "Remove key",
   "seo.ps.keyPlaceholder": "Paste your key",

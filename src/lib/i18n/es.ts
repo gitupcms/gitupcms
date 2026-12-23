@@ -531,7 +531,7 @@ export default {
   "seo.ps.working": "Probando la página…",
   "seo.ps.scanned": "Analizado: {date}",
   "seo.ps.key": "Clave API de PageSpeed",
-  "seo.ps.keyHint": "Cada uno puede usar su propia clave. Se guarda cifrada en el servidor y no se vuelve a mostrar.",
+  "seo.ps.keyHint": "Cada uno puede usar su propia clave. Se guarda cifrada en el servidor y no se vuelve a mostrar. Vale para todos los sitios de esta cuenta, salvo que un sitio tenga la suya.",
   "seo.ps.keySaved": "Guardada: {mask}",
   "seo.ps.keyRemove": "Quitar clave",
   "seo.ps.keyPlaceholder": "Pega tu clave",

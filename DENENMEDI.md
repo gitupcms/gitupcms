@@ -795,4 +795,5 @@ The start screen is only the composer with the three chips. While a template ins
 - Canlı denendi: `fuatcangenc/pagespeed-lab` (gizli), pagespeed-lab.fuatcanwordpress.workers.dev. `/pagespeed` + Yayımla iki tur: 40 bulgu → 4 → 1; mobil puanlar 37/43/69/25 → 97/100/100/100 (üç ölçümde performans 98, 87, 97; ölçen bilgisayar yüklüydü). Kalan: YouTube kapak resminin önbellek süresi (başka alan adı).
 - Bu testte bulunup düzeltilenler: komut yalnız ilk 8 bulguya bakıyordu (artık hepsi, dörderli); LCP/TBT gibi ölçümler ayrı bulgu sayılıyordu; AI'a konsol hatası, robots.txt satırı, kontrol listesi gibi ayrıntılar gitmiyordu; robots.txt düzenlenemiyordu; SEO eklentisi kapalıyken tarama çalışmıyordu; boşaltılan dosyaya yeniden yazılamıyordu.
 - "Cloudflare hâlâ hazırlıyor" uyarısı gerçek derleme sürerken `/pagespeed` ile görüldü.
-- DENENMEDİ: bu sitenin Google taraması. PageSpeed anahtarı site başına saklanıyor, bu sitede anahtar yok (paylaşılan kota 429); ölçüm aynı Lighthouse ile yerelden yapılıp panele verildi.
+- PageSpeed anahtarı artık hesap genelinde: anahtarı olmayan site, aynı hesabın son kaydedilen anahtarını kullanır; siteye ayrı anahtar girilirse o öncelikli. Kaldır düğmesi yalnız sitenin kendi anahtarında görünür.
+- Google taraması bu anahtarla yapıldı: 100/100/100/100, tek bulgu YouTube kapak resminin önbelleği.

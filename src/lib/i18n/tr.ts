@@ -531,7 +531,7 @@ export default {
   "seo.ps.working": "Sayfa test ediliyor…",
   "seo.ps.scanned": "Tarandı: {date}",
   "seo.ps.key": "PageSpeed API anahtarı",
-  "seo.ps.keyHint": "Herkes kendi anahtarını kullanabilir. Sunucuda şifreli saklanır ve bir daha gösterilmez.",
+  "seo.ps.keyHint": "Herkes kendi anahtarını kullanabilir. Sunucuda şifreli saklanır ve bir daha gösterilmez. Bu hesabın bütün sitelerinde geçerlidir; bir siteye ayrı anahtar girilirse o site onu kullanır.",
   "seo.ps.keySaved": "Kayıtlı: {mask}",
   "seo.ps.keyRemove": "Anahtarı kaldır",
   "seo.ps.keyPlaceholder": "Anahtarını yapıştır",

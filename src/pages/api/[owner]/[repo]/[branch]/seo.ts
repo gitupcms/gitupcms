@@ -447,6 +447,7 @@ const state = async (site: Site) => {
     pagespeed: {
       siteUrl: siteUrl ?? null,
       hasKey: !!own,
+      sharedKey: !!own && !store.ownsPagespeedKey(site.owner, site.repo),
       keyHint: own ? maskKey(own) : null,
       platformKey: !own && !!process.env.PAGESPEED_API_KEY,
       last: Object.fromEntries(
@@ -530,7 +531,7 @@ export const POST: APIRoute = (ctx) =>
         const key = str(body.key, 200).trim();
         if (key && !/^[A-Za-z0-9_-]{10,}$/.test(key)) throw new HttpError("Enter a PageSpeed API key from Google Cloud (letters, digits, _ and -).", 400);
         store.savePagespeedKey(site.owner, site.repo, key);
-        return { hasKey: !!key, keyHint: key ? maskKey(key) : null };
+        return { saved: true };
       }
       default:
         throw new HttpError("Unknown action.", 400);

@@ -531,7 +531,7 @@ export default {
   "seo.ps.working": "Testando a página…",
   "seo.ps.scanned": "Analisado: {date}",
   "seo.ps.key": "Chave da API PageSpeed",
-  "seo.ps.keyHint": "Cada um pode usar a própria chave. Ela fica guardada criptografada no servidor e nunca é exibida de novo.",
+  "seo.ps.keyHint": "Cada um pode usar a própria chave. Ela fica guardada criptografada no servidor e nunca é exibida de novo. Vale para todos os sites desta conta, a menos que um site tenha a própria.",
   "seo.ps.keySaved": "Salva: {mask}",
   "seo.ps.keyRemove": "Remover chave",
   "seo.ps.keyPlaceholder": "Cole sua chave",

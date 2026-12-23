@@ -28,6 +28,8 @@ type State = {
   pagespeed: {
     siteUrl: string | null;
     hasKey: boolean;
+    /** The key comes from another site of the same account. */
+    sharedKey: boolean;
     keyHint: string | null;
     platformKey: boolean;
     last: { mobile: LastPs | null; desktop: LastPs | null };
@@ -773,7 +775,7 @@ function KeyForm({ ps, busy, onSave }: { ps: State["pagespeed"]; busy: string | 
       </label>
       <div className="flex items-center gap-2">
         <button type="button" className={button("primary", "sm")} disabled={!!busy} onClick={() => onSave(key.trim())}>{busy === "pagespeed-key" && <Loader2 className="animate-spin" />} {t("seo.save")}</button>
-        {ps.hasKey && <button type="button" className={button("outline", "sm")} disabled={!!busy} onClick={() => onSave("")}>{t("seo.ps.keyRemove")}</button>}
+        {ps.hasKey && !ps.sharedKey && <button type="button" className={button("outline", "sm")} disabled={!!busy} onClick={() => onSave("")}>{t("seo.ps.keyRemove")}</button>}
       </div>
     </div>
   );

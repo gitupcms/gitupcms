@@ -117,13 +117,19 @@ db.exec(`CREATE TABLE IF NOT EXISTS seo_pagespeed_key (
   PRIMARY KEY (owner, repo)
 )`);
 const getPsKey = db.prepare("SELECT value FROM seo_pagespeed_key WHERE owner = ? AND repo = ?");
+const anyPsKey = db.prepare("SELECT value FROM seo_pagespeed_key WHERE owner = ? ORDER BY rowid DESC LIMIT 1");
 const putPsKey = db.prepare("INSERT OR REPLACE INTO seo_pagespeed_key (owner, repo, value) VALUES (?, ?, ?)");
 const dropPsKey = db.prepare("DELETE FROM seo_pagespeed_key WHERE owner = ? AND repo = ?");
-/** The user's own PageSpeed API key, encrypted with the CMS secret (see integrations.ts); null when they haven't set one. */
+/**
+ * The user's own PageSpeed API key, encrypted with the CMS secret (see integrations.ts); null when they haven't set one.
+ * A site without its own uses the last one saved for a site of the same account.
+ */
 export const pagespeedKey = (owner: string, repo: string): string | null => {
-  const r = getPsKey.get(owner, repo) as { value: string } | undefined;
+  const r = (getPsKey.get(owner, repo) ?? anyPsKey.get(owner)) as { value: string } | undefined;
   return r ? decrypt(r.value) : null;
 };
+/** The site has a key of its own, not one from another site of the account. */
+export const ownsPagespeedKey = (owner: string, repo: string) => !!getPsKey.get(owner, repo);
 export const savePagespeedKey = (owner: string, repo: string, key: string) => (key.trim() ? putPsKey.run(owner, repo, encrypt(key.trim())) : dropPsKey.run(owner, repo));
 
 db.exec(`CREATE TABLE IF NOT EXISTS seo_pagespeed_last (

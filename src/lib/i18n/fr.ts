@@ -531,7 +531,7 @@ export default {
   "seo.ps.working": "Test de la page…",
   "seo.ps.scanned": "Analysé : {date}",
   "seo.ps.key": "Clé API PageSpeed",
-  "seo.ps.keyHint": "Chacun peut utiliser sa propre clé. Elle est stockée chiffrée sur le serveur et n'est plus jamais affichée.",
+  "seo.ps.keyHint": "Chacun peut utiliser sa propre clé. Elle est stockée chiffrée sur le serveur et n'est plus jamais affichée. Elle vaut pour tous les sites de ce compte, sauf si un site a la sienne.",
   "seo.ps.keySaved": "Enregistrée : {mask}",
   "seo.ps.keyRemove": "Supprimer la clé",
   "seo.ps.keyPlaceholder": "Collez votre clé",
