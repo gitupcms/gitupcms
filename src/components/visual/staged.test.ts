@@ -34,7 +34,7 @@ test("staged: pending edits layer on a staged base, including whitespace-flexibl
   assert.equal(out["site.json"], "ONE two three!");
 });
 
-test("staged: an edit that no longer matches keeps the proposal's own content", () => {
+test("staged: a later edit on text an earlier one wrote applies on top", () => {
   const out = layerStagedFiles(
     [
       [{ path: "a.txt", sha: "1", content: "base v1", edits: [{ search: "base", replace: "base v1" }] }],

@@ -4,7 +4,7 @@ import { mergeStagedFiles, publishInput, publishMessage } from "./publish.ts";
 import { layerStagedFiles } from "../components/visual/staged.ts";
 
 test("publish: several files merge for one commit", () => {
-  const merged = mergeStagedFiles([
+  const { files: merged } = mergeStagedFiles([
     { path: "src/pages/index.astro", content: "hello", edits: [] },
     { path: "src/components/Hero.astro", content: "hero", edits: [] },
   ]);
@@ -13,20 +13,24 @@ test("publish: several files merge for one commit", () => {
 });
 
 test("publish: two staged changes on the same file layer in order", () => {
-  const merged = mergeStagedFiles([
+  const { files: merged } = mergeStagedFiles([
     { path: "src/pages/index.astro", content: "A2\nB", edits: [{ search: "A", replace: "A2" }] },
     { path: "src/pages/index.astro", content: "A2\nB2", edits: [{ search: "B", replace: "B2" }] },
   ]);
   assert.equal(merged.get("src/pages/index.astro")?.content, "A2\nB2");
 });
 
-test("publish: later edit whose search is missing fails instead of overwriting", () => {
-  assert.throws(() =>
-    mergeStagedFiles([
-      { path: "src/pages/index.astro", content: "A", edits: [] },
-      { path: "src/pages/index.astro", content: "A", edits: [{ search: "missing", replace: "x" }] },
-    ]),
-  );
+test("publish: a change that no longer fits is left out whole; the rest is published and the preview agrees", () => {
+  const files = [
+    { path: "a.astro", sha: "1", content: "import x\n<img alt>", edits: [{ search: "<img>", replace: "<img alt>" }] },
+    { path: "a.astro", sha: "1", content: "import I\nimport x\n<Image>", edits: [{ search: "import x", replace: "import I\nimport x" }, { search: "<img>", replace: "<Image>" }] },
+    { path: "b.astro", sha: "1", content: "b", edits: [] },
+  ];
+  const { files: merged, skipped } = mergeStagedFiles(files);
+  assert.equal(merged.get("a.astro")?.content, "import x\n<img alt>");
+  assert.equal(merged.get("b.astro")?.content, "b");
+  assert.deepEqual(skipped, ["a.astro"]);
+  assert.equal(layerStagedFiles([files], () => "")["a.astro"], "import x\n<img alt>");
 });
 
 test("publish: client preview layering keeps both changes", () => {

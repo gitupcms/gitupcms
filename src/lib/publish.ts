@@ -21,18 +21,26 @@ export const applyStagedEdit = (content: string, edits: { search?: string; repla
   return next;
 };
 
-/** Staged file changes in order: a later change on the same file layers its edits on the earlier result. */
+/**
+ * Staged file changes in order: a later change on the same file layers its edits on the earlier result. When one of them
+ * no longer fits, that change leaves the file as it is (all its edits, never half) and the path is in `skipped`.
+ */
 export const mergeStagedFiles = (files: StagedFile[]) => {
   const merged = new Map<string, { content: string; binary: boolean }>();
+  const skipped: string[] = [];
   for (const f of files) {
     if (f.binary) {
       merged.set(f.path, { content: f.content, binary: true });
       continue;
     }
     const current = merged.get(f.path);
-    merged.set(f.path, { content: current ? applyStagedEdit(current.content, f.edits ?? []) : f.content, binary: false });
+    try {
+      merged.set(f.path, { content: current ? applyStagedEdit(current.content, f.edits ?? []) : f.content, binary: false });
+    } catch {
+      skipped.push(f.path);
+    }
   }
-  return merged;
+  return { files: merged, skipped: [...new Set(skipped)] };
 };
 
 /** Commit message for a publish: the change's own summary when single, else a count. */

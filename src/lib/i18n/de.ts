@@ -1400,6 +1400,7 @@ export default {
   "visual.committedEdits": "{n} Textänderung(en) in {files} committet.",
   "visual.sentEdits": "{n} Textänderung(en) an {files} zur Prüfung gesendet.",
   "visual.editsFailed": "{n} Änderung(en) konnten nicht gespeichert werden; sie stehen weiter in der Liste, mit Grund.",
+  "visual.stagedSkipped": "Ausgelassen: eine Änderung in {files}; eine frühere Änderung hatte diese Stelle bereits umgeschrieben.",
   "visual.notTranslated": "Nicht übersetzt: {errors}.",
   "visual.hereIsChange": "Hier ist die Änderung.",
   "visual.couldNotChange": "Diese Änderung konnte ich nicht vornehmen.",

@@ -818,6 +818,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
         text: [
           saved.length ? t(reviews.length ? "visual.sentEdits" : "visual.published", { n: count - failed.length, files: saved.join(", ") }) : "",
           failed.length ? t("visual.editsFailed", { n: failed.length }) : "",
+          res.skipped?.length ? t("visual.stagedSkipped", { files: res.skipped.join(", ") }) : "",
           res.translateErrors?.length ? t("visual.notTranslated", { errors: res.translateErrors.join("; ") }) : "",
         ].filter(Boolean).join(" "),
       });

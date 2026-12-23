@@ -797,3 +797,9 @@ The start screen is only the composer with the three chips. While a template ins
 - "Cloudflare hâlâ hazırlıyor" uyarısı gerçek derleme sürerken `/pagespeed` ile görüldü.
 - PageSpeed anahtarı artık hesap genelinde: anahtarı olmayan site, aynı hesabın son kaydedilen anahtarını kullanır; siteye ayrı anahtar girilirse o öncelikli. Kaldır düğmesi yalnız sitenin kendi anahtarında görünür.
 - Google taraması bu anahtarla yapıldı: 100/100/100/100, tek bulgu YouTube kapak resminin önbelleği.
+
+## Yayımla "bulunamadı" deyip duruyordu (2026-12-23)
+
+- pagespeed-lab-2'de `/pagespeed` sonrası (41/41 hazır) Yayımla hata verdi. Sebep: AI, kendisine tam verilmeyen dosyaları yayındaki eski haliyle okuyordu; bekleyen düzeltmelerin üstüne oturmayan bir değişiklik çıkıyordu (`Services.astro` resmi). Artık her dosya bekleyen haliyle okunur.
+- Uymayan bir değişiklik artık bütün yayını durdurmaz: yalnız o dosyadaki o değişiklik atlanır, dosya adı mesajda yazar. Önizleme de aynı birleştirmeyi kullanır.
+- Kullanıcının bekleyen 12 paketi bilgisayarda birleştirilip derlendi (3 sayfa, hatasız). DENENMEDİ: canlıda Yayımla'ya basmak (kullanıcı basar).

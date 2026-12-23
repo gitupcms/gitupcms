@@ -190,6 +190,18 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   emit({ type: "plan", steps: PLAN.map((k) => site.t(k)) });
   emit({ type: "step", index: 0 });
 
+  // Staged (applied, unpublished) changes are the base for this proposal, so later edits layer on them.
+  const stagedBase = new Map<string, string>();
+  for (const s of (Array.isArray(body.staged) ? body.staged.slice(0, 100) : [])) {
+    const path = str(s?.path, 300);
+    if (isEditable(path) && typeof s?.content === "string" && s.content.length <= 512 * 1024) stagedBase.set(path, s.content);
+  }
+  // Every file the AI sees or edits is read through this: an edit made on the published version would not fit at publish.
+  const readStaged = async (list: string[]) => {
+    const got = await read(site, list.filter((path) => !stagedBase.has(path)));
+    return new Map(list.flatMap((path): [string, string][] => { const c = stagedBase.get(path) ?? got.get(path); return c == null ? [] : [[path, c]]; }));
+  };
+
   const paths: string[] = [];
   const add = (p: string | null | undefined) => p && isEditable(p) && !paths.includes(p) && paths.push(p);
   for (const el of elements) {
@@ -204,7 +216,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     const seen = new Map<string, string>();
     let level = [route];
     for (let depth = 0; depth < 4 && level.length && seen.size < 40; depth++) {
-      const got = await read(site, level.slice(0, 40 - seen.size));
+      const got = await readStaged(level.slice(0, 40 - seen.size));
       for (const [p, c] of got) seen.set(p, c ?? "");
       level = [...new Set([...got].flatMap(([p, c]) => astroImports(p, c ?? "")))].filter((p) => site.sha(p) && !seen.has(p));
     }
@@ -218,14 +230,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   paths.unshift(...attached.filter((p: string) => !paths.includes(p)));
   add(route);
   emit({ type: "step", index: 1 });
-  const contents = await read(site, paths.slice(0, 6));
-  // Staged (applied, unpublised) changes are the base for this proposal, so later edits layer on them.
-  const stagedBase = new Map<string, string>();
-  for (const s of (Array.isArray(body.staged) ? body.staged.slice(0, 100) : [])) {
-    const path = str(s?.path, 300);
-    if (isEditable(path) && typeof s?.content === "string" && s.content.length <= 512 * 1024) stagedBase.set(path, s.content);
-  }
-  for (const [path, content] of stagedBase) if (contents.has(path)) contents.set(path, content);
+  const contents = await readStaged(paths.slice(0, 6));
   const skills = namedSkills(instruction);
   const references: string[] = [];
   let budget = 160_000;
@@ -243,14 +248,14 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   const likeSection = (p: string) => /cta|why|about|feature|banner|service|faq|testimonial|section/i.test(p);
   const reference = [...sections.filter(likeSection), ...sections.filter((p) => !likeSection(p))].slice(0, 2);
   const styles = sourcePaths.find((p) => /^src\/styles\/globals?\.css$/.test(p));
-  const refContents = await read(site, [...reference, ...(styles ? [styles] : [])]);
+  const refContents = await readStaged([...reference, ...(styles ? [styles] : [])]);
   const uiKit = [...new Set(sourcePaths.flatMap((p) => p.match(/^src\/ui\/([^/]+)\//)?.[1] ?? []))];
   const designReference = [...reference, ...(styles ? [styles] : [])].flatMap((p) => (refContents.get(p) != null ? [`--- ${p}\n${refContents.get(p)!.slice(0, p === styles ? 3000 : 6000)}`] : [])).concat(uiKit.length ? `\n\n--- UI kit installed in src/ui (import from "@/ui/<name>", e.g. import { Popover, PopoverTrigger, PopoverContent } from "@/ui/popover"): ${uiKit.join(", ")}` : "").join("\n\n");
 
   // Links are only as good as the addresses the AI knows; without them it guesses.
   const addresses = (await siteAddresses(site, stagedBase)).addresses.map((a) => a.url);
   // Paths only: the AI asks for the ones it needs (a selection's component when the preview has no source attributes).
-  const others = () => sourceFiles(site).map((e) => e.path).filter((p) => !files.includes(p)).slice(0, 400);
+  const others = () => [...new Set([...stagedBase.keys(), ...sourceFiles(site).map((e) => e.path)])].filter((p) => !files.includes(p)).slice(0, 400);
   const promptFor = () => [
     `Page: ${page}`,
     `Request: ${instruction}`,
@@ -321,15 +326,15 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     }
   };
   let parsed: any = await answerWithFiles<any>(await parseReply(), async (asked) => {
-    const need = asked.map((p) => str(p, 300).replace(/^\/+/, "")).filter((p) => isEditable(p) && site.sha(p) && !files.includes(p)).slice(0, 6);
+    const need = asked.map((p) => str(p, 300).replace(/^\/+/, "")).filter((p) => isEditable(p) && (site.sha(p) || stagedBase.has(p)) && !files.includes(p)).slice(0, 6);
     const guides = namedSkills(asked.map(String).join("\n")).filter((id) => !skills.includes(id));
     const asides = asked.map(String).filter((p) => isReference(p) && !references.includes(p)).slice(0, 2);
     if (!need.length && !guides.length && !asides.length) return null;
     skills.push(...guides);
     references.push(...asides);
     [...guides.map(skillPath), ...asides].forEach((path) => emit({ type: "action", label: site.t("visual.act.read", { path }) }));
-    const more = await read(site, need);
-    for (const [path, content] of more) if (content != null && (budget -= content.length) >= 0) contents.set(path, stagedBase.get(path) ?? content), files.push(path), emit({ type: "action", label: site.t("visual.act.read", { path }) });
+    const more = await readStaged(need);
+    for (const [path, content] of more) if (content != null && (budget -= content.length) >= 0) contents.set(path, content), files.push(path), emit({ type: "action", label: site.t("visual.act.read", { path }) });
     prompt = promptFor();
     reply = await complete(SYSTEM, prompt, { timeoutMs: 300_000, images: attachments.map((a: { data: string }) => a.data), onReasoning: (text) => emit({ type: "thought", text }) });
     return parseReply();
@@ -356,11 +361,11 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
       errors.push(`${path}: ${site.t("visual.err.notEditableShort")}`);
       continue;
     }
-    const current = next.get(path) ?? { content: contents.get(path) ?? (await read(site, [path])).get(path) ?? "", sha: site.sha(path) ?? null, edits: [] };
+    const current = next.get(path) ?? { content: contents.get(path) ?? (await readStaged([path])).get(path) ?? "", sha: site.sha(path) ?? null, edits: [] };
     try {
       if (!search) {
         // A file emptied by an earlier fix can be written again.
-        if (current.sha && current.content.trim()) throw new Error(site.t("visual.err.exists"));
+        if (current.content.trim()) throw new Error(site.t("visual.err.exists"));
         current.content = replace;
       } else current.content = applyEdit(current.content, search, replace);
       current.edits.push({ search, replace });
@@ -371,7 +376,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   }
   // A broken YAML file would make the site fail to build; leave it out unless it was already broken.
   for (const [path, f] of next) {
-    const before = contents.get(path) ?? (await read(site, [path])).get(path) ?? null;
+    const before = contents.get(path) ?? (await readStaged([path])).get(path) ?? null;
     if (!yamlOk(path, before, f.content)) {
       next.delete(path);
       errors.push(`${path}: ${site.t("visual.err.badYaml")}`);
@@ -382,7 +387,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     const translated = await translateChanges(
       site.tree.entries.map((e) => e.path),
       [...next].map(([path, f]) => ({ path, content: f.content, pairs: f.edits.map((e) => ({ before: e.search, after: e.replace })) })),
-      async (p) => (await read(site, [p])).get(p) ?? null,
+      async (p) => (await readStaged([p])).get(p) ?? null,
       { skip: new Set(next.keys()), t: site.t, onDone: (path, locale) => emit({ type: "action", label: site.t("visual.act.translated", { locale, path }) }) },
     );
     translated.files.forEach((content, path) => next.set(path, { content, sha: site.sha(path) ?? null, edits: translated.edits.get(path) ?? [] }));
@@ -393,7 +398,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   if (written.length) {
     const pages = await siteAddresses(site, new Map([...stagedBase, ...written.map(([path, f]) => [path, f.content] as const)]));
     for (const [path, f] of written) {
-      const before = stagedBase.get(path) ?? (await read(site, [path])).get(path) ?? "";
+      const before = (await readStaged([path])).get(path) ?? "";
       const links = fixLinks(f.content, before, path.split("/").find((s) => pages.locales.includes(s)) ?? null, pages);
       if (!links.fixed.size && !links.dead.length) continue;
       f.content = links.apply(f.content);
@@ -471,14 +476,9 @@ const publish = async (site: Site, body: any, fromSite = false) => {
     if ((site.sha(path) ?? null) !== (f.sha ?? null)) throw new HttpError(site.t("visual.err.changedSince", { path }), 409);
     if (typeof f.content !== "string" || f.content.length > 512 * 1024) throw new HttpError(site.t("visual.err.invalidContent", { path }), 400);
   }
-  let staged: ReturnType<typeof mergeStagedFiles>;
-  try {
-    staged = mergeStagedFiles(
-      fileList.filter((f) => !f.blob).map((f) => ({ path: str(f.path, 300), sha: f.sha ?? null, content: f.content, edits: Array.isArray(f.edits) ? f.edits : [], binary: !!f.binary })),
-    );
-  } catch (err: any) {
-    throw new HttpError(errorText(site.t, err), 409);
-  }
+  const { files: staged, skipped } = mergeStagedFiles(
+    fileList.filter((f) => !f.blob).map((f) => ({ path: str(f.path, 300), sha: f.sha ?? null, content: f.content, edits: Array.isArray(f.edits) ? f.edits : [], binary: !!f.binary })),
+  );
   const files = new Map<string, string>();
   const order: string[] = [];
   for (const [path, f] of staged) {
@@ -502,7 +502,7 @@ const publish = async (site: Site, body: any, fromSite = false) => {
     }
   }
   const allPaths = [...new Set([...order, ...files.keys()])];
-  if (!allPaths.length) return { saved: [], paths: [], failed, translateErrors, undo: [] };
+  if (!allPaths.length) return { saved: [], paths: [], skipped, failed, translateErrors, undo: [] };
   const changes: Change[] = allPaths.map((path) => {
     const s = staged.get(path);
     return { path, content: s?.binary ? s.content : Buffer.from(files.get(path) ?? "", "utf8").toString("base64") };
@@ -510,7 +510,7 @@ const publish = async (site: Site, body: any, fromSite = false) => {
   changes.push(...images);
   const count = Number.isInteger(body.count) && body.count > 0 ? body.count : fileList.length + editList.length;
   const committed = await commitWithUndo(site, publishMessage(str(body.message, 200), count), changes);
-  return { saved: allPaths, paths: allPaths, failed, translateErrors, ...committed };
+  return { saved: allPaths, paths: allPaths, skipped, failed, translateErrors, ...committed };
 };
 
 /** { files: UndoFile[], message } -> puts each file back to its `before` blob, if nobody changed it since. */
