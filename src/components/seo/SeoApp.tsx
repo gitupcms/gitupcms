@@ -12,7 +12,7 @@ import { isSpeedSkill, type SkillId, type SpeedSkill } from "@/lib/seo/skills";
 import { langName, t, type Key } from "@/lib/i18n-react";
 import { card, groupsOf, KIND, path, SEVERITY, when, where } from "./shared";
 import { AgentGrid, AgentView, SkillCard, useAgents, type Agents } from "./Agents";
-import { stashEditorPrompt } from "../visual/viewStore";
+import { openInEditor } from "../visual/viewStore";
 
 type State = {
   run: Run | null;
@@ -110,11 +110,7 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
     const n = (await post(api, { action: "run" })).facts.length;
     return t(n === 1 ? "seo.checkedPage" : "seo.checkedPages", { n });
   };
-  const fixInEditor = (prompt: string) => {
-    const editorApi = api.replace(/\/seo$/, "");
-    stashEditorPrompt(editorApi, prompt);
-    location.assign(`${editorApi.replace(/^\/api/, "")}/editor?view=preview`);
-  };
+  const fixInEditor = (prompt: string) => openInEditor(api.replace(/\/seo$/, ""), prompt);
   // "/pagespeed" typed here is an AI Editor command: it runs there.
   const ask = (prompt: string, url?: string) =>
     parseCommand(prompt) ? fixInEditor(prompt) : act("ask", async () => {
@@ -714,9 +710,9 @@ function PageSpeed({ skill, api, ps, ai, busy, onFix, onScan }: { skill: SpeedSk
                               <p className={sectionLabel}>{t("seo.ps.details")}</p>
                               <ul className="mt-1 flex flex-col gap-1">
                                 {i.resources.map((r, k) => (
-                                  <li key={k} className="flex items-center gap-2 text-xs">
-                                    <span className="min-w-0 flex-1 truncate font-mono" title={r.url}>{r.url}</span>
-                                    {r.value && <span className="text-muted-foreground shrink-0 tabular-nums">{r.value}</span>}
+                                  <li key={k} className="flex flex-wrap items-baseline gap-x-2 text-xs">
+                                    <span className="max-w-full min-w-40 flex-1 truncate font-mono" title={r.url}>{r.url}</span>
+                                    {r.value && <span className="text-muted-foreground max-w-full tabular-nums">{r.value}</span>}
                                   </li>
                                 ))}
                               </ul>

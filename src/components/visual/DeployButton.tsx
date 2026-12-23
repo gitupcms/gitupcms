@@ -2,7 +2,7 @@ import { useEffect, useState, type RefObject } from "react";
 import { CloudUpload, ExternalLink, Loader2, Sparkles } from "lucide-react";
 import { button } from "@/components/ui/island";
 import { t } from "@/lib/i18n-react";
-import { stashEditorPrompt } from "./viewStore";
+import { openInEditor } from "./viewStore";
 
 const STARTED = "gitupcms-deploy-started";
 
@@ -110,8 +110,7 @@ export default function DeployButton({ api, startRef, deployedUrl, onDone, onDep
   const fixWithAi = () => {
     const editorApi = api.replace(/\/seo$/, "");
     const prompt = `The Cloudflare Workers build of this site failed. Fix the cause in the repository files (package.json, pnpm-workspace.yaml, config), don't only describe it. Build log (tail):\n${build?.log ?? ""}`;
-    stashEditorPrompt(editorApi, prompt);
-    location.assign(`${editorApi.replace(/^\/api/, "")}/editor?view=preview`);
+    openInEditor(editorApi, prompt);
   };
 
   const running = busy || deploy?.running;

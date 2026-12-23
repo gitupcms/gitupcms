@@ -774,3 +774,11 @@ The start screen is only the composer with the three chips. While a template ins
 - Son sürüm: 2 düzeltme, 2 bulgu gerekçeyle bırakıldı; erişilebilirlik 96 → 100, diğerleri 100, mobil menü ilk dokunuşta açılıyor (8/8).
 - SEO sayfasındaki "AI'ya sor" kutusuna yazılan `/komut` artık AI Editor'de çalışır (canlı denendi).
 - DENENMEDİ: önerilerin gerçek sitede yayınlanıp Google ile yeniden taranması; performansı düşük (90 altı) bir site.
+
+## PageSpeed: dört bulgunun hepsi çözülüyor, "AI ile düzelt" açık editöre gider (2026-12-23)
+
+- Yönetim sekmesindeki "AI ile düzelt" artık içeride ikinci bir editör açmaz; istek soldaki sohbete gider, birkaç tanesi sıraya girer (canlı denendi, üç bulgu arka arkaya). SEO sayfası tek başına açıksa eskisi gibi editöre geçer.
+- Network dependency tree: bulgu artık zincirdeki bütün dosyaları listeler (yalnız en yavaş zinciri değil). Tarif `skills/pagespeed/SKILL.md` içinde: kontrol scripti kendi dosyasında, `?worker&url` + `fetchPriority: "low"`; ilk ekran fontlarına `preload`. Kural Lighthouse kaynağından okundu, önce/sonra ölçüldü.
+- Improve image delivery: AVIF + `quality={50}`, yalnız resmi gösteren bileşende.
+- glossworks'ün kopyasında AI'ın kendi yazdığı değişikliklerle ölçüldü: dört bulgu da kalktı, puanlar 100; mobil menü ve seçim kutusu ilk dokunuşta çalışıyor.
+- DENENMEDİ: bu üç düzeltmenin yayınlanıp Google ile yeniden taranması (Yayımla'ya kullanıcı basar).

@@ -284,7 +284,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
   const offered = commandsClosed ? [] : matchCommands(prompt, commands, aboutCommand);
   const chosen = offered[Math.min(commandAt, offered.length - 1)];
   const type = (text: string) => (setPrompt(text), setCommandAt(0), setCommandsClosed(false));
-  const [queuedPrompt, setQueuedPrompt] = useState<string | null>(null);
+  const [queued, setQueued] = useState<string[]>([]);
   const promptTaken = useRef(false);
   // Components dropped on the chat: the AI edits their files. They stay (every send) until removed with the X.
   const [comps, setComps] = useState<string[]>([]);
@@ -471,8 +471,18 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
     if (promptTaken.current) return;
     promptTaken.current = true;
     const text = takeEditorPrompt(api);
-    if (text) setQueuedPrompt(text);
+    if (text) setQueued([text]);
   }, [api]);
+  // The same from the Admin tab's frame (openInEditor): it joins this chat; several wait their turn.
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== location.origin || !adminFrame.current || e.source !== adminFrame.current.contentWindow) return;
+      const m = e.data;
+      if (m?.gitupcms === "prompt" && typeof m.text === "string") setQueued((q) => (q.includes(m.text) ? q : [...q, m.text]));
+    };
+    addEventListener("message", onMessage);
+    return () => removeEventListener("message", onMessage);
+  }, []);
 
   const doc = () => frame.current?.contentDocument ?? null;
   const go = (to: string) => {
@@ -1084,10 +1094,11 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
   // Send the queued prompt once the AI chat and the preview are ready, so the user sees it in the chat.
   const previewReady = !loading || (!preview && !localPreview && !instant);
   useEffect(() => {
-    if (!queuedPrompt || !canEdit || !ai || !previewReady || locked) return;
-    setQueuedPrompt(null);
-    void (parseCommand(queuedPrompt, commands) ? send(undefined, queuedPrompt) : send(queuedPrompt));
-  }, [queuedPrompt, canEdit, ai, previewReady, locked, preview, localPreview, instant, loading]);
+    const next = queued[0];
+    if (!next || !canEdit || !ai || !previewReady || locked) return;
+    setQueued((q) => q.slice(1));
+    void (parseCommand(next, commands) ? send(undefined, next) : send(next));
+  }, [queued, canEdit, ai, previewReady, locked, preview, localPreview, instant, loading]);
 
   const setProposal = (i: number, patch: Partial<Extract<Message, { role: "assistant" }>>) =>
     setMessages((all) => all.map((m, j) => (j === i && m.role === "assistant" ? { ...m, ...patch } : m)));

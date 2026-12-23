@@ -52,6 +52,17 @@ export function stashEditorPrompt(api: string, prompt: string, storage: PromptSt
   storage?.setItem(editorPromptKey(api), prompt);
 }
 
+/** Gives a prompt to the AI Editor: to the one this screen is open in (the Admin tab's frame), else it opens the editor with it. */
+export function openInEditor(api: string, prompt: string) {
+  const editor = `${api.replace(/^\/api/, "")}/editor`;
+  const path = (p: string) => decodeURIComponent(p).replace(/\/$/, "");
+  try {
+    if (window.parent !== window && path(window.parent.location.pathname) === path(editor)) return window.parent.postMessage({ gitupcms: "prompt", text: prompt }, location.origin);
+  } catch {} // framed by another site: its address can't be read
+  stashEditorPrompt(api, prompt);
+  location.assign(`${editor}?view=preview`);
+}
+
 /** Reads and removes the prompt; a second call returns null. */
 export function takeEditorPrompt(api: string, storage: PromptStorage | null = promptStorage()): string | null {
   if (!storage) return null;

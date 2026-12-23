@@ -21,13 +21,24 @@ What you may change: files under `src/`, and html/js/json files under `public/`.
 
 The chain lists files the browser only discovers after another file. Remove links from the chain; don't just preload them.
 
-- **Speed score 90 or more and the chain is only fonts and small scripts of controls (menu, popover, select):** change nothing and say so. The finding doesn't move the score, and a late script breaks the control.
+The finding passes only when no high-priority file but the page itself is left, so handle **every** file listed: a preloaded font and a low-priority script no longer count.
+
+- **Script of a control (menu, popover, select, tabs):** keep it loading with the page, but as one self-contained file with low priority. The control works on the first tap and the chain is gone. Two edits per component, no config change:
+  1. Move the whole body of the component's `<script>` (imports included) unchanged to a new file next to it, `popover.client.ts`.
+  2. Put this in its place (a normal Astro script, not `is:inline`; Astro inlines it once per page):
+     ```astro
+     <script>
+       import url from "./popover.client.ts?worker&url";
+       document.head.append(Object.assign(document.createElement("script"), { type: "module", src: url, fetchPriority: "low" }));
+     </script>
+     ```
+  Don't import that address in the frontmatter: the file is then missing from the build. Don't use `import()` or wait for a tap: the first tap is lost.
+- **Font of the first view:** `<link rel="preload" href="/font/name.woff2" as="font" type="font/woff2" crossorigin />` in the layout's `<head>`, with the exact address from the `@font-face`. Preload each listed font file (Turkish and other Latin languages use `latin` and `latin-ext` together), not the ones the page doesn't load.
 - A script that no visible control needs (cookie banner, chat, map, analytics) must not load with the page. Remove it if CSS or `<details>` can do the job; otherwise load it on the first interaction (`pointerdown`, `keydown`, `touchstart`, `scroll`). A banner that waits for a scroll must also show when the page opens already scrolled.
-- A control people can use right away (menu, popover, select, search) must keep working on the very first tap. Load its script after the window's `load` event, and earlier on `pointerover` or `focusin`; never only on the click it has to answer. What the script sets at start (a hidden input's value, an open tab) must already be in the HTML, or a form is sent without it.
-- If the score is already high and the chain is one small script of a form control, the gain is tiny: prefer the safe version above, or leave it and say why.
+- A control people can use right away (menu, popover, select, search) must keep working on the very first tap: never load its script only on the click it has to answer. What the script sets at start (a hidden input's value, an open tab) must already be in the HTML, or a form is sent without it.
 - Astro inlines a small `<script>` only when it imports nothing. One `import` turns it into a separate file, and that file's imports become the next links in the chain.
-- A script loaded later as its own file: `import url from "./x.ts?worker&url"` leaves only its address in the page, and a small loader adds `<script type="module" src={url}>`. This needs `vite: { worker: { format: "es" } }` in `astro.config`.
-- Fonts: self-hosted `woff2`, `font-display: swap`, and a `preload` only for the one file used by the text in the first view. No `@import` of a font or stylesheet from another domain.
+- Only a script that itself uses `import()` needs `vite: { worker: { format: "es" } }` in `astro.config` for the `?worker&url` recipe; leave that one and say so.
+- Fonts: self-hosted `woff2`, `font-display: swap`, and a `preload` only for files used by the text in the first view. No `@import` of a font or stylesheet from another domain.
 - `preconnect` only to an origin used in the first view, at most two.
 
 ## LCP
@@ -44,8 +55,9 @@ Find the LCP element first. The breakdown says which part is slow.
 
 - Use Astro's `<Image>` or `<Picture>` for files in `src/`, with `width`, `height`, `widths` and `sizes`.
 - `sizes` is the width the image is really shown at, for each breakpoint. Work it out from the classes around it: screen width minus the paddings, divided by the columns. In a range where the image grows, use `calc()`, not one fixed number that is too small at the top of the range. On a phone that is usually `calc(100vw - 2rem)`, not `100vw`: the smaller value picks a smaller file.
-- Never buy bytes with blur: phones show 2-3 pixels per CSS pixel, so `widths` goes up to at least twice the largest shown width, and `quality` stays at 60 or more (leave a lower one as it is). Correct `sizes` and AVIF first; when those are right already, say so and change nothing.
-- Never change the default format or quality of an image component the whole site uses to fix one or two pictures: every image is encoded again and AVIF makes the build many times longer. Pass the new value only where the reported image is used. When the saving is under about 50 KB in total and the quality is already about 60, change nothing and say so.
+- Never buy bytes with blur: phones show 2-3 pixels per CSS pixel, so `widths` goes up to at least twice the largest shown width, and quality never goes below the numbers here. Correct `sizes` first, then the recipe below.
+- **"Increasing the image compression factor" / image delivery on a WebP or JPEG:** Lighthouse reports a file above about 0.17 bytes per pixel (width × height ÷ 6: a 600 × 450 picture should be under 45 KB). Give the `<Image>` that shows it `format="avif"` and `quality={50}`. Quality numbers differ between formats: AVIF 50 looks like WebP 50-58 at about a quarter fewer bytes, while AVIF at the old WebP number saves almost nothing. Don't go below 50 for AVIF or 60 for WebP.
+- Never change the default format or quality of an image component the whole site uses to fix one or two pictures: every image is encoded again and AVIF makes the build many times longer. Pass the new values only in the component that shows the reported image (a card grid, a hero).
 - For a new image: AVIF first, WebP as the fallback. About 480, 720 and 960 px cover a card or an article cover.
 - Files in `public/` are served as they are. If the image can live in `src/assets/`, use it from there; otherwise say in the summary that it needs resizing.
 - Everything below the first view: `loading="lazy"` and `decoding="async"`.

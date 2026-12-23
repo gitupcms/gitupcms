@@ -34,19 +34,21 @@ const plain = (text: string) => text.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").rep
 const formatValue = (n: number, type: string | undefined) =>
   type === "bytes" ? `${Math.round(n / 1024)} KB` : type === "ms" || type === "timespan" ? `${Math.round(n)} ms` : String(Math.round(n * 100) / 100);
 
-/** The deepest request chain of a "network dependency tree" audit, first file to last. */
-const longestChain = (chains: any, depth = 0): any[] => {
+/** Every file in the request chains of a "network dependency tree" audit, the slowest chain first, each before the files it loads: the audit passes only when none is left. */
+const chainFiles = (chains: any, depth = 0): any[] => {
   if (!chains || typeof chains !== "object" || depth > 20) return [];
-  const paths = Object.values<any>(chains).filter((c) => c?.url).map((c) => [c, ...longestChain(c.children, depth + 1)]);
-  const end = (p: any[]) => Number(p.at(-1)?.navStartToEndTime) || 0;
-  return paths.sort((a, b) => end(b) - end(a))[0] ?? [];
+  const end = (c: any): number => Math.max(Number(c.navStartToEndTime) || 0, ...Object.values<any>(c.children ?? {}).map(end));
+  return Object.values<any>(chains)
+    .filter((c) => c?.url)
+    .sort((a, b) => end(b) - end(a))
+    .flatMap((c) => [c, ...chainFiles(c.children, depth + 1)]);
 };
 
 /** The resources an audit blames, biggest saving first, at most 5. */
 const resourcesOf = (details: any): PsResource[] => {
   const items: any[] = Array.isArray(details?.items) ? details.items : [];
   const tree = items.map((it) => (it?.type === "network-tree" ? it : it?.value)).find((it) => it?.type === "network-tree");
-  if (tree) return longestChain(tree.chains).slice(0, 8).map((c) => ({ url: String(c.url), value: Number.isFinite(c.navStartToEndTime) ? formatValue(c.navStartToEndTime, "ms") : null }));
+  if (tree) return chainFiles(tree.chains).slice(0, 12).map((c) => ({ url: String(c.url), value: Number.isFinite(c.navStartToEndTime) ? formatValue(c.navStartToEndTime, "ms") : null }));
   const headings: any[] = Array.isArray(details?.headings) ? details.headings : [];
   const metrics = headings.filter((h) => h && typeof h.key === "string" && ["bytes", "ms", "numeric", "timespan"].includes(h.valueType));
   const rows: { url: string; n: number; value: string | null }[] = [];
@@ -124,7 +126,7 @@ export const insightPrompt = (i: PsInsight, url: string | null, skill: SpeedSkil
   const own = i.category === "accessibility" || i.category === "best-practices" || i.category === "performance" ? i.category : null;
   const skills = [...new Set<SpeedSkill>(["pagespeed", ...(skill === "web-quality-audit" ? [] : [skill]), ...(own ? [own] : [])])];
   const res = i.resources.length ? ` Affected resources: ${i.resources.map((r) => `${r.url}${r.value ? ` (${r.value})` : ""}`).join(", ")}.` : "";
-  const small = i.counts === false ? " This finding does not count toward the score: edit only if the skill has a small fix that changes nothing else for visitors; otherwise return no files and say in one sentence why it can stay." : " Edit the site's source files to fix this; don't only describe it.";
+  const small = i.counts === false ? " This finding does not count toward the score: still fix it with the skill's recipe for it, in the source files, for every affected resource. Only when the skill has no recipe that fits, return no files and say in one sentence why it can stay." : " Edit the site's source files to fix this; don't only describe it.";
   return `${followSkill(...skills)} Fix this PageSpeed insight${url ? ` on ${url}` : " on the site"}: ${i.title}. ${i.description}${res}${small} Write the summary in ${lang}, short and plain.`;
 };
 
