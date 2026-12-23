@@ -1,26 +1,13 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Calendar, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Clock, ExternalLink, FileText, List, Pencil, Plus, Search, SlidersHorizontal, Table as TableIcon, Trash2, X } from "lucide-react";
+import { layerStagedFiles } from "@/components/visual/staged";
+import { loadStaged, stagedKeyOf } from "@/components/visual/stagedStore";
 import type { Field } from "@/lib/detect";
+import { withStaged, type Row, type RowSource } from "@/lib/rows";
 import { toRepoPath } from "@/components/editor/paths";
 import { button, sectionLabel } from "@/components/ui/island";
 import { t, type Key } from "@/lib/i18n-react";
 import { timeAgo } from "@/lib/time";
-
-export type Row = {
-  slug: string;
-  path: string;
-  sha: string;
-  title: string;
-  /** null when the collection has no draft field. */
-  draft: boolean | null;
-  date: string | null;
-  modified: string | null;
-  error: string | null;
-  data: Record<string, unknown>;
-  excerpt: string;
-  /** Has changes waiting for review. */
-  review?: boolean;
-};
 
 type Props = {
   api: string;
@@ -31,6 +18,7 @@ type Props = {
   fields: Field[];
   primary: string;
   dateField: string | null;
+  source: Pick<RowSource, "path" | "pattern">;
   rows: Row[];
   canEdit: boolean;
   githubBlob: string;
@@ -45,7 +33,18 @@ const relative = (iso: string | null) => (iso ? timeAgo(iso, document.documentEl
 const dateLabel = (value: string | null) => (value ? String(value).slice(0, 10) : "—");
 const IMAGE_RE = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
 
-export default function CollectionBrowser({ api, base, collection, label, fields, primary, dateField, rows, canEdit, githubBlob }: Props) {
+export default function CollectionBrowser({ api, base, collection, label, fields, primary, dateField, source, rows: published, canEdit, githubBlob }: Props) {
+  // What the AI Editor applied but didn't publish lives in this browser; it changes while this page is open in its frame.
+  const [stagedTick, setStagedTick] = useState(0);
+  useEffect(() => {
+    const changed = (e: StorageEvent) => (e.key === stagedKeyOf(api) || e.key === null) && setStagedTick((n) => n + 1);
+    addEventListener("storage", changed);
+    return () => removeEventListener("storage", changed);
+  }, [api]);
+  const rows = useMemo(() => {
+    const files = layerStagedFiles(Object.values(loadStaged(stagedKeyOf(api))).map((fs) => fs.filter((f) => !f.binary)), () => "");
+    return withStaged(published, files, { ...source, primary, fields });
+  }, [published, stagedTick]);
   const singular = singularOf(label);
   const hasDraft = rows.some((r) => r.draft !== null) || fields.some((f) => f.name === "draft" && f.type === "boolean");
   const [view, setView] = useState<"split" | "table">("split");
@@ -84,7 +83,8 @@ export default function CollectionBrowser({ api, base, collection, label, fields
       modified: (a: Row, b: Row) => (b.modified ?? "").localeCompare(a.modified ?? ""),
       title: (a: Row, b: Row) => a.title.localeCompare(b.title),
     }[sort];
-    return list.sort(by);
+    // Unpublished new entries stay on top: they are what was just made.
+    return list.sort((a, b) => Number(b.staged === "new") - Number(a.staged === "new") || by(a, b));
   }, [rows, query, status, sort]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -135,6 +135,8 @@ export default function CollectionBrowser({ api, base, collection, label, fields
         {row.draft ? t("collection.draft") : t("collection.published")}
       </span>
     );
+
+  const stagedBadge = <span className="shrink-0 rounded-full bg-blue-500/15 px-1.5 text-[10px] font-medium text-blue-500">{t("collection.staged")}</span>;
 
   const headerButtons = (
     <div className="flex items-center gap-1">
@@ -250,6 +252,7 @@ export default function CollectionBrowser({ api, base, collection, label, fields
           <span className="flex min-w-0 items-center gap-1">
             <span className="min-w-0 flex-1 truncate text-sm font-medium">{row.title}</span>
             {statusIcon(row)}
+            {row.staged && stagedBadge}
             {row.review && <span className="shrink-0 rounded-full bg-amber-500/15 px-1.5 text-[10px] font-medium text-amber-500">{t("collection.inReview")}</span>}
             {row.error && <CircleAlert className="text-destructive size-3.5 shrink-0" aria-label={t("collection.parseError")} />}
           </span>
@@ -277,21 +280,26 @@ export default function CollectionBrowser({ api, base, collection, label, fields
               </>
             )}
             {statusBadge(current)}
+            {current.staged && stagedBadge}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-1">
-          {canEdit && current.draft !== null && (
+          {canEdit && !current.staged && current.draft !== null && (
             <button type="button" className={button("outline", "sm")} disabled={!!busy} onClick={() => void togglePublish(current)}>
               {current.draft ? <CircleCheck /> : <CircleAlert />} {busy && busy !== "media.deleting" ? t(busy) : current.draft ? t("collection.publish") : t("collection.unpublish")}
             </button>
           )}
-          <a href={`${base}/edit/${current.slug}`} className={button("outline", "sm")}>
-            <Pencil /> {canEdit ? t("collection.edit") : t("collection.view")}
-          </a>
-          <a href={`${githubBlob}${current.path}`} target="_blank" rel="noreferrer" className={button("outline", "sm")}>
-            <ExternalLink /> GitHub
-          </a>
-          {canEdit && (
+          {current.staged !== "new" && (
+            <>
+              <a href={`${base}/edit/${current.slug}`} className={button("outline", "sm")}>
+                <Pencil /> {canEdit ? t("collection.edit") : t("collection.view")}
+              </a>
+              <a href={`${githubBlob}${current.path}`} target="_blank" rel="noreferrer" className={button("outline", "sm")}>
+                <ExternalLink /> GitHub
+              </a>
+            </>
+          )}
+          {canEdit && !current.staged && (
             <button type="button" className={button("destructive", "sm")} disabled={!!busy} aria-label={t("collection.deleteName", { name: current.title })} title={t("media.delete")} onClick={() => remove(current)}>
               <Trash2 />
             </button>
@@ -304,6 +312,7 @@ export default function CollectionBrowser({ api, base, collection, label, fields
       <div className="min-h-0 min-w-0 overflow-y-auto">
         <div className="grid min-w-0 gap-6 p-5">
           {error && <p className="text-destructive text-sm" role="alert">{error}</p>}
+          {current.staged && <p className="rounded-lg border border-blue-500/30 bg-blue-500/10 p-3 text-sm">{t("collection.stagedHint")}</p>}
           {current.error && <p className="text-destructive text-sm" role="alert">{t("collection.parseFailed", { error: current.error })}</p>}
           <dl className="grid gap-4 text-sm sm:grid-cols-2">
             <Item label={t("collection.file")}><code className="text-xs break-all">{current.path}</code></Item>
@@ -369,7 +378,14 @@ export default function CollectionBrowser({ api, base, collection, label, fields
                 {visible.map((row) => (
                   <tr key={row.slug} className="hover:bg-muted/50 border-b last:border-0">
                     <td className="truncate px-4 py-2.5 font-medium">
-                      <a href={`${base}/edit/${row.slug}`} className="block truncate hover:underline">{row.title}</a>
+                      <span className="flex min-w-0 items-center gap-2">
+                        {row.staged === "new" ? (
+                          <button type="button" className="min-w-0 truncate text-left hover:underline" onClick={() => (select(row.slug), setView("split"))}>{row.title}</button>
+                        ) : (
+                          <a href={`${base}/edit/${row.slug}`} className="min-w-0 truncate hover:underline">{row.title}</a>
+                        )}
+                        {row.staged && stagedBadge}
+                      </span>
                     </td>
                     {hasDraft && <td className="px-4 py-2.5">{statusBadge(row)}</td>}
                     <td className="text-muted-foreground hidden truncate px-4 py-2.5 sm:table-cell"><code className="block truncate text-xs">{row.slug}</code></td>

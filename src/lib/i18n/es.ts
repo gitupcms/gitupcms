@@ -970,6 +970,8 @@ export default {
   "collection.tryAnother": "Prueba otra búsqueda u otra pestaña.",
   "collection.createFirst": "Crea la primera entrada ({name}).",
   "collection.inReview": "En revisión",
+  "collection.staged": "Sin publicar",
+  "collection.stagedHint": "Creado en el AI Editor y guardado por ahora solo en este navegador. Pulsa Publicar en el AI Editor para añadirlo al sitio.",
   "collection.parseError": "Error de lectura",
   "collection.parseFailed": "No se pudo leer este archivo: {error}",
   "collection.edit": "Editar",

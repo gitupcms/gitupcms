@@ -970,6 +970,8 @@ export default {
   "collection.tryAnother": "Başka bir arama ya da sekme deneyin.",
   "collection.createFirst": "İlk {name} kaydını oluşturun.",
   "collection.inReview": "İncelemede",
+  "collection.staged": "Yayımlanmadı",
+  "collection.stagedHint": "AI Editör'de hazırlandı, şimdilik yalnızca bu tarayıcıda duruyor. Siteye eklemek için AI Editör'de Yayımla'ya basın.",
   "collection.parseError": "Okuma hatası",
   "collection.parseFailed": "Bu dosya okunamadı: {error}",
   "collection.edit": "Düzenle",

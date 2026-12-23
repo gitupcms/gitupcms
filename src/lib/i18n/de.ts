@@ -970,6 +970,8 @@ export default {
   "collection.tryAnother": "Versuche eine andere Suche oder einen anderen Tab.",
   "collection.createFirst": "Erstelle den ersten Eintrag ({name}).",
   "collection.inReview": "In Prüfung",
+  "collection.staged": "Nicht veröffentlicht",
+  "collection.stagedHint": "Im AI Editor erstellt und vorerst nur in diesem Browser gespeichert. Klicke im AI Editor auf Veröffentlichen, um es zur Website hinzuzufügen.",
   "collection.parseError": "Lesefehler",
   "collection.parseFailed": "Diese Datei konnte nicht gelesen werden: {error}",
   "collection.edit": "Bearbeiten",

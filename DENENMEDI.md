@@ -754,3 +754,8 @@ The start screen is only the composer with the three chips. While a template ins
 - Yalnız ilk adımı (okuma, soru, öneri) denendi, Onayla'ya basılmadı: posts, new-page, menu, media, plugins, languages, collections, settings, locations, rewrite, template-update, reviews, actions, members. `/deploy` ve dolu `/publish` çalıştırılmadı.
 - Bulunup düzeltilenler: Chrome'da `scrollIntoView` promise döndüğü için liste kapanınca editör çöküyordu; uzun okumalarda sahibin ilk cümlesi konuşmadan düşüyordu; gizli etiketler sayfaya ikinci kaydırma çubuğu açıyordu.
 - Şifre, API anahtarı, ödeme planı ve çalışma alanı silme komutla yapılmaz; ilgili ekran açılır.
+
+## Yayımlanmamış yazılar admin listesinde (2026-12-23)
+
+- AI Editor'de uygulanıp yayımlanmayan dosyalar (tarayıcıdaki `gitupcms-staged:…`) admin koleksiyon listelerinde "Yayımlanmadı" etiketiyle görünür (`src/lib/rows.ts`). Yayımla ve Deploy düğmeleri Yönetim sekmesinde de var; uygulanan kartta da Yayımla var. Canlıda glossworks'te görüldü: iki yeni yazı listede, ekleme/çıkarma listeye anında yansıyor.
+- Denenmedi: gerçek Yayımla sonrası Yönetim'deki listenin kendiliğinden yenilenmesi (siteye commit atar). Site veri dosyaları, menüler ve Sayfalar ekranı yayımlanmamış değişikliği göstermez, yalnız koleksiyon listeleri. Yayımlanmamış değişikliği olan mevcut bir yazı admin'de düzenlenip kaydedilirse sonraki Yayımla çakışabilir.

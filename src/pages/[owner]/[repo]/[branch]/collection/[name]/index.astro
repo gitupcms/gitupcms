@@ -1,8 +1,9 @@
 ---
 import Repo from "@/layouts/Repo.astro";
-import CollectionBrowser, { type Row } from "@/components/collection/CollectionBrowser";
+import CollectionBrowser from "@/components/collection/CollectionBrowser";
 import { lastCommitDates } from "@/lib/github";
 import { listReviews, reviewBranch, reviewMode } from "@/lib/review";
+import { dateFieldOf, toRow, type Row } from "@/lib/rows";
 import { loadSitePage } from "@/lib/site";
 
 const site = await loadSitePage(Astro);
@@ -16,40 +17,7 @@ const modified = await lastCommitDates(site.octokit, site.owner, site.repo, site
 // Entries with changes waiting for review get a badge.
 const inReview = new Set(reviewMode(site) ? (await listReviews(site).catch(() => [])).map((r) => r.branch) : []);
 const siteBase = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
-const dateField = collection.fields.find((f) => f.type === "date")?.name ?? null;
-const hasDraft = collection.fields.some((f) => f.name === "draft" && f.type === "boolean");
-
-// Markdown to a short plain-text excerpt for the preview panel.
-const excerptOf = (body: unknown) =>
-  typeof body === "string"
-    ? body
-        .replace(/```[\s\S]*?```/g, " ")
-        .replace(/<[^>]+>|!\[[^\]]*\]\([^)]*\)/g, " ")
-        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-        .replace(/^\s*(#{1,6}|>|[-*+]|\d+\.)\s+/gm, "")
-        .replace(/[*_`~]/g, "")
-        .replace(/\n{3,}/g, "\n\n")
-        .trim()
-        .slice(0, 600)
-    : "";
-
-const rows: Row[] = entries.map((e) => {
-  const { body, ...data } = e.data;
-  return {
-    slug: e.slug,
-    path: e.path,
-    sha: e.sha,
-    title: String(data[collection.primary] || e.slug),
-    draft: hasDraft ? data.draft === true : null,
-    date: dateField && data[dateField] != null ? String(data[dateField] instanceof Date ? (data[dateField] as Date).toISOString() : data[dateField]) : null,
-    modified: modified.get(e.path) ?? null,
-    error: e.error,
-    // Dates and other YAML values become plain JSON for the island.
-    data: JSON.parse(JSON.stringify(data)),
-    excerpt: excerptOf(body),
-    review: inReview.has(reviewBranch(collection.name, e.slug)),
-  };
-});
+const rows: Row[] = entries.map((e) => ({ ...toRow(e, collection), modified: modified.get(e.path) ?? null, review: inReview.has(reviewBranch(collection.name, e.slug)) }));
 ---
 
 <Repo site={site} title={collection.label} crumbs={[{ label: collection.label }]}>
@@ -61,7 +29,8 @@ const rows: Row[] = entries.map((e) => {
     label={collection.label}
     fields={collection.fields}
     primary={collection.primary}
-    dateField={dateField}
+    dateField={dateFieldOf(collection.fields)}
+    source={{ path: collection.path, pattern: collection.pattern }}
     rows={rows}
     canEdit={site.canEdit}
     githubBlob={`https://github.com/${site.owner}/${site.repo}/blob/${encodeURIComponent(site.branch)}/`}

@@ -46,6 +46,7 @@ import FeedbackPanel from "./FeedbackPanel";
 import DeployButton from "./DeployButton";
 import type { PickerLibrary } from "@/components/editor/EntryForm";
 import { layerStagedFiles } from "./staged";
+import { loadStaged, stagedKeyOf } from "./stagedStore";
 import { aboutCommand, CommandList, ConfirmCard, type CallState } from "./CommandCards";
 import ClarifyingQuestions from "@/components/app/ClarifyingQuestions";
 import { AGENTS } from "@/components/seo/Agents";
@@ -88,15 +89,6 @@ type Chat = { id: string; title: string; at: number; messages: Message[] };
 const MAX_CHATS = 30;
 const MAX_ATTACHMENTS = 4;
 
-/** Staged proposal file contents live in their own key, so a reload keeps applied-but-unpublished changes. */
-const loadStaged = (key: string): Record<string, Proposal["files"]> => {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(key) ?? "{}");
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch {
-    return {};
-  }
-};
 /** Chats are kept in this browser per site and branch; unstaged file contents and live-preview handles are dropped. */
 const loadChats = (key: string, stagedKey: string): Chat[] => {
   try {
@@ -277,7 +269,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
   const [choice, setChoice] = useState<{ payload: Record<string, unknown>; name: string; choices: { file: string; count: number }[]; picked: string[] } | null>(null);
   const [imageBusy, setImageBusy] = useState(false);
   const historyKey = `gitupcms-ai-chats:${api}`;
-  const stagedKey = `gitupcms-staged:${api}`;
+  const stagedKey = stagedKeyOf(api);
   const [chats, setChats] = useState<Chat[]>(() => loadChats(historyKey, stagedKey));
   const [chatId, setChatId] = useState<string>(() => chats.find((c) => c.messages.some((m) => m.role === "assistant" && m.state === "staged"))?.id ?? crypto.randomUUID());
   const [messages, setMessages] = useState<Message[]>(() => chats.find((c) => c.id === chatId)?.messages ?? []);
@@ -323,6 +315,13 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
       const loc = adminFrame.current?.contentWindow?.location;
       if (!loc || loc.origin !== location.origin) return;
       viewStore.admin.set(loc.pathname + loc.search + loc.hash);
+    } catch {}
+  };
+  /** After publishing: a content list in the admin frame shows the new files. Other screens may hold a half-filled form. */
+  const reloadAdminList = () => {
+    try {
+      const loc = adminFrame.current?.contentWindow?.location;
+      if (loc && /\/collection\/[^/]+\/?$/.test(loc.pathname)) loc.reload();
     } catch {}
   };
   const selectView = (v: "preview" | "code" | "admin") => {
@@ -796,6 +795,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
         if (Object.keys(stored).length) localStorage.setItem(stagedKey, JSON.stringify(stored));
         else localStorage.removeItem(stagedKey);
       } catch {}
+      reloadAdminList();
       const undo: UndoFile[] = res.undo ?? [];
       const reviews: { number: number; url: string }[] = res.review ? [res.review] : [];
       const saved: string[] = res.saved ?? [];
@@ -1318,7 +1318,12 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
                       ) : t(`visual.state.${m.state}` as Key)}
                     </span>
                     {m.state === "staged" && canEdit && (
-                      <button type="button" className={button("outline", "sm")} onClick={() => discard(i)}>
+                      <button type="button" className={button("primary", "sm")} disabled={publishing} onClick={publish}>
+                        {publishing ? <Loader2 className="animate-spin" /> : null} {t("visual.publish")} ({publishCount})
+                      </button>
+                    )}
+                    {m.state === "staged" && canEdit && (
+                      <button type="button" className={button("outline", "sm")} disabled={publishing} onClick={() => discard(i)}>
                         {t("visual.discard")}
                       </button>
                     )}
@@ -1543,6 +1548,10 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
                 <Layers /> {t("visual.layers")}
               </button>
               {(mode === "edit" || edits.length > 0) && translateToggle}
+            </>
+          )}
+          {canEdit && (
+            <>
               <button type="button" disabled={!publishCount || publishing} onClick={publish} className={button("primary", "sm")}>
                 {publishing ? <Loader2 className="animate-spin" /> : null} {t("visual.publish")} ({publishCount})
               </button>
