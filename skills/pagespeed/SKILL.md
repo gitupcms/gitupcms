@@ -19,7 +19,7 @@ What you may change: files under `src/`, and html/js/json files under `public/`.
 
 ## Network dependency tree
 
-The chain lists files the browser only discovers after another file. Remove links from the chain; don't just preload them.
+The chain lists files the browser only discovers after another file. Take scripts out of the chain with the recipe below, not with a preload; fonts are the ones to preload.
 
 The finding passes only when no high-priority file but the page itself is left, so handle **every** file listed: a preloaded font and a low-priority script no longer count.
 
@@ -82,4 +82,4 @@ Find the LCP element first. The breakdown says which part is slow.
 
 - "Unscored" (grey) items such as DOM size and the LCP breakdown don't change the score. Fix them only when asked or when they explain a slow LCP.
 - Scores vary between runs on the same code. Compare the median of 2-3 scans, not one.
-- A scan reads the live site: a fix shows only after Publish and the next deploy.
+- A scan reads the live site: a fix shows only after Publish and the end of the Cloudflare build, a minute or two later. A scan before that measures the old version, so the same findings then don't mean the fix failed.
