@@ -1585,6 +1585,7 @@ export default {
   "visual.err.unknownAction": "Unknown action.",
   "visual.err.matchesMany": "matches more than once",
   "visual.err.notFound": "not found",
+  "visual.err.deadLink": "the link to {url} was left out: the site has no such page",
   "visual.err.badYaml": "the YAML would not parse",
   "visual.err.unreadable": "could not be read",
   "visual.err.noBodyAdd": "This page has no layout body to add components to.",

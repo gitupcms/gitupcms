@@ -24,4 +24,4 @@ After the answers, go on. A second round only when the topic was open in the fir
 - Answer the title's question in the first two sentences. Then H2 sections a reader can scan, short paragraphs, a list or table where it helps, and a closing step that links to the matching service or contact page.
 - 600-1000 words unless asked otherwise. No filler, no "in today's world", no summary that repeats the post.
 - Only facts from the site or the owner. Never invent prices, statistics, laws, reviews or names. Where a number is missing, say what it depends on.
-- Link to 2-3 real pages of the site. Use an image the site already has, or leave the field out when it is optional.
+- Link to 2-3 real pages of the site, with addresses copied from the page address list, in the post's own language. Use an image the site already has, or leave the field out when it is optional.

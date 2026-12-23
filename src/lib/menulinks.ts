@@ -55,6 +55,17 @@ export const isEntryRoute = (path: string) => {
   return /^\[(\.\.\.)?[a-z]+\]$/i.test(segs.at(-1) ?? "") && !segs.slice(0, -1).some((s) => /[[\]]/.test(s));
 };
 
+/**
+ * The [slug] route that shows a collection: it names it in quotes. A page can also name others it only lists (a
+ * location page lists the services), so the route in the collection's own folder wins, then the one whose
+ * getStaticPaths names it.
+ */
+export const collectionRoute = <R extends { route: string; source: string }>(routes: R[], name: string): R | undefined => {
+  const quoted = new RegExp(`["'\`]${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["'\`]`);
+  const named = routes.filter((r) => quoted.test(r.source));
+  return named.find((r) => r.route.split("/").at(-2) === name) ?? named.find((r) => quoted.test(/getStaticPaths[\s\S]{0,600}/.exec(r.source)?.[0] ?? "")) ?? named[0];
+};
+
 /** An entry's link through its route; a leading language folder (`en/welcome.md`) becomes the link's locale. */
 export const entryLink = (route: string, file: string, label: unknown): MenuLink => {
   let slug = file.replace(/\.[^./]+$/, "").replace(/\/index$/, "");

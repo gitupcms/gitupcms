@@ -1585,6 +1585,7 @@ export default {
   "visual.err.unknownAction": "Unbekannte Aktion.",
   "visual.err.matchesMany": "kommt mehr als einmal vor",
   "visual.err.notFound": "nicht gefunden",
+  "visual.err.deadLink": "Der Link zu {url} wurde weggelassen: Diese Seite gibt es auf der Website nicht",
   "visual.err.badYaml": "das YAML ließe sich nicht lesen",
   "visual.err.unreadable": "konnte nicht gelesen werden",
   "visual.err.noBodyAdd": "Diese Seite hat keinen Layout-Inhaltsbereich, zu dem Komponenten hinzugefügt werden können.",

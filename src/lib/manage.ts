@@ -3,7 +3,10 @@ import { createHash } from "node:crypto";
 import { ASTRO_CONFIGS, PAGES_COLLECTION, type Collection } from "./detect.ts";
 import { commitFiles, readBlobs } from "./github.ts";
 import { materialize, toLocations } from "./menulocations.ts";
-import { entryLink, isEntryRoute, pageLinks } from "./menulinks.ts";
+import { readAstroConfig } from "./configedit.ts";
+import { collectionRoute, entryLink, isEntryRoute, pageLinks } from "./menulinks.ts";
+import { certainty, entryAddress, pageAddresses, type Address, type Site as LinkSite } from "./pagelinks.ts";
+import { parse } from "./serialization.ts";
 import { canonicalFile, SECTION_PATHS, sectionPaths } from "./route.ts";
 import type { Site } from "./site";
 
@@ -86,13 +89,35 @@ const entryRoutes = async (site: Site) => {
   const sources = await readBlobs(site.octokit, site.owner, site.repo, routes);
   return routes.map((r) => ({ path: r.path, route: canonicalFile(r.path, paths), source: sources.get(r.path) ?? "" }));
 };
-const routeOf = (routes: { path: string; route: string; source: string }[], c: Collection) =>
-  routes.find((r) => new RegExp(`["'\`]${c.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["'\`]`).test(r.source));
+const routeOf = (routes: { path: string; route: string; source: string }[], c: Collection) => collectionRoute(routes, c.name);
 
 /** Which collection each [slug] page shows: route file -> collection. */
 export const routeCollections = async (site: Site) => {
   const routes = await entryRoutes(site);
   return new Map(site.schema.collections.flatMap((c) => (routeOf(routes, c) ? [[routeOf(routes, c)!.path, c] as const] : [])));
+};
+
+/** Every page address of the site, for links in content. `unsaved`: Markdown files not in the repo yet, or changed. */
+export const siteAddresses = async (site: Site, unsaved = new Map<string, string>()): Promise<LinkSite> => {
+  const [paths, routes, config] = await Promise.all([sitePaths(site), entryRoutes(site), astroConfig(site)]);
+  const i18n = config.source ? readAstroConfig(config.source).i18n : null;
+  const pages = site.tree.entries.filter((e) => e.type === "blob" && /^src\/pages\/.+\.(astro|md|mdx)$/.test(e.path)).map((e) => e.path);
+  const addresses: Address[] = pages.flatMap((p) => pageAddresses(canonicalFile(p, paths), i18n, paths));
+  const listed = new Set<string>();
+  for (const c of site.schema.collections) {
+    const route = c.data || c.name === PAGES_COLLECTION ? undefined : routeOf(routes, c);
+    if (!route) continue;
+    listed.add(route.path);
+    const entries = new Map((await site.listEntries(c)).map((e) => [e.slug, e.data]));
+    for (const [path, text] of unsaved)
+      if (path.startsWith(`${c.path}/`)) {
+        try {
+          entries.set(path.slice(c.path.length + 1), parse(text));
+        } catch {}
+      }
+    for (const [slug, data] of entries) if (data.draft !== true) addresses.push(entryAddress(route.route, slug, data.urlSlug, i18n, paths));
+  }
+  return { addresses, locales: i18n?.locales ?? [], defaultLocale: i18n?.defaultLocale ?? null, certain: certainty(pages, listed, paths, config.source ?? "") };
 };
 
 /**

@@ -1585,6 +1585,7 @@ export default {
   "visual.err.unknownAction": "Bilinmeyen işlem.",
   "visual.err.matchesMany": "birden fazla kez eşleşiyor",
   "visual.err.notFound": "bulunamadı",
+  "visual.err.deadLink": "{url} bağlantısı eklenmedi: sitede böyle bir sayfa yok",
   "visual.err.badYaml": "YAML okunamazdı",
   "visual.err.unreadable": "okunamadı",
   "visual.err.noBodyAdd": "Bu sayfada bileşen eklenecek bir düzen gövdesi yok.",

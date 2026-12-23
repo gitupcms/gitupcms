@@ -25,7 +25,8 @@ import { countImageRefs, IMAGE_FILE, imageFileOf, swapImageRef } from "@/lib/ima
 import { errorText, type Key } from "@/lib/i18n";
 import { COMPONENT_PATH, componentSource, siteByRepo } from "@/plugins/comments/lib/comments";
 import { enabledPlugins, pluginEnabled } from "@/lib/plugins";
-import { menuFiles } from "@/lib/manage";
+import { menuFiles, siteAddresses } from "@/lib/manage";
+import { fixLinks } from "@/lib/pagelinks";
 import { adminScreen, adminScreens } from "@/lib/studio";
 import { managedWorkspaces } from "@/lib/workspaces";
 import { astroImports, bodyTag, insertComponent, missingProps, moveBlock, removeBlock, pageBlocks, setBlockProp, containerClass, pageComponent } from "@/lib/blocks";
@@ -167,6 +168,7 @@ Rules:
 - Never write your own JavaScript: no <script> (except the JSON-LD structured-data scripts and the UI kit components' own), no inline event handlers, no animation or scroll libraries, no client: islands. Animation, sticky bars, carousel arrows, reveal effects and similar are done with CSS (Tailwind utilities, sticky, scroll-snap, ::scroll-button(), details, :has()). If something cannot be done without a script, say so in your summary and leave it out.
 - Location pages (Geo-Pages, src/content/locations/<locale>/<slug>.md): each page targets one service in one place, so its title is the service plus the place ("Drain cleaning in Phoenix") and it opens with a short TLDR. Every page is written for its own place: why the business serves it, directions from real landmarks there, local organisations or jobs nearby, FAQ questions that name the place. Never copy another location page and swap the name (search engines treat that as doorway pages); if you do not know enough about a place, write less and say so in your summary instead of inventing facts. Keep the cross-links: location pages link to the services with keyword anchor text ("Drain cleaning in Phoenix", not "click here"), service pages list where they are offered. Add a new location in every language the site has, with the same file name. Schema stays as the templates write it: Service with areaServed and FAQPage on the place page, ItemList on the index.
 - Internal links on a multilingual site are built with href(locale, '/services/…') (or menuHref), always with the English path: never hard-code a language prefix or a translated section such as '/tr/hizmetler/'. If the site has src/content/paths.json, section folders under src/pages/[...locale]/ are dynamic ([services]/, [about].astro; '-' becomes '_' in the folder name), and a new section gets its translated URL segment there for en, de, fr, es, pt-br, it and tr (ASCII, lowercase, dash-separated; English is the folder name, so it needs no entry).
+- A link in Markdown content is the page's full public address, copied exactly from "Page addresses" (in the language of the file). Never build one yourself: the default language often has no language prefix. A page that is not in the list does not exist; don't link to it.
 - Entries of a multilingual collection (src/content/<collection>/<locale>/<file>.md) keep the same English file name in every language; links use it (href(locale, '/services/heating/')). In a non-English language the entry's URL comes from 'urlSlug:' in its frontmatter: the title in that language, ASCII, lowercase, dash-separated, at most six words (tr: urlSlug: "isitma"). Give a new non-English entry a urlSlug; never change an existing one (old links and search results would break).
 - A breadcrumb is the UI kit's Breadcrumb or a <nav aria-label="Breadcrumb">, with a link per parent and the current page last, and is never added without its schema: the same component writes <script is:inline type="application/ld+json" set:html={JSON.stringify(…)} /> with a schema.org BreadcrumbList whose items (position, name, absolute item URL) match the visible ones. Skip the script only if the page already has a BreadcrumbList.
 - Structured data belongs to the component, as with breadcrumbs: a blog post page writes BlogPosting JSON-LD, a service page writes Service JSON-LD, and every component you create or rewrite that lists services (a short section on any page counts, not only the services page) writes <script is:inline type="application/ld+json" set:html={JSON.stringify(…)} /> with a schema.org ItemList whose ListItems (position, item: a Service with name, description and absolute url) match the listed ones. Use only facts the site has (no invented ratings or prices). Skip the script only if the page already writes that type.
@@ -245,6 +247,8 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   const uiKit = [...new Set(sourcePaths.flatMap((p) => p.match(/^src\/ui\/([^/]+)\//)?.[1] ?? []))];
   const designReference = [...reference, ...(styles ? [styles] : [])].flatMap((p) => (refContents.get(p) != null ? [`--- ${p}\n${refContents.get(p)!.slice(0, p === styles ? 3000 : 6000)}`] : [])).concat(uiKit.length ? `\n\n--- UI kit installed in src/ui (import from "@/ui/<name>", e.g. import { Popover, PopoverTrigger, PopoverContent } from "@/ui/popover"): ${uiKit.join(", ")}` : "").join("\n\n");
 
+  // Links are only as good as the addresses the AI knows; without them it guesses.
+  const addresses = (await siteAddresses(site, stagedBase)).addresses.map((a) => a.url);
   // Paths only: the AI asks for the ones it needs (a selection's component when the preview has no source attributes).
   const others = () => sourceFiles(site).map((e) => e.path).filter((p) => !files.includes(p)).slice(0, 400);
   const promptFor = () => [
@@ -261,6 +265,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     attachments.length ? `Attached images (shown to you; saved to the site when the change is applied), use these URLs for them:\n${attachments.map((a: { url: string }, i: number) => `#${i + 1}: ${a.url}`).join("\n")}` : "",
     designReference ? `Design reference (existing parts of this site; new work must look and be written like these; read-only unless listed under Files):\n${designReference}` : "",
     `Files:\n${files.map((p) => `--- ${p}\n${contents.get(p)}`).join("\n\n")}`,
+    `Page addresses (for links in content):\n${addresses.slice(0, 300).join("\n")}`,
     `Other files (not shown; ask with "need"):\n${others().join("\n")}`,
     screens.length ? `Admin screens (path: what it is):\n${screens.map((s) => `${s.path}: ${s.label}`).join("\n")}` : "",
   ].join("\n\n");
@@ -381,6 +386,19 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     );
     translated.files.forEach((content, path) => next.set(path, { content, sha: site.sha(path) ?? null, edits: translated.edits.get(path) ?? [] }));
     errors.push(...translated.errors);
+  }
+  // Whatever the AI wrote, a new link in content leads to a page that exists.
+  const written = [...next].filter(([path]) => /^src\/content\/.+\.mdx?$/.test(path));
+  if (written.length) {
+    const pages = await siteAddresses(site, new Map([...stagedBase, ...written.map(([path, f]) => [path, f.content] as const)]));
+    for (const [path, f] of written) {
+      const before = stagedBase.get(path) ?? (await read(site, [path])).get(path) ?? "";
+      const links = fixLinks(f.content, before, path.split("/").find((s) => pages.locales.includes(s)) ?? null, pages);
+      if (!links.fixed.size && !links.dead.length) continue;
+      f.content = links.apply(f.content);
+      f.edits = f.edits.map((e) => ({ ...e, replace: links.apply(e.replace) }));
+      errors.push(...links.dead.map((url) => `${path}: ${site.t("visual.err.deadLink", { url })}`));
+    }
   }
   return {
     summary: str(parsed.summary, 1000),

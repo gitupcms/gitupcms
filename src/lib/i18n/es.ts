@@ -1585,6 +1585,7 @@ export default {
   "visual.err.unknownAction": "Acción desconocida.",
   "visual.err.matchesMany": "coincide más de una vez",
   "visual.err.notFound": "no encontrado",
+  "visual.err.deadLink": "se omitió el enlace a {url}: esa página no existe en el sitio",
   "visual.err.badYaml": "el YAML no se podría leer",
   "visual.err.unreadable": "no se pudo leer",
   "visual.err.noBodyAdd": "Esta página no tiene un cuerpo de diseño al que añadir componentes.",

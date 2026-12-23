@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { entryLink, isEntryRoute, isPage, pageLanguages, pageLinks, pageName, pageUrl } from "./menulinks.ts";
+import { collectionRoute, entryLink, isEntryRoute, isPage, pageLanguages, pageLinks, pageName, pageUrl } from "./menulinks.ts";
 
 test("pageLinks: static pages, also under a language folder", () => {
   assert.deepEqual(
@@ -74,4 +74,15 @@ test("menulinks edge cases: one language, entry route shapes, entry slugs", () =
   assert.equal(isEntryRoute("src/pages/blog/[cat]/[slug].astro"), false);
   assert.deepEqual(entryLink("src/pages/docs/blog/[slug].astro", "v1.2/post.md", 5), { label: "Post", href: "/docs/blog/v1.2/post/" });
   assert.deepEqual(entryLink("src/pages/blog/[...slug].astro", "tr/guides/setup/deep.md", ""), { label: "Deep", href: "/blog/guides/setup/deep/", locale: "tr" });
+});
+
+test("a collection's route is its own page, not one that only lists it", () => {
+  const route = (path: string, source: string) => ({ route: `src/pages/[...locale]/${path}/[slug].astro`, source });
+  const routes = [
+    route("blog", `export const getStaticPaths = () => entryPaths("posts");\n${" ".repeat(700)}entries("news")`),
+    route("locations", `export const getStaticPaths = () => entryPaths("locations"); entries("services")`),
+    route("services", `export const getStaticPaths = () => entryPaths("services"); entries("locations")`),
+    route("haberler", `export const getStaticPaths = () => entryPaths("news");`),
+  ];
+  assert.deepEqual(["services", "locations", "posts", "news", "team"].map((c) => collectionRoute(routes, c)?.route.split("/").at(-2)), ["services", "locations", "blog", "haberler", undefined]);
 });

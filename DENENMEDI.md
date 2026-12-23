@@ -759,3 +759,9 @@ The start screen is only the composer with the three chips. While a template ins
 
 - AI Editor'de uygulanıp yayımlanmayan dosyalar (tarayıcıdaki `gitupcms-staged:…`) admin koleksiyon listelerinde "Yayımlanmadı" etiketiyle görünür (`src/lib/rows.ts`). Yayımla ve Deploy düğmeleri Yönetim sekmesinde de var; uygulanan kartta da Yayımla var. Canlıda glossworks'te görüldü: iki yeni yazı listede, ekleme/çıkarma listeye anında yansıyor.
 - Denenmedi: gerçek Yayımla sonrası Yönetim'deki listenin kendiliğinden yenilenmesi (siteye commit atar). Site veri dosyaları, menüler ve Sayfalar ekranı yayımlanmamış değişikliği göstermez, yalnız koleksiyon listeleri. Yayımlanmamış değişikliği olan mevcut bir yazı admin'de düzenlenip kaydedilirse sonraki Yayımla çakışabilir.
+
+## İçerikteki iç linkler (2026-12-23)
+
+- Sebep: AI, Markdown içindeki linklerin adresini tahmin ediyordu; varsayılan dilin öneki olmadığı hâlde `/tr/…` yazdı (glossworks paspas yazısı, 3 link 404). Artık AI'a sitenin gerçek sayfa adresleri verilir, yazdığı Markdown'daki yeni linkler de `src/lib/pagelinks.ts` ile denetlenir: yanlış önek, İngilizce bölüm ya da dosya adı doğru adrese çevrilir, sitede olmayan sayfanın linki kaldırılıp metni bırakılır.
+- Düzeltildi: koleksiyonun sayfası yanlış bulunabiliyordu (hizmetler → locations sayfası, çünkü o da "services" yazıyor); menülerin link listesi de bunu kullanıyor (`collectionRoute`).
+- Canlıda API ile denendi (kaydedilmeden): yeni TR+EN yazı, eski yazının linklerini düzeltme, bilerek yanlış link isteği; hepsi doğru adres verdi. Linkin kaldırıldığını söyleyen uyarı canlıda görülmedi (AI kendisi düzeltti), birim testi var. Denetim yalnız AI Editor'ün Markdown çıktısında: admin formunda ya da canlı barda elle yazılan link denetlenmez.
