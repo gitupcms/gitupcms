@@ -1,0 +1,21 @@
+---
+const links = [
+  ["Services", "/#services"],
+  ["Prices", "/#prices"],
+  ["Contact", "/#contact"],
+];
+---
+
+<div class="header">
+  <a href="/" class="logo"><svg viewBox="0 0 24 24" width="32" height="32"><path d="M12 2 2 22h20z" fill="#f59e0b"></path></svg></a>
+  <ul>
+    {links.map(([text, url]) => <div><a href={url} tabindex="5">{text}</a></div>)}
+  </ul>
+  <button class="menu"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M3 6h18M3 12h18M3 18h18" stroke="#1f2937" stroke-width="2"></path></svg></button>
+</div>
+
+<style>
+  .header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; }
+  ul { display: flex; gap: 16px; margin: 0; padding: 0; }
+  .menu { border: 0; background: none; }
+</style>

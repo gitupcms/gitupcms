@@ -19,6 +19,8 @@ export type PsInsight = {
   category?: "performance" | "accessibility" | "best-practices" | "seo";
   /** False when fixing it can't move a score: Lighthouse gives the audit no weight and its category is green. Missing in older scans. */
   counts?: boolean;
+  /** A measured time (LCP, blocking time) and not a cause: the other findings are what to fix. */
+  metric?: boolean;
 };
 export type PsResult = {
   scores: { performance: number | null; accessibility: number | null; bestPractices: number | null; seo: number | null };
@@ -44,28 +46,41 @@ const chainFiles = (chains: any, depth = 0): any[] => {
     .flatMap((c) => [c, ...chainFiles(c.children, depth + 1)]);
 };
 
-/** The resources an audit blames, biggest saving first, at most 5. */
+/** An audit's rows with their numeric columns: newer insights nest tables, single elements and checklists in a list. */
+const rowsOf = (details: any): { it: any; headings: any[] }[] => {
+  const headings = (Array.isArray(details?.headings) ? details.headings : []).filter((h: any) => h && typeof h.key === "string" && ["bytes", "ms", "numeric", "timespan"].includes(h.valueType));
+  return (Array.isArray(details?.items) ? details.items : []).flatMap((it: any) => {
+    if (!it || typeof it !== "object") return [];
+    if (it.type === "table" || it.type === "list") return rowsOf(it);
+    if (it.type === "list-section") return rowsOf({ items: [it.value] });
+    if (it.type === "checklist") return Object.values<any>(it.items ?? {}).filter((x) => x?.value === false).map((x) => ({ it: { label: x.label }, headings: [] }));
+    return [{ it, headings }];
+  });
+};
+
+/** The resources an audit blames, biggest saving first, at most 8. */
 const resourcesOf = (details: any): PsResource[] => {
   const items: any[] = Array.isArray(details?.items) ? details.items : [];
   const tree = items.map((it) => (it?.type === "network-tree" ? it : it?.value)).find((it) => it?.type === "network-tree");
   if (tree) return chainFiles(tree.chains).slice(0, 12).map((c) => ({ url: String(c.url), value: Number.isFinite(c.navStartToEndTime) ? formatValue(c.navStartToEndTime, "ms") : null }));
-  const headings: any[] = Array.isArray(details?.headings) ? details.headings : [];
-  const metrics = headings.filter((h) => h && typeof h.key === "string" && ["bytes", "ms", "numeric", "timespan"].includes(h.valueType));
   const rows: { url: string; n: number; value: string | null }[] = [];
-  for (const it of items.slice(0, 300)) {
-    if (!it || typeof it !== "object") continue;
-    const url = String(it.url ?? it.node?.selector ?? it.node?.snippet ?? it.source?.url ?? it.selector ?? "").trim();
+  for (const { it, headings } of rowsOf(details).slice(0, 300)) {
+    const node = it.node ?? (it.type === "node" ? it : null);
+    const url = String(it.url ?? node?.selector ?? node?.snippet ?? it.source?.url ?? it.sourceLocation?.url ?? it.selector ?? it.text ?? it.line ?? it.issueType ?? it.groupLabel ?? it.label ?? "").trim();
     if (!url) continue;
     let best = { n: -Infinity, value: null as string | null };
-    for (const h of metrics) {
+    for (const h of headings) {
       const v = it[h.key];
       if (typeof v === "number" && Number.isFinite(v) && v > 0 && v > best.n) best = { n: v, value: formatValue(v, h.valueType) };
     }
     // Accessibility audits say what is wrong per element ("contrast of 3.9 (foreground #…)"); its first line only says "Fix any of the following".
-    const why = String(it.node?.explanation ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
-    rows.push({ url, n: best.n === -Infinity ? 0 : best.n, value: best.value ?? ((why[1] ?? why[0] ?? "").slice(0, 300) || null) });
+    const why = String(node?.explanation ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
+    // Others say it beside the row: a console message, a robots.txt error, the reasons for an image, what moved a section.
+    const said = [it.href, it.description, it.message, ...(it.subItems?.items ?? []).map((x: any) => x?.reason ?? x?.cause ?? x?.url)].filter((x) => typeof x === "string");
+    const text = [why[1] ?? why[0], ...said].filter(Boolean).join("; ").slice(0, 300);
+    rows.push({ url, n: best.n === -Infinity ? 0 : best.n, value: [best.value, text].filter(Boolean).join(", ") || null });
   }
-  return rows.sort((a, b) => b.n - a.n).slice(0, 5).map(({ url, value }) => ({ url, value }));
+  return rows.sort((a, b) => b.n - a.n).slice(0, 8).map(({ url, value }) => ({ url, value }));
 };
 
 export const parsePageSpeed = (json: any): PsResult => {
@@ -87,6 +102,7 @@ export const parsePageSpeed = (json: any): PsResult => {
     const weighs = Object.values(cats).some((c: any) => (c?.auditRefs ?? []).some((r: any) => r?.id === id && r.weight > 0));
     return weighs || (category === "performance" && (categoryScore("performance") ?? 0) < 90);
   };
+  const metrics = new Set((cats.performance?.auditRefs ?? []).filter((r: any) => r?.group === "metrics" || r?.group === "hidden").map((r: any) => r.id));
   const insights: PsInsight[] = [];
   for (const [id, a] of Object.entries<any>(audits)) {
     if (!a || typeof a.score !== "number" || a.score >= 1) continue;
@@ -102,6 +118,7 @@ export const parsePageSpeed = (json: any): PsResult => {
       resources: resourcesOf(a.details),
       category,
       counts: countsOf(id, category),
+      ...(metrics.has(id) ? { metric: true } : {}),
     });
   }
   insights.sort((a, b) => a.score - b.score || a.title.localeCompare(b.title));
@@ -116,18 +133,33 @@ export const parsePageSpeed = (json: any): PsResult => {
 const VITALS = /lcp|largest-contentful|cls|layout-shift|inp-|interaction|blocking|input-delay|network-dependency/;
 /** The insights a speed skill is about, the ones worth fixing (orange or red) only; null when the scan is too old to tell. */
 export const insightsFor = (skill: SpeedSkill, insights: PsInsight[]): PsInsight[] | null => {
-  const open = insights.filter((i) => i.severity !== "info");
+  const worth = insights.filter((i) => i.severity !== "info");
+  // A slow metric stands alone only when nothing says why.
+  const open = worth.some((i) => i.category === "performance" && !i.metric) ? worth.filter((i) => !i.metric) : worth;
   if (skill === "pagespeed" || skill === "web-quality-audit") return open;
   if (skill === "core-web-vitals") return open.filter((i) => VITALS.test(i.id));
   return open.some((i) => !i.category) ? null : open.filter((i) => i.category === skill);
 };
-/** What the AI Editor is asked for one insight. The skills come first: a long prompt is cut at its end. */
-export const insightPrompt = (i: PsInsight, url: string | null, skill: SpeedSkill = "pagespeed", lang = "English") => {
-  const own = i.category === "accessibility" || i.category === "best-practices" || i.category === "performance" ? i.category : null;
-  const skills = [...new Set<SpeedSkill>(["pagespeed", ...(skill === "web-quality-audit" ? [] : [skill]), ...(own ? [own] : [])])];
-  const res = i.resources.length ? ` Affected resources: ${i.resources.map((r) => `${r.url}${r.value ? ` (${r.value})` : ""}`).join(", ")}.` : "";
-  const small = i.counts === false ? " This finding does not count toward the score: still fix it with the skill's recipe for it, in the source files, for every affected resource. Only when the skill has no recipe that fits, return no files and say in one sentence why it can stay." : " Edit the site's source files to fix this; don't only describe it.";
-  return `${followSkill(...skills)} Fix this PageSpeed insight${url ? ` on ${url}` : " on the site"}: ${i.title}. ${i.description}${res}${small} Write the summary in ${lang}, short and plain.`;
+/** Findings one request can take together: of one category, so they need the same skills and often the same files; what moves a score first. */
+export const batches = (insights: PsInsight[], size = 4): PsInsight[][] => {
+  const groups = new Map<string, PsInsight[]>();
+  for (const i of [...insights].sort((a, b) => Number(b.counts !== false) - Number(a.counts !== false))) groups.set(i.category ?? "", [...(groups.get(i.category ?? "") ?? []), i]);
+  return [...groups.values()].flatMap((g) => Array.from({ length: Math.ceil(g.length / size) }, (_, n) => g.slice(n * size, (n + 1) * size)));
+};
+
+/** What the AI Editor is asked for one insight, or a few of one category. The skills come first: a long prompt is cut at its end. */
+export const insightPrompt = (insight: PsInsight | PsInsight[], url: string | null, skill: SpeedSkill = "pagespeed", lang = "English") => {
+  const list = [insight].flat();
+  const own = list.flatMap((i) => (i.category && i.category !== "seo" ? [i.category] : []));
+  const skills = [...new Set<SpeedSkill>(["pagespeed", ...(skill === "web-quality-audit" ? [] : [skill]), ...own])];
+  const about = (i: PsInsight) => {
+    const res = i.resources.length ? ` Affected resources: ${i.resources.map((r) => `${r.url}${r.value ? ` (${r.value})` : ""}`).join(", ")}.` : "";
+    const small = i.counts === false ? " This finding does not count toward the score: still fix it with the skill's recipe for it, in the source files, for every affected resource. Only when the skill has no recipe that fits, leave it and say in one sentence why it can stay." : " Edit the site's source files to fix this; don't only describe it.";
+    return `${i.title}${i.displayValue ? ` (${i.displayValue})` : ""}. ${i.description}${res}${small}`;
+  };
+  const on = url ? ` on ${url}` : " on the site";
+  const what = list.length === 1 ? `Fix this PageSpeed insight${on}: ${about(list[0])}` : `Fix these ${list.length} PageSpeed insights${on}, all of them in this one answer:\n${list.map((i, n) => `${n + 1}. ${about(i)}`).join("\n")}\nAsk for every file you need before you answer.`;
+  return `${followSkill(...skills)} ${what} Write the summary in ${lang}, short and plain${list.length > 1 ? ", with what was done for each" : ""}.`;
 };
 
 /** What the site's latest Cloudflare build says about a scan: the new version isn't live yet, or it went live after the scan. */

@@ -17,6 +17,8 @@ const ASSET_EXT = /\.(?:webp|png|jpe?g|gif|svg|ico|woff2?|ttf|otf|eot|mp4|webm|a
 
 const apps = readdirSync(appsDir, { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(join(appsDir, d.name, "package.json")))
+  // A test template (pagespeed-lab) is never offered, so it needs no demo.
+  .filter((d) => !JSON.parse(readFileSync(join(appsDir, d.name, "package.json"), "utf8")).gitupcms?.test)
   .map((d) => d.name)
   .sort();
 

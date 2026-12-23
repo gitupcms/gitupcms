@@ -1,0 +1,18 @@
+---
+const rows = Array.from({ length: 420 }, (_, i) => ({ job: `Job ${i + 1}`, time: `${20 + (i % 8) * 10} min`, price: `£${45 + (i % 30) * 5}` }));
+---
+
+<section id="prices">
+  <h2>Price list</h2>
+  <div class="bar"><span></span></div>
+  <div class="rows">
+    {rows.map((r) => <div class="row"><span><b>{r.job}</b></span><span><i>{r.time}</i></span><span><em>{r.price}</em></span></div>)}
+  </div>
+</section>
+
+<style>
+  .row { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+  .bar { height: 6px; background: #e5e7eb; }
+  .bar span { display: block; height: 6px; background: var(--color-brand); animation: grow 3s infinite alternate; }
+  @keyframes grow { from { width: 10%; } to { width: 100%; } }
+</style>

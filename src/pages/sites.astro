@@ -54,7 +54,7 @@ try {
 } catch (e: any) {
   error = e?.message ?? null;
 }
-const templates = listTemplates();
+const templates = listTemplates().filter((x) => !x.test);
 // The agency view: every client site of the workspaces you manage, with what's waiting on each.
 const pushed = new Map(repos.map((r) => [`${r.owner.login}/${r.name}`.toLowerCase(), r.pushed_at]));
 const workspaces = managedWorkspaces(Astro.locals.user!.id)

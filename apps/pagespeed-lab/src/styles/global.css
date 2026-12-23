@@ -1,0 +1,20 @@
+@font-face {
+  font-family: "Figtree";
+  src: url("/font/figtree-latin.woff2") format("woff2");
+  font-weight: 300 900;
+}
+
+:root {
+  --color-text: #1f2937;
+  --color-muted: #a3aab5;
+  --color-brand: #f59e0b;
+  --color-surface: #f8fafc;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Figtree", sans-serif; color: var(--color-text); }
+h1, h2, h3, h4, h5 { font-family: "Lora", serif; }
+.page { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+.muted { color: var(--color-muted); }
+.button { display: inline-block; padding: 12px 20px; border: 0; border-radius: 8px; background: var(--color-brand); color: #fff; font: inherit; text-decoration: none; }
+section { padding: 40px 0; }

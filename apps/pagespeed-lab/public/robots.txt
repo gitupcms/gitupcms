@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Crawl everything please
+Sitemap: /sitemap.xml

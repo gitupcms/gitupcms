@@ -1,6 +1,6 @@
 ---
 name: pagespeed
-description: Fix PageSpeed Insights / Lighthouse findings (speed, LCP, network dependency tree, images, unused CSS, contrast, accessible names) in an Astro site's source. Use when a request names a PageSpeed insight or asks to make the site faster or more accessible.
+description: Fix PageSpeed Insights / Lighthouse findings (speed, LCP, layout shift, network dependency tree, images, third parties, unused CSS, contrast, accessible names, console errors, SEO basics) in an Astro site's source. Use when a request names a PageSpeed insight or asks to make the site faster or more accessible.
 ---
 
 # PageSpeed
@@ -15,7 +15,7 @@ Fix the cause in the source, for the reported element or file only. The page mus
 4. Check the edit against the other rules here: a fix must not cause a new finding, slow down the build or break a control.
 5. Say in the summary what changed, and anything that must be done outside the editable files.
 
-What you may change: files under `src/`, and html/js/json files under `public/`. `astro.config.*`, `package.json` and `public/_headers` are not editable here. When the real fix is there, make no edit that pretends to fix it: name the file and the exact line to add in the summary.
+What you may change: files under `src/`, and html/js/json files and `robots.txt` under `public/`. `astro.config.*`, `package.json` and `public/_headers` are not editable here. When the real fix is there, make no edit that pretends to fix it: name the file and the exact line to add in the summary.
 
 ## Network dependency tree
 
@@ -39,6 +39,10 @@ The finding passes only when no high-priority file but the page itself is left, 
 - Astro inlines a small `<script>` only when it imports nothing. One `import` turns it into a separate file, and that file's imports become the next links in the chain.
 - Only a script that itself uses `import()` needs `vite: { worker: { format: "es" } }` in `astro.config` for the `?worker&url` recipe; leave that one and say so.
 - Fonts: self-hosted `woff2`, `font-display: swap`, and a `preload` only for files used by the text in the first view. No `@import` of a font or stylesheet from another domain.
+- Google Fonts by `<link>` or `@import` block the first view. Drop families the CSS never uses; for one it does use, let the text use a font file the site already has in `public/`, or load it without blocking: `<link rel="stylesheet" href="…&display=swap" media="print" onload="this.media='all'">`.
+- `font-display`: every `@font-face` gets `font-display: swap`.
+- A blocking `<script src>` in the `<head>`: a few lines that must run before the first paint (theme) go inline with `is:inline`; everything else gets `defer`.
+- **Cache lifetimes** of files from another domain (a video picture, an analytics script) can't be changed from the site: say so. For the site's own files name the `public/_headers` lines: `/_astro/*` and `  Cache-Control: public, max-age=31536000, immutable`.
 - `preconnect` only to an origin used in the first view, at most two.
 
 ## LCP
@@ -51,6 +55,24 @@ Find the LCP element first. The breakdown says which part is slow.
   - No entrance animation or `opacity: 0` on the LCP element.
 - **A small logo in the header** that paints a frame after the text: import it with `?inline` as a data URI. Only for files under about 4 KB; a large one bloats the HTML.
 
+## Layout shift
+
+- Space for everything before it arrives: `width` and `height` on images, `aspect-ratio` on embeds.
+- A banner or notice a script puts above the content pushes the page down. Write it in the HTML from the start; when only a script can know it, lay it over the page (`position: fixed` at the bottom) or give it its height beforehand.
+
+## Main thread
+
+- **Forced reflow:** read every size first, then write every style; never in turn inside a loop. Better: let CSS do it (grid rows are equal height already) and delete the script.
+- **Long tasks, blocking time:** delete work that has no effect on the page. Split needed work with `await new Promise((r) => setTimeout(r))`, or start it on first use.
+- **Unused JavaScript:** import the one function (`lodash/range`), or write the line of plain JavaScript that does the same. A library for one line goes.
+- **Animations** move only `transform` and `opacity`: a growing bar is `transform: scaleX()` with `transform-origin: left`, not `width`.
+- **DOM size:** show the first 20-30 rows and put the rest in a closed `<details>` with `content-visibility: auto`, or on their own page; drop wrapper elements that carry nothing. Never delete the owner's content.
+
+## Third parties
+
+- **Video embed:** no `<iframe>` with the page. Show a button with the picture (`https://i.ytimg.com/vi/<id>/hqdefault.jpg`, `loading="lazy"`, `width`, `height`), its name "Play video: …", and put the iframe in its place on click, from `https://www.youtube-nocookie.com/embed/<id>?autoplay=1` with a `title` and `allow="autoplay"`. This also clears the cookie, frame title and unused script findings.
+- Maps and chat the same way: a picture or a button first.
+
 ## Images
 
 - Use Astro's `<Image>` or `<Picture>` for files in `src/`, with `width`, `height`, `widths` and `sizes`.
@@ -59,6 +81,7 @@ Find the LCP element first. The breakdown says which part is slow.
 - **"Increasing the image compression factor" / image delivery on a WebP or JPEG:** Lighthouse reports a file above about 0.17 bytes per pixel (width × height ÷ 6: a 600 × 450 picture should be under 45 KB). Give the `<Image>` that shows it `format="avif"` and `quality={50}`. Quality numbers differ between formats: AVIF 50 looks like WebP 50-58 at about a quarter fewer bytes, while AVIF at the old WebP number saves almost nothing. Don't go below 50 for AVIF or 60 for WebP.
 - Never change the default format or quality of an image component the whole site uses to fix one or two pictures: every image is encoded again and AVIF makes the build many times longer. Pass the new values only in the component that shows the reported image (a card grid, a hero).
 - For a new image: AVIF first, WebP as the fallback. About 480, 720 and 960 px cover a card or an article cover.
+- "Larger than it needs to be": add a width between the two nearest ones in `widths` (about the shown width × 1.75 for phones), and make `sizes` subtract the paddings of every parent, the card's too.
 - Files in `public/` are served as they are. If the image can live in `src/assets/`, use it from there; otherwise say in the summary that it needs resizing.
 - Everything below the first view: `loading="lazy"` and `decoding="async"`.
 - Fixed file names with a long cache (`/_headers`: `Cache-Control: public, max-age=31536000`) need a new name when the image changes.
@@ -75,8 +98,32 @@ Find the LCP element first. The breakdown says which part is slow.
 - **Contrast:** at least 4.5:1 for text, 3:1 for text from 24 px (or 18.66 px bold). The finding gives both colours, the ratio and the wanted one. Colours are usually tokens in `src/styles/` (`--color-brand`), so read that file first instead of opening every component. When several reported elements share one token, change the token, once, by the smallest step that passes (same hue, a little darker or lighter), and check its other uses and dark mode. For a single element, change its class. Watch opacity (`text-foreground/60`): it lowers contrast.
 - **Visible label and accessible name don't match:** the accessible name must contain the visible text, in the same order. When the element has real text, remove the `aria-label`. When its content is a logo, an SVG or anything `aria-hidden`, removing it alone leaves the link without a name, which is worse: move the name to the graphic (`<svg role="img" aria-label="Brand name">`, no `aria-hidden`) and drop it from the link.
 - **No accessible name:** an icon-only link or button gets an `aria-label` in the page's language, and its icon `aria-hidden="true"`.
+- **Form fields:** every input and select has a `<label for>` (or is inside one). A placeholder is not a label.
+- **Custom controls:** a `role="checkbox"` made of a `<span>` becomes a real `<input type="checkbox">` in a `<label>`; don't add `aria-checked` to something the keyboard can't reach.
+- **`aria-hidden` around a link or button:** remove `aria-hidden`; if it must be hidden from everyone, use `hidden`.
+- **Page frame:** `<html lang>` in the page's language, the content inside one `<main>`, `<header>`, `<nav>` and `<footer>` for the rest. Viewport: `width=device-width, initial-scale=1`, never `user-scalable=no` or `maximum-scale`.
+- **Lists:** `<ul>` and `<ol>` hold only `<li>`. When a `<div>` becomes an `<li>` in a menu, add `list-style: none` to the list, or bullets appear.
+- **`tabindex`** above 0: remove it; the order in the HTML is the order.
+- **Links inside text** need an underline, not only a colour.
+- **Images:** `alt` says what is shown; `alt=""` when it is decoration.
 - **Headings** go down one level at a time. Change the tag and keep the classes.
-- **Touch targets** are at least 24 × 24 px, or have that much space around them.
+- **Touch targets** are at least 24 × 24 px. Say it in numbers on the link itself, because a one-letter link stays narrow whatever its font: `display: inline-block; min-width: 24px; min-height: 24px; line-height: 24px; text-align: center`.
+
+## Best practices
+
+- **Location or notification request on load:** ask only after a click on something that needs it. Nothing on the page needs it: delete the call.
+- **Blocked paste:** remove the `onpaste` handler.
+- **Console errors:** fix what fails; delete a leftover `console.error` of a script with no use. `unload` listeners: remove, or use `pagehide`.
+- **Wrong aspect ratio:** `width` and `height` in the picture's own ratio, `height: auto` or `object-fit: cover` in CSS.
+- **Cookie and inspector issues** of an embed: see Third parties.
+
+## SEO findings
+
+- **Meta description:** 120-155 characters per page about that page, as a prop of the layout with a value on every page.
+- **Link text** ("Click here", "Read more"): say where it goes ("Boiler repair details").
+- **Links search engines can't follow** (`href="javascript:…"`, no `href`): a real address, or a `<button type="button">` when it does something on the page.
+- **Blocked from indexing:** remove a site-wide `noindex` from the layout, keep it on pages like "thank you", and say in the summary that the site can now appear in search.
+- **robots.txt** (`public/robots.txt`): delete lines that aren't a `Name: value` rule, and give `Sitemap:` the full address with `https://`. No sitemap on the site (no `@astrojs/sitemap` in the project): delete the `Sitemap` line.
 
 ## Judging the result
 

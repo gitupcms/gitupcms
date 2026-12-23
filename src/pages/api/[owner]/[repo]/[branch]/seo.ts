@@ -460,8 +460,9 @@ export const POST: APIRoute = (ctx) =>
   json(async () => {
     const site = await loadSite(ctx);
     requireEditor(site);
-    if (!pluginEnabled(site.owner, site.repo, "seo")) throw new HttpError("Gitupcms SEO is off for this site: turn it on in Plugins.", 409);
     const body = await ctx.request.json();
+    // The AI Editor's /pagespeed works without the plugin: a scan changes nothing.
+    if (body.action !== "pagespeed" && !pluginEnabled(site.owner, site.repo, "seo")) throw new HttpError("Gitupcms SEO is off for this site: turn it on in Plugins.", 409);
     const ids = (Array.isArray(body.ids) ? body.ids : [body.id]).map(Number).filter(Number.isInteger).slice(0, 100);
     switch (body.action) {
       case "state":

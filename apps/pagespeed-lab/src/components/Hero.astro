@@ -1,0 +1,16 @@
+---
+import photo from "@/assets/hero.jpg";
+---
+
+<section class="hero">
+  <img src={photo.src} loading="lazy" />
+  <h1>Heating and plumbing repairs in one visit</h1>
+  <p class="muted">Local engineers, fixed prices and a one year guarantee on every repair.</p>
+  <a class="button" href="/#contact" aria-label="Go to form">Book a visit</a>
+</section>
+
+<style>
+  .hero img { width: 100%; }
+  .hero { animation: appear 1.2s ease-in; }
+  @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+</style>

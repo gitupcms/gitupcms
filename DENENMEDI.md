@@ -788,3 +788,11 @@ The start screen is only the composer with the three chips. While a template ins
 - Google taraması glossworks'te yayından sonra yapıldı: dört bulgu da yok, puanlar 100.
 - Panel, Cloudflare sürümü hazırlarken "hâlâ hazırlanıyor", tarama yayındaki sürümden eskiyse "yeniden tara" uyarısı verir. Yeşil (90+) ölçümler artık bulgu sayılmaz. `/pagespeed` derleme sürerken taramaz.
 - Uyarılar canlı panelde sahte derleme durumuyla görüldü; gerçek bir derleme sürerken ve `/pagespeed` ile DENENMEDİ. Uyarı yalnız Workers Builds bağlı sitelerde çalışır.
+
+## pagespeed-lab: hatalı test şablonu ve /pagespeed (2026-12-23)
+
+- `apps/pagespeed-lab`: her bölümünde bilerek PageSpeed hatası olan şablon. `package.json` içindeki `"gitupcms": { "test": true }` onu şablon listelerinden, demo derlemesinden çıkarır; ondan açılan depo gizli olur. Açmak: `POST /api/templates` `{ template: "pagespeed-lab", name, preview: false }`.
+- Canlı denendi: `fuatcangenc/pagespeed-lab` (gizli), pagespeed-lab.fuatcanwordpress.workers.dev. `/pagespeed` + Yayımla iki tur: 40 bulgu → 4 → 1; mobil puanlar 37/43/69/25 → 97/100/100/100 (üç ölçümde performans 98, 87, 97; ölçen bilgisayar yüklüydü). Kalan: YouTube kapak resminin önbellek süresi (başka alan adı).
+- Bu testte bulunup düzeltilenler: komut yalnız ilk 8 bulguya bakıyordu (artık hepsi, dörderli); LCP/TBT gibi ölçümler ayrı bulgu sayılıyordu; AI'a konsol hatası, robots.txt satırı, kontrol listesi gibi ayrıntılar gitmiyordu; robots.txt düzenlenemiyordu; SEO eklentisi kapalıyken tarama çalışmıyordu; boşaltılan dosyaya yeniden yazılamıyordu.
+- "Cloudflare hâlâ hazırlıyor" uyarısı gerçek derleme sürerken `/pagespeed` ile görüldü.
+- DENENMEDİ: bu sitenin Google taraması. PageSpeed anahtarı site başına saklanıyor, bu sitede anahtar yok (paylaşılan kota 429); ölçüm aynı Lighthouse ile yerelden yapılıp panele verildi.

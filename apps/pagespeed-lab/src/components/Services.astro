@@ -1,0 +1,32 @@
+---
+import boiler from "@/assets/boiler.jpg";
+import drains from "@/assets/drains.jpg";
+import pipes from "@/assets/pipes.jpg";
+
+const services = [
+  { title: "Boiler repair", image: boiler, text: "Same day diagnosis for every common boiler." },
+  { title: "Drain cleaning", image: drains, text: "Blocked drains cleared without digging." },
+  { title: "Pipe repair", image: pipes, text: "Leaks found and fixed with little mess." },
+];
+---
+
+<section id="services">
+  <h4>Our services</h4>
+  <div class="grid">
+    {
+      services.map((s) => (
+        <div class="card">
+          <img src={s.image.src} width="300" height="300" />
+          <h5>{s.title}</h5>
+          <p class="muted">{s.text}</p>
+          <a href="/services/">Click here</a>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+  .card { padding: 16px; background: var(--color-surface); border-radius: 12px; }
+</style>

@@ -1,0 +1,13 @@
+<script>
+  import _ from "lodash";
+  import { measure } from "@/scripts/measure";
+
+  // Asks for everything as soon as the page opens.
+  navigator.geolocation?.getCurrentPosition(() => {});
+  if ("Notification" in window) Notification.requestPermission();
+
+  addEventListener("unload", () => {});
+  console.error("Tracker: no account id");
+
+  measure(_.range(0, 300));
+</script>

@@ -54,7 +54,7 @@ import { KIND, where } from "@/components/seo/shared";
 import { COMMANDS, matchCommands, parseCommand, type Command } from "@/lib/commands";
 import type { Call, LogLine, Step } from "@/lib/commandstep";
 import type { ClarifyingQuestion, QuestionAnswer } from "@/lib/questionnaire";
-import { insightPrompt, insightsFor, scanNote, type PsResult } from "@/lib/seo/pagespeed";
+import { batches, insightPrompt, insightsFor, scanNote, type PsResult } from "@/lib/seo/pagespeed";
 import { followSkill, isSpeedSkill } from "@/lib/seo/skills";
 import type { Change } from "@/lib/seo/store";
 
@@ -1056,23 +1056,25 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
         setRun(null);
       }
       const { performance, accessibility, bestPractices, seo } = scan.result.scores;
-      // What moves a score goes first.
-      const found = (insightsFor(skill, scan.result.insights) ?? []).sort((a, b) => Number(b.counts !== false) - Number(a.counts !== false)).slice(0, 8);
+      const found = insightsFor(skill, scan.result.insights) ?? [];
       say({ role: "assistant", text: `${t("cmd.scores", { performance: performance ?? "–", accessibility: accessibility ?? "–", bestPractices: bestPractices ?? "–", seo: seo ?? "–" })}\n${found.length ? t("cmd.found", { n: found.length }) : t("cmd.nothingFound")}` });
       const fixes: Proposal[] = [];
       setStopping(false), setSpeedRun(true);
-      for (const i of found) {
-        if (stopped.current) break;
+      let fixed = 0;
+      const queue = batches(found);
+      for (let group = queue.shift(); group && !stopped.current; group = queue.shift()) {
+        const title = group.map((i) => i.title).join("\n");
         try {
-          const res = await propose(`${insightPrompt(i, scan.url, skill, langName())}${wish}`, { staged: true, base: fixes, title: i.title });
-          if (res.files.length) fixes.push(res);
+          const res = await propose(`${insightPrompt(group, scan.url, skill, langName())}${wish}`, { staged: true, base: fixes, title });
+          if (res.files.length) fixes.push(res), (fixed += group.length);
         } catch (e: any) {
-          // One that fails leaves the others their turn.
-          say({ role: "assistant", text: `${i.title}\n${e.message}`, error: true, run: e.run });
+          // A few that fail together get their turn one by one; one that fails alone leaves the others theirs.
+          if (group.length > 1) queue.unshift(...group.map((i) => [i]));
+          else say({ role: "assistant", text: `${title}\n${e.message}`, error: true, run: e.run });
         }
       }
       setSpeedRun(false);
-      if (found.length) say({ role: "assistant", text: t(fixes.length ? "cmd.fixed" : "cmd.noneFixed", { n: fixes.length, total: found.length }) });
+      if (found.length) say({ role: "assistant", text: t(fixed ? "cmd.fixed" : "cmd.noneFixed", { n: fixed, total: found.length }) });
       return;
     }
     const agent = AGENTS.find((a) => a.id === c.skill)!;

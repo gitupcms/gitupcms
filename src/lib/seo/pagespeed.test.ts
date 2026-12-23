@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cacheKey, insightPrompt, insightsFor, makeCache, maskKey, parsePageSpeed, scanNote, type PsInsight } from "./pagespeed.ts";
+import { batches, cacheKey, insightPrompt, insightsFor, makeCache, maskKey, parsePageSpeed, scanNote, type PsInsight } from "./pagespeed.ts";
 
 test("parsePageSpeed reads scores, passing audits left out, worst insights first", () => {
   const json = {
@@ -124,4 +124,24 @@ test("a scan older than the live version is said to be old", () => {
   assert.equal(scanNote({ state: "failed", at, done }, 1), null);
   assert.equal(scanNote({ state: "none" }, 1), null);
   assert.equal(scanNote(null, 1), null);
+});
+
+test("what an audit blames is found in nested tables, checklists and console rows", () => {
+  const read = (details: unknown) => parsePageSpeed({ lighthouseResult: { audits: { a: { title: "A", score: 0, details } } } }).insights[0].resources;
+  assert.deepEqual(read({ items: [{ type: "table", headings: [{ key: "ms", valueType: "ms" }], items: [{ source: { url: "/a.js" }, ms: 411.6 }] }] }), [{ url: "/a.js", value: "412 ms" }]);
+  assert.deepEqual(read({ items: [{ type: "checklist", items: { a: { label: "no lazy", value: false }, b: { label: "ok", value: true } } }, { type: "node", selector: "img.hero" }] }).map((r) => r.url), ["no lazy", "img.hero"]);
+  assert.deepEqual(read({ items: [{ line: "Crawl", message: "Syntax not understood" }] }), [{ url: "Crawl", value: "Syntax not understood" }]);
+  assert.deepEqual(read({ items: [{ sourceLocation: { url: "/t.js" }, description: "no account" }] }), [{ url: "/t.js", value: "no account" }]);
+});
+
+test("findings go out a few at a time, per category; a metric only when nothing explains it", () => {
+  const i = (id: string, category: string, more = {}) => ({ id, title: id, description: "", score: 0, severity: "bad", displayValue: null, resources: [], category, ...more }) as unknown as PsInsight;
+  const a11y = Array.from({ length: 5 }, (_, n) => i(`a${n}`, "accessibility", { counts: n > 0 }));
+  assert.deepEqual(batches([...a11y, i("s", "seo")]).map((g) => g.map((x) => x.id)), [["a1", "a2", "a3", "a4"], ["a0"], ["s"]]);
+  const lcp = i("lcp", "performance", { metric: true });
+  assert.deepEqual(insightsFor("pagespeed", [lcp, i("images", "performance")])?.map((x) => x.id), ["images"]);
+  assert.deepEqual(insightsFor("pagespeed", [lcp])?.map((x) => x.id), ["lcp"]);
+  const prompt = insightPrompt(a11y.slice(0, 2), "https://a.test/");
+  assert.match(prompt, /^Follow skills\/pagespeed\/SKILL\.md and skills\/accessibility\/SKILL\.md\. Fix these 2 PageSpeed insights/);
+  assert.match(prompt, /1\. a0[\s\S]*2\. a1/);
 });

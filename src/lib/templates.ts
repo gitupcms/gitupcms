@@ -33,7 +33,7 @@ const run = promisify(execFile);
  * `lang`: the language the template is written in, the default locale to offer.
  * `languages`: the locales a multilingual template has content for (its astro.config `i18n.locales`); null: any language.
  */
-export type Template = { id: string; name: string; suggested: string; thumbnail: string | null; lang: string | null; languages: string[] | null; geoPages: boolean; subServices: boolean };
+export type Template = { id: string; name: string; suggested: string; thumbnail: string | null; lang: string | null; languages: string[] | null; geoPages: boolean; subServices: boolean; /** For trying the CMS itself: never offered, its sites get a private repository. */ test: boolean };
 export type TemplateI18n = { locales: string[]; defaultLocale: string; prefixDefaultLocale: boolean };
 
 /** .astro files under src/, as repo-relative paths. */
@@ -90,6 +90,14 @@ export const localizeTemplate = (dir: string, i18n: TemplateI18n) => {
 
 const isAstroDir = (dir: string) => Boolean(configFile(dir));
 
+const isTest = (dir: string) => {
+  try {
+    return JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).gitupcms?.test === true;
+  } catch {
+    return false;
+  }
+};
+
 export const listTemplates = (): Template[] => {
   if (!existsSync(ROOT)) return [];
   return readdirSync(ROOT, { withFileTypes: true })
@@ -106,6 +114,7 @@ export const listTemplates = (): Template[] => {
         languages: i18n?.locales ?? null,
         geoPages: existsSync(join(ROOT, d.name, "src/content/locations")),
         subServices: hasSubServices(join(ROOT, d.name)),
+        test: isTest(join(ROOT, d.name)),
       };
     });
 };
@@ -155,8 +164,8 @@ export const createFromTemplate = async (
   onProgress?.(createPercent("repo"), "repo");
   // Public like Pages CMS template copies (free GitHub Pages needs it).
   const { data: repo } = await (params.owner === params.login
-    ? octokit.repos.createForAuthenticatedUser({ name: params.name })
-    : octokit.repos.createInOrg({ org: params.owner, name: params.name })
+    ? octokit.repos.createForAuthenticatedUser({ name: params.name, private: template.test })
+    : octokit.repos.createInOrg({ org: params.owner, name: params.name, private: template.test })
   ).catch((error: any) => {
     if (error.status === 422) throw new HttpError(`A repository named "${params.name}" already exists.`, 409);
     throw error;

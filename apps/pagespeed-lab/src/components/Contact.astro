@@ -1,0 +1,21 @@
+<section id="contact">
+  <h2>Contact</h2>
+  <form action="/thanks/" method="get">
+    <input type="text" name="name" placeholder="Name" />
+    <input type="email" name="email" placeholder="Email" onpaste="return false" />
+    <select name="service">
+      <option>Boiler repair</option>
+      <option>Drain cleaning</option>
+    </select>
+    <span role="checkbox" class="agree">I agree to be called back</span>
+    <button class="button" type="submit" aria-label="Submit">Send request</button>
+  </form>
+  <p>Prefer to read first? See our <a class="inline" href="/#prices">price list</a> before you write.</p>
+  <div aria-hidden="true"><a href="tel:+440000000000">Call us</a></div>
+</section>
+
+<style>
+  form { display: grid; gap: 12px; max-width: 420px; }
+  input, select { padding: 10px; font: inherit; }
+  .inline { color: #374151; text-decoration: none; }
+</style>
