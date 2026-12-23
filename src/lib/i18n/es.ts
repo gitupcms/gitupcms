@@ -1773,7 +1773,7 @@ export default {
   "cmd.found": "Problemas por corregir: {n}",
   "cmd.nothingFound": "No hay nada que corregir aquí.",
   "cmd.fixed": "Correcciones listas: {n} de {total}. Se ven en la vista previa; pulsa Publicar para ponerlas en línea y vuelve a analizar.",
-  "cmd.noneFixed": "Ningún problema se pudo corregir en los archivos del sitio.",
+  "cmd.noneFixed": "No se cambió ningún archivo; el motivo de cada hallazgo está arriba.",
   "cmd.nothingToPublish": "No hay nada que publicar.",
   "cmd.noDeploy": "Este sitio no tiene botón de despliegue. Publicar pone los cambios en línea.",
   "cmd.stop": "Parar después de esta",

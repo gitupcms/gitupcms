@@ -1773,7 +1773,7 @@ export default {
   "cmd.found": "Zu behebende Befunde: {n}",
   "cmd.nothingFound": "Hier gibt es nichts zu beheben.",
   "cmd.fixed": "Korrekturen bereit: {n} von {total}. Sie sind in der Vorschau zu sehen; mit Veröffentlichen gehen sie live, danach erneut prüfen.",
-  "cmd.noneFixed": "Keiner der Befunde ließ sich in den Dateien der Website beheben.",
+  "cmd.noneFixed": "Keine Datei wurde geändert; der Grund steht oben bei jedem Befund.",
   "cmd.nothingToPublish": "Es gibt nichts zu veröffentlichen.",
   "cmd.noDeploy": "Diese Website hat keinen Deploy-Button. Veröffentlichen stellt Änderungen live.",
   "cmd.stop": "Nach diesem Schritt anhalten",

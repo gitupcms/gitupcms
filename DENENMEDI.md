@@ -765,3 +765,12 @@ The start screen is only the composer with the three chips. While a template ins
 - Sebep: AI, Markdown içindeki linklerin adresini tahmin ediyordu; varsayılan dilin öneki olmadığı hâlde `/tr/…` yazdı (glossworks paspas yazısı, 3 link 404). Artık AI'a sitenin gerçek sayfa adresleri verilir, yazdığı Markdown'daki yeni linkler de `src/lib/pagelinks.ts` ile denetlenir: yanlış önek, İngilizce bölüm ya da dosya adı doğru adrese çevrilir, sitede olmayan sayfanın linki kaldırılıp metni bırakılır.
 - Düzeltildi: koleksiyonun sayfası yanlış bulunabiliyordu (hizmetler → locations sayfası, çünkü o da "services" yazıyor); menülerin link listesi de bunu kullanıyor (`collectionRoute`).
 - Canlıda API ile denendi (kaydedilmeden): yeni TR+EN yazı, eski yazının linklerini düzeltme, bilerek yanlış link isteği; hepsi doğru adres verdi. Linkin kaldırıldığını söyleyen uyarı canlıda görülmedi (AI kendisi düzeltti), birim testi var. Denetim yalnız AI Editor'ün Markdown çıktısında: admin formunda ya da canlı barda elle yazılan link denetlenmez.
+
+## /pagespeed önce/sonra ölçümü (2026-12-23)
+
+- glossworks'te `/pagespeed` çalıştırıldı, önerileri sitenin yerel kopyasına uygulanıp derlendi ve Lighthouse (mobil) ile ölçüldü. Hiçbir şey yayınlanmadı.
+- İlk sürüm: kontrast düzeldi ama logo linki adsız kaldı (erişilebilirlik 96'da kaldı), mobil menü ilk dokunuşta açılmadı (4 denemede 0), derleme 14 sn'den 4 dk 15 sn'ye çıktı (AVIF varsayılan yapıldığı için).
+- Düzeltme: `skills/pagespeed/SKILL.md` kuralları, bulguda `counts` (skoru etkiler mi). Skoru etkilemeyen ve düzeltmesi riskli bulgu gerekçesiyle bırakılır.
+- Son sürüm: 2 düzeltme, 2 bulgu gerekçeyle bırakıldı; erişilebilirlik 96 → 100, diğerleri 100, mobil menü ilk dokunuşta açılıyor (8/8).
+- SEO sayfasındaki "AI'ya sor" kutusuna yazılan `/komut` artık AI Editor'de çalışır (canlı denendi).
+- DENENMEDİ: önerilerin gerçek sitede yayınlanıp Google ile yeniden taranması; performansı düşük (90 altı) bir site.

@@ -1773,7 +1773,7 @@ export default {
   "cmd.found": "Points à corriger : {n}",
   "cmd.nothingFound": "Rien à corriger ici.",
   "cmd.fixed": "Corrections prêtes : {n} sur {total}. Elles sont visibles dans l'aperçu ; cliquez sur Publier pour les mettre en ligne, puis relancez l'analyse.",
-  "cmd.noneFixed": "Aucun point n'a pu être corrigé dans les fichiers du site.",
+  "cmd.noneFixed": "Aucun fichier n’a été modifié ; la raison figure ci-dessus pour chaque point.",
   "cmd.nothingToPublish": "Il n'y a rien à publier.",
   "cmd.noDeploy": "Ce site n'a pas de bouton de déploiement. Publier met les changements en ligne.",
   "cmd.stop": "Arrêter après celle-ci",

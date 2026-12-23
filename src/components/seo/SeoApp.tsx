@@ -6,9 +6,10 @@ import { post } from "@/lib/post";
 import { paginate } from "@/components/app/ListDetail";
 import type { Finding, PageFacts, Severity } from "@/lib/seo/checks";
 import type { Change, Run, SeoSettings } from "@/lib/seo/store";
+import { parseCommand } from "@/lib/commands";
 import { insightPrompt, insightsFor, type PsResult } from "@/lib/seo/pagespeed";
 import { isSpeedSkill, type SkillId, type SpeedSkill } from "@/lib/seo/skills";
-import { t, type Key } from "@/lib/i18n-react";
+import { langName, t, type Key } from "@/lib/i18n-react";
 import { card, groupsOf, KIND, path, SEVERITY, when, where } from "./shared";
 import { AgentGrid, AgentView, SkillCard, useAgents, type Agents } from "./Agents";
 import { stashEditorPrompt } from "../visual/viewStore";
@@ -114,8 +115,9 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
     stashEditorPrompt(editorApi, prompt);
     location.assign(`${editorApi.replace(/^\/api/, "")}/editor?view=preview`);
   };
+  // "/pagespeed" typed here is an AI Editor command: it runs there.
   const ask = (prompt: string, url?: string) =>
-    act("ask", async () => {
+    parseCommand(prompt) ? fixInEditor(prompt) : act("ask", async () => {
       setReply(null);
       const r = await post(api, { action: "ask", prompt, url });
       setReply(r.reply || null);
@@ -721,7 +723,7 @@ function PageSpeed({ skill, api, ps, ai, busy, onFix, onScan }: { skill: SpeedSk
                             </div>
                           )}
                           {ai ? (
-                            <button type="button" className={`${button("outline", "sm")} self-start`} disabled={!!busy} onClick={() => onFix(insightPrompt(i, data.url, skill))}>
+                            <button type="button" className={`${button("outline", "sm")} self-start`} disabled={!!busy} onClick={() => onFix(insightPrompt(i, data.url, skill, langName()))}>
                               <Sparkles /> {t("seo.fixWithAi")}
                             </button>
                           ) : (

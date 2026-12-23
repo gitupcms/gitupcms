@@ -1773,7 +1773,7 @@ export default {
   "cmd.found": "Düzeltilecek bulgu: {n}",
   "cmd.nothingFound": "Burada düzeltilecek bir şey yok.",
   "cmd.fixed": "Hazır düzeltme: {n}/{total}. Önizlemede görünüyor; canlıya almak için Yayınla'ya bas, sonra yeniden tara.",
-  "cmd.noneFixed": "Bulguların hiçbiri sitenin dosyalarında düzeltilemedi.",
+  "cmd.noneFixed": "Hiçbir dosya değişmedi; her bulgunun nedeni yukarıda.",
   "cmd.nothingToPublish": "Yayınlanacak bir şey yok.",
   "cmd.noDeploy": "Bu sitede deploy düğmesi yok. Yayınlamak değişiklikleri canlıya alır.",
   "cmd.stop": "Bundan sonra dur",

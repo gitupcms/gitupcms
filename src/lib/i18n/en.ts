@@ -1773,7 +1773,7 @@ export default {
   "cmd.found": "Findings to fix: {n}",
   "cmd.nothingFound": "Nothing to fix here.",
   "cmd.fixed": "Fixes ready: {n} of {total}. They show in the preview; press Publish to put them live, then scan again.",
-  "cmd.noneFixed": "None of the findings could be fixed in the site's files.",
+  "cmd.noneFixed": "No file was changed; the reason for each finding is above.",
   "cmd.nothingToPublish": "There is nothing to publish.",
   "cmd.noDeploy": "This site has no deploy button. Publishing puts changes live.",
   "cmd.stop": "Stop after this one",

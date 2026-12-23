@@ -17,6 +17,8 @@ export type PsInsight = {
   resources: PsResource[];
   /** Lighthouse category; missing in scans saved before it was kept. */
   category?: "performance" | "accessibility" | "best-practices" | "seo";
+  /** False when fixing it can't move a score: Lighthouse gives the audit no weight and its category is green. Missing in older scans. */
+  counts?: boolean;
 };
 export type PsResult = {
   scores: { performance: number | null; accessibility: number | null; bestPractices: number | null; seo: number | null };
@@ -78,10 +80,16 @@ export const parsePageSpeed = (json: any): PsResult => {
   }
 
   const categoryOf = (id: string) => (["accessibility", "best-practices", "seo", "performance"] as const).find((c) => (cats[c]?.auditRefs ?? []).some((r: any) => r?.id === id)) ?? "performance";
+  // Speed insights have no weight of their own, but they are what slows the metrics down: they count while the speed score isn't green.
+  const countsOf = (id: string, category: string) => {
+    const weighs = Object.values(cats).some((c: any) => (c?.auditRefs ?? []).some((r: any) => r?.id === id && r.weight > 0));
+    return weighs || (category === "performance" && (categoryScore("performance") ?? 0) < 90);
+  };
   const insights: PsInsight[] = [];
   for (const [id, a] of Object.entries<any>(audits)) {
     if (!a || typeof a.score !== "number" || a.score >= 1) continue;
     if (a.scoreDisplayMode === "notApplicable" || a.scoreDisplayMode === "manual" || a.scoreDisplayMode === "informative") continue;
+    const category = categoryOf(id);
     insights.push({
       id,
       title: String(a.title ?? id),
@@ -90,7 +98,8 @@ export const parsePageSpeed = (json: any): PsResult => {
       severity: severityOf(a.score),
       displayValue: typeof a.displayValue === "string" && a.displayValue ? a.displayValue : null,
       resources: resourcesOf(a.details),
-      category: categoryOf(id),
+      category,
+      counts: countsOf(id, category),
     });
   }
   insights.sort((a, b) => a.score - b.score || a.title.localeCompare(b.title));
@@ -111,11 +120,12 @@ export const insightsFor = (skill: SpeedSkill, insights: PsInsight[]): PsInsight
   return open.some((i) => !i.category) ? null : open.filter((i) => i.category === skill);
 };
 /** What the AI Editor is asked for one insight. The skills come first: a long prompt is cut at its end. */
-export const insightPrompt = (i: PsInsight, url: string | null, skill: SpeedSkill = "pagespeed") => {
+export const insightPrompt = (i: PsInsight, url: string | null, skill: SpeedSkill = "pagespeed", lang = "English") => {
   const own = i.category === "accessibility" || i.category === "best-practices" || i.category === "performance" ? i.category : null;
   const skills = [...new Set<SpeedSkill>(["pagespeed", ...(skill === "web-quality-audit" ? [] : [skill]), ...(own ? [own] : [])])];
   const res = i.resources.length ? ` Affected resources: ${i.resources.map((r) => `${r.url}${r.value ? ` (${r.value})` : ""}`).join(", ")}.` : "";
-  return `${followSkill(...skills)} Fix this PageSpeed insight${url ? ` on ${url}` : " on the site"}: ${i.title}. ${i.description}${res} Edit the site's source files to fix this; don't only describe it.`;
+  const small = i.counts === false ? " This finding does not count toward the score: edit only if the skill has a small fix that changes nothing else for visitors; otherwise return no files and say in one sentence why it can stay." : " Edit the site's source files to fix this; don't only describe it.";
+  return `${followSkill(...skills)} Fix this PageSpeed insight${url ? ` on ${url}` : " on the site"}: ${i.title}. ${i.description}${res}${small} Write the summary in ${lang}, short and plain.`;
 };
 
 export const HOUR = 3_600_000;

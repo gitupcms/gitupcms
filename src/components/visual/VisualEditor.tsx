@@ -37,7 +37,7 @@ import { editorView, initialView, takeEditorPrompt } from "./viewStore";
 import { instantRender } from "@/lib/instant";
 import { countImageRefs } from "@/lib/imageref";
 import { Select } from "@/components/ui/select/react";
-import { t, type Key } from "@/lib/i18n-react";
+import { langName, t, type Key } from "@/lib/i18n-react";
 import CodeView from "./CodeView";
 import RunView, { type Run } from "./RunView";
 import ComponentsPanel, { COMPONENT_DRAG, drawComments, post as postJson, setLook, type Inserted } from "./ComponentsPanel";
@@ -913,7 +913,8 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
     say({
       role: "assistant",
       text: o.title ? `${o.title}\n${text}` : text,
-      error: !res.files.length && !admin,
+      // A command's finding may be left as it is, with the reason: that is an answer, not a failure.
+      error: !res.files.length && !admin && !(o.title && res.summary),
       admin,
       proposal: res,
       state: !res.files.length ? undefined : o.staged ? "staged" : "pending",
@@ -1043,14 +1044,15 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
         setRun(null);
       }
       const { performance, accessibility, bestPractices, seo } = scan.result.scores;
-      const found = (insightsFor(skill, scan.result.insights) ?? []).slice(0, 8);
+      // What moves a score goes first.
+      const found = (insightsFor(skill, scan.result.insights) ?? []).sort((a, b) => Number(b.counts !== false) - Number(a.counts !== false)).slice(0, 8);
       say({ role: "assistant", text: `${t("cmd.scores", { performance: performance ?? "–", accessibility: accessibility ?? "–", bestPractices: bestPractices ?? "–", seo: seo ?? "–" })}\n${found.length ? t("cmd.found", { n: found.length }) : t("cmd.nothingFound")}` });
       const fixes: Proposal[] = [];
       setStopping(false), setSpeedRun(true);
       for (const i of found) {
         if (stopped.current) break;
         try {
-          const res = await propose(`${insightPrompt(i, scan.url, skill)}${wish}`, { staged: true, base: fixes, title: i.title });
+          const res = await propose(`${insightPrompt(i, scan.url, skill, langName())}${wish}`, { staged: true, base: fixes, title: i.title });
           if (res.files.length) fixes.push(res);
         } catch (e: any) {
           // One that fails leaves the others their turn.
@@ -1084,7 +1086,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
   useEffect(() => {
     if (!queuedPrompt || !canEdit || !ai || !previewReady || locked) return;
     setQueuedPrompt(null);
-    void send(queuedPrompt);
+    void (parseCommand(queuedPrompt, commands) ? send(undefined, queuedPrompt) : send(queuedPrompt));
   }, [queuedPrompt, canEdit, ai, previewReady, locked, preview, localPreview, instant, loading]);
 
   const setProposal = (i: number, patch: Partial<Extract<Message, { role: "assistant" }>>) =>

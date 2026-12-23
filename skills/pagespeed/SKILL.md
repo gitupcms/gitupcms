@@ -12,7 +12,8 @@ Fix the cause in the source, for the reported element or file only. The page mus
 1. Read the finding: its title, value and affected resources (a CSS selector, a file URL, or the request chain).
 2. Find the file that renders it. A selector's classes and nearby text name the component; a component used on every page is in the layout, header or footer. Ask for the file before you edit it; never guess its content.
 3. Make the smallest edit that removes the cause.
-4. Say in the summary what changed, and anything that must be done outside the editable files.
+4. Check the edit against the other rules here: a fix must not cause a new finding, slow down the build or break a control.
+5. Say in the summary what changed, and anything that must be done outside the editable files.
 
 What you may change: files under `src/`, and html/js/json files under `public/`. `astro.config.*`, `package.json` and `public/_headers` are not editable here. When the real fix is there, make no edit that pretends to fix it: name the file and the exact line to add in the summary.
 
@@ -20,8 +21,9 @@ What you may change: files under `src/`, and html/js/json files under `public/`.
 
 The chain lists files the browser only discovers after another file. Remove links from the chain; don't just preload them.
 
-- A script that is not needed for the first view (popover, cookie banner, chat, map, analytics) must not load with the page. Remove it if CSS or `<details>` can do the job; otherwise load it on the first interaction (`pointerdown`, `keydown`, `touchstart`, `scroll`). A banner that waits for a scroll must also show when the page opens already scrolled.
-- A control people can use right away (select, menu, search) must keep working on the very first tap. Load its script after the window's `load` event, and earlier on `pointerover` or `focusin`; never only on the click it has to answer. What the script sets at start (a hidden input's value, an open tab) must already be in the HTML, or a form is sent without it.
+- **Speed score 90 or more and the chain is only fonts and small scripts of controls (menu, popover, select):** change nothing and say so. The finding doesn't move the score, and a late script breaks the control.
+- A script that no visible control needs (cookie banner, chat, map, analytics) must not load with the page. Remove it if CSS or `<details>` can do the job; otherwise load it on the first interaction (`pointerdown`, `keydown`, `touchstart`, `scroll`). A banner that waits for a scroll must also show when the page opens already scrolled.
+- A control people can use right away (menu, popover, select, search) must keep working on the very first tap. Load its script after the window's `load` event, and earlier on `pointerover` or `focusin`; never only on the click it has to answer. What the script sets at start (a hidden input's value, an open tab) must already be in the HTML, or a form is sent without it.
 - If the score is already high and the chain is one small script of a form control, the gain is tiny: prefer the safe version above, or leave it and say why.
 - Astro inlines a small `<script>` only when it imports nothing. One `import` turns it into a separate file, and that file's imports become the next links in the chain.
 - A script loaded later as its own file: `import url from "./x.ts?worker&url"` leaves only its address in the page, and a small loader adds `<script type="module" src={url}>`. This needs `vite: { worker: { format: "es" } }` in `astro.config`.
@@ -43,7 +45,8 @@ Find the LCP element first. The breakdown says which part is slow.
 - Use Astro's `<Image>` or `<Picture>` for files in `src/`, with `width`, `height`, `widths` and `sizes`.
 - `sizes` is the width the image is really shown at, for each breakpoint. Work it out from the classes around it: screen width minus the paddings, divided by the columns. In a range where the image grows, use `calc()`, not one fixed number that is too small at the top of the range. On a phone that is usually `calc(100vw - 2rem)`, not `100vw`: the smaller value picks a smaller file.
 - Never buy bytes with blur: phones show 2-3 pixels per CSS pixel, so `widths` goes up to at least twice the largest shown width, and `quality` stays at 60 or more (leave a lower one as it is). Correct `sizes` and AVIF first; when those are right already, say so and change nothing.
-- AVIF first, WebP as the fallback. About 480, 720 and 960 px cover a card or an article cover.
+- Never change the default format or quality of an image component the whole site uses to fix one or two pictures: every image is encoded again and AVIF makes the build many times longer. Pass the new value only where the reported image is used. When the saving is under about 50 KB in total and the quality is already about 60, change nothing and say so.
+- For a new image: AVIF first, WebP as the fallback. About 480, 720 and 960 px cover a card or an article cover.
 - Files in `public/` are served as they are. If the image can live in `src/assets/`, use it from there; otherwise say in the summary that it needs resizing.
 - Everything below the first view: `loading="lazy"` and `decoding="async"`.
 - Fixed file names with a long cache (`/_headers`: `Cache-Control: public, max-age=31536000`) need a new name when the image changes.
@@ -58,7 +61,7 @@ Find the LCP element first. The breakdown says which part is slow.
 ## Accessibility
 
 - **Contrast:** at least 4.5:1 for text, 3:1 for text from 24 px (or 18.66 px bold). The finding gives both colours, the ratio and the wanted one. Colours are usually tokens in `src/styles/` (`--color-brand`), so read that file first instead of opening every component. When several reported elements share one token, change the token, once, by the smallest step that passes (same hue, a little darker or lighter), and check its other uses and dark mode. For a single element, change its class. Watch opacity (`text-foreground/60`): it lowers contrast.
-- **Visible label and accessible name don't match:** the accessible name must contain the visible text, in the same order. Usually the right fix is to remove the `aria-label`; otherwise start it with the visible text.
+- **Visible label and accessible name don't match:** the accessible name must contain the visible text, in the same order. When the element has real text, remove the `aria-label`. When its content is a logo, an SVG or anything `aria-hidden`, removing it alone leaves the link without a name, which is worse: move the name to the graphic (`<svg role="img" aria-label="Brand name">`, no `aria-hidden`) and drop it from the link.
 - **No accessible name:** an icon-only link or button gets an `aria-label` in the page's language, and its icon `aria-hidden="true"`.
 - **Headings** go down one level at a time. Change the tag and keep the classes.
 - **Touch targets** are at least 24 × 24 px, or have that much space around them.

@@ -95,3 +95,23 @@ test("each speed skill gets its own findings; a scan saved without categories ha
   assert.equal(insightsFor("web-quality-audit", [i("color-contrast")])?.length, 1);
   assert.match(insightPrompt(all[0], "https://a.test/", "accessibility"), /^Follow [^\n]*skills\/accessibility\/SKILL\.md/);
 });
+
+test("a finding says whether fixing it can move a score", () => {
+  const scan = (performance: number) =>
+    parsePageSpeed({
+      lighthouseResult: {
+        categories: {
+          performance: { score: performance, auditRefs: [{ id: "chain", weight: 0 }] },
+          accessibility: { score: 0.96, auditRefs: [{ id: "contrast", weight: 7 }, { id: "label", weight: 0 }] },
+        },
+        audits: { chain: { title: "Chain", score: 0 }, contrast: { title: "Contrast", score: 0 }, label: { title: "Label", score: 0 } },
+      },
+    }).insights;
+  const counts = (list: PsInsight[]) => Object.fromEntries(list.map((i) => [i.id, i.counts]));
+  assert.deepEqual(counts(scan(0.99)), { chain: false, contrast: true, label: false });
+  assert.deepEqual(counts(scan(0.7)), { chain: true, contrast: true, label: false });
+  const [chain, contrast] = ["chain", "contrast"].map((id) => insightPrompt(scan(0.99).find((i) => i.id === id)!, null));
+  assert.match(chain, /does not count toward the score/);
+  assert.doesNotMatch(contrast, /does not count toward the score/);
+  assert.match(contrast, /don't only describe it/);
+});
