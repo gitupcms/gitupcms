@@ -511,6 +511,8 @@ export default {
   "seo.ps.intro": "Google PageSpeed Insights teste la vitesse et l'accessibilité du site. Les corrections arrivent comme des changements à approuver.",
   "seo.ps.run": "Lancer PageSpeed",
   "seo.ps.noScan": "Aucune analyse pour l’instant. Lancez PageSpeed pour mesurer.",
+  "seo.ps.building": "Cloudflare construit encore la version publiée. Lancez l’analyse dans une minute ou deux, quand elle sera en ligne : maintenant, PageSpeed mesurerait l’ancienne version.",
+  "seo.ps.stale": "Le site a changé après cette analyse. Cliquez sur « Relancer » pour le résultat actuel.",
   "seo.ps.noUrl": "Déployez d’abord le site (ou indiquez son adresse dans Paramètres → URL d’aperçu).",
   "seo.ps.noUrlLink": "Déployez d’abord {deploy} (ou indiquez son adresse dans {settings}).",
   "seo.ps.noUrl.deploy": "le site",

@@ -206,7 +206,7 @@ export const findWorkerTag = async (token: string, accountId: string, worker: st
   return { ok: scripts.ok, status: scripts.status, errors: scripts.errors, tag: script?.tag };
 };
 
-export type LatestBuild = { uuid: string; state: BuildState; at?: string; log?: string };
+export type LatestBuild = { uuid: string; state: BuildState; at?: string; /** When it ended. */ done?: string; log?: string };
 
 const buildLog = async (token: string, accountId: string, uuid: string) => {
   const res = await fetch(`${API}/accounts/${accountId}/builds/builds/${uuid}/logs`, { headers: { authorization: `Bearer ${token}` } });
@@ -230,6 +230,7 @@ export const latestBuild = async (token: string, accountId: string, workerTag: s
       uuid: String(b?.uuid ?? b?.build_uuid ?? b?.id ?? ""),
       state: buildState(b?.status, b?.outcome, b?.build_outcome, b?.result),
       at: typeof at === "string" ? at : at instanceof Date ? at.toISOString() : undefined,
+      done: typeof b?.stopped_on === "string" ? b.stopped_on : undefined,
     };
   });
   if (!builds.length) return null;
@@ -251,7 +252,7 @@ export const workerBuildStatus = async (site: { canEdit: boolean; t: (key: Key) 
   if (!tag) return { state: "none" as const };
   const build = await latestBuild(token, accountId, tag);
   if (!build) return { state: "none" as const };
-  return { state: build.state, ...(build.log ? { log: build.log } : {}), ...(build.at ? { at: build.at } : {}) };
+  return { state: build.state, ...(build.log ? { log: build.log } : {}), ...(build.at ? { at: build.at } : {}), ...(build.done ? { done: build.done } : {}) };
 };
 
 export type ConnectStep = { step: "wrangler" | "connection" | "worker" | "token" | "trigger"; ok: boolean; status: number; errors: string[] };

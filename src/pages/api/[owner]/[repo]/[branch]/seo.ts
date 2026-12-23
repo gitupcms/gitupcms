@@ -398,6 +398,8 @@ const pagespeed = async (site: Site, strategy: string, force: boolean) => {
   q.set("strategy", dev ? "mobile" : "desktop");
   for (const c of ["performance", "accessibility", "best-practices", "seo"]) q.append("category", c);
   if (apiKey) q.set("key", apiKey);
+  // The start: a version that went live during the scan may not be the one it measured.
+  const at = Date.now();
   let res: Response;
   try {
     res = await fetch(`${PS_API}?${q}`, { signal: AbortSignal.timeout(60_000) });
@@ -416,7 +418,6 @@ const pagespeed = async (site: Site, strategy: string, force: boolean) => {
   }
   const result = parsePageSpeed(body);
   psCache.set(key, result);
-  const at = Date.now();
   store.savePageSpeed(site.owner, site.repo, dev ? "mobile" : "desktop", url, JSON.stringify(result), at);
   return { url, strategy: dev ? "mobile" : "desktop", result, cached: false, at };
 };

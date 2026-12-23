@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cacheKey, insightPrompt, insightsFor, makeCache, maskKey, parsePageSpeed, type PsInsight } from "./pagespeed.ts";
+import { cacheKey, insightPrompt, insightsFor, makeCache, maskKey, parsePageSpeed, scanNote, type PsInsight } from "./pagespeed.ts";
 
 test("parsePageSpeed reads scores, passing audits left out, worst insights first", () => {
   const json = {
@@ -114,4 +114,14 @@ test("a finding says whether fixing it can move a score", () => {
   assert.match(chain, /does not count toward the score/);
   assert.doesNotMatch(contrast, /does not count toward the score/);
   assert.match(contrast, /don't only describe it/);
+});
+
+test("a scan older than the live version is said to be old", () => {
+  const at = "2026-12-23T13:32:21Z", done = "2026-12-23T13:33:43Z";
+  assert.equal(scanNote({ state: "running", at }, Date.parse(done)), "building");
+  assert.equal(scanNote({ state: "success", at, done }, Date.parse(at) + 1000), "stale");
+  assert.equal(scanNote({ state: "success", at, done }, Date.parse(done) + 1000), null);
+  assert.equal(scanNote({ state: "failed", at, done }, 1), null);
+  assert.equal(scanNote({ state: "none" }, 1), null);
+  assert.equal(scanNote(null, 1), null);
 });

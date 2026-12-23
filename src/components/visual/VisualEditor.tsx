@@ -54,7 +54,7 @@ import { KIND, where } from "@/components/seo/shared";
 import { COMMANDS, matchCommands, parseCommand, type Command } from "@/lib/commands";
 import type { Call, LogLine, Step } from "@/lib/commandstep";
 import type { ClarifyingQuestion, QuestionAnswer } from "@/lib/questionnaire";
-import { insightPrompt, insightsFor, type PsResult } from "@/lib/seo/pagespeed";
+import { insightPrompt, insightsFor, scanNote, type PsResult } from "@/lib/seo/pagespeed";
 import { followSkill, isSpeedSkill } from "@/lib/seo/skills";
 import type { Change } from "@/lib/seo/store";
 
@@ -1049,6 +1049,8 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
       setRun({ steps: [t("cmd.scanning")], current: 0, actions: [], thoughts: "", started: Date.now() });
       let scan: { url: string; result: PsResult };
       try {
+        const build = await fetch(`${api}/deploy?builds=1`).then((r) => r.json()).catch(() => null);
+        if (scanNote(build?.data) === "building") return say({ role: "assistant", text: t("seo.ps.building") });
         scan = await post(`${api}/seo`, { action: "pagespeed", strategy: /\b(desktop|masaüstü|escritorio|ordinateur)\b/i.test(rest) ? "desktop" : "mobile", force: true });
       } finally {
         setRun(null);

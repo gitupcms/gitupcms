@@ -782,3 +782,9 @@ The start screen is only the composer with the three chips. While a template ins
 - Improve image delivery: AVIF + `quality={50}`, yalnız resmi gösteren bileşende.
 - glossworks'ün kopyasında AI'ın kendi yazdığı değişikliklerle ölçüldü: dört bulgu da kalktı, puanlar 100; mobil menü ve seçim kutusu ilk dokunuşta çalışıyor.
 - DENENMEDİ: bu üç düzeltmenin yayınlanıp Google ile yeniden taranması (Yayımla'ya kullanıcı basar).
+
+## PageSpeed: eski sürümü ölçen tarama (2026-12-23)
+
+- Google taraması glossworks'te yayından sonra yapıldı: dört bulgu da yok, puanlar 100.
+- Panel, Cloudflare sürümü hazırlarken "hâlâ hazırlanıyor", tarama yayındaki sürümden eskiyse "yeniden tara" uyarısı verir. Yeşil (90+) ölçümler artık bulgu sayılmaz. `/pagespeed` derleme sürerken taramaz.
+- Uyarılar canlı panelde sahte derleme durumuyla görüldü; gerçek bir derleme sürerken ve `/pagespeed` ile DENENMEDİ. Uyarı yalnız Workers Builds bağlı sitelerde çalışır.

@@ -7,7 +7,7 @@ import { paginate } from "@/components/app/ListDetail";
 import type { Finding, PageFacts, Severity } from "@/lib/seo/checks";
 import type { Change, Run, SeoSettings } from "@/lib/seo/store";
 import { parseCommand } from "@/lib/commands";
-import { insightPrompt, insightsFor, type PsResult } from "@/lib/seo/pagespeed";
+import { insightPrompt, insightsFor, scanNote, type PsResult } from "@/lib/seo/pagespeed";
 import { isSpeedSkill, type SkillId, type SpeedSkill } from "@/lib/seo/skills";
 import { langName, t, type Key } from "@/lib/i18n-react";
 import { card, groupsOf, KIND, path, SEVERITY, when, where } from "./shared";
@@ -649,7 +649,23 @@ function PageSpeed({ skill, api, ps, ai, busy, onFix, onScan }: { skill: SpeedSk
     setWorking(false);
   };
   const [noUrl, setNoUrl] = useState(false);
-  const insights = data ? (skill === "pagespeed" ? data.result.insights : (insightsFor(skill, data.result.insights) ?? data.result.insights)) : [];
+  // A published change is live only after Cloudflare has built it: until then a scan measures the old version.
+  const [build, setBuild] = useState<Parameters<typeof scanNote>[0]>(null);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let stopped = false;
+    const check = async () => {
+      const { data } = await fetch(`${api.replace(/\/seo$/, "")}/deploy?builds=1`).then((r) => r.json()).catch(() => ({ data: null }));
+      if (stopped) return;
+      setBuild(data ?? null);
+      // Slowly while idle, so a Publish from the chat next to this screen is noticed.
+      timer = setTimeout(check, data?.state === "running" ? 8000 : 30_000);
+    };
+    void check();
+    return () => ((stopped = true), clearTimeout(timer));
+  }, [api]);
+  const note = scanNote(build, data?.at);
+  const insights = data ? (insightsFor(skill, data.result.insights) ?? data.result.insights) : [];
   const address = data?.url ?? ps.siteUrl;
   return (
     <>
@@ -670,6 +686,11 @@ function PageSpeed({ skill, api, ps, ai, busy, onFix, onScan }: { skill: SpeedSk
         </p>
       )}
       {!results.mobile && !results.desktop && ps.siteUrl && <p className="text-muted-foreground text-sm">{t("seo.ps.noScan")}</p>}
+      {note && (
+        <p role="status" className="flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+          {note === "building" ? <Loader2 className="size-4 shrink-0 animate-spin" /> : <Info className="size-4 shrink-0" />} {t(note === "building" ? "seo.ps.building" : "seo.ps.stale")}
+        </p>
+      )}
       {error && <p role="alert" className="bg-destructive/10 text-destructive rounded-lg border border-destructive/30 p-3 text-sm">{error}</p>}
       {!ps.hasKey && !ps.platformKey && <p className="text-muted-foreground rounded-lg border p-3 text-xs">{t("seo.ps.keyHint")}</p>}
       {working && !data && <p className="text-muted-foreground flex items-center gap-2 text-sm"><Loader2 className="size-4 animate-spin" /> {t("seo.ps.working")}</p>}

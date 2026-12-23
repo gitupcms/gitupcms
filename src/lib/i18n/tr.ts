@@ -511,6 +511,8 @@ export default {
   "seo.ps.intro": "Google PageSpeed Insights sitenin hızını ve erişilebilirliğini ölçer. Düzeltmeler onaylaman için değişiklik olarak gelir.",
   "seo.ps.run": "PageSpeed çalıştır",
   "seo.ps.noScan": "Henüz tarama yok. Ölçmek için PageSpeed'i çalıştırın.",
+  "seo.ps.building": "Cloudflare yayımladığın sürümü hâlâ hazırlıyor. Bir iki dakika sonra, site yayına çıkınca tara: şimdi taranırsa PageSpeed eski sürümü ölçer.",
+  "seo.ps.stale": "Site bu taramadan sonra değişti. Güncel sonuç için “Yeniden tara” düğmesine bas.",
   "seo.ps.noUrl": "Önce siteyi yayınlayın (ya da adresini Ayarlar → Önizleme adresi alanına girin).",
   "seo.ps.noUrlLink": "Önce {deploy} (ya da adresini {settings} alanına girin).",
   "seo.ps.noUrl.deploy": "siteyi yayınlayın",

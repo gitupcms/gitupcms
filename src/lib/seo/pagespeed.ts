@@ -130,6 +130,13 @@ export const insightPrompt = (i: PsInsight, url: string | null, skill: SpeedSkil
   return `${followSkill(...skills)} Fix this PageSpeed insight${url ? ` on ${url}` : " on the site"}: ${i.title}. ${i.description}${res}${small} Write the summary in ${lang}, short and plain.`;
 };
 
+/** What the site's latest Cloudflare build says about a scan: the new version isn't live yet, or it went live after the scan. */
+export const scanNote = (build: { state?: string; at?: string; done?: string } | null, scannedAt?: number): "building" | "stale" | null => {
+  if (build?.state === "running") return "building";
+  const live = Date.parse(build?.done ?? build?.at ?? "");
+  return build?.state === "success" && scannedAt && live > scannedAt ? "stale" : null;
+};
+
 export const HOUR = 3_600_000;
 export const cacheKey = (url: string, strategy: string) => `${strategy} ${url}`;
 export const makeCache = <T>(ttlMs: number, now: () => number = Date.now) => {
