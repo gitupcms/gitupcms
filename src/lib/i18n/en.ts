@@ -591,6 +591,8 @@ export default {
   "seo.checkSite": "Check the site",
   "seo.noSetup": "Page settings aren't set up for this site, so page titles and descriptions can't be written yet. Set them up from Pages → Page settings.",
   "seo.empty": "Gitupcms SEO reads every page of the site and tells you what to fix. The AI then writes the fixes for you to approve.",
+  "seo.empty.issues": "The check lists what's wrong here, page by page and most important first. The AI can then fix each one.",
+  "seo.empty.meta": "After the check, each page's title, description and focus keyword are listed here for you to edit.",
   "seo.llmsHelp": "A short Markdown guide to the site for ChatGPT, Claude and Perplexity (llmstxt.org). Ask the AI above to write it from your pages.",
   "seo.saved": "Saved.",
   "seo.noAi": "AI isn't set up on this CMS (AI_API_KEY), so fixes are written by hand below.",

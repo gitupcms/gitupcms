@@ -177,10 +177,10 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
             ) : (
             <>
             {CHIPS[tab].length > 0 && <AskBar chips={CHIPS[tab].filter((c) => !(s.files.sitemap && c === "seo.chip.addSitemap")).map((c) => t(c))} ai={s.ai} busy={busy === "ask"} disabled={!run} reply={reply} onAsk={(p) => ask(p)} />}
-            {!run && tab !== "settings" && tab !== "log" && tab !== "pagespeed" ? (
+            {!run && (tab === "overview" || tab === "issues" || tab === "meta") ? (
               <div className="flex flex-col items-center gap-3 rounded-lg border p-10 text-center">
-                <Gauge className="text-muted-foreground size-8" />
-                <p className="text-sm">{t("seo.empty")}</p>
+                <current.icon className="text-muted-foreground size-8" />
+                <p className="text-sm">{t(tab === "overview" ? "seo.empty" : `seo.empty.${tab}`)}</p>
                 <button type="button" className={button("primary")} disabled={!!busy} onClick={() => act("run", check)}>
                   {busy === "run" ? <Loader2 className="animate-spin" /> : <Play />} {t("seo.checkSite")}
                 </button>
@@ -383,7 +383,7 @@ function Approvals({ list, busy, act, api, outcome }: { list: Change[]; busy: st
         <button type="button" className={button("primary", "sm")} disabled={!!busy} onClick={() => act("approve", async () => outcome(await post(api, { action: "approve", ids, edits })))}>
           {busy === "approve" ? <Loader2 className="animate-spin" /> : <Check />} {picked.size ? t("seo.approveSelected", { n: picked.size }) : t("seo.approveAll")}
         </button>
-        <button type="button" className={button("outline", "sm")} disabled={!!busy} onClick={() => act("reject", async () => (await post(api, { action: "reject", ids }), "Rejected."))}>
+        <button type="button" className={button("outline", "sm")} disabled={!!busy} onClick={() => act("reject", async () => (await post(api, { action: "reject", ids }), t("seo.status.rejected")))}>
           <X /> {picked.size ? t("seo.rejectSelected", { n: picked.size }) : t("seo.rejectAll")}
         </button>
       </div>

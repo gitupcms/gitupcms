@@ -853,3 +853,7 @@ The start screen is only the composer with the three chips. While a template ins
 
 - "Anında" önizleme `import.meta.glob`'daki `query: "?raw"` seçeneğini yok sayıyordu; bu yüzden `urlSlug` okunmuyor, çevrilmiş adresli her yazı 404 oluyordu. Düzeltildi (`globOptions`), foto-deneme'de canlı denendi.
 - Tek dilli sitede sayfa adresleri İngilizce çıkıyordu (`/services/`, `/contact/`): AI yazıya ölü link koyuyordu. `pageLanguages` artık tek dilde de çalışır; yayımlarken içerikteki yanlış linkler gerçek adrese çevrilir.
+
+## Gitupcms SEO: kontrolden önce her bölüm aynı yazıyı gösteriyordu (2026-12-28)
+
+- "Siteyi kontrol et" çağrısı artık yalnız Genel bakış, Sorunlar ve Sayfalar'da çıkar, her birinde kendi açıklamasıyla. Onaylar, Tarayıcılar ve sitemap, llms.txt kontrol beklemeden açılır ve kaydedilir (`e2e/local/seo.spec.ts`).

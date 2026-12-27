@@ -591,6 +591,8 @@ export default {
   "seo.checkSite": "Website prüfen",
   "seo.noSetup": "Für diese Website sind keine Seiteneinstellungen eingerichtet, daher können Seitentitel und Beschreibungen noch nicht geschrieben werden. Richten Sie sie unter Seiten → Seiteneinstellungen ein.",
   "seo.empty": "Gitupcms SEO liest jede Seite der Website und sagt Ihnen, was zu beheben ist. Die AI schreibt dann die Korrekturen zur Freigabe.",
+  "seo.empty.issues": "Die Prüfung listet hier auf, was nicht stimmt: Seite für Seite, das Wichtigste zuerst. Die AI kann dann jeden Punkt beheben.",
+  "seo.empty.meta": "Nach der Prüfung stehen hier Titel, Beschreibung und Fokus-Keyword jeder Seite, und Sie können sie bearbeiten.",
   "seo.llmsHelp": "Ein kurzer Markdown-Leitfaden zur Website für ChatGPT, Claude und Perplexity (llmstxt.org). Bitten Sie die AI oben, ihn aus Ihren Seiten zu schreiben.",
   "seo.saved": "Gespeichert.",
   "seo.noAi": "AI ist in diesem CMS nicht eingerichtet (AI_API_KEY), daher werden Korrekturen unten von Hand geschrieben.",

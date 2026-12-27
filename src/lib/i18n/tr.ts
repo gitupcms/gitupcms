@@ -591,6 +591,8 @@ export default {
   "seo.checkSite": "Siteyi kontrol et",
   "seo.noSetup": "Bu site için sayfa ayarları kurulmamış, bu yüzden sayfa başlıkları ve açıklamaları henüz yazılamaz. Sayfalar → Sayfa ayarları bölümünden kurun.",
   "seo.empty": "Gitupcms SEO sitenin her sayfasını okur ve neyin düzeltilmesi gerektiğini söyler. Ardından AI düzeltmeleri onayınız için yazar.",
+  "seo.empty.issues": "Kontrol, bulduğu sorunları sayfa sayfa ve en önemlisinden başlayarak burada listeler. Ardından AI her birini düzeltebilir.",
+  "seo.empty.meta": "Kontrolden sonra her sayfanın başlığı, açıklaması ve odak anahtar kelimesi burada listelenir, buradan düzenleyebilirsiniz.",
   "seo.llmsHelp": "ChatGPT, Claude ve Perplexity için siteyi anlatan kısa bir Markdown rehberi (llmstxt.org). Yukarıdaki AI'dan sayfalarınıza göre yazmasını isteyin.",
   "seo.saved": "Kaydedildi.",
   "seo.noAi": "Bu CMS'te AI kurulu değil (AI_API_KEY), bu yüzden düzeltmeler aşağıda elle yazılır.",

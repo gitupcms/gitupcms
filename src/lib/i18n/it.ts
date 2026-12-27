@@ -591,6 +591,8 @@ export default {
   "seo.checkSite": "Controlla il sito",
   "seo.noSetup": "Le impostazioni pagina non sono configurate per questo sito, quindi titoli e descrizioni non si possono ancora scrivere. Configurale da Pagine → Impostazioni pagina.",
   "seo.empty": "Gitupcms SEO legge ogni pagina del sito e ti dice cosa correggere. Poi l'AI scrive le correzioni da approvare.",
+  "seo.empty.issues": "Il controllo elenca qui cosa non va, pagina per pagina e partendo dalle cose più importanti. Poi l'AI può correggere ogni punto.",
+  "seo.empty.meta": "Dopo il controllo, qui trovi titolo, descrizione e parola chiave principale di ogni pagina e puoi modificarli.",
   "seo.llmsHelp": "Una breve guida al sito in Markdown per ChatGPT, Claude e Perplexity (llmstxt.org). Chiedi all'AI qui sopra di scriverla dalle tue pagine.",
   "seo.saved": "Salvato.",
   "seo.noAi": "L'AI non è configurata su questo CMS (AI_API_KEY), quindi le correzioni si scrivono a mano qui sotto.",
