@@ -1420,6 +1420,7 @@ export default {
   "visual.committedEdits": "{n} modifica/che al testo confermata/e in {files}.",
   "visual.sentEdits": "{n} modifica/che al testo in {files} inviata/e in revisione.",
   "visual.editsFailed": "{n} modifica/che non è stato possibile salvarle; restano nell’elenco con il motivo.",
+  "visual.ideas": "Idee per questa pagina",
   "visual.stagedSkipped": "Esclusa: una modifica in {files}; una modifica precedente aveva già riscritto quella parte.",
   "visual.notTranslated": "Non tradotto: {errors}.",
   "visual.hereIsChange": "Ecco la modifica.",

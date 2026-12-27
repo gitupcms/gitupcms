@@ -1420,6 +1420,7 @@ export default {
   "visual.committedEdits": "Committed {n} text edit(s) to {files}.",
   "visual.sentEdits": "Sent for review {n} text edit(s) to {files}.",
   "visual.editsFailed": "{n} edit(s) could not be saved; they are still listed with the reason.",
+  "visual.ideas": "Ideas for this page",
   "visual.stagedSkipped": "Left out: one change in {files}; an earlier change had already rewritten that part.",
   "visual.notTranslated": "Not translated: {errors}.",
   "visual.hereIsChange": "Here is the change.",

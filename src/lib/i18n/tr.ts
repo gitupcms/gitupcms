@@ -1420,6 +1420,7 @@ export default {
   "visual.committedEdits": "{n} metin değişikliği {files} dosyasına commit edildi.",
   "visual.sentEdits": "{files} için {n} metin değişikliği incelemeye gönderildi.",
   "visual.editsFailed": "{n} değişiklik kaydedilemedi; nedeniyle birlikte listede duruyor.",
+  "visual.ideas": "Bu sayfa için öneriler",
   "visual.stagedSkipped": "Atlandı: {files} içindeki bir değişiklik; daha önceki bir değişiklik o bölümü zaten yeniden yazmıştı.",
   "visual.notTranslated": "Çevrilmedi: {errors}.",
   "visual.hereIsChange": "İşte değişiklik.",

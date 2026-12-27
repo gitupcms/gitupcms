@@ -811,3 +811,7 @@ The start screen is only the composer with the three chips. While a template ins
 - Anahtarlar sunucuda `/etc/gitupcms.env` içinde (ekledikten sonra `sudo systemctl restart gitupcms`): `PEXELS_API_KEY`, `UNSPLASH_ACCESS_KEY`. Yoksa şablonun resimleri kalır.
 - Yeni sitede şablonun logosu kalmaz: yüklenen logo, yoksa işletmenin adı. repair-services şablonundaki sabit "MERIDIAN PLUMBERS EST 1979" logosu da böyle düzeldi.
 - Dört şablon seçilmiş renk ve fotoğrafla derlendi. DENENMEDİ: gerçek Pexels/Unsplash anahtarı (yalnız sahte yanıtla test edildi); sohbetten gerçek depo açmak (canlıda onay ekranına kadar denendi).
+
+## AI Editor: yazı kutusunun üstünde öneriler (2026-12-27)
+
+- Açık sayfaya, seçili parçaya ve sohbette istenenlere göre AI 5 öneri verir (`visual/edit` `suggest`, `Suggestions.tsx`). Tıklanınca istek hemen gider; sonuç her zamanki gibi önizlemeye gelir, yayınlanmaz. Öneriler sekmede saklanır, aynı sayfaya dönünce AI'a yeniden sorulmaz. AI kapalıysa ya da yanıt bozuksa satır görünmez.

@@ -47,6 +47,7 @@ import DeployButton from "./DeployButton";
 import type { PickerLibrary } from "@/components/editor/EntryForm";
 import { layerStagedFiles } from "./staged";
 import { loadStaged, stagedKeyOf } from "./stagedStore";
+import Suggestions from "./Suggestions";
 import { aboutCommand, CommandList, ConfirmCard, type CallState } from "./CommandCards";
 import ClarifyingQuestions from "@/components/app/ClarifyingQuestions";
 import { AGENTS } from "@/components/seo/Agents";
@@ -1456,6 +1457,18 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
             )}
             {attachError && <p role="alert" className="text-destructive text-xs">{attachError}</p>}
             <input ref={fileInput} type="file" accept="image/*" multiple hidden onChange={(e) => (attach(e.target.files), (e.target.value = ""))} />
+            {!chosen && (
+              <Suggestions
+                api={api}
+                page={path}
+                asked={messages.flatMap((m) => (m.role === "user" ? [m.text] : []))}
+                picked={picks.map((p) => p.label)}
+                outline={() => [...(doc()?.querySelectorAll("h1, h2, h3") ?? [])].map((h) => h.textContent ?? "").slice(0, 40)}
+                busy={locked}
+                ready={!loading}
+                onPick={(text) => void send(text)}
+              />
+            )}
             {translateToggle}
             <form className="relative" onSubmit={(e) => (e.preventDefault(), send())}>
               {chosen && <CommandList id="editor-commands" list={offered} active={offered.indexOf(chosen)} onActive={setCommandAt} onPick={(c) => type(`/${c.id} `)} />}

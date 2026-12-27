@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { certainty, entryAddress, fixLinks, pageAddresses, type Site } from "./pagelinks.ts";
+import { certainty, entryAddress, fixLinks, pageAddresses, type Site, isMissing } from "./pagelinks.ts";
 import { canonicalFile } from "./route.ts";
 
 const paths = { tr: { services: "hizmetler", contact: "iletisim", blog: "blog" } };
@@ -45,4 +45,9 @@ test("links: one to a page the site doesn't have keeps its text only, unless it 
   assert.equal(fix(md, "tr", md), md);
   // Not translated to Turkish: no Turkish page to send the reader to.
   assert.equal(fix("[wax](/tr/hizmetler/wax/)"), "wax");
+});
+
+test("a page is missing only when it is not listed and its route is certain", () => {
+  const site = { addresses: [{ url: "/about/", id: "/about", locale: null }], locales: [], defaultLocale: null, certain: (p: string) => !p.startsWith("/tags/") };
+  assert.deepEqual(["/about", "/gone/", "/tags/x/"].map((p) => isMissing(p, site)), [false, true, false]);
 });

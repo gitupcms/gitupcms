@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseAllSuggestions, parseSubServices } from "./suggestions.ts";
+import { parseAllSuggestions, parseChips, parseSubServices } from "./suggestions.ts";
 
 const empty = { fields: [], names: [], services: [], descriptions: [] };
 
@@ -31,4 +31,11 @@ test("sub-services are read wrapped or bare, deduped, capped at 8, and broken JS
   assert.deepEqual(parseSubServices(JSON.stringify({ Heating: many })), { Heating: many.slice(0, 8) });
   assert.deepEqual(parseSubServices("not json"), {});
   assert.deepEqual(parseSubServices("[1,2]"), {});
+});
+
+test("editor ideas: short ones with a request, one per label, never a slash command; a bad reply gives none", () => {
+  const reply = 'Here:\n```json\n[{"label":" Randevu formu ekle ","prompt":"İletişim bölümüne form ekle."},{"label":"randevu formu ekle","prompt":"x"},{"label":"Sil","prompt":"/delete"},{"label":"Boş"},{"label":"' + "u".repeat(41) + '","prompt":"x"}]\n```';
+  assert.deepEqual(parseChips(reply), [{ label: "Randevu formu ekle", prompt: "İletişim bölümüne form ekle." }]);
+  assert.deepEqual(parseChips("sorry"), []);
+  assert.equal(parseChips(JSON.stringify(Array.from({ length: 9 }, (_, i) => ({ label: `a${i}`, prompt: "b" })))).length, 6);
 });

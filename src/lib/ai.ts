@@ -21,6 +21,8 @@ export const aiEnabled = () => Boolean(config());
 
 type Options = {
   timeoutMs?: number;
+  /** Less thinking than AI_REASONING_EFFORT, for small jobs someone waits for. */
+  effort?: "low";
   /** Data URLs the model can look at (OpenAI vision format). */
   images?: string[];
   /** Streamed reasoning ("thinking") and answer text, for endpoints that send them. */
@@ -29,14 +31,14 @@ type Options = {
 };
 
 /** One completion, streamed; the reply is trimmed of quotes and code fences. */
-export const complete = async (system: string, user: string, { timeoutMs = 120_000, images = [], onReasoning, onContent }: Options = {}) => {
+export const complete = async (system: string, user: string, { timeoutMs = 120_000, images = [], effort, onReasoning, onContent }: Options = {}) => {
   const c = config();
   if (!c) throw new HttpError("AI is not configured (AI_API_KEY, or AI_BASE_URL for keyless endpoints).", 501);
   const content = images.length ? [{ type: "text", text: user }, ...images.map((url) => ({ type: "image_url", image_url: { url } }))] : user;
   const res = await fetch(`${c.base}/chat/completions`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(c.key ? { Authorization: `Bearer ${c.key}` } : {}) },
-    body: JSON.stringify({ model: c.model, ...(c.effort !== "none" ? { reasoning_effort: c.effort } : {}), stream: true, messages: [{ role: "system", content: system }, { role: "user", content }] }),
+    body: JSON.stringify({ model: c.model, ...(c.effort !== "none" ? { reasoning_effort: effort ?? c.effort } : {}), stream: true, messages: [{ role: "system", content: system }, { role: "user", content }] }),
     signal: AbortSignal.timeout(timeoutMs),
   }).catch((e) => {
     throw new HttpError(`AI request failed: ${e.message}`, 502);

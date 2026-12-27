@@ -61,6 +61,9 @@ const meant = (path: string, locale: string | null, site: Site) => {
 
 const LINK = /(\]\(<?|\bhref=["'])(\/(?!\/)[^\s)"'<>]*)/g;
 
+/** Whether the site certainly has no page at this address. */
+export const isMissing = (path: string, site: Site) => !site.addresses.some((a) => bare(a.url) === bare(path)) && site.certain(path);
+
 /**
  * Corrects the links of a Markdown file that lead nowhere; ones that were already in `before` stay as they are.
  * `dead`: links to a page the site doesn't have; their text stays, without the link.

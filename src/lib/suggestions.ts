@@ -36,3 +36,23 @@ export function parseSubServices(reply: string): Record<string, string[]> {
     .filter(([name, list]) => name && list.length);
   return Object.fromEntries(entries);
 }
+
+/** One idea above the AI Editor's message box: what the button says and the request it sends. */
+export type Chip = { label: string; prompt: string };
+
+/** The AI's ideas (a JSON array, fenced or not): at most 6, short labels, one per label; a bad reply gives none. */
+export function parseChips(reply: string): Chip[] {
+  let out: unknown;
+  try {
+    out = JSON.parse(reply.slice(reply.indexOf("["), reply.lastIndexOf("]") + 1));
+  } catch {
+    return [];
+  }
+  const text = (v: unknown) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
+  const seen = new Set<string>();
+  return (Array.isArray(out) ? out : [])
+    .map((c) => ({ label: text(c?.label), prompt: text(c?.prompt).slice(0, 600) }))
+    // A slash would start a command.
+    .filter((c) => c.label && c.label.length <= 40 && c.prompt && !c.prompt.startsWith("/") && !seen.has(c.label.toLowerCase()) && seen.add(c.label.toLowerCase()))
+    .slice(0, 6);
+}
