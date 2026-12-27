@@ -11,6 +11,7 @@ const realFetch = globalThis.fetch;
 const dirs: string[] = [];
 after(() => {
   globalThis.fetch = realFetch;
+  delete process.env.PIXABAY_API_KEY;
   delete process.env.PEXELS_API_KEY;
   delete process.env.UNSPLASH_ACCESS_KEY;
   dirs.forEach((d) => rmSync(d, { recursive: true, force: true }));
@@ -54,11 +55,14 @@ test("stock photos: every slot a different one, Unsplash as links in the content
   process.env.UNSPLASH_ACCESS_KEY = "test-unsplash";
   const jpg = await colour("#0000ff");
   const pinged: string[] = [];
+  let searches = 0;
   const list = Array.from({ length: 40 }, (_, i) => i);
   globalThis.fetch = (async (input: any, init: any) => {
     const url = String(input);
     if (url.startsWith("https://api.pexels.com/v1/search")) {
       assert.equal(init.headers.Authorization, "test-pexels");
+      // Nothing for every other search: Unsplash is asked next.
+      if (searches++ % 2) return Response.json({ photos: [] });
       return Response.json({ photos: [{ id: "x", src: { large2x: "http://127.0.0.1/secret" } }, ...list.map((i) => ({ id: i, photographer: `P${i}`, url: `https://www.pexels.com/photo/${i}`, src: { large2x: `https://images.pexels.com/photos/${i}.jpeg` } }))] });
     }
     if (url.startsWith("https://api.unsplash.com/search")) return Response.json({ results: list.map((i) => ({ id: i, urls: { raw: `https://images.unsplash.com/photo-${i}?ixid=a&ixlib=b` }, user: { name: `U${i}`, links: { html: `https://unsplash.com/@u${i}` } }, links: { download_location: `https://api.unsplash.com/photos/${i}/download` } })) });
@@ -79,6 +83,37 @@ test("stock photos: every slot a different one, Unsplash as links in the content
   for (const [path] of all.matchAll(/\/repair\/[\w-]+\.webp/g)) assert.ok(existsSync(join(dir, "src/assets/site-images", path)), path);
   const credits = JSON.parse(readFileSync(join(dir, "src/data/photo-credits.json"), "utf8"));
   assert.deepEqual([...new Set(credits.map((c: any) => c.source))].sort(), ["Pexels", "Unsplash"]);
+});
+
+test("Pixabay comes first: saved as files, a repeated search is not sent again, the key is in no file", async () => {
+  process.env.PIXABAY_API_KEY = "test-pixabay";
+  process.env.PEXELS_API_KEY = "test-pexels";
+  delete process.env.UNSPLASH_ACCESS_KEY;
+  const jpg = await colour("#00ff00", 1280, 850);
+  const asked: string[] = [];
+  globalThis.fetch = (async (input: any) => {
+    const url = new URL(String(input));
+    if (url.origin === "https://pixabay.com" && url.pathname === "/api/") {
+      asked.push(url.search);
+      assert.equal(url.searchParams.get("key"), "test-pixabay");
+      assert.equal(url.searchParams.get("safesearch"), "true");
+      return Response.json({ hits: Array.from({ length: 60 }, (_, i) => ({ id: i, user: `X${i}`, pageURL: `https://pixabay.com/photos/${i}/`, largeImageURL: `https://pixabay.com/get/${i}_1280.jpg` })) });
+    }
+    if (url.href.startsWith("https://pixabay.com/get/")) return new Response(new Uint8Array(jpg));
+    throw new Error(`unexpected ${url.hostname}`);
+  }) as typeof fetch;
+  const dir = copy();
+  assert.deepEqual(await putPhotos(dir, "tr", business, { photos: [] }), []);
+  const first = asked.length;
+  assert.ok(first > 0);
+  assert.ok((await average(join(dir, "src/assets/site-images/repair/hero-desktop.webp")))[1] > 200);
+  const credits = readFileSync(join(dir, "src/data/photo-credits.json"), "utf8");
+  assert.match(credits, /https:\/\/pixabay\.com\/photos\//);
+  assert.ok(!credits.includes("test-pixabay"));
+  assert.ok(!readFileSync(join(dir, "src/content/site/tr.json"), "utf8").includes("pixabay.com"));
+  await putPhotos(copy(), "tr", business, { photos: [] });
+  assert.equal(asked.length, first);
+  delete process.env.PIXABAY_API_KEY;
 });
 
 test("a service that refuses leaves the template's pictures and says so once", async () => {

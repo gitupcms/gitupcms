@@ -807,10 +807,10 @@ The start screen is only the composer with the three chips. While a template ins
 ## Sohbette renk ve fotoğraf soruları, stok görseller (2026-12-27)
 
 - Site kuran sohbet (ana sayfa) şablondan sonra renk paletini, en sonda logo ve fotoğrafları sorar. Paleti AI işletmeye göre önerir; elle yazılan ("lacivert ve altın sarısı" ya da `#0a1f44 #8a6200`) da olur. Renkler beyaz yazı okunacak kadar koyulaştırılır (`src/lib/palette.ts`), siteye `src/styles/palette.css` olarak yazılır, sağdaki önizlemede hemen görünür. Yalnız tek işletme kurulurken sorulur.
-- Görseller (`src/lib/sitephotos.ts`): önce kullanıcının fotoğrafları (ana sayfadaki büyük resimden başlayarak), kalanına Pexels ve Unsplash. Doktor, vaka, iş ortağı ve kullanıcı resimlerine dokunulmaz. Pexels resmi siteye kaydedilir; Unsplash kuralı gereği kendi adresinden gelir ve kullanımı bildirilir. Fotoğrafçı adları sitenin altında açılır listede.
-- Anahtarlar sunucuda `/etc/gitupcms.env` içinde (ekledikten sonra `sudo systemctl restart gitupcms`): `PEXELS_API_KEY`, `UNSPLASH_ACCESS_KEY`. Yoksa şablonun resimleri kalır.
+- Görseller (`src/lib/sitephotos.ts`): önce kullanıcının fotoğrafları (ana sayfadaki büyük resimden başlayarak), kalanına stok fotoğraf: önce Pixabay, onda yoksa Pexels, sonra Unsplash (hangisinin anahtarı varsa). Doktor, vaka, iş ortağı ve kullanıcı resimlerine dokunulmaz. Pixabay ve Pexels resmi siteye kaydedilir (Pixabay en çok 1280 px verir; aramaları 24 saat saklanır); Unsplash kuralı gereği kendi adresinden gelir ve kullanımı bildirilir. Fotoğrafçı adları sitenin altında açılır listede.
+- Anahtarlar sunucuda `/etc/gitupcms.env` içinde (ekledikten sonra `sudo systemctl restart gitupcms`): `PIXABAY_API_KEY`, `PEXELS_API_KEY`, `UNSPLASH_ACCESS_KEY`. Yoksa şablonun resimleri kalır.
 - Yeni sitede şablonun logosu kalmaz: yüklenen logo, yoksa işletmenin adı. repair-services şablonundaki sabit "MERIDIAN PLUMBERS EST 1979" logosu da böyle düzeldi.
-- Dört şablon seçilmiş renk ve fotoğrafla derlendi. DENENMEDİ: gerçek Pexels/Unsplash anahtarı (yalnız sahte yanıtla test edildi); sohbetten gerçek depo açmak (canlıda onay ekranına kadar denendi).
+- Dört şablon seçilmiş renk ve fotoğrafla derlendi. Unsplash "non-automated" kullanım istiyor: resmi AI değil kullanıcı seçmeden Production'a başvurulmamalı. DENENMEDİ: gerçek Pixabay/Pexels/Unsplash anahtarı (yalnız sahte yanıtla test edildi); sohbetten gerçek depo açmak (canlıda onay ekranına kadar denendi).
 
 ## AI Editor: yazı kutusunun üstünde öneriler (2026-12-27)
 

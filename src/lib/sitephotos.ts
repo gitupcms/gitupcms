@@ -1,7 +1,7 @@
 /**
- * A new site's pictures: the owner's own photos and logo first, then stock photos that fit the business from Pexels and
- * Unsplash, in place of the template's. Runs on the copied template, after its texts are written.
- * Pexels photos are saved in the site; Unsplash's API terms ask for its own URLs, so those go in as links (content only).
+ * A new site's pictures: the owner's own photos and logo first, then stock photos that fit the business from Pixabay,
+ * Pexels and Unsplash, in place of the template's. Runs on the copied template, after its texts are written.
+ * Pixabay and Pexels photos are saved in the site (Pixabay forbids linking to its files); Unsplash's API terms ask for its own URLs, so those go in as links (content only).
  */
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -12,11 +12,11 @@ import { facts, type Business } from "./sitecopy.ts";
 
 const env = (name: string): string | undefined => process.env[name] || (import.meta as any).env?.[name] || undefined;
 /** The stock photo services this server has a key for. */
-export const stockSources = () => [...(env("PEXELS_API_KEY") ? ["Pexels"] : []), ...(env("UNSPLASH_ACCESS_KEY") ? ["Unsplash"] : [])];
+export const stockSources = () => [...(env("PIXABAY_API_KEY") ? ["Pixabay"] : []), ...(env("PEXELS_API_KEY") ? ["Pexels"] : []), ...(env("UNSPLASH_ACCESS_KEY") ? ["Unsplash"] : [])];
 
 export type Uploads = { logo?: Buffer; photos: Buffer[] };
 export type Slot = { path: string; file: string; width: number; height: number; /** Where it shows, for the search words. */ used: string[]; /** Only named in src/content, so its path can become a URL. */ content: boolean; /** Belongs to one service or post. */ entry: boolean };
-type Photo = { id: string; url: string; source: "Pexels" | "Unsplash"; name: string; link: string; ping?: string };
+type Photo = { id: string; url: string; source: "Pixabay" | "Pexels" | "Unsplash"; name: string; link: string; ping?: string };
 
 const ASSETS = "src/assets/site-images";
 // Real people, clients' work and other companies' marks: a stock photo there would be a false claim.
@@ -99,6 +99,22 @@ const get = async (url: string, headers: Record<string, string> = {}) => {
 };
 const orientation = (s: Slot, square: string) => (s.width > s.height * 1.15 ? "landscape" : s.height > s.width * 1.15 ? "portrait" : square);
 
+// Pixabay asks for the same search to be cached for 24 hours; its image addresses last as long.
+// shortcut: in memory, so a restart forgets it; use a table if searches come near its 100 a minute.
+const DAY = 24 * 60 * 60_000;
+const cached = new Map<string, { at: number; photos: Photo[] }>();
+const searchPixabay = async (words: string, s: Slot): Promise<Photo[]> => {
+  const q = new URLSearchParams({ q: words.slice(0, 100), image_type: "photo", safesearch: "true", per_page: "30", orientation: { landscape: "horizontal", portrait: "vertical" }[orientation(s, "all")] ?? "all" });
+  const key = String(q);
+  const known = cached.get(key);
+  if (known && Date.now() - known.at < DAY) return known.photos;
+  q.set("key", env("PIXABAY_API_KEY")!);
+  const { hits = [] } = await (await get(`https://pixabay.com/api/?${q}`)).json();
+  const photos = hits.map((p: any): Photo => ({ id: `x${p.id}`, url: String(p.largeImageURL), source: "Pixabay", name: String(p.user), link: String(p.pageURL) }));
+  if (cached.size >= 500) cached.delete(cached.keys().next().value!);
+  cached.set(key, { at: Date.now(), photos });
+  return photos;
+};
 const searchPexels = async (words: string, s: Slot): Promise<Photo[]> => {
   const q = new URLSearchParams({ query: words, per_page: "15", orientation: orientation(s, "square") });
   const { photos = [] } = await (await get(`https://api.pexels.com/v1/search?${q}`, { Authorization: env("PEXELS_API_KEY")! })).json();
@@ -116,7 +132,11 @@ const fit = (bytes: Buffer, s: Pick<Slot, "width" | "height" | "path">) => {
   const img = sharp(bytes).rotate().resize(s.width, s.height, { fit: "cover", position: "attention" });
   return (/\.png$/i.test(s.path) ? img.png({ palette: true }) : /\.jpe?g$/i.test(s.path) ? img.jpeg({ quality: 80 }) : /\.avif$/i.test(s.path) ? img.avif({ quality: 55 }) : img.webp({ quality: 78 })).toBuffer();
 };
-const from = (url: string, host: string) => url.startsWith(`https://images.${host}.com/`);
+const SOURCES: Record<Photo["source"], { search: (words: string, s: Slot) => Promise<Photo[]>; hosts: string[] }> = {
+  Pixabay: { search: searchPixabay, hosts: ["https://pixabay.com/get/", "https://cdn.pixabay.com/"] },
+  Pexels: { search: searchPexels, hosts: ["https://images.pexels.com/"] },
+  Unsplash: { search: searchUnsplash, hosts: ["https://images.unsplash.com/"] },
+};
 
 /** Puts the pictures in; returns what could not be done. */
 export const putPhotos = async (dir: string, locale: string, b: Business, uploads: Uploads, onDone?: (done: number, total: number) => void): Promise<string[]> => {
@@ -166,16 +186,14 @@ export const putPhotos = async (dir: string, locale: string, b: Business, upload
     const words = await searchWords(open, b).catch(() => Object.fromEntries(open.map((s) => [s.path, `${s.entry ? (s.used[0] ?? "") : ""} ${b.category || b.name}`.trim()])));
     const taken = new Set<string>();
     let done = 0;
-    let turn = 0;
     const fill = async (s: Slot) => {
-      // With both keys, pictures named only in content take turns; the others must be files, so Pexels.
-      const order = s.content && !/hero/.test(s.path) && turn++ % 2 ? ["Unsplash", "Pexels"] : ["Pexels", "Unsplash"];
-      for (const source of order.filter((x) => sources.includes(x) && (x === "Pexels" || s.content)))
+      // The next service only when one has nothing. Unsplash's are links, so only where content names the picture.
+      for (const source of (Object.keys(SOURCES) as Photo["source"][]).filter((x) => sources.includes(x) && (x !== "Unsplash" || s.content)))
         try {
-          const photo = (await (source === "Pexels" ? searchPexels : searchUnsplash)(words[s.path], s)).find((p) => !taken.has(p.id) && from(p.url, source.toLowerCase()));
+          const photo = (await SOURCES[source].search(words[s.path], s)).find((p) => !taken.has(p.id) && SOURCES[source].hosts.some((h) => p.url.startsWith(h)));
           if (!photo) continue;
           taken.add(photo.id);
-          if (source === "Pexels") await save(s, Buffer.from(await (await get(photo.url)).arrayBuffer()));
+          if (source !== "Unsplash") await save(s, Buffer.from(await (await get(photo.url)).arrayBuffer()));
           else {
             const files = [s, ...all.filter((x) => pair(x) === s && x.path.includes("-mobile."))];
             for (const f of walk(join(dir, "src/content"))) {
