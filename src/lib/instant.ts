@@ -4,6 +4,7 @@
  * so the site's code can't reach the CMS's cookies or API; this side only feeds it the repo's source and gets HTML back.
  */
 import { t } from "./i18n-react";
+import { afterCommit } from "./instant-paths";
 
 type Source = { sha: string; files: Record<string, string>; paths: string[] };
 type Call = (req: unknown) => Promise<{ pathname: string; html: string }>;
@@ -70,6 +71,15 @@ const loadSource = (api: string, fresh: boolean) => {
         .catch((e) => (sources.delete(api), Promise.reject(e))),
     );
   return sources.get(api)!;
+};
+
+/** Published files are the repo's now: the source read earlier would show the page as it was before them. */
+export const instantPublished = (api: string, contents: Record<string, string>, saved: string[]) => {
+  const source = sources.get(api);
+  if (!source) return;
+  const next = source.then((s) => afterCommit(s, contents, saved));
+  next.catch(() => sources.delete(api));
+  sources.set(api, next);
 };
 
 const fonts = new Map<string, Promise<string>>();

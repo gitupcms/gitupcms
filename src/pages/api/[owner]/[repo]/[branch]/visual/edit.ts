@@ -540,7 +540,8 @@ const publish = async (site: Site, body: any, fromSite = false) => {
   changes.push(...images);
   const count = Number.isInteger(body.count) && body.count > 0 ? body.count : fileList.length + editList.length;
   const committed = await commitWithUndo(site, publishMessage(str(body.message, 200), count), changes);
-  return { saved: allPaths, paths: allPaths, skipped, failed, translateErrors, ...committed };
+  // `contents`: what was committed, for the editor's instant preview (text edits and translations included).
+  return { saved: allPaths, paths: allPaths, contents: fromSite ? undefined : Object.fromEntries(files), skipped, failed, translateErrors, ...committed };
 };
 
 /** { files: UndoFile[], message } -> puts each file back to its `before` blob, if nobody changed it since. */

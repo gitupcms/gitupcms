@@ -101,3 +101,10 @@ export const pageRoutes = (paths: string[]): Route[] =>
       return { file, re: new RegExp(`^${re}/?$`), names, score: score - segs.length };
     })
     .sort((a, b) => a.score - b.score);
+
+/** The repo's source as it is after a commit that wrote `contents` (texts) and `saved` (every path, images too). */
+export const afterCommit = <S extends { files: Record<string, string>; paths: string[] }>(source: S, contents: Record<string, string>, saved: string[]): S => ({
+  ...source,
+  files: { ...source.files, ...contents },
+  paths: [...new Set([...source.paths, ...saved])],
+});

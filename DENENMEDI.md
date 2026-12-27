@@ -826,3 +826,7 @@ The start screen is only the composer with the three chips. While a template ins
 - AI'ın yazdığı kod denetlenir (`src/lib/uikit.ts`): elle yazılmış `<button>`, `<details>`, `<table>`, kaydırmalı satır vb. UI kitte varsa bir kez geri gönderilir; kendi JavaScript'i ikinci yanıtta da varsa değişiklik kullanılmaz.
 - Canlı denendi (glossworks, foto-deneme; hiçbir şey uygulanmadı): üç Shorts → Bejamas Carousel, video önizlemede oynadı; tek Shorts → iki sütun; "JavaScript ile sekme" → Bejamas Tabs; sekme + SSS → Tabs ve Accordion.
 - DENENMEDİ: seçili öğe ya da ekli resimle sorulan soruya cevap; denetimin canlıda kodu geri göndermesi (AI denemelerde hep kiti kullandı, denetim testlerle sınandı).
+
+## Yayımla'dan sonra bölüm önizlemeden kayboluyordu (2026-12-27)
+
+- Commit doğruydu; "Anında" önizleme sayfayı yayından önce okuduğu eski dosyalarla çiziyordu. Artık yayımlanan dosyalar o kopyaya işlenir (`instantPublished`). Commit mesajı da son mesaj yerine değişikliğin özeti.

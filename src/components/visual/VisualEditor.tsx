@@ -34,7 +34,7 @@ import { button, inputClass, sectionLabel } from "@/components/ui/island";
 import { encodeImage } from "@/components/media/encode";
 import { timeAgo } from "@/lib/time";
 import { editorView, initialView, takeEditorPrompt } from "./viewStore";
-import { instantRender } from "@/lib/instant";
+import { instantPublished, instantRender } from "@/lib/instant";
 import { countImageRefs } from "@/lib/imageref";
 import { Select } from "@/components/ui/select/react";
 import { langName, t, type Key } from "@/lib/i18n-react";
@@ -804,8 +804,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
     const count = staged.length + pending.length;
     setPublishing(true);
     dismiss();
-    const questionBefore = (summary: string) => [...messages].reverse().find((x) => x.role === "user")?.text ?? summary;
-    const summary = count === 1 ? (staged.length ? questionBefore(staged[0].summary || t("visual.hereIsChange")) : `Edit text on ${pending[0].page}`) : "";
+    const summary = count === 1 ? (staged.length ? staged[0].summary || t("visual.hereIsChange") : `Edit text on ${pending[0].page}`) : "";
     try {
       const res = await post(`${api}/visual/edit`, {
         action: "publish",
@@ -815,6 +814,8 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
         message: summary,
         count,
       });
+      // Before the proposals leave `overrides`. Sent for review it is not on this branch yet.
+      if (!res.review) instantPublished(api, res.contents ?? {}, res.saved ?? []);
       const failed: TextEdit[] = [];
       const left = [...pending];
       for (const f of res.failed ?? []) {

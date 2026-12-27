@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { braceArrowExports, rawTextSlots, exportTarget, globMatcher, pageRoutes } from "./instant-paths.ts";
+import { afterCommit, braceArrowExports, rawTextSlots, exportTarget, globMatcher, pageRoutes } from "./instant-paths.ts";
 
 test("exportTarget follows exports maps, wildcards and conditions", () => {
   const lucide = { exports: { ".": { import: "./src/lucide-astro.ts" }, "./icons/*": { import: "./src/icons/*.ts" } } };
@@ -43,4 +43,12 @@ test("braceArrowExports gives expression-bodied exports a block body", () => {
 test("rawTextSlots: a slot inside a textarea becomes the slot's rendered text", () => {
   const src = '<textarea {...props}>{value ?? <slot />}</textarea>\n<div><slot /></div>';
   assert.equal(rawTextSlots(src), '<textarea {...props}>{value ?? Astro.slots.render("default")}</textarea>\n<div><slot /></div>');
+});
+
+test("a published file stays in the instant preview, new ones and images included", () => {
+  const before = { sha: "a", files: { "src/a.astro": "old", "src/b.astro": "b" }, paths: ["src/a.astro", "src/b.astro"] };
+  const after = afterCommit(before, { "src/a.astro": "new", "src/c.astro": "c" }, ["src/a.astro", "src/c.astro", "public/x.webp"]);
+  assert.deepEqual(after.files, { "src/a.astro": "new", "src/b.astro": "b", "src/c.astro": "c" });
+  assert.deepEqual(after.paths, ["src/a.astro", "src/b.astro", "src/c.astro", "public/x.webp"]);
+  assert.equal(before.files["src/a.astro"], "old");
 });
