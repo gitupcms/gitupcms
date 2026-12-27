@@ -822,7 +822,7 @@ The start screen is only the composer with the three chips. While a template ins
 - Canlı denendi (pagespeed-lab, hiçbir şey uygulanmadı): Shorts isteği → link sorusu → iki link → bölüm önizlemede; yorum, telefon, Instagram ve harita istekleri de sordu, "başlığı kısalt" sormadan yaptı.
 - Önizlemede script çalışmadığı için YouTube "Bir hata oluştu" diyordu. Başka sitelerin çerçeveleri (video, harita) orada kapak resmi ya da site adıyla durur (`src/lib/embeds.ts`); site koduna dokunulmaz.
 - Birden çok olabilecek bilgi (video, gönderi, yorum) satır satır girilir: "Bir tane daha ekle", ya da listeyi yapıştırınca satırlara bölünür.
-- Önizlemedeki kapak resmine tıklayınca gerçek oynatıcı onun üstünde açılır (`EmbedPlayer.tsx`), kaydırmayı izler. Bejamas sekme, akordeon ve carousel okları önizlemede çalışır (`kitPreview.ts`); popover ve dialog çalışmaz.
+- Önizlemedeki kapak resmine tıklayınca gerçek oynatıcı onun üstünde açılır (`EmbedPlayer.tsx`), kaydırmayı izler. Bejamas sekme, akordeon ve carousel okları önizlemede çalışır (`kitPreview.ts`); dialog çalışmaz.
 - AI'ın yazdığı kod denetlenir (`src/lib/uikit.ts`): elle yazılmış `<button>`, `<details>`, `<table>`, kaydırmalı satır vb. UI kitte varsa bir kez geri gönderilir; kendi JavaScript'i ikinci yanıtta da varsa değişiklik kullanılmaz.
 - Canlı denendi (glossworks, foto-deneme; hiçbir şey uygulanmadı): üç Shorts → Bejamas Carousel, video önizlemede oynadı; tek Shorts → iki sütun; "JavaScript ile sekme" → Bejamas Tabs; sekme + SSS → Tabs ve Accordion.
 - DENENMEDİ: seçili öğe ya da ekli resimle sorulan soruya cevap; denetimin canlıda kodu geri göndermesi (AI denemelerde hep kiti kullandı, denetim testlerle sınandı).
@@ -830,3 +830,9 @@ The start screen is only the composer with the three chips. While a template ins
 ## Yayımla'dan sonra bölüm önizlemeden kayboluyordu (2026-12-27)
 
 - Commit doğruydu; "Anında" önizleme sayfayı yayından önce okuduğu eski dosyalarla çiziyordu. Artık yayımlanan dosyalar o kopyaya işlenir (`instantPublished`). Commit mesajı da son mesaj yerine değişikliğin özeti.
+
+## Önizlemede açılır liste ve telefon menüsü (2026-12-27)
+
+- Önizlemede sitenin scriptleri kapalı olduğu için Bejamas Select açılmıyordu. Editör artık Select, Popover, Collapsible ve HamburgerMenu'yü de kendisi çalıştırır (`kitPreview.ts`), yalnız Önizleme modunda; seçim ve düzenleme modunda açık Select ve Popover kapanır.
+- Liste açıkken içine basınca kapanıyordu (kit editörün penceresinde çalışınca öğeyi "dışarıda" sanıyor); `keepOpen` bunu düzeltir. Canlı denendi (foto-deneme): seçim (fare ve dokunma), dışarı basınca kapanma, telefon menüsü, menüden sayfaya gitme.
+- DENENMEDİ: HamburgerMenu kullanan temalar (dental-clinic, startup-template); bağlı sitelerden bakılan üçünde yok.
