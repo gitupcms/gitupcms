@@ -1425,6 +1425,7 @@ export default {
   "visual.notTranslated": "Não traduzido: {errors}.",
   "visual.hereIsChange": "Aqui está a alteração.",
   "visual.couldNotChange": "Não consegui fazer essa alteração.",
+  "visual.playsOnSite": "Visível no site publicado",
   "visual.cutOff": "A resposta foi cortada. Tente de novo.",
   "visual.imageSize": "As imagens têm de ter menos de 5 MB.",
   "visual.unexpected": "Resposta inesperada.",

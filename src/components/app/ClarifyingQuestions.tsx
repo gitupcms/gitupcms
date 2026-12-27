@@ -2,7 +2,7 @@ import { useEffect, useId, useReducer, useRef, useState, type ReactNode } from "
 import { ArrowLeft, ArrowRight, Check, CircleHelp, LayoutTemplate, X } from "lucide-react";
 import { button, inputClass } from "@/components/ui/island";
 import { t } from "@/lib/i18n-react";
-import { createQuestionAnswers, isAnswered, primaryOf, selectedValues, setQuestionCustomAnswer, toggleQuestionOption, type ClarifyingQuestion, type QuestionAnswer } from "@/lib/questionnaire";
+import { createQuestionAnswers, isAnswered, MAX_CUSTOM_LENGTH, primaryOf, selectedValues, setQuestionCustomAnswer, toggleQuestionOption, type ClarifyingQuestion, type QuestionAnswer } from "@/lib/questionnaire";
 
 type Props = {
   questions: ClarifyingQuestion[];
@@ -197,16 +197,17 @@ export default function ClarifyingQuestions({ questions, onSubmit, onDismiss, on
           {children}
           {/* Hidden while suggestions load: typing then would look like the only way to answer. */}
           {question.allow_custom !== false && !loading && (
-            <input
-              type="text"
+            // Several lines: a one-line box would glue pasted links together.
+            <textarea
+              rows={1}
               value={answer.custom}
               onChange={(e) => (dispatch({ type: "custom", index: current, value: e.target.value }), onCustomChange?.(current, e.target.value))}
-              onKeyDown={(e) => e.key === "Enter" && canNext && (e.preventDefault(), next())}
+              onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && canNext && (e.preventDefault(), next())}
               disabled={busy}
-              maxLength={1_000}
+              maxLength={MAX_CUSTOM_LENGTH}
               placeholder={question.placeholder ?? (question.options?.length ? t("questions.addOwn") : t("questions.typeAnswer"))}
               aria-label={t("questions.ownFor", { question: question.question })}
-              className={inputClass + " h-9"}
+              className={inputClass + " field-sizing-content max-h-40 min-h-9 resize-none py-1.5"}
             />
           )}
           {error && (

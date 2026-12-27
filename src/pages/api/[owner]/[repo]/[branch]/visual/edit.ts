@@ -7,6 +7,7 @@ import { aiEnabled, complete } from "@/lib/ai";
 import { syncDevPreview } from "@/lib/devserver";
 import { translateChanges } from "@/lib/translate";
 import { answerWithFiles } from "@/lib/need";
+import { logText, parseAsk } from "@/lib/commandstep";
 import { commitFiles, HttpError, readBlobs, type Change } from "@/lib/github";
 import { commitForReview, reviewMode } from "@/lib/review";
 import { loadSite, requireEditor, usesTailwind, type Site } from "@/lib/site";
@@ -150,6 +151,9 @@ Rules:
 - To create a new file (e.g. a component), use an empty "search" and a new path under src/.
 - Content, menus, site texts, settings and pages are files in the repository (src/content/**, src/pages/**): do such requests as edits, asking for the file with "need" when it is under "Other files".
 - Work that is not a file change (switching a plugin on or off, an SEO scan, approving comments, feedback, actions, publishing or deploying, configuration, workspace settings, inviting members or clients, uploading media, redirects) is done in the admin: reply only {"summary": "one sentence in the same language as the Request, saying what to do there", "admin": "<path>"} with a path copied from "Admin screens". If no screen fits, say so in the summary.
+- When the request needs facts only the owner has (the links of their videos, posts or products, an embed code, a phone number, address, prices, opening hours, names, customer reviews, …) and neither the Request, the Conversation nor the files have them, ask for them instead of failing, inventing or writing placeholders: reply only {"summary": "one friendly sentence saying what you will make once you have this", "ask": [{"question": "what to give you", "why": "where to find it, for someone who is not technical", "placeholder": "a short example answer", "options": [{"label": "…", "recommended": true}], "multiple": false}]}, everything in the language of the Request. Usually one question, at most 3: only for facts without which nothing can be made (for videos: their links). Never ask for or insist on extras such as titles or descriptions; make the section without them. "options" (2-5) only when picking one is the whole answer; leave them out when the owner has to give a link, text or number, and never offer made-up facts. Words like "my videos" or "my products" with no links or list in sight mean you ask for them (a link to a channel or profile does not show you what is in it). First look in the files that may have the answer (site settings, content) with "need". Never ask how it should look, work or be built (design, position, order, headings, thumbnail or player, …): decide that yourself. Accept what the owner gives, however few, and never set a minimum. What they skip or don't know you leave out or decide yourself; never ask the same thing again.
+- "Conversation" is what was said before the Request, oldest first. Use it to understand the Request ("add these", an answer to your question); do the Request, not the older ones again.
+- An embedded video is an <iframe> with a title, loading="lazy", allowfullscreen and referrerpolicy="strict-origin-when-cross-origin". For YouTube its src is https://www.youtube-nocookie.com/embed/<id> (watch, youtu.be and shorts addresses can't be framed); a Short is upright and no wider than a phone (aspect-[9/16], max-w-xs, several side by side in a centered row that wraps), other videos aspect-video.
 - If the change belongs in a file you were not given (for example the component that renders a selected element), reply only {"need": ["src/..."]} with up to 6 paths from "Other files"; you will get them and answer again.
 - "Skills" lists how-to guides. When one covers the request and its text is not given, ask for its path with "need" together with the files you need, then follow it. These rules win where a skill disagrees.
 - Only edit the files given (or new ones under src/). Keep the existing code style, Tailwind classes and content language.
@@ -187,6 +191,8 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   if (!instruction) throw new HttpError(site.t("visual.err.describe"), 400);
   const elements: Element[] = (Array.isArray(body.elements) ? body.elements : []).slice(0, 10);
   const page = str(body.page, 500) || "/";
+  const conversation = logText(body.conversation, 12_000);
+  const mayAsk = body.mayAsk === true;
   const attachments = attachmentsOf(site, body);
   emit({ type: "plan", steps: PLAN.map((k) => site.t(k)) });
   emit({ type: "step", index: 0 });
@@ -259,7 +265,9 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   const others = () => [...new Set([...stagedBase.keys(), ...sourceFiles(site).map((e) => e.path)])].filter((p) => !files.includes(p)).slice(0, 400);
   const promptFor = () => [
     `Page: ${page}`,
+    conversation ? `Conversation:\n${conversation}` : "",
     `Request: ${instruction}`,
+    mayAsk ? "" : 'Nobody is there to answer questions: never reply with "ask".',
     `Skills (path: when to use it):\n${SKILL_IDS.map((id) => `${skillPath(id)}: ${SKILLS[id].description}`).join("\n")}`,
     skills.length ? `Skills to follow:\n${[skillText(skills), ...references.map(referenceText)].join("\n\n")}` : "",
     elements.length
@@ -411,6 +419,8 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     summary: str(parsed.summary, 1000),
     // Only a screen this site has; anything else is dropped.
     admin: adminScreen(screens, parsed.admin) ?? undefined,
+    // A change that is already written goes first: it can be seen and corrected.
+    ask: mayAsk && !next.size ? parseAsk(parsed.ask) : [],
     html: (Array.isArray(parsed.html) ? parsed.html : []).map((h: unknown) => str(h, 50_000)),
     files: [
       ...[...next].map(([path, f]) => ({ path, ...f })),

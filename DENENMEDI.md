@@ -815,3 +815,10 @@ The start screen is only the composer with the three chips. While a template ins
 ## AI Editor: yazı kutusunun üstünde öneriler (2026-12-27)
 
 - Açık sayfaya, seçili parçaya ve sohbette istenenlere göre AI 5 öneri verir (`visual/edit` `suggest`, `Suggestions.tsx`). Tıklanınca istek hemen gider; sonuç her zamanki gibi önizlemeye gelir, yayınlanmaz. Öneriler sekmede saklanır, aynı sayfaya dönünce AI'a yeniden sorulmaz. AI kapalıysa ya da yanıt bozuksa satır görünmez.
+
+## AI Editor eksik bilgiyi sorar, önizlemede video hatası çıkmaz (2026-12-27)
+
+- İstek yalnız site sahibinin bildiği bir şeye dayanıyorsa (video linki, telefon, gerçek yorum, harita adresi) AI soru kartı açar; cevap aynı sohbette devam eder (`ask` in `visual/edit`, `parseAsk`). Sohbetin son 12 mesajı artık her istekle gider, "bunları ekle" anlaşılır. Kırmızı yalnız gerçek hatada.
+- Canlı denendi (pagespeed-lab, hiçbir şey uygulanmadı): Shorts isteği → link sorusu → iki link → bölüm önizlemede; yorum, telefon, Instagram ve harita istekleri de sordu, "başlığı kısalt" sormadan yaptı.
+- Önizlemede script çalışmadığı için YouTube "Bir hata oluştu" diyordu. Başka sitelerin çerçeveleri (video, harita) orada kapak resmi ya da site adıyla durur (`src/lib/embeds.ts`); site koduna dokunulmaz.
+- DENENMEDİ: seçili öğe ya da ekli resimle sorulan soruya cevap.

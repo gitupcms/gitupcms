@@ -21,15 +21,22 @@ const object = (v: unknown) => (v && typeof v === "object" && !Array.isArray(v) 
 
 export const parseReads = (answer: any): { op: string; input: Record<string, unknown> }[] => list(answer?.read).slice(0, 5).map((r) => ({ op: str(r?.op, 60), input: object(r?.input) }));
 
-/** `ops`: the operations that change something (true: can't be taken back). Null: an answer that says and does nothing. */
-export const parseStep = (answer: any, ops: Map<string, boolean>, screens: string[]): Step | null => {
-  const step: Step = { say: str(answer?.say, 3000) };
-  const ask = list(answer?.ask).slice(0, 3).flatMap((q): ClarifyingQuestion[] => {
+/** The AI's questions to the owner, checked. */
+export const parseAsk = (ask: unknown): ClarifyingQuestion[] =>
+  list(ask).slice(0, 3).flatMap((q): ClarifyingQuestion[] => {
     const question = str(q?.question, 300);
     if (!question) return [];
     const options = list(q.options).map((o) => (typeof o === "string" ? { label: str(o, 200) } : { label: str(o?.label, 200), description: str(o?.description, 300) || undefined, recommended: o?.recommended === true })).filter((o) => o.label);
-    return [limitQuestion({ question, why: str(q.why, 300) || undefined, options, allow_multiple: q.multiple === true })];
+    const placeholder = str(q.placeholder, 120);
+    // An address or number has to be typed or pasted: picking "One video" would answer without it.
+    const typed = /https?:|www\.|@|\d{3}/i.test(placeholder);
+    return [limitQuestion({ question, why: str(q.why, 300) || undefined, options: typed ? [] : options, allow_multiple: q.multiple === true, ...(placeholder ? { placeholder } : {}) })];
   });
+
+/** `ops`: the operations that change something (true: can't be taken back). Null: an answer that says and does nothing. */
+export const parseStep = (answer: any, ops: Map<string, boolean>, screens: string[]): Step | null => {
+  const step: Step = { say: str(answer?.say, 3000) };
+  const ask = parseAsk(answer?.ask);
   const calls = list(answer?.do).slice(0, 20).filter((c) => ops.has(c?.op)).map((c): Call => ({ op: c.op, input: object(c.input), title: str(c.title, 200) || c.op, ...(ops.get(c.op) ? { final: true } : {}) }));
   const edit = str(answer?.edit, 3800);
   const open = str(answer?.open, 300);

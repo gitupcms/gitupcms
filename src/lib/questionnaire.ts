@@ -33,7 +33,7 @@ export interface QuestionAnswer {
 }
 
 export const MAX_OPTIONS = 5;
-const MAX_CUSTOM_LENGTH = 1_000;
+export const MAX_CUSTOM_LENGTH = 4_000;
 
 /** EmDash's limits: options deduped by label, at most `max` of them, at most one recommended. */
 export function limitQuestion(question: ClarifyingQuestion, max = MAX_OPTIONS): ClarifyingQuestion {

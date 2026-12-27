@@ -55,6 +55,7 @@ import { KIND, where } from "@/components/seo/shared";
 import { COMMANDS, matchCommands, parseCommand, type Command } from "@/lib/commands";
 import type { Call, LogLine, Step } from "@/lib/commandstep";
 import type { ClarifyingQuestion, QuestionAnswer } from "@/lib/questionnaire";
+import { stillEmbed } from "@/lib/embeds";
 import { batches, insightPrompt, insightsFor, scanNote, type PsResult } from "@/lib/seo/pagespeed";
 import { followSkill, isSpeedSkill } from "@/lib/seo/skills";
 import type { Change } from "@/lib/seo/store";
@@ -75,6 +76,8 @@ type Proposal = {
   errors: string[];
   /** An admin screen to open instead of a file change (Studio). */
   admin?: string;
+  /** What only the owner knows, asked before the change is written. */
+  ask?: ClarifyingQuestion[];
 };
 type Attachment = { name: string; data: string };
 /** Blob shas around a commit: undo puts `before` back while the file is still at `after`. */
@@ -211,6 +214,7 @@ const sourceOf = (el: Element) => el.closest("[data-astro-source-file]")?.getAtt
 
 const describe = (el: Element): Pick => {
   const clone = el.cloneNode(true) as Element;
+  [clone, ...clone.querySelectorAll("*")].forEach((n) => n.hasAttribute(EMBED) && n.removeAttribute("srcdoc"));
   [clone, ...clone.querySelectorAll("*")].forEach((n) => [...n.attributes].filter((a) => a.name.startsWith("data-gitupcms") || a.name === "contenteditable").forEach((a) => n.removeAttribute(a.name)));
   const text = norm(textOf(el));
   const alt = el.getAttribute("alt") || el.getAttribute("aria-label") || "";
@@ -226,6 +230,21 @@ const post = async (url: string, body: unknown, method = "POST") => {
   if (!res.ok) throw new Error(json.error);
   return json.data;
 };
+
+const EMBED = "data-gitupcms-embed";
+/** Players and maps can't run in the preview (src/lib/embeds.ts): a still picture instead of their error. */
+const stillEmbeds = (d: Document) =>
+  d.querySelectorAll<HTMLIFrameElement>(`iframe[src]:not([srcdoc])`).forEach((f) => {
+    const still = stillEmbed(f.src, new URL(d.baseURI).host, t("visual.playsOnSite"));
+    if (still) f.setAttribute(EMBED, ""), f.setAttribute("srcdoc", still);
+  });
+
+/** What was said in this chat, for the AI to understand "add these" or an answer to its question. */
+const conversationOf = (messages: Message[]): LogLine[] =>
+  messages.filter((m) => m.role === "user" || !(m.hidden || m.transient || m.error)).slice(-12).map((m) => ({
+    role: m.role,
+    text: (m.role === "user" ? m.text : [m.text, ...(m.ask ?? []).map((q) => q.question), m.state ? `(${m.state})` : ""].filter(Boolean).join("\n")).slice(0, 2000),
+  }));
 
 /** A copy of a live page (src/lib/previewproxy.ts) to edit: scripts out (the frame's sandbox blocks them too), assets from the preview. */
 const snapshotDoc = (html: string, url: string, path: string) => {
@@ -613,6 +632,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
     style.textContent = STYLE;
     d.head.append(style);
     drawComments(d);
+    stillEmbeds(d);
     setPicks([]);
 
     // Unsaved text edits of this page come back after a reload or navigation.
@@ -857,6 +877,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
           if (hit) img.setAttribute(attr, hit.data);
         }
       p.el.replaceWith(...nodes);
+      stillEmbeds(p.el.ownerDocument);
       undo.push(() => (nodes[0].replaceWith(p.el), nodes.slice(1).forEach((n) => n.remove())));
     });
     return () => undo.reverse().forEach((u) => u());
@@ -900,7 +921,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
    * Asks the AI for a file change and puts its answer in the chat. `staged`: applied at once (a command's fixes), on top
    * of `base`, the proposals staged earlier in the same command. `title` goes above the answer.
    */
-  const propose = async (instruction: string, o: { picked?: Pick[]; images?: Attachment[]; files?: string[]; base?: Proposal[]; staged?: boolean; title?: string } = {}) => {
+  const propose = async (instruction: string, o: { picked?: Pick[]; images?: Attachment[]; files?: string[]; base?: Proposal[]; staged?: boolean; title?: string; conversation?: LogLine[] } = {}) => {
     const { picked = [], images = [], files = [], base = [] } = o;
     // Staged changes are the base for this request, so the AI edits on top of them.
     const lists = [...latest.current.flatMap((m) => (m.role === "assistant" && m.state === "staged" && m.proposal && !base.includes(m.proposal) ? [m.proposal] : [])), ...base].map((p) => p.files.filter((f) => !f.binary));
@@ -915,19 +936,23 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
       components: files,
       translate,
       staged,
+      conversation: o.conversation,
+      mayAsk: !o.staged,
     });
     const shown = res.files.filter((f) => f.binary).map((f) => ({ url: f.url!, data: dataUrl(f.path, f.content) }));
     // Instant renders from `overrides`; otherwise the server's HTML replaces the picked elements.
     const revert = instant || !res.files.length ? undefined : previewHtml(picked, res.html, shown);
     const admin = studio ? res.admin : undefined;
     if (admin) openAdmin(admin);
-    const text = res.summary || (res.files.length ? t("visual.hereIsChange") : t("visual.couldNotChange"));
+    const ask = res.ask?.length ? res.ask : undefined;
+    const text = res.summary || (ask ? "" : res.files.length ? t("visual.hereIsChange") : t("visual.couldNotChange"));
     say({
       role: "assistant",
       text: o.title ? `${o.title}\n${text}` : text,
-      // A command's finding may be left as it is, with the reason: that is an answer, not a failure.
-      error: !res.files.length && !admin && !(o.title && res.summary),
+      // Red is for what went wrong: a question, or the reason nothing was changed, is an answer.
+      error: !res.files.length && !admin && !ask && (!res.summary || res.errors.length > 0),
       admin,
+      ask,
       proposal: res,
       state: !res.files.length ? undefined : o.staged ? "staged" : "pending",
       sid: res.files.length && o.staged ? crypto.randomUUID() : undefined,
@@ -949,6 +974,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
     const picked = state.current.picks;
     const images = typed && !talk && !command ? attachments : [];
     const files = typed && !talk && !command ? comps : [];
+    const conversation = conversationOf(latest.current);
     say({ role: "user", text, picks: [...(command || talk ? [] : picked.map((p) => p.label)), ...files.map((f) => f.split("/").pop()!)], images: images.length || undefined });
     if (typed) setPrompt("");
     if (images.length) setAttachments([]);
@@ -960,8 +986,11 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
         closeCards();
         await step({ command: talk.command, log: [...talk.log, { role: "user", text }] });
       } else {
-        await propose(text, { picked, images, files });
-        clearPicks();
+        closeCards();
+        const res = await propose(text, { picked, images, files, conversation });
+        // Asked back: the answer is still about the same selection and images.
+        if (res.ask?.length) setAttachments((a) => (a.length ? a : images));
+        else clearPicks();
       }
     } catch (err: any) {
       say({ role: "assistant", text: err.message, error: true, run: err.run, talk });
@@ -1005,7 +1034,9 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
     setBusy(false);
   };
   const answer = (m: AssistantMessage, answers: QuestionAnswer[]) => {
-    const text = answers.map((a) => `${a.question} ${[...a.selected, a.custom.trim()].filter(Boolean).join(", ") || t("cmd.skipped")}`).join("\n");
+    const text = answers.map((a) => `${a.question}${m.talk ? " " : "\n"}${[...a.selected, a.custom.trim()].filter(Boolean).join(", ") || t("cmd.skipped")}`).join("\n");
+    // Asked by the file editor: the answer is the next message of the chat.
+    if (!m.talk) return void send(undefined, text);
     closeCards();
     say({ role: "user", text, picks: [] });
     void work(() => step({ command: m.talk!.command, log: [...m.talk!.log, { role: "user", text }] }), m.talk);

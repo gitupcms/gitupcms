@@ -1425,6 +1425,7 @@ export default {
   "visual.notTranslated": "Çevrilmedi: {errors}.",
   "visual.hereIsChange": "İşte değişiklik.",
   "visual.couldNotChange": "Bu değişikliği yapamadım.",
+  "visual.playsOnSite": "Yayındaki sitede çalışır",
   "visual.cutOff": "Yanıt yarıda kesildi. Tekrar deneyin.",
   "visual.imageSize": "Görseller 5 MB'tan küçük olmalı.",
   "visual.unexpected": "Beklenmeyen yanıt.",
