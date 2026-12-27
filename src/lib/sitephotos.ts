@@ -16,7 +16,7 @@ export const stockSources = () => [...(env("PIXABAY_API_KEY") ? ["Pixabay"] : []
 
 export type Uploads = { logo?: Buffer; photos: Buffer[] };
 export type Slot = { path: string; file: string; width: number; height: number; /** Where it shows, for the search words. */ used: string[]; /** Only named in src/content, so its path can become a URL. */ content: boolean; /** Belongs to one service or post. */ entry: boolean };
-type Photo = { id: string; url: string; source: "Pixabay" | "Pexels" | "Unsplash"; name: string; link: string; ping?: string };
+type Photo = { id: string; url: string; source: "Pixabay" | "Pexels" | "Unsplash"; name: string; link: string; /** What it shows: its tags or description. */ about: string; wide: boolean; ping?: string };
 
 const ASSETS = "src/assets/site-images";
 // Real people, clients' work and other companies' marks: a stock photo there would be a false claim.
@@ -76,20 +76,35 @@ export const photoSlots = async (dir: string, locale: string): Promise<Slot[]> =
   return slots.sort((a, b) => rank(a) - rank(b));
 };
 
-/** English search words per picture, from the AI; the field and page title when it has none. */
-const searchWords = async (slots: Slot[], b: Business): Promise<Record<string, string>> => {
-  const plain = Object.fromEntries(slots.map((s) => [s.path, `${s.entry ? (s.used[0] ?? "") : ""} ${b.category || b.name}`.trim()]));
-  if (!aiEnabled()) return plain;
-  const out = JSON.parse(
-    (
-      await complete(
-        `You choose stock photos for a local business's website. You get the business and the pictures its pages show (path: where it is used). Return only a JSON object with every path, unchanged, and as its value 2 to 5 ENGLISH search words for a stock photo site: a concrete scene that fits the business's field and that place on the page (people at work, the place, the tools, the result). The old file name describes the template, not this business. Different words for each picture. No brand names, no text, no place names.`,
-        `${facts(b)}\n\nPictures:\n${JSON.stringify(Object.fromEntries(slots.map((s) => [s.path, s.used.join(" | ") || "a general picture of the page"])))}`,
-        { timeoutMs: 120_000 },
-      )
-    ).replace(/^```\w*\n?|```$/g, "").trim(),
-  );
-  return Object.fromEntries(slots.map((s) => [s.path, typeof out?.[s.path] === "string" && out[s.path].trim() ? out[s.path].trim().slice(0, 80) : plain[s.path]]));
+const shape = (s: Slot) => (s.width > s.height * 1.15 ? "landscape" : s.height > s.width * 1.15 ? "portrait" : "square");
+const json = (reply: string) => JSON.parse(reply.replace(/^```\w*\n?|```$/g, "").trim());
+const whole = (b: Business, slots: Slot[]) => `${facts(b)}\n\nPictures (path, shape: where it is used):\n${slots.map((s) => `${s.path}, ${shape(s)}: ${s.used.join(" | ") || "a general picture of the page"}`).join("\n")}`;
+
+/** The site's searches, the most general first: from the AI in English, else the field and the page titles. */
+const searches = async (slots: Slot[], b: Business): Promise<string[]> => {
+  const plain = [b.category || b.name, ...slots.filter((s) => s.entry).map((s) => s.used[0] ?? "")];
+  const asked = aiEnabled()
+    ? await complete(
+        `You plan the stock photo searches for a local business's website. Return only a JSON array of 10 to 14 different searches in ENGLISH, each 1 to 3 plain words that many photos are tagged with ("carpet cleaning", "vacuum cleaner", "sofa"). The first 2 are the most general ones for the business's trade; then its services, tools, materials, workplace, the clean or finished result, and people doing this work. Words must not have another common meaning (not "stain", "dust mite" or "fan"). No abstract words, no vehicles (they carry other companies' names), no brands, no places.`,
+        whole(b, slots),
+        { timeoutMs: 90_000, effort: "low" },
+      ).then(json).catch(() => null)
+    : null;
+  const list = (Array.isArray(asked) && asked.length ? asked : plain).filter((x: unknown): x is string => typeof x === "string").map((x) => x.trim().slice(0, 80)).filter(Boolean);
+  return [...new Set(list)].slice(0, 14);
+};
+
+/** Which found photo goes where, by what the photos show; the AI leaves out a picture nothing fits. */
+const choose = async (slots: Slot[], b: Business, pool: Photo[]): Promise<Record<string, string>> => {
+  if (!aiEnabled()) return {};
+  const out = await complete(
+    `You place stock photos on a local business's website. You get its pictures and a list of photos (id, shape: what it shows). Return only a JSON object of picture path to photo id.
+Choose only by what a customer would see: the photo must plainly belong to this trade and to that place on the page. The home page's hero comes first and gets the clearest photo of the work or its result. Prefer landscape photos for landscape pictures. Use each photo once.
+Never choose a photo that could look odd, sad, dirty, medical or frightening there, one that shows another company, or one about something else that only shares a word. Leave a path out when nothing fits.`,
+    `${whole(b, slots)}\n\nPhotos:\n${pool.map((p) => `${p.id}, ${p.wide ? "landscape" : "portrait"}: ${p.about.slice(0, 110)}`).join("\n")}`,
+    { timeoutMs: 150_000 }, // Full thinking: with less it put a parcel company's van on a carpet cleaner's page.
+  ).then(json).catch(() => null);
+  return out && typeof out === "object" ? out : {};
 };
 
 const get = async (url: string, headers: Record<string, string> = {}) => {
@@ -97,34 +112,33 @@ const get = async (url: string, headers: Record<string, string> = {}) => {
   if (!res.ok) throw new Error(`${new URL(url).hostname} answered ${res.status}`);
   return res;
 };
-const orientation = (s: Slot, square: string) => (s.width > s.height * 1.15 ? "landscape" : s.height > s.width * 1.15 ? "portrait" : square);
 
 // Pixabay asks for the same search to be cached for 24 hours; its image addresses last as long.
 // shortcut: in memory, so a restart forgets it; use a table if searches come near its 100 a minute.
 const DAY = 24 * 60 * 60_000;
 const cached = new Map<string, { at: number; photos: Photo[] }>();
-const searchPixabay = async (words: string, s: Slot): Promise<Photo[]> => {
-  const q = new URLSearchParams({ q: words.slice(0, 100), image_type: "photo", safesearch: "true", per_page: "30", orientation: { landscape: "horizontal", portrait: "vertical" }[orientation(s, "all")] ?? "all" });
+const searchPixabay = async (words: string): Promise<Photo[]> => {
+  const q = new URLSearchParams({ q: words.slice(0, 100), image_type: "photo", safesearch: "true", per_page: "30" });
   const key = String(q);
   const known = cached.get(key);
   if (known && Date.now() - known.at < DAY) return known.photos;
   q.set("key", env("PIXABAY_API_KEY")!);
   const { hits = [] } = await (await get(`https://pixabay.com/api/?${q}`)).json();
-  const photos = hits.map((p: any): Photo => ({ id: `x${p.id}`, url: String(p.largeImageURL), source: "Pixabay", name: String(p.user), link: String(p.pageURL) }));
+  const photos = hits.map((p: any): Photo => ({ id: `x${p.id}`, url: String(p.largeImageURL), source: "Pixabay", name: String(p.user), link: String(p.pageURL), about: String(p.tags ?? ""), wide: p.imageWidth > p.imageHeight }));
   if (cached.size >= 500) cached.delete(cached.keys().next().value!);
   cached.set(key, { at: Date.now(), photos });
   return photos;
 };
-const searchPexels = async (words: string, s: Slot): Promise<Photo[]> => {
-  const q = new URLSearchParams({ query: words, per_page: "15", orientation: orientation(s, "square") });
+const searchPexels = async (words: string): Promise<Photo[]> => {
+  const q = new URLSearchParams({ query: words, per_page: "30" });
   const { photos = [] } = await (await get(`https://api.pexels.com/v1/search?${q}`, { Authorization: env("PEXELS_API_KEY")! })).json();
-  return photos.map((p: any) => ({ id: `p${p.id}`, url: String(p.src?.large2x || p.src?.original), source: "Pexels", name: String(p.photographer), link: String(p.url) }));
+  return photos.map((p: any) => ({ id: `p${p.id}`, url: String(p.src?.large2x || p.src?.original), source: "Pexels", name: String(p.photographer), link: String(p.url), about: String(p.alt ?? ""), wide: p.width > p.height }));
 };
 const UTM = "utm_source=gitupcms&utm_medium=referral";
-const searchUnsplash = async (words: string, s: Slot): Promise<Photo[]> => {
-  const q = new URLSearchParams({ query: words, per_page: "15", orientation: orientation(s, "squarish"), content_filter: "high" });
+const searchUnsplash = async (words: string): Promise<Photo[]> => {
+  const q = new URLSearchParams({ query: words, per_page: "30", content_filter: "high" });
   const { results = [] } = await (await get(`https://api.unsplash.com/search/photos?${q}`, { Authorization: `Client-ID ${env("UNSPLASH_ACCESS_KEY")}` })).json();
-  return results.map((p: any) => ({ id: `u${p.id}`, url: String(p.urls?.raw), source: "Unsplash", name: String(p.user?.name), link: `${p.user?.links?.html}?${UTM}`, ping: String(p.links?.download_location) }));
+  return results.map((p: any) => ({ id: `u${p.id}`, url: String(p.urls?.raw), source: "Unsplash", name: String(p.user?.name), link: `${p.user?.links?.html}?${UTM}`, ping: String(p.links?.download_location), about: String(p.alt_description ?? ""), wide: p.width > p.height }));
 };
 
 /** The photo cut to the slot's size, in the slot's own format, so the layout stays as it was. */
@@ -132,10 +146,28 @@ const fit = (bytes: Buffer, s: Pick<Slot, "width" | "height" | "path">) => {
   const img = sharp(bytes).rotate().resize(s.width, s.height, { fit: "cover", position: "attention" });
   return (/\.png$/i.test(s.path) ? img.png({ palette: true }) : /\.jpe?g$/i.test(s.path) ? img.jpeg({ quality: 80 }) : /\.avif$/i.test(s.path) ? img.avif({ quality: 55 }) : img.webp({ quality: 78 })).toBuffer();
 };
-const SOURCES: Record<Photo["source"], { search: (words: string, s: Slot) => Promise<Photo[]>; hosts: string[] }> = {
+const SOURCES: Record<Photo["source"], { search: (words: string) => Promise<Photo[]>; hosts: string[] }> = {
   Pixabay: { search: searchPixabay, hosts: ["https://pixabay.com/get/", "https://cdn.pixabay.com/"] },
   Pexels: { search: searchPexels, hosts: ["https://images.pexels.com/"] },
   Unsplash: { search: searchUnsplash, hosts: ["https://images.unsplash.com/"] },
+};
+
+/** Photos for every search, up to 14 of each; the next service only when one has few. */
+const findPhotos = async (words: string[], sources: string[], problem: (text: string) => void) => {
+  const lists = await Promise.all(
+    words.map(async (w) => {
+      const found: Photo[] = [];
+      for (const source of (Object.keys(SOURCES) as Photo["source"][]).filter((x) => sources.includes(x)))
+        try {
+          if (found.length < 5) found.push(...(await SOURCES[source].search(w)).filter((p) => SOURCES[source].hosts.some((h) => p.url.startsWith(h))));
+        } catch (e: any) {
+          problem(`photos: ${e.message}`);
+        }
+      return found;
+    }),
+  );
+  const taken = new Set<string>();
+  return lists.flatMap((list) => list.filter((p) => !taken.has(p.id) && taken.add(p.id)).slice(0, 14));
 };
 
 /** Puts the pictures in; returns what could not be done. */
@@ -183,16 +215,28 @@ export const putPhotos = async (dir: string, locale: string, b: Business, upload
   const open = slots.filter((s) => !filled.has(s));
   const credits = new Map<string, { source: string; name: string; url: string }>();
   if (sources.length && open.length) {
-    const words = await searchWords(open, b).catch(() => Object.fromEntries(open.map((s) => [s.path, `${s.entry ? (s.used[0] ?? "") : ""} ${b.category || b.name}`.trim()])));
+    const pool = await findPhotos(await searches(open, b), sources, (text) => problems.add(text));
+    const chosen = pool.length ? await choose(open, b, pool) : {};
+    const byId = new Map(pool.map((p) => [p.id, p]));
+    const fits = (p: Photo | undefined, s: Slot): p is Photo => Boolean(p && !taken.has(p.id) && (p.source !== "Unsplash" || s.content));
     const taken = new Set<string>();
+    const picks = new Map<Slot, Photo>();
+    const take = (s: Slot, p: Photo) => (taken.add(p.id), picks.set(s, p));
+    for (const s of open) {
+      const p = byId.get(chosen[s.path]);
+      if (fits(p, s)) take(s, p);
+    }
+    // Nothing fitted: an unused photo of the general searches (the pool starts with them), in the picture's own shape.
+    for (const s of open.filter((s) => !picks.has(s))) {
+      const p = pool.find((p) => fits(p, s) && p.wide === (shape(s) !== "portrait")) ?? pool.find((p) => fits(p, s));
+      if (p) take(s, p);
+    }
     let done = 0;
     const fill = async (s: Slot) => {
-      // The next service only when one has nothing. Unsplash's are links, so only where content names the picture.
-      for (const source of (Object.keys(SOURCES) as Photo["source"][]).filter((x) => sources.includes(x) && (x !== "Unsplash" || s.content)))
+      const photo = picks.get(s);
+      if (photo)
         try {
-          const photo = (await SOURCES[source].search(words[s.path], s)).find((p) => !taken.has(p.id) && SOURCES[source].hosts.some((h) => p.url.startsWith(h)));
-          if (!photo) continue;
-          taken.add(photo.id);
+          const { source } = photo;
           if (source !== "Unsplash") await save(s, Buffer.from(await (await get(photo.url)).arrayBuffer()));
           else {
             const files = [s, ...all.filter((x) => pair(x) === s && x.path.includes("-mobile."))];
@@ -206,7 +250,6 @@ export const putPhotos = async (dir: string, locale: string, b: Business, upload
             if (photo.ping?.startsWith("https://api.unsplash.com/")) void get(photo.ping, { Authorization: `Client-ID ${env("UNSPLASH_ACCESS_KEY")}` }).catch(() => {});
           }
           credits.set(`${source}${photo.name}`, { source, name: photo.name, url: photo.link });
-          break;
         } catch (e: any) {
           problems.add(`photos: ${e.message}`);
         }

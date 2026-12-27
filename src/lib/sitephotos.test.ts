@@ -55,14 +55,13 @@ test("stock photos: every slot a different one, Unsplash as links in the content
   process.env.UNSPLASH_ACCESS_KEY = "test-unsplash";
   const jpg = await colour("#0000ff");
   const pinged: string[] = [];
-  let searches = 0;
   const list = Array.from({ length: 40 }, (_, i) => i);
   globalThis.fetch = (async (input: any, init: any) => {
     const url = String(input);
     if (url.startsWith("https://api.pexels.com/v1/search")) {
       assert.equal(init.headers.Authorization, "test-pexels");
       // Nothing for every other search: Unsplash is asked next.
-      if (searches++ % 2) return Response.json({ photos: [] });
+      if (new URL(url).searchParams.get("query") !== business.category) return Response.json({ photos: [] });
       return Response.json({ photos: [{ id: "x", src: { large2x: "http://127.0.0.1/secret" } }, ...list.map((i) => ({ id: i, photographer: `P${i}`, url: `https://www.pexels.com/photo/${i}`, src: { large2x: `https://images.pexels.com/photos/${i}.jpeg` } }))] });
     }
     if (url.startsWith("https://api.unsplash.com/search")) return Response.json({ results: list.map((i) => ({ id: i, urls: { raw: `https://images.unsplash.com/photo-${i}?ixid=a&ixlib=b` }, user: { name: `U${i}`, links: { html: `https://unsplash.com/@u${i}` } }, links: { download_location: `https://api.unsplash.com/photos/${i}/download` } })) });
@@ -97,7 +96,7 @@ test("Pixabay comes first: saved as files, a repeated search is not sent again, 
       asked.push(url.search);
       assert.equal(url.searchParams.get("key"), "test-pixabay");
       assert.equal(url.searchParams.get("safesearch"), "true");
-      return Response.json({ hits: Array.from({ length: 60 }, (_, i) => ({ id: i, user: `X${i}`, pageURL: `https://pixabay.com/photos/${i}/`, largeImageURL: `https://pixabay.com/get/${i}_1280.jpg` })) });
+      return Response.json({ hits: Array.from({ length: 60 }, (_, i) => ({ id: `${asked.length}-${i}`, user: `X${i}`, tags: "carpet", imageWidth: 3, imageHeight: 2, pageURL: `https://pixabay.com/photos/${i}/`, largeImageURL: `https://pixabay.com/get/${i}_1280.jpg` })) });
     }
     if (url.href.startsWith("https://pixabay.com/get/")) return new Response(new Uint8Array(jpg));
     throw new Error(`unexpected ${url.hostname}`);
