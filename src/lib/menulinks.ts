@@ -21,7 +21,7 @@ export const pageUrl = (path: string) => url(segments(path));
  * `paths` (src/content/paths.json) translates the first section: `/services/` is `/tr/hizmetler/` in tr.
  */
 export const pageLanguages = (path: string, i18n: { locales: string[]; defaultLocale: string; prefixDefaultLocale: boolean } | null, paths: Record<string, Record<string, string>> = {}) => {
-  if (!i18n || i18n.locales.length < 2 || !LOCALE_PARAM.test(path.split("/")[2] ?? "")) return [];
+  if (!i18n || !LOCALE_PARAM.test(path.split("/")[2] ?? "")) return [];
   const url = pageUrl(path);
   return i18n.locales.map((code) => {
     const isDefault = code === i18n.defaultLocale;

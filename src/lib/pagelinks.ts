@@ -66,7 +66,7 @@ export const isMissing = (path: string, site: Site) => !site.addresses.some((a) 
 
 /**
  * Corrects the links of a Markdown file that lead nowhere; ones that were already in `before` stay as they are.
- * `dead`: links to a page the site doesn't have; their text stays, without the link.
+ * `dead`: links to a page the site doesn't have; with `apply` their text stays, without the link. `correct` leaves them.
  */
 export const fixLinks = (text: string, before: string, locale: string | null, site: Site) => {
   const old = new Set([...before.matchAll(LINK)].map((m) => m[2]));
@@ -79,9 +79,7 @@ export const fixLinks = (text: string, before: string, locale: string | null, si
     if (to) fixed.set(link, to.url + (/[?#].*$/.exec(link)?.[0] ?? ""));
     else dead.add(link);
   }
-  const apply = (s: string) =>
-    s
-      .replace(/(?<!!)\[([^\]]*)\]\(<?(\/[^\s)>]*)>?(?:\s+"[^"]*")?\)/g, (m, label: string, link: string) => (dead.has(link) ? label : m))
-      .replace(LINK, (m, open: string, link: string) => (fixed.has(link) ? open + fixed.get(link) : m));
-  return { apply, fixed, dead: [...dead] };
+  const correct = (s: string) => s.replace(LINK, (m, open: string, link: string) => (fixed.has(link) ? open + fixed.get(link) : m));
+  const apply = (s: string) => correct(s.replace(/(?<!!)\[([^\]]*)\]\(<?(\/[^\s)>]*)>?(?:\s+"[^"]*")?\)/g, (m, label: string, link: string) => (dead.has(link) ? label : m)));
+  return { apply, correct, fixed, dead: [...dead] };
 };

@@ -1888,4 +1888,6 @@ export default {
   "tasks.err.title": "Give the task a title.",
   "tasks.err.field": "This value can't be used: {field}.",
   "tasks.err.gone": "That task is gone.",
+  "tasks.pickDate": "Pick a date",
+  "tasks.clearDate": "Clear",
 } as const;

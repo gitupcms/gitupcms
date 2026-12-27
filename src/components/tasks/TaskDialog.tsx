@@ -5,6 +5,7 @@ import { Dialog } from "@/components/ui/dialog/react";
 import { Select } from "@/components/ui/select/react";
 import { t } from "@/lib/i18n-react";
 import { STAGES, type Stage, type Task } from "@/lib/taskboard";
+import DateField from "./DateField";
 import { STAGE_LABEL, type Call, type Choice } from "./shared";
 
 /** What a new task starts with (its column or its day), or the task to edit. */
@@ -74,10 +75,10 @@ export default function TaskDialog({ editing, base, collections, people, canEdit
             <span>{t("tasks.stage")}</span>
             <Select aria-label={t("tasks.stage")} disabled={disabled} className="w-full" value={form.stage} onChange={(v) => set({ stage: v as Stage })} options={STAGES.map((s) => ({ value: s, label: t(STAGE_LABEL[s]) }))} />
           </div>
-          <label className={field}>
-            {t("tasks.planned")}
-            <input type="date" disabled={disabled} className={`${inputClass} h-9`} value={form.planned} onChange={(e) => set({ planned: e.target.value })} />
-          </label>
+          <div className={field}>
+            <span>{t("tasks.planned")}</span>
+            <DateField label={t("tasks.planned")} disabled={disabled} value={form.planned} onChange={(planned) => set({ planned })} />
+          </div>
           <div className={field}>
             <span>{t("tasks.author")}</span>
             <Select aria-label={t("tasks.author")} disabled={disabled} className="w-full" value={form.assignee} onChange={(assignee) => set({ assignee })} options={[{ value: "", label: t("tasks.nobody") }, ...known(people, form.assignee, editing.assigneeName)]} />

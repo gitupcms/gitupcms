@@ -1888,4 +1888,6 @@ export default {
   "tasks.err.title": "Göreve bir başlık verin.",
   "tasks.err.field": "Bu değer kullanılamaz: {field}.",
   "tasks.err.gone": "Bu görev artık yok.",
+  "tasks.pickDate": "Tarih seçin",
+  "tasks.clearDate": "Temizle",
 } satisfies Messages;

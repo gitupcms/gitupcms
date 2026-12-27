@@ -64,7 +64,8 @@ test("entryLink drops only a final /index", () => {
 });
 
 test("menulinks edge cases: one language, entry route shapes, entry slugs", () => {
-  assert.deepEqual(pageLanguages("src/pages/[...locale]/about.astro", { locales: ["en"], defaultLocale: "en", prefixDefaultLocale: false }), []);
+  // One language still has its own words for the sections.
+  assert.deepEqual(pageLanguages("src/pages/[...locale]/contact.astro", { locales: ["tr"], defaultLocale: "tr", prefixDefaultLocale: false }, { tr: { contact: "iletisim" } }), [{ code: "tr", default: true, url: "/iletisim/" }]);
   assert.equal(pageUrl("src/pages/x[lang]/a.astro"), "/x[lang]/a/");
   assert.equal(pageUrl("src/pages/guide.mdx"), "/guide/");
   assert.equal(isEntryRoute("src/components/[slug].astro"), false);

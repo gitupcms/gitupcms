@@ -1888,4 +1888,6 @@ export default {
   "tasks.err.title": "Ponle un título a la tarea.",
   "tasks.err.field": "Este valor no es válido: {field}.",
   "tasks.err.gone": "Esa tarea ya no existe.",
+  "tasks.pickDate": "Elegir fecha",
+  "tasks.clearDate": "Quitar",
 } satisfies Messages;

@@ -51,3 +51,16 @@ test("a page is missing only when it is not listed and its route is certain", ()
   const site = { addresses: [{ url: "/about/", id: "/about", locale: null }], locales: [], defaultLocale: null, certain: (p: string) => !p.startsWith("/tags/") };
   assert.deepEqual(["/about", "/gone/", "/tags/x/"].map((p) => isMissing(p, site)), [false, true, false]);
 });
+
+test("a site in one language: its own section words, and English ones an AI wrote are corrected", () => {
+  const i18n = { locales: ["tr"], defaultLocale: "tr", prefixDefaultLocale: false };
+  const one: Site = {
+    addresses: [...routes.flatMap((r) => pageAddresses(canonicalFile(r, paths), i18n, paths)), entryAddress(canonicalFile(routes[3], paths), "tr/mats.md", "paspas-yikama", i18n, paths)],
+    locales: ["tr"],
+    defaultLocale: "tr",
+    certain: certainty(routes, new Set([routes[3]]), paths, ""),
+  };
+  assert.deepEqual(one.addresses.map((a) => a.url), ["/", "/iletisim/", "/hizmetler/", "/hizmetler/paspas-yikama/"]);
+  const md = "[a](/services/paspas-yikama/) [b](/contact/) [c](/services/none/)";
+  assert.equal(fixLinks(md, "", "tr", one).correct(md), "[a](/hizmetler/paspas-yikama/) [b](/iletisim/) [c](/services/none/)");
+});

@@ -5,12 +5,11 @@ import { Select } from "@/components/ui/select/react";
 import { t, type Key } from "@/lib/i18n-react";
 import { addDays, addMonths, isLate, monthOf, pickTasks, PLANNED, STAGES, today, weekOf, type Filter, type Sort, type Stage, type Task } from "@/lib/taskboard";
 import TaskDialog, { type Editing } from "./TaskDialog";
-import { dragCard, dropPlace, STAGE_LABEL, STAGE_TONE, type Call, type Choice } from "./shared";
+import { date, dragCard, dropPlace, STAGE_LABEL, STAGE_TONE, type Call, type Choice } from "./shared";
 
 type Props = { api: string; base: string; initial: Task[]; collections: Choice[]; people: Choice[]; canEdit: boolean };
 
 const PLANNED_LABEL: Record<(typeof PLANNED)[number], Key> = { late: "tasks.late", week: "tasks.thisWeek", month: "tasks.thisMonth", none: "tasks.unplanned" };
-const date = (day: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(document.documentElement.lang || "en", { ...options, timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
 
 export default function TasksApp({ api, base, initial, collections, people, canEdit }: Props) {
   const [tasks, setTasks] = useState(initial);

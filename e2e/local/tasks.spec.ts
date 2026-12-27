@@ -31,16 +31,33 @@ test("a task is added, edited and deleted from the board", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Content tasks" })).toHaveAttribute("aria-current", "page");
   await expect(column(page, "ideas")).toContainText("No ideas yet");
   await page.getByRole("button", { name: "New task", exact: true }).last().click();
-  const dialog = page.getByRole("dialog");
+  const dialog = page.locator("[data-slot=dialog-content][data-open]");
   await dialog.getByLabel("Title").fill("Metal roof guide");
   await dialog.getByLabel("Notes").fill("Costs per m²");
-  await dialog.getByLabel("Planned date").fill(mid);
+  // The date is picked from the kit's popover: by click, and by keyboard.
+  const when = dialog.getByRole("button", { name: "Planned date" });
+  await when.click();
+  await page.locator(`[data-date="${addDays(mid, 1)}"]`).click();
+  await when.click();
+  await page.locator(`[data-date="${addDays(mid, 1)}"]`).press("ArrowLeft");
+  await expect(page.locator(`[data-date="${mid}"]`)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-date]").first()).toBeHidden();
+  await when.click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-date]").first()).toBeHidden();
+  await expect(dialog.getByLabel("Title")).toHaveValue("Metal roof guide");
+  await dialog.getByRole("combobox", { name: "Author" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("option").first()).toBeHidden();
+  await expect(dialog.getByLabel("Title")).toHaveValue("Metal roof guide");
   await pick(page, "Author", "Olga Owner (you)");
   await pick(page, "Collection", "Blog");
   await dialog.getByRole("button", { name: "Save", exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await expect(column(page, "ideas").locator("[data-task]")).toHaveCount(1);
   await expect(card(page, "Metal roof guide")).toContainText("Olga Owner");
+  expect((await tasks(page))[0].planned).toBe(mid);
   await page.reload();
   await card(page, "Metal roof guide").press("Enter");
   await expect(dialog.getByLabel("Notes")).toHaveValue("Costs per m²");
@@ -97,7 +114,7 @@ test("in the calendar a card is dragged onto a day, to another and back to unpla
   // A day's own button starts a task on it.
   await day(page, mid).hover();
   await day(page, mid).getByRole("button", { name: /^New task on/ }).click();
-  await expect(page.getByRole("dialog").getByLabel("Planned date")).toHaveValue(mid);
+  await expect(page.getByRole("dialog").getByRole("button", { name: /^Planned date/ })).toHaveText(new RegExp(`\\b15\\b.*${mid.slice(0, 4)}`));
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   // Moving on a month and a week, and back to today.

@@ -846,3 +846,9 @@ The start screen is only the composer with the three chips. While a template ins
 - Canlı denendi (pagespeed-lab, deneme görevleri silindi): panoda ve takvimde sürükleme, `/tasks` komutu. foto-deneme: kayıt bağlama listesi.
 - AI editörde ya da doğrudan GitHub'da yapılan kayıt değişikliği görevi ilerletmez; yalnız paneldeki kayıt işlemleri ve incelemeler.
 - DENENMEDİ: telefonda dokunarak sürükleme (tarayıcı desteğine bağlı; pencereden değiştirilebilir). Eski oturumlu `pnpm e2e` koşulmadı, kayıtlı GitHub oturumunun süresi dolmuş.
+- Tarih alanı tarayıcınınki değil, Bejamas Popover içinde takvim (`DateField.tsx`, `src/components/ui/popover/react.tsx`). Menüde İçerik görevleri kendi başına, en üstte.
+
+## Yeni blog yazısı önizlemede 404 veriyordu (2026-12-28)
+
+- "Anında" önizleme `import.meta.glob`'daki `query: "?raw"` seçeneğini yok sayıyordu; bu yüzden `urlSlug` okunmuyor, çevrilmiş adresli her yazı 404 oluyordu. Düzeltildi (`globOptions`), foto-deneme'de canlı denendi.
+- Tek dilli sitede sayfa adresleri İngilizce çıkıyordu (`/services/`, `/contact/`): AI yazıya ölü link koyuyordu. `pageLanguages` artık tek dilde de çalışır; yayımlarken içerikteki yanlış linkler gerçek adrese çevrilir.

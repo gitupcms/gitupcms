@@ -4,7 +4,10 @@ import { createServer } from "node:http";
 
 const main = new Map([
   ["package.json", JSON.stringify({ dependencies: { astro: "^5.0.0" } })],
-  ["astro.config.mjs", "export default {};\n"],
+  // One language, with its own words in the addresses.
+  ["astro.config.mjs", 'import { defineConfig } from "astro/config";\nexport default defineConfig({ i18n: { locales: ["tr"], defaultLocale: "tr", routing: { prefixDefaultLocale: false } } });\n'],
+  ["src/content/paths.json", '{ "tr": { "contact": "iletisim" } }'],
+  ["src/pages/[...locale]/[contact].astro", "<h1>Contact</h1>\n"],
   [
     "src/content.config.ts",
     `import { defineCollection, z } from "astro:content";
@@ -18,6 +21,8 @@ export const collections = { blog };
 /** Files per branch; `pulls`: open pull requests into main. */
 const branches = new Map([["main", main]]);
 let pulls = [];
+const made = new Map();
+let tree = [];
 const blobSha = (text) => createHash("sha1").update(`blob ${Buffer.byteLength(text)}\0${text}`).digest("hex");
 const user = { id: 1, login: "e2e" };
 
@@ -48,6 +53,19 @@ createServer(async (req, res) => {
     return send(200, { content: { sha: blobSha(text) }, commit: { sha: blobSha(`${file}${text}`) } });
   }
   if (file !== path && req.method === "DELETE") return files.delete(file), send(200, { commit: { sha: blobSha(file) } });
+  // A commit of several files: blobs, a tree of them, and the branch moved to it.
+  if (path === "/repos/e2e/site/git/blobs") {
+    const text = Buffer.from(input.content, "base64").toString("utf8");
+    made.set(blobSha(text), text);
+    return send(201, { sha: blobSha(text) });
+  }
+  if (path.startsWith("/repos/e2e/site/git/commits/")) return send(200, { sha: "head", tree: { sha: "base" } });
+  if (path === "/repos/e2e/site/git/trees") return (tree = input.tree), send(201, { sha: "tree" });
+  if (path === "/repos/e2e/site/git/commits") return send(201, { sha: "next" });
+  if (path === "/repos/e2e/site/git/refs/heads/main" && req.method === "PATCH") {
+    for (const f of tree) f.sha ? main.set(f.path, made.get(f.sha)) : main.delete(f.path);
+    return send(200, {});
+  }
   const ref = /^\/repos\/e2e\/site\/git\/refs?\/heads\/(.+)$/.exec(path)?.[1];
   if (ref && req.method === "GET" && branches.has(ref)) return send(200, { ref: `refs/heads/${ref}`, object: { sha: blobSha(ref) } });
   if (ref && req.method === "DELETE") return branches.delete(ref), res.writeHead(204).end();

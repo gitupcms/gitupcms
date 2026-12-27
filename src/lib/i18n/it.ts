@@ -1888,4 +1888,6 @@ export default {
   "tasks.err.title": "Dai un titolo all'attività.",
   "tasks.err.field": "Questo valore non è valido: {field}.",
   "tasks.err.gone": "Quell'attività non esiste più.",
+  "tasks.pickDate": "Scegli una data",
+  "tasks.clearDate": "Togli",
 } satisfies Messages;

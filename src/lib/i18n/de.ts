@@ -1888,4 +1888,6 @@ export default {
   "tasks.err.title": "Geben Sie der Aufgabe einen Titel.",
   "tasks.err.field": "Dieser Wert ist ungültig: {field}.",
   "tasks.err.gone": "Diese Aufgabe gibt es nicht mehr.",
+  "tasks.pickDate": "Datum wählen",
+  "tasks.clearDate": "Entfernen",
 } satisfies Messages;

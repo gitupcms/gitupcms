@@ -531,6 +531,12 @@ const publish = async (site: Site, body: any, fromSite = false) => {
       translateErrors.push(...res.translateErrors);
     }
   }
+  // A link to a page under another address (a proposal from before the site's addresses changed) goes to the page.
+  const content = [...files].filter(([path]) => /^src\/content\/.+\.mdx?$/.test(path));
+  if (content.length) {
+    const [pages, before] = await Promise.all([siteAddresses(site, new Map(content)), read(site, content.map(([path]) => path))]);
+    for (const [path, text] of content) files.set(path, fixLinks(text, before.get(path) ?? "", path.split("/").find((s) => pages.locales.includes(s)) ?? null, pages).correct(text));
+  }
   const allPaths = [...new Set([...order, ...files.keys()])];
   if (!allPaths.length) return { saved: [], paths: [], skipped, failed, translateErrors, undo: [] };
   const changes: Change[] = allPaths.map((path) => {

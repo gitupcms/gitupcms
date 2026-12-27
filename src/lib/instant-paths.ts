@@ -83,6 +83,13 @@ export const braceArrowExports = (text: string) => {
   return fm[1] + body + fm[3] + text.slice(fm[0].length);
 };
 
+/** What an `import.meta.glob` call asks for: `query` ("?raw") goes to every file it matches. */
+export const globOptions = (opts: string) => ({
+  eager: /\beager\s*:\s*true/.test(opts),
+  pick: opts.match(/\bimport\s*:\s*['"]([\w$]+)['"]/)?.[1],
+  query: (opts.match(/\bquery\s*:\s*['"]\??([\w=&-]+)['"]/) ?? opts.match(/\bas\s*:\s*['"](raw|url)['"]/))?.[1].replace(/^/, "?") ?? "",
+});
+
 export type Route = { file: string; re: RegExp; names: string[]; score: number };
 export const pageRoutes = (paths: string[]): Route[] =>
   paths

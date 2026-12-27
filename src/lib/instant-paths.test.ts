@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { afterCommit, braceArrowExports, rawTextSlots, exportTarget, globMatcher, pageRoutes } from "./instant-paths.ts";
+import { afterCommit, braceArrowExports, rawTextSlots, exportTarget, globMatcher, globOptions, pageRoutes } from "./instant-paths.ts";
 
 test("exportTarget follows exports maps, wildcards and conditions", () => {
   const lucide = { exports: { ".": { import: "./src/lucide-astro.ts" }, "./icons/*": { import: "./src/icons/*.ts" } } };
@@ -51,4 +51,10 @@ test("a published file stays in the instant preview, new ones and images include
   assert.deepEqual(after.files, { "src/a.astro": "new", "src/b.astro": "b", "src/c.astro": "c" });
   assert.deepEqual(after.paths, ["src/a.astro", "src/b.astro", "src/c.astro", "public/x.webp"]);
   assert.equal(before.files["src/a.astro"], "old");
+});
+
+test("a glob's options: ?raw files are texts, as Vite gives them", () => {
+  assert.deepEqual(globOptions('{ eager: true, query: "?raw", import: "default" }'), { eager: true, pick: "default", query: "?raw" });
+  assert.deepEqual(globOptions("{ as: 'raw' }"), { eager: false, pick: undefined, query: "?raw" });
+  assert.deepEqual(globOptions(""), { eager: false, pick: undefined, query: "" });
 });

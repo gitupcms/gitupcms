@@ -10,7 +10,7 @@ import { compile as compileTailwind } from "tailwindcss";
 import { z } from "astro/zod";
 import { parse as parseYaml } from "yaml";
 import { marked } from "marked";
-import { braceArrowExports, rawTextSlots, exportTarget, globMatcher, pageRoutes, STYLE_CONDITIONS } from "../src/lib/instant-paths";
+import { braceArrowExports, rawTextSlots, exportTarget, globMatcher, globOptions, pageRoutes, STYLE_CONDITIONS } from "../src/lib/instant-paths";
 import twIndex from "tailwindcss/index.css?raw";
 import twPreflight from "tailwindcss/preflight.css?raw";
 import twTheme from "tailwindcss/theme.css?raw";
@@ -240,9 +240,7 @@ const expandGlobs = async (code: string, id: string, chain: string[]) => {
   const calls = [...code.matchAll(/import\.meta\.glob\s*\(\s*((?:'[^']*'|"[^"]*"|`[^`]*`|\[[^\]]*\]))\s*(?:,\s*(\{[^)]*\}))?\s*\)/g)];
   for (const call of calls.reverse()) {
     const patterns: string[] = [].concat(new Function(`return ${call[1]}`)());
-    const opts = call[2] ?? "";
-    const eager = /eager\s*:\s*true/.test(opts);
-    const pick = opts.match(/import\s*:\s*['"]([\w$]+)['"]/)?.[1];
+    const { eager, pick, query } = globOptions(call[2] ?? "");
     const rel = (p: string) => (p.startsWith("/") ? p.slice(1) : joinPath(dirOf(id), p.replace(/^!/, "")));
     const match = globMatcher(patterns.map((p) => (p.startsWith("!") ? `!${rel(p.slice(1))}` : rel(p))));
     const entries: string[] = [];
@@ -250,9 +248,9 @@ const expandGlobs = async (code: string, id: string, chain: string[]) => {
       const key = JSON.stringify(patterns[0].startsWith("/") ? `/${path}` : `./${path.slice(dirOf(id).length)}`);
       if (eager) {
         const name = `__glob${n++}`;
-        head.push(`import * as ${name} from ${JSON.stringify(await moduleUrl(path, chain))};`);
+        head.push(`import * as ${name} from ${JSON.stringify(await moduleUrl(path + query, chain))};`);
         entries.push(`${key}: ${pick ? `${name}[${JSON.stringify(pick)}]` : name}`);
-      } else entries.push(`${key}: () => globalThis.__gitupcmsImport(${JSON.stringify(path)})${pick ? `.then((m) => m[${JSON.stringify(pick)}])` : ""}`);
+      } else entries.push(`${key}: () => globalThis.__gitupcmsImport(${JSON.stringify(path + query)})${pick ? `.then((m) => m[${JSON.stringify(pick)}])` : ""}`);
     }
     code = code.slice(0, call.index) + `({ ${entries.join(", ")} })` + code.slice(call.index! + call[0].length);
   }

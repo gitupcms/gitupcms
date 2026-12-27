@@ -3,6 +3,8 @@ import type { Key } from "@/lib/i18n-react";
 import type { Stage, Task } from "@/lib/taskboard";
 
 export type Choice = { value: string; label: string };
+/** A YYYY-MM-DD day in the admin's language. */
+export const date = (day: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(document.documentElement.lang || "en", { ...options, timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
 /** Sends an action to the tasks API; a changed list is shown at once. */
 export type Call = (body: Record<string, unknown>) => Promise<Record<string, unknown>>;
 

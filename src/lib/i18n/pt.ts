@@ -1888,4 +1888,6 @@ export default {
   "tasks.err.title": "Dê um título à tarefa.",
   "tasks.err.field": "Este valor não é válido: {field}.",
   "tasks.err.gone": "Essa tarefa já não existe.",
+  "tasks.pickDate": "Escolher data",
+  "tasks.clearDate": "Limpar",
 } satisfies Messages;
