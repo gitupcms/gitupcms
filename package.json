@@ -17,6 +17,7 @@
     "sync": "node scripts/sync-plugins.mjs",
     "demos": "node scripts/build-demos.mjs",
     "e2e": "playwright test",
+    "e2e:local": "playwright test -c playwright.local.config.ts",
     "e2e:login": "node e2e/login.ts",
     "mutate": "stryker run",
     "verify": "pnpm check && pnpm test",

@@ -4,7 +4,7 @@ import type { Key } from "./i18n.ts";
 import { isPage } from "./menulinks.ts";
 import { SETTINGS_COLLECTION } from "./pagesettings.ts";
 
-export type ScreenKind = "pages" | "collection" | "data" | "reviews" | "menus" | "redirects" | "comments" | "seo" | "plugins" | "media" | "library" | "actions" | "configure" | "settings";
+export type ScreenKind = "tasks" | "pages" | "collection" | "data" | "reviews" | "menus" | "redirects" | "comments" | "seo" | "plugins" | "media" | "library" | "actions" | "configure" | "settings";
 export type Screen = { path: string; label: string; kind: ScreenKind };
 
 /** The parts of a Site the screens depend on, plus what the caller looks up (menus, plugins, a workspace the user manages). */
@@ -32,6 +32,7 @@ export const adminScreens = (site: ScreenSite, t: (key: Key) => string): Screen[
   const on = (ok: unknown, ...screens: Screen[]) => (ok ? screens : []);
   const { collections } = site.schema;
   return [
+    { path: `${base}/tasks`, label: t("nav.tasks"), kind: "tasks" },
     ...on(hasPages, { path: `${base}/pages`, label: t("nav.pages"), kind: "pages" }),
     // The menus collection has its own page under Manage.
     ...collections.filter((c) => !c.data && c.name !== PAGES_COLLECTION && !(c.name === "menus" && site.hasMenus)).map((c): Screen => ({ path: `${base}/collection/${c.name}`, label: c.label, kind: "collection" })),

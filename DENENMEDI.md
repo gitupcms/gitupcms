@@ -836,3 +836,13 @@ The start screen is only the composer with the three chips. While a template ins
 - Önizlemede sitenin scriptleri kapalı olduğu için Bejamas Select açılmıyordu. Editör artık Select, Popover, Collapsible ve HamburgerMenu'yü de kendisi çalıştırır (`kitPreview.ts`), yalnız Önizleme modunda; seçim ve düzenleme modunda açık Select ve Popover kapanır.
 - Liste açıkken içine basınca kapanıyordu (kit editörün penceresinde çalışınca öğeyi "dışarıda" sanıyor); `keepOpen` bunu düzeltir. Canlı denendi (foto-deneme): seçim (fare ve dokunma), dışarı basınca kapanma, telefon menüsü, menüden sayfaya gitme.
 - DENENMEDİ: HamburgerMenu kullanan temalar (dental-clinic, startup-template); bağlı sitelerden bakılan üçünde yok.
+
+## İçerik görevleri (2026-12-28)
+
+- `/<site>/tasks`: pano (Fikirler, Taslak, İnceleme, Yayında, Kapalı) ve takvim (ay, hafta, planlanmamışlar). Kartlar HTML Drag and Drop API ile taşınır; klavye ve dokunma için aynı alanlar görev penceresinde. Görevler CMS veritabanında (`content_task`), depoda değil; `src/lib/tasks.ts`, `taskboard.ts`, `src/components/tasks/`.
+- Göreve kayıt bağlanır ya da "Kaydet ve yaz" ile görevden yeni kayıt açılır. Kayıt panelden kaydedilince, yayımlanınca, incelemeye gidince görev kendiliğinden ilerler; kart taşımak siteyi değiştirmez.
+- `/tasks` komutu AI editörde (listele, ekle, değiştir, sil). Yeni ekran bileşeni: `src/components/ui/dialog/react.tsx`.
+- Yazan akışlar için yeni yerel e2e: `pnpm e2e:local` (boş veritabanı + sahte GitHub, hesap gerekmez).
+- Canlı denendi (pagespeed-lab, deneme görevleri silindi): panoda ve takvimde sürükleme, `/tasks` komutu. foto-deneme: kayıt bağlama listesi.
+- AI editörde ya da doğrudan GitHub'da yapılan kayıt değişikliği görevi ilerletmez; yalnız paneldeki kayıt işlemleri ve incelemeler.
+- DENENMEDİ: telefonda dokunarak sürükleme (tarayıcı desteğine bağlı; pencereden değiştirilebilir). Eski oturumlu `pnpm e2e` koşulmadı, kayıtlı GitHub oturumunun süresi dolmuş.

@@ -16,6 +16,7 @@ const agent = (id: string, goal: string, more: { admin?: boolean; skill?: SkillI
 export const COMMANDS: Command[] = [
   agent("new-post", "Write a new entry (a blog post unless they say otherwise) with the owner. End with an edit that creates its file.", { skill: "new-post" }),
   agent("posts", "Work on existing entries of a collection: find one, change its text or fields (an edit), publish or unpublish it (entries.draft), or delete it (entries.delete)."),
+  agent("tasks", "Plan content on the task board: list tasks (tasks.list), suggest ideas for posts, add tasks with a day and a person (tasks.add), move, change or delete them. Moving a task to Published does not publish its entry: that is entries.draft."),
   agent("new-page", "Create a page: find out what it is for and which existing page it should look like (ask only for what the owner has not said), then write it as an edit that creates the file under src/pages, built from the site's own sections."),
   agent("menu", "Change menus: add, rename, move or remove links in the menu files (an edit; keep every language's file in step), choose which menu shows where, or which menus new entries join."),
   agent("media", "Manage the media library: find files, set title, alt text, caption and credit, make folders, move or delete files. Before deleting, check that nothing uses the file. New images are attached with the picture button of this chat."),

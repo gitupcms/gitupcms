@@ -10,7 +10,8 @@ import { HttpError, readBlobs } from "./github";
 import { readRedirects } from "./redirects";
 import type { Site } from "./site";
 import { isEditable, previewUrl } from "./visual";
-import { findManagedWorkspace, listInvites, listMembers } from "./workspaces";
+import { STAGES } from "./taskboard";
+import { findManagedWorkspace, listInvites, listMembers, sitePeople } from "./workspaces";
 import * as comments from "@/plugins/comments/api/admin";
 import * as config from "@/pages/api/[owner]/[repo]/[branch]/config";
 import * as deploy from "@/pages/api/[owner]/[repo]/[branch]/deploy";
@@ -24,6 +25,7 @@ import * as plugins from "@/pages/api/[owner]/[repo]/[branch]/plugins";
 import * as redirects from "@/pages/api/[owner]/[repo]/[branch]/redirects";
 import * as review from "@/pages/api/[owner]/[repo]/[branch]/review";
 import * as rewrite from "@/pages/api/[owner]/[repo]/[branch]/rewrite";
+import * as tasks from "@/pages/api/[owner]/[repo]/[branch]/tasks";
 import * as seo from "@/pages/api/[owner]/[repo]/[branch]/seo";
 import * as templateUpdate from "@/pages/api/[owner]/[repo]/[branch]/template-update";
 import * as preview from "@/pages/api/[owner]/[repo]/[branch]/visual/preview";
@@ -57,6 +59,7 @@ const workspaceOf = (site: Site) => {
   if (!findManagedWorkspace(site.user.id, id)) throw new HttpError("You can't manage this workspace.", 403);
   return id;
 };
+const TASK_FIELDS = ["title", "note", "stage", "collection", "planned", "assignee"];
 const only = (input: Input, keys: string[]) => Object.fromEntries(keys.filter((k) => k in input).map((k) => [k, input[k]]));
 const entrySha = (site: Site, input: Input) => {
   const c = site.getCollection(need(input, "collection"));
@@ -114,6 +117,10 @@ export const OPS: Record<string, Op> = {
     run: async (api) => JSON.parse(JSON.stringify(await api(comments.POST, { action: "settings" }), (k, v) => (/email/i.test(k) && typeof v === "string" ? maskEmail(v) : /^(smtp.*|signIn|key)$/i.test(k) ? undefined : v))),
   },
   "feedback.list": { about: "{}: pins with id, page path, note, status", run: async (api) => (await api(feedback.POST, { action: "list" })).pins.slice(0, 100).map((p: Input) => only(p, ["id", "path", "snippet", "note", "author", "status"])) },
+  "tasks.list": {
+    about: "{}: the content task board: tasks with number n, title, note, stage, collection, slug of the entry, planned day, assignee id; and the people to assign",
+    run: async (api, site) => ({ tasks: (await api(tasks.POST, { action: "list" })).tasks.slice(0, 200).map((t: Input) => only(t, ["n", "title", "note", "stage", "collection", "slug", "planned", "assignee", "assigneeName"])), people: sitePeople(site.member?.workspaceId ?? site.user.id, site.owner, site.repo).map((p) => ({ id: p.id, name: p.name.includes("@") ? maskEmail(p.name) : p.name })) }),
+  },
   "reviews.list": { about: "{}: open reviews with their branch", run: (api) => api(review.GET, undefined, { method: "GET" }) },
   "media.list": {
     about: "{media, search?, unused?: true}: files with path, folder, size, title, alt and where they are used",
@@ -223,6 +230,9 @@ export const OPS: Record<string, Op> = {
   "comments.install": { write: true, about: "{}: adds the comments component's file to the site", run: (api) => api(comments.POST, { action: "install" }) },
   "feedback.done": { write: true, about: "{id, done: true|false}", run: (api, _site, i) => api(feedback.POST, { action: "status", id: i.id, status: i.done === false ? "open" : "done" }) },
   "feedback.delete": { write: true, final: true, about: "{id}", run: (api, _site, i) => api(feedback.POST, { action: "delete", id: i.id }) },
+  "tasks.add": { write: true, about: `{title, note?, stage?: ${STAGES.join("|")}, collection?, planned?: YYYY-MM-DD, assignee?: person id}: a new content task`, run: async (api, _site, i) => ({ n: (await api(tasks.POST, { ...only(i, TASK_FIELDS), action: "add" })).n }) },
+  "tasks.update": { write: true, about: "{n, title?, note?, stage?, collection?, planned?, assignee?}: changes a content task; an empty value clears a field", run: async (api, _site, i) => (await api(tasks.POST, { ...only(i, ["n", ...TASK_FIELDS]), action: "update" }), {}) },
+  "tasks.delete": { write: true, final: true, about: "{n}: deletes a content task (its entry stays)", run: async (api, _site, i) => (await api(tasks.POST, { action: "delete", n: i.n }), {}) },
   "reviews.approve": { write: true, about: "{branch}", run: (api, _site, i) => api(review.POST, { action: "approve", branch: need(i, "branch") }) },
   "reviews.publish": { write: true, about: "{branch}", run: (api, _site, i) => api(review.POST, { action: "publish", branch: need(i, "branch") }) },
   "reviews.discard": { write: true, final: true, about: "{branch}", run: (api, _site, i) => api(review.POST, { action: "discard", branch: need(i, "branch") }) },

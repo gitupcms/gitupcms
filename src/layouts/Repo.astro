@@ -14,7 +14,7 @@ import SettingsDialog from "@/components/settings/SettingsDialog.astro";
 import ConfigureDialog from "@/components/configure/ConfigureDialog.astro";
 import type { Site } from "@/lib/site";
 import { managedWorkspaces } from "@/lib/workspaces";
-import { ArrowRightLeft, BellRing, Blocks, Check, MessageSquare, MessageSquareDot, ChevronRight, ChevronsUpDown, Cloud, ExternalLink, Database, FileStack, FileText, FolderOpen, GitPullRequest, Logs, Menu, Moon, PanelLeft, Plus, SearchCheck, Settings, SlidersHorizontal, Sun, WandSparkles } from "@lucide/astro";
+import { ArrowRightLeft, BellRing, Blocks, Check, MessageSquare, MessageSquareDot, ChevronRight, ChevronsUpDown, Cloud, ExternalLink, Database, FileStack, FileText, FolderOpen, GitPullRequest, KanbanSquare, Logs, Menu, Moon, PanelLeft, Plus, SearchCheck, Settings, SlidersHorizontal, Sun, WandSparkles } from "@lucide/astro";
 import { menuFiles } from "@/lib/manage";
 import { adminScreens, type Screen, type ScreenKind } from "@/lib/studio";
 import { Button } from "@/components/ui/button";
@@ -40,14 +40,14 @@ const commentSite = plugins.has("comments") && site.canEdit ? siteByRepo(site.ow
 const pending = commentSite ? pendingCount(commentSite.key) : 0;
 // The same screens the Studio chat may open (src/lib/studio.ts), grouped and given icons here.
 const screens = adminScreens({ ...site, hasMenus: menuFiles(site).length > 0, plugins, workspace: managedWorkspaces(site.user.id).length ? workspaceId : null }, t);
-const ICONS: Record<ScreenKind, typeof Blocks> = { pages: FileText, collection: FileStack, data: Database, reviews: GitPullRequest, menus: Menu, redirects: ArrowRightLeft, comments: MessageSquare, seo: SearchCheck, plugins: Blocks, media: FolderOpen, library: Cloud, actions: Logs, configure: SlidersHorizontal, settings: Settings };
+const ICONS: Record<ScreenKind, typeof Blocks> = { tasks: KanbanSquare, pages: FileText, collection: FileStack, data: Database, reviews: GitPullRequest, menus: Menu, redirects: ArrowRightLeft, comments: MessageSquare, seo: SearchCheck, plugins: Blocks, media: FolderOpen, library: Cloud, actions: Logs, configure: SlidersHorizontal, settings: Settings };
 const BADGES: Partial<Record<ScreenKind, number>> = { comments: pending, seo: plugins.has("seo") ? proposedCount(site.owner, site.repo) : 0 };
 const item = (s: Screen) => ({ href: s.path, label: s.label, icon: ICONS[s.kind], badge: BADGES[s.kind] });
 const of = (...kinds: ScreenKind[]) => screens.filter((s) => kinds.includes(s.kind)).map(item);
 const pluginItems = of("comments", "seo", "plugins");
 const groups = [
   // Pages: every src/pages file (Astro's routes), Markdown ones editable like entries.
-  { label: t("nav.content"), items: of("pages", "collection") },
+  { label: t("nav.content"), items: of("tasks", "pages", "collection") },
   { label: t("nav.siteData"), items: of("data") },
   {
     label: t("nav.site"),

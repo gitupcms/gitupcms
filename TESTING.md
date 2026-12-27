@@ -23,6 +23,7 @@ Büyük ürün ekiplerinin ortak düzeni: test piramidi (çok hızlı birim test
 | 4 | Derleme | `pnpm build` | elle CI ya da yerelde | üretim derlemesi kırılıyor mu |
 | 5 | Uçtan uca (giriş gerekmez) | `pnpm e2e:new` | elle CI ya da yerelde | giriş sayfası, 7 dil seçimi (`e2e` paketi, `tests/`) |
 | 6 | Uçtan uca (girişli) | `pnpm e2e` | elle CI (`E2E_AUTH` sırrı varsa) ya da yerelde | 7 dil × 7 sayfa, Yönlendirmeler akışı ve API (Playwright, `e2e/`) |
+| 6a | Uçtan uca (girişli, yerel) | `pnpm e2e:local` | elle, yerelde (~30 sn) | yazan akışlar: İçerik görevleri (sürükle-bırak, takvim, kayda bağlama, inceleme, yetki). Boş veritabanı ve sahte GitHub ile koşar (`e2e/local`), hesap istemez |
 | 7 | Sentetik izleme | elle (otomatik zamanlama kapalı) | canlı site | canlıda sayfaların açılması, çevirilerin ham anahtar göstermemesi |
 
 `pnpm verify` = 1 + 2. `pnpm verify:full` = 1 + 2 + 3 + 4.

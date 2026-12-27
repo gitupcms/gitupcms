@@ -8,6 +8,7 @@ import { ensureBranch, ensurePull, readOnBranch, reviewBranch, reviewMode } from
 import { parse, stringify } from "@/lib/serialization";
 import { autoAddEntry } from "@/lib/manage";
 import { loadSite, requireEditor, type Site } from "@/lib/site";
+import { entryGone, entrySaved } from "@/lib/tasks";
 
 /**
  * Where an entry's change goes: the site branch, or (Review before publishing)
@@ -34,7 +35,7 @@ const write = async (site: Site, t: Awaited<ReturnType<typeof target>>, content:
   return { sha: result.sha, review: review && { number: review.number, url: review.html_url } };
 };
 
-/** Create or update an entry: { collection, slug, sha?, data, images? }. `images`: uploads staged by the body editor, in the same commit. */
+/** Create or update an entry: { collection, slug, sha?, data, images?, task? }. `task`: the content task a new entry was written for. `images`: uploads staged by the body editor, in the same commit. */
 export const POST: APIRoute = (ctx) =>
   json(async () => {
     const site = await loadSite(ctx);
@@ -66,6 +67,7 @@ export const POST: APIRoute = (ctx) =>
     for (const { path, sha } of images) if (site.sha(path) && site.sha(path) !== sha) throw new HttpError(ctx.locals.t("visual.err.imageFolder", { path, folder }), 409);
     const content = stringify(data, formatFor(extensionOf(slug)));
     const result = await write(site, t, content, commitMessage(body.sha ? "Update" : "Create", t.path), body.sha || undefined, images);
+    entrySaved(site.owner, site.repo, collection.name, slug, { draft: data.draft === true, review: t.review }, body.sha ? undefined : Number(body.task) || undefined);
     // The entry is saved either way; a menu that can't take it is only logged.
     const menus = body.sha || t.review ? [] : await autoAddEntry(site, collection, slug, data).catch((e) => (console.error("Auto add to menus:", e), []));
     return { path: t.path, slug, ...result, menus };
@@ -83,6 +85,8 @@ export const DELETE: APIRoute = (ctx) =>
     const t = await target(site, collection, safeRelativePath(body.slug));
     const message = commitMessage("Delete", t.path);
     await deleteFile(site.octokit, { owner: site.owner, repo: site.repo, branch: t.branch, path: t.path, sha: body.sha, message, author: site.author });
+    // In review mode it is still on the site until the review is published.
+    if (!t.review) entryGone(site.owner, site.repo, collection.name, String(body.slug));
     const review = t.review ? await ensurePull(site, t.branch, message.replace(/ \(via Gitupcms\)$/, "")) : null;
     return { path: t.path, review: review && { number: review.number, url: review.html_url } };
   });
@@ -99,5 +103,7 @@ export const PATCH: APIRoute = (ctx) =>
     if (!t.current || t.current.sha !== body.sha) throw new HttpError("The file changed on GitHub since you opened it. Reload and try again.", 409);
     const format = formatFor(extensionOf(t.path));
     const content = stringify({ ...parse((await t.current.text()) ?? "", format), draft: Boolean(body.draft) }, format);
-    return write(site, t, content, `${body.draft ? "Unpublish" : "Publish"} ${t.path} (via Gitupcms)`, t.current.sha);
+    const result = await write(site, t, content, `${body.draft ? "Unpublish" : "Publish"} ${t.path} (via Gitupcms)`, t.current.sha);
+    entrySaved(site.owner, site.repo, collection.name, String(body.slug), { draft: Boolean(body.draft), review: t.review });
+    return result;
   });

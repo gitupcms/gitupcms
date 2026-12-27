@@ -50,6 +50,8 @@ type Props = {
   locales?: string[];
   /** The site's default language: the select starts on it. */
   defaultLocale?: string;
+  /** The content task a new entry is written for. */
+  task?: { n: number; title: string } | null;
 };
 
 const IMAGE_RE = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
@@ -95,7 +97,7 @@ const clean = (fields: Field[], data: Record<string, any>) => {
 const missingRequired = (fields: Field[], data: Record<string, any>) =>
   fields.filter((f) => f.required && f.type !== "boolean" && isEmpty(data[f.name])).map((f) => f.name);
 
-export default function EntryForm({ api, listUrl, editUrl, collection, entry, references, media, libraries, githubUrl, historyUrl, siteUrl = null, ai, structuredData, tailwind, readOnly, locales = [], defaultLocale }: Props) {
+export default function EntryForm({ api, listUrl, editUrl, collection, entry, references, media, libraries, githubUrl, historyUrl, siteUrl = null, ai, structuredData, tailwind, readOnly, locales = [], defaultLocale, task }: Props) {
   const values = useStore($values);
   const status = useStore($status);
   const [slug, setSlug] = useState(entry?.slug ?? "");
@@ -117,6 +119,7 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
 
   useEffect(() => {
     const initial = entry ? { ...entry.data } : Object.fromEntries(collection.fields.map((f) => [f.name, emptyValue(f)]));
+    if (task && collection.primary) initial[collection.primary] = task.title;
     $values.set(initial);
     setSaved(JSON.stringify(initial));
     $status.set({ state: "idle" });
@@ -155,7 +158,7 @@ export default function EntryForm({ api, listUrl, editUrl, collection, entry, re
     const res = await fetch(`${api}/entries`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ collection: collection.name, slug: fullSlug, sha: sha || undefined, data, images: used }),
+      body: JSON.stringify({ collection: collection.name, slug: fullSlug, sha: sha || undefined, data, images: used, task: task?.n }),
     });
     const json = await res.json().catch(() => ({ error: t("members.unexpected") }));
     if (!res.ok) return $status.set({ state: "error", message: json.error });

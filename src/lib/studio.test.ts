@@ -32,6 +32,7 @@ test("an admin sees every screen the site has, in sidebar order", () => {
   assert.deepEqual(
     adminScreens(site(), t).map((s) => s.path),
     [
+      "/octo/blog/main/tasks",
       "/octo/blog/main/pages",
       "/octo/blog/main/collection/posts",
       "/octo/blog/main/collection/authors",
@@ -50,7 +51,7 @@ test("an admin sees every screen the site has, in sidebar order", () => {
 
 test("a viewer of a plain site gets only what they can open", () => {
   const paths = adminScreens(site({ canEdit: false, canAdmin: false, isAstro: false, hasMenus: false, workspace: null, tree: { entries: [] }, config: { publishing: { mode: "review" }, libraries: [] } }), t).map((s) => s.path);
-  assert.deepEqual(paths, ["/octo/blog/main/collection/posts", "/octo/blog/main/collection/menus", "/octo/blog/main/collection/menuLocations", "/octo/blog/main/collection/authors", "/octo/blog/main/reviews", "/octo/blog/main/media/images"]);
+  assert.deepEqual(paths, ["/octo/blog/main/tasks", "/octo/blog/main/collection/posts", "/octo/blog/main/collection/menus", "/octo/blog/main/collection/menuLocations", "/octo/blog/main/collection/authors", "/octo/blog/main/reviews", "/octo/blog/main/media/images"]);
 });
 
 test("only a listed screen is accepted", () => {

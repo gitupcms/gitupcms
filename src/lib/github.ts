@@ -17,6 +17,8 @@ export const createOctokit = (token: string) => {
   const octokit = new Octokit({
     auth: token,
     userAgent: "gitupcms",
+    // The signed-in end-to-end tests run against a stand-in for GitHub (e2e/local).
+    baseUrl: process.env.GITHUB_API_URL || undefined,
     // Octokit logs every non-2xx as an error; a 304 is the ETag cache working.
     log: { debug: () => {}, info: () => {}, warn: console.warn, error: (message: string, ...rest: unknown[]) => / - 304 with id /.test(message) || console.error(message, ...rest) },
   });

@@ -1,0 +1,23 @@
+---
+import Repo from "@/layouts/Repo.astro";
+import TasksApp from "@/components/tasks/TasksApp";
+import { PAGES_COLLECTION } from "@/lib/detect";
+import { loadSitePage } from "@/lib/site";
+import { listTasks } from "@/lib/tasks";
+import { sitePeople } from "@/lib/workspaces";
+
+const { t } = Astro.locals;
+const site = await loadSitePage(Astro);
+if (site instanceof Response) return site;
+const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
+const collections = site.schema.collections.filter((c) => !c.data && c.name !== PAGES_COLLECTION && c.name !== "menus").map((c) => ({ value: c.name, label: c.label }));
+// You first, to find your own tasks fast.
+const people = sitePeople(site.member?.workspaceId ?? site.user.id, site.owner, site.repo)
+  .sort((a, b) => Number(b.id === site.user.id) - Number(a.id === site.user.id))
+  .map((p) => ({ value: p.id, label: p.id === site.user.id ? t("tasks.you", { name: p.name }) : p.name }));
+---
+
+<Repo site={site} title={t("nav.tasks")} crumbs={[{ label: t("nav.tasks") }]}>
+  <h1 class="sr-only">{t("nav.tasks")}</h1>
+  <TasksApp client:only="react" api={`/api${base}`} base={base} initial={listTasks(site.owner, site.repo)} collections={collections} people={people} canEdit={site.canEdit} />
+</Repo>

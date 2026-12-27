@@ -158,3 +158,11 @@ export const workspaceOwner = (id: string) =>
        FROM user u LEFT JOIN account a ON a.userId = u.id AND a.providerId = 'github' WHERE u.id = ?`,
     )
     .get(id) as { name: string; email: string; image: string | null; login: string | null; active: number } | undefined;
+
+/** Who can work on a site: the workspace's owner and the members that reach it. */
+export const sitePeople = (workspaceId: string, owner: string, repo: string) => {
+  const site = `${owner}/${repo}`.toLowerCase();
+  const boss = db.prepare("SELECT id, name, email, image FROM user WHERE id = ?").get(workspaceId) as { id: string; name: string; email: string; image: string | null } | undefined;
+  const members = listMembers(workspaceId).filter((m) => !m.sites || m.sites.some((s) => s.toLowerCase() === site));
+  return [...(boss ? [boss] : []), ...members.map((m) => ({ id: m.userId, name: m.name, email: m.email, image: m.image }))].map((p) => ({ id: p.id, name: p.name || p.email, image: p.image }));
+};
