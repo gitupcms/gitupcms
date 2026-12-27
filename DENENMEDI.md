@@ -847,7 +847,7 @@ The start screen is only the composer with the three chips. While a template ins
 - AI editörde ya da doğrudan GitHub'da yapılan kayıt değişikliği görevi ilerletmez; yalnız paneldeki kayıt işlemleri ve incelemeler.
 - DENENMEDİ: telefonda dokunarak sürükleme (tarayıcı desteğine bağlı; pencereden değiştirilebilir). Eski oturumlu `pnpm e2e` koşulmadı, kayıtlı GitHub oturumunun süresi dolmuş.
 - Görev penceresi dışarı tıklayınca ve Escape ile kapanır; yazılmış bir şey varsa önce sorar. İçindeki açık liste ya da takvim ilk tıklamayı alır.
-- Tarih alanı tarayıcınınki değil, Bejamas Popover içinde takvim (`DateField.tsx`, `src/components/ui/popover/react.tsx`). Menüde İçerik görevleri kendi başına, en üstte.
+- Tarih alanı tarayıcınınki değil, Bejamas Popover içinde takvim (`DateField.tsx`, `src/components/ui/popover/react.tsx`). Menüde İçerik görevleri "Yönet" grubunun ilk öğesi (2026-12-28, kullanıcı istedi).
 
 ## Yeni blog yazısı önizlemede 404 veriyordu (2026-12-28)
 
