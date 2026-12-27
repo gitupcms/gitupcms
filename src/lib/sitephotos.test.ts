@@ -115,6 +115,40 @@ test("Pixabay comes first: saved as files, a repeated search is not sent again, 
   delete process.env.PIXABAY_API_KEY;
 });
 
+test("the AI looks at the photos: one it leaves out is on no page, even when there are too few or one does not load", async () => {
+  process.env.PIXABAY_API_KEY = "test-pixabay";
+  delete process.env.PEXELS_API_KEY;
+  delete process.env.UNSPLASH_ACCESS_KEY;
+  const before = process.env.AI_BASE_URL;
+  process.env.AI_BASE_URL = "http://ai.test/v1";
+  const jpg = await colour("#00ff00", 1280, 850);
+  const got = new Set<string>();
+  let looked = 0;
+  globalThis.fetch = (async (input: any, init: any) => {
+    const url = new URL(String(input));
+    if (url.hostname === "ai.test") {
+      const [system, user] = JSON.parse(init.body).messages.map((m: any) => m.content);
+      const content = system.startsWith("You plan") ? '["sofa cleaning test"]' : Array.isArray(user) ? (looked++ ? '{"1": [3, "a clean sofa"], "2": [2, "a carpet"]}' : '{"2": [3, "a clean sofa"] "3": [2, "a carpet"], "4": [2, "a fence"], "99": [3, "none"]}') : "{}";
+      return Response.json({ choices: [{ message: { content } }] });
+    }
+    if (url.pathname === "/api/") return Response.json({ hits: Array.from({ length: 9 }, (_, i) => ({ id: i + 1, user: `X${i + 1}`, tags: "carpet", imageWidth: 3, imageHeight: 2, pageURL: `https://pixabay.com/photos/${i + 1}/`, previewURL: `https://cdn.pixabay.com/photo/${i + 1}_150.jpg`, largeImageURL: `https://pixabay.com/get/${i + 1}_1280.jpg` })) });
+    if (url.href.endsWith("_1280.jpg")) got.add(url.pathname);
+    if (url.pathname === "/get/3_1280.jpg") return new Response("gone", { status: 404 });
+    return new Response(new Uint8Array(jpg));
+  }) as typeof fetch;
+  try {
+    const dir = copy();
+    await putPhotos(dir, "tr", business, { photos: [] });
+    assert.equal(looked, 2);
+    assert.deepEqual([...got].sort(), ["/get/2_1280.jpg", "/get/3_1280.jpg"]);
+    for (const s of await photoSlots(dir, "tr")) assert.ok((await average(s.file))[1] > 200, s.path);
+  } finally {
+    if (before === undefined) delete process.env.AI_BASE_URL;
+    else process.env.AI_BASE_URL = before;
+    delete process.env.PIXABAY_API_KEY;
+  }
+});
+
 test("a service that refuses leaves the template's pictures and says so once", async () => {
   process.env.PEXELS_API_KEY = "wrong";
   delete process.env.UNSPLASH_ACCESS_KEY;
