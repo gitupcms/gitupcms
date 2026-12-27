@@ -30,7 +30,9 @@ export const parseAsk = (ask: unknown): ClarifyingQuestion[] =>
     const placeholder = str(q.placeholder, 120);
     // An address or number has to be typed or pasted: picking "One video" would answer without it.
     const typed = /https?:|www\.|@|\d{3}/i.test(placeholder);
-    return [limitQuestion({ question, why: str(q.why, 300) || undefined, options: typed ? [] : options, allow_multiple: q.multiple === true, ...(placeholder ? { placeholder } : {}) })];
+    // Links come in numbers unless the AI says there can only be one.
+    const several = q.several === true || (q.several !== false && /https?:|www\./i.test(placeholder));
+    return [limitQuestion({ question, why: str(q.why, 300) || undefined, options: typed ? [] : options, allow_multiple: q.multiple === true, ...(placeholder ? { placeholder } : {}), ...(several ? { several } : {}) })];
   });
 
 /** `ops`: the operations that change something (true: can't be taken back). Null: an answer that says and does nothing. */

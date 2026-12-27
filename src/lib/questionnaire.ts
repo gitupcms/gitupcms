@@ -22,6 +22,8 @@ export interface ClarifyingQuestion {
   allow_custom?: boolean;
   /** Hint inside the empty answer box. */
   placeholder?: string;
+  /** The own answer may be several things (links): one row each, joined by line breaks. */
+  several?: boolean;
   /** No Skip button: the flow cannot go on without an answer. */
   required?: boolean;
 }

@@ -1,5 +1,5 @@
 import { useEffect, useId, useReducer, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Check, CircleHelp, LayoutTemplate, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CircleHelp, LayoutTemplate, Plus, X } from "lucide-react";
 import { button, inputClass } from "@/components/ui/island";
 import { t } from "@/lib/i18n-react";
 import { createQuestionAnswers, isAnswered, MAX_CUSTOM_LENGTH, primaryOf, selectedValues, setQuestionCustomAnswer, toggleQuestionOption, type ClarifyingQuestion, type QuestionAnswer } from "@/lib/questionnaire";
@@ -31,6 +31,56 @@ type Props = {
 };
 
 type Action = { type: "toggle"; index: number; option: string } | { type: "custom"; index: number; value: string } | { type: "preset"; index: number };
+
+/** An answer of several things, one row each. Pasting a whole list fills as many rows. */
+function Rows({ value, question, disabled, onChange }: { value: string; question: ClarifyingQuestion; disabled: boolean; onChange: (value: string) => void }) {
+  const rows = value.split("\n");
+  const box = useRef<HTMLDivElement>(null);
+  const [focus, setFocus] = useState(-1);
+  useEffect(() => {
+    if (focus >= 0) box.current?.querySelectorAll("input")[focus]?.focus(), setFocus(-1);
+  }, [focus]);
+  const add = () => (onChange([...rows, ""].join("\n")), setFocus(rows.length));
+  return (
+    <div ref={box} className="flex flex-col gap-2">
+      {rows.map((row, i) => (
+        <div key={i} className="flex items-center gap-1">
+          <input
+            type="text"
+            value={row}
+            disabled={disabled}
+            placeholder={question.placeholder}
+            aria-label={`${t("questions.ownFor", { question: question.question })} (${i + 1})`}
+            onChange={(e) => onChange(rows.map((r, j) => (j === i ? e.target.value : r)).join("\n"))}
+            onPaste={(e) => {
+              const text = e.clipboardData.getData("text").trim();
+              // Lines, or links one after another.
+              const parts = /^(https?:\/\/\S+\s+)+https?:\/\/\S+$/.test(text) ? text.split(/\s+/) : text.split(/\s*\n\s*/).filter(Boolean);
+              if (parts.length < 2) return;
+              e.preventDefault();
+              onChange([...rows.slice(0, i), ...(row.trim() ? [row] : []), ...parts, ...rows.slice(i + 1)].join("\n"));
+            }}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+              e.preventDefault();
+              if (i < rows.length - 1) setFocus(i + 1);
+              else if (row.trim()) add();
+            }}
+            className={inputClass + " h-9 min-w-0 flex-1"}
+          />
+          {rows.length > 1 && (
+            <button type="button" disabled={disabled} aria-label={`${t("questions.removeRow")} (${i + 1})`} title={t("questions.removeRow")} onClick={() => onChange(rows.filter((_, j) => j !== i).join("\n"))} className={button("ghost", "icon") + " text-muted-foreground"}>
+              <X />
+            </button>
+          )}
+        </div>
+      ))}
+      <button type="button" disabled={disabled} onClick={add} className={button("outline", "sm") + " self-start"}>
+        <Plus /> {t("questions.addRow")}
+      </button>
+    </div>
+  );
+}
 
 /** A card of questions, one at a time: options (radio, or checkboxes when several fit), your own answer, Back / Skip / Next. */
 export default function ClarifyingQuestions({ questions, onSubmit, onDismiss, onBack, onCustomChange, onPick, position, error, busy = false, loading = false, title = t("questions.title"), subtitle = t("questions.subtitle"), primary, children, ready }: Props) {
@@ -196,7 +246,9 @@ export default function ClarifyingQuestions({ questions, onSubmit, onDismiss, on
           ) : null}
           {children}
           {/* Hidden while suggestions load: typing then would look like the only way to answer. */}
-          {question.allow_custom !== false && !loading && (
+          {question.several && !loading ? (
+            <Rows value={answer.custom} question={question} disabled={busy} onChange={(value) => dispatch({ type: "custom", index: current, value })} />
+          ) : question.allow_custom !== false && !loading && (
             // Several lines: a one-line box would glue pasted links together.
             <textarea
               rows={1}

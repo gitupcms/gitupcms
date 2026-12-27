@@ -55,7 +55,9 @@ import { KIND, where } from "@/components/seo/shared";
 import { COMMANDS, matchCommands, parseCommand, type Command } from "@/lib/commands";
 import type { Call, LogLine, Step } from "@/lib/commandstep";
 import type { ClarifyingQuestion, QuestionAnswer } from "@/lib/questionnaire";
-import { stillEmbed } from "@/lib/embeds";
+import { playerUrl, stillEmbed } from "@/lib/embeds";
+import { clickKit, showKit } from "@/components/visual/kitPreview";
+import EmbedPlayer from "@/components/visual/EmbedPlayer";
 import { batches, insightPrompt, insightsFor, scanNote, type PsResult } from "@/lib/seo/pagespeed";
 import { followSkill, isSpeedSkill } from "@/lib/seo/skills";
 import type { Change } from "@/lib/seo/store";
@@ -232,11 +234,14 @@ const post = async (url: string, body: unknown, method = "POST") => {
 };
 
 const EMBED = "data-gitupcms-embed";
-/** Players and maps can't run in the preview (src/lib/embeds.ts): a still picture instead of their error. */
-const stillEmbeds = (d: Document) =>
+/** Players and maps can't run in the preview (src/lib/embeds.ts): a still picture instead of their error, that opens the real one. */
+const stillEmbeds = (d: Document, onClick: (f: HTMLIFrameElement) => void) =>
   d.querySelectorAll<HTMLIFrameElement>(`iframe[src]:not([srcdoc])`).forEach((f) => {
-    const still = stillEmbed(f.src, new URL(d.baseURI).host, t("visual.playsOnSite"));
-    if (still) f.setAttribute(EMBED, ""), f.setAttribute("srcdoc", still);
+    const still = f.src.startsWith(location.origin) ? null : stillEmbed(f.src, new URL(d.baseURI).host, t("visual.openEmbed"));
+    if (!still) return;
+    f.addEventListener("load", () => f.contentDocument?.addEventListener("click", () => onClick(f)));
+    f.setAttribute(EMBED, "");
+    f.setAttribute("srcdoc", still);
   });
 
 /** What was said in this chat, for the AI to understand "add these" or an answer to its question. */
@@ -555,7 +560,13 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
   // Hover outlines belong to the current mode only.
   useEffect(() => {
     doc()?.querySelectorAll("[data-gitupcms-hover]").forEach((e) => e.removeAttribute("data-gitupcms-hover"));
+    if (doc()) showKit(doc()!, mode === "browse");
   }, [mode]);
+
+  // The player opened over a still picture of the preview; one at a time.
+  const [player, setPlayer] = useState<HTMLIFrameElement | null>(null);
+  useEffect(() => setPlayer(null), [mode, path]);
+  const openEmbed = (f: HTMLIFrameElement) => (state.current.mode === "browse" ? setPlayer(f) : state.current.mode === "select" ? togglePick(f) : undefined);
 
   const togglePick = (el: Element) => {
     const current = state.current.picks;
@@ -632,7 +643,8 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
     style.textContent = STYLE;
     d.head.append(style);
     drawComments(d);
-    stillEmbeds(d);
+    stillEmbeds(d, openEmbed);
+    showKit(d, state.current.mode === "browse");
     setPicks([]);
 
     // Unsaved text edits of this page come back after a reload or navigation.
@@ -696,6 +708,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
         const m = state.current.mode;
         const link = ev.target.closest("a[href]") as HTMLAnchorElement | null;
         if (m === "browse") {
+          if (clickKit(ev.target)) return;
           if (!link) return;
           ev.preventDefault();
           // In-page anchors scroll; resolved against the copy's base they would point at the CMS.
@@ -877,7 +890,8 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
           if (hit) img.setAttribute(attr, hit.data);
         }
       p.el.replaceWith(...nodes);
-      stillEmbeds(p.el.ownerDocument);
+      stillEmbeds(doc()!, openEmbed);
+      showKit(doc()!, state.current.mode === "browse");
       undo.push(() => (nodes[0].replaceWith(p.el), nodes.slice(1).forEach((n) => n.remove())));
     });
     return () => undo.reverse().forEach((u) => u());
@@ -1034,7 +1048,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
     setBusy(false);
   };
   const answer = (m: AssistantMessage, answers: QuestionAnswer[]) => {
-    const text = answers.map((a) => `${a.question}${m.talk ? " " : "\n"}${[...a.selected, a.custom.trim()].filter(Boolean).join(", ") || t("cmd.skipped")}`).join("\n");
+    const text = answers.map((a) => `${a.question}${m.talk ? " " : "\n"}${[...a.selected, a.custom.split("\n").map((l) => l.trim()).filter(Boolean).join("\n")].filter(Boolean).join(", ") || t("cmd.skipped")}`).join("\n");
     // Asked by the file editor: the answer is the next message of the chat.
     if (!m.talk) return void send(undefined, text);
     closeCards();
@@ -1724,6 +1738,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
                   style={{ width: width ? `${width}px` : "100%", maxWidth: "100%" }}
                 />
               )}
+              {player && frame.current && !(live && !snapshot) && <EmbedPlayer key={player.src} frame={frame.current} el={player} src={playerUrl(player.src)} onClose={() => setPlayer(null)} />}
               {loading && (
                 <div className="text-muted-foreground absolute inset-0 grid place-items-center text-sm">
                   <Loader2 className="size-5 animate-spin" />

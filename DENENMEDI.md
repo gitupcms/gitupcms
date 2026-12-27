@@ -821,4 +821,8 @@ The start screen is only the composer with the three chips. While a template ins
 - İstek yalnız site sahibinin bildiği bir şeye dayanıyorsa (video linki, telefon, gerçek yorum, harita adresi) AI soru kartı açar; cevap aynı sohbette devam eder (`ask` in `visual/edit`, `parseAsk`). Sohbetin son 12 mesajı artık her istekle gider, "bunları ekle" anlaşılır. Kırmızı yalnız gerçek hatada.
 - Canlı denendi (pagespeed-lab, hiçbir şey uygulanmadı): Shorts isteği → link sorusu → iki link → bölüm önizlemede; yorum, telefon, Instagram ve harita istekleri de sordu, "başlığı kısalt" sormadan yaptı.
 - Önizlemede script çalışmadığı için YouTube "Bir hata oluştu" diyordu. Başka sitelerin çerçeveleri (video, harita) orada kapak resmi ya da site adıyla durur (`src/lib/embeds.ts`); site koduna dokunulmaz.
-- DENENMEDİ: seçili öğe ya da ekli resimle sorulan soruya cevap.
+- Birden çok olabilecek bilgi (video, gönderi, yorum) satır satır girilir: "Bir tane daha ekle", ya da listeyi yapıştırınca satırlara bölünür.
+- Önizlemedeki kapak resmine tıklayınca gerçek oynatıcı onun üstünde açılır (`EmbedPlayer.tsx`), kaydırmayı izler. Bejamas sekme, akordeon ve carousel okları önizlemede çalışır (`kitPreview.ts`); popover ve dialog çalışmaz.
+- AI'ın yazdığı kod denetlenir (`src/lib/uikit.ts`): elle yazılmış `<button>`, `<details>`, `<table>`, kaydırmalı satır vb. UI kitte varsa bir kez geri gönderilir; kendi JavaScript'i ikinci yanıtta da varsa değişiklik kullanılmaz.
+- Canlı denendi (glossworks, foto-deneme; hiçbir şey uygulanmadı): üç Shorts → Bejamas Carousel, video önizlemede oynadı; tek Shorts → iki sütun; "JavaScript ile sekme" → Bejamas Tabs; sekme + SSS → Tabs ve Accordion.
+- DENENMEDİ: seçili öğe ya da ekli resimle sorulan soruya cevap; denetimin canlıda kodu geri göndermesi (AI denemelerde hep kiti kullandı, denetim testlerle sınandı).
