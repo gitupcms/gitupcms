@@ -1890,4 +1890,5 @@ export default {
   "tasks.err.gone": "Diese Aufgabe gibt es nicht mehr.",
   "tasks.pickDate": "Datum wählen",
   "tasks.clearDate": "Entfernen",
+  "tasks.discard": "Ohne Speichern schließen? Ihre Eingaben gehen verloren.",
 } satisfies Messages;

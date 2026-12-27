@@ -72,6 +72,39 @@ test("a task is added, edited and deleted from the board", async ({ page }) => {
   expect(await tasks(page)).toEqual([]);
 });
 
+test("a press outside closes the task window, but asks when something was typed", async ({ page }) => {
+  await page.goto(`${site}/tasks`);
+  const dialog = page.locator("[data-slot=dialog-content][data-open]");
+  const outside = () => page.mouse.click(20, 500);
+  const open = () => page.getByRole("button", { name: "New task", exact: true }).last().click();
+  const asked: string[] = [];
+  let answer = false;
+  page.on("dialog", (d) => (asked.push(d.message()), answer ? d.accept() : d.dismiss()));
+  await open();
+  // An open list or calendar takes the first press.
+  for (const [role, name, part] of [["button", "Planned date", "popover"], ["combobox", "Author", "select"]] as const) {
+    await dialog.getByRole(role, { name }).click();
+    await expect(page.locator(`[data-slot=${part}-content][data-open]`)).toBeVisible();
+    await outside();
+    await expect(page.locator(`[data-slot=${part}-content][data-open]`)).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+  }
+  await outside();
+  await expect(dialog).toHaveCount(0);
+  await open();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  expect(asked).toEqual([]);
+  await open();
+  await dialog.getByLabel("Title").fill("Half a title");
+  await outside();
+  await expect(dialog.getByLabel("Title")).toHaveValue("Half a title");
+  answer = true;
+  await outside();
+  await expect(dialog).toHaveCount(0);
+  expect(asked).toHaveLength(2);
+});
+
 test("cards are dragged between stages, closed ones too, and stay there", async ({ page }) => {
   await add(page, { title: "Gutter guide" });
   await add(page, { title: "Storm list" });

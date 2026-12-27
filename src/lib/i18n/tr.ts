@@ -1890,4 +1890,5 @@ export default {
   "tasks.err.gone": "Bu görev artık yok.",
   "tasks.pickDate": "Tarih seçin",
   "tasks.clearDate": "Temizle",
+  "tasks.discard": "Kaydetmeden kapatılsın mı? Yazdıklarınız kaybolur.",
 } satisfies Messages;

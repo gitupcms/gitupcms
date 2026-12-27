@@ -1890,4 +1890,5 @@ export default {
   "tasks.err.gone": "Quell'attività non esiste più.",
   "tasks.pickDate": "Scegli una data",
   "tasks.clearDate": "Togli",
+  "tasks.discard": "Chiudere senza salvare? Ciò che hai scritto andrà perso.",
 } satisfies Messages;

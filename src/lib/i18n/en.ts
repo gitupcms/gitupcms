@@ -1890,4 +1890,5 @@ export default {
   "tasks.err.gone": "That task is gone.",
   "tasks.pickDate": "Pick a date",
   "tasks.clearDate": "Clear",
+  "tasks.discard": "Close without saving? What you typed will be lost.",
 } as const;

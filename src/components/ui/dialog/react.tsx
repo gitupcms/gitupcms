@@ -9,19 +9,31 @@ import { X } from "lucide-react";
 import { t } from "@/lib/i18n-react";
 import { cn } from "@/lib/utils";
 
-/** Has fields to fill in: a press outside doesn't close it. */
-export function Dialog({ title, onClose, className, children }: { title: string; onClose: () => void; className?: string; children: ReactNode }) {
+/** `mayClose`: asked before a press outside or Escape closes it (typed text would be lost). */
+export function Dialog({ title, onClose, mayClose, className, children }: { title: string; onClose: () => void; mayClose?: () => boolean; className?: string; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
+  const leave = useRef(() => {});
+  leave.current = () => (!mayClose || mayClose()) && onClose();
+  // A list or popover open over the dialog when the press starts: that press closes only it.
+  const nested = useRef(false);
   useLayoutEffect(() => {
-    const c = createDialog(root.current!, { closeOnClickOutside: false, onOpenChange: (open) => !open && close.current() });
+    const c = createDialog(root.current!, { closeOnClickOutside: false, closeOnEscape: false, onOpenChange: (open) => !open && close.current() });
     c.open();
-    return () => c.destroy();
+    const press = () => void (nested.current = !!document.querySelector(':is([data-slot="select-content"], [data-slot="popover-content"])[data-open]'));
+    const escape = (e: KeyboardEvent) => e.key === "Escape" && !e.defaultPrevented && leave.current();
+    window.addEventListener("pointerdown", press, true);
+    document.addEventListener("keydown", escape);
+    return () => {
+      window.removeEventListener("pointerdown", press, true);
+      document.removeEventListener("keydown", escape);
+      c.destroy();
+    };
   }, []);
   return createPortal(
     <div ref={root} data-slot="dialog">
-      <div hidden data-slot="dialog-overlay" className="data-open:animate-in data-open:fade-in-0 fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs" />
+      <div hidden data-slot="dialog-overlay" onClick={() => !nested.current && leave.current()} className="data-open:animate-in data-open:fade-in-0 fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs" />
       <div
         hidden
         data-slot="dialog-content"

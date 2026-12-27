@@ -13,7 +13,7 @@ export type Editing = Partial<Task> & { stage: Stage };
 type Props = { editing: Editing; base: string; collections: Choice[]; people: Choice[]; canEdit: boolean; call: Call; onClose: () => void };
 
 export default function TaskDialog({ editing, base, collections, people, canEdit, call, onClose }: Props) {
-  const [form, setForm] = useState({
+  const [start] = useState({
     title: editing.title ?? "",
     note: editing.note ?? "",
     stage: editing.stage,
@@ -22,6 +22,7 @@ export default function TaskDialog({ editing, base, collections, people, canEdit
     assignee: editing.assignee ?? "",
     planned: editing.planned ?? "",
   });
+  const [form, setForm] = useState(start);
   const set = (change: Partial<typeof form>) => setForm((f) => ({ ...f, ...change }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -60,7 +61,7 @@ export default function TaskDialog({ editing, base, collections, people, canEdit
   const disabled = !canEdit || busy;
   const field = "flex flex-col gap-1.5";
   return (
-    <Dialog title={isNew ? t("tasks.new") : `#${editing.n}`} onClose={onClose} className="sm:max-w-lg">
+    <Dialog title={isNew ? t("tasks.new") : `#${editing.n}`} onClose={onClose} mayClose={() => !busy && (JSON.stringify(form) === JSON.stringify(start) || confirm(t("tasks.discard")))} className="sm:max-w-lg">
       <form className="grid gap-4" onSubmit={(e) => (e.preventDefault(), run(async () => (await save(), onClose())))}>
         <label className={field}>
           {t("media.field.title")}

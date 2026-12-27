@@ -1890,4 +1890,5 @@ export default {
   "tasks.err.gone": "Cette tâche n’existe plus.",
   "tasks.pickDate": "Choisir une date",
   "tasks.clearDate": "Effacer",
+  "tasks.discard": "Fermer sans enregistrer ? Votre saisie sera perdue.",
 } satisfies Messages;
