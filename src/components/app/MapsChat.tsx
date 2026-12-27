@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, Check, ExternalLink, Globe, LayoutTemplate, Link, Loader2, MapPin, Plus, Star, UserPlus, WandSparkles, X } from "lucide-react";
+import { ArrowUp, Check, ExternalLink, Globe, ImagePlus, LayoutTemplate, Link, Loader2, MapPin, Plus, Star, UserPlus, WandSparkles, X } from "lucide-react";
 import { button, inputClass, tabList, tabTrigger } from "@/components/ui/island";
 import { useGeoPages } from "@/components/app/GeoPagesCard";
 import ClarifyingQuestions from "@/components/app/ClarifyingQuestions";
@@ -10,16 +10,20 @@ import type { CreateStep } from "@/lib/createprogress";
 import { manualPlace, placeRepoName as repoName, placeSettings, type Place } from "@/lib/place";
 import { adminRegion, isOwn, OWN, useOwnBusiness, type OwnStage } from "@/components/app/useOwnBusiness";
 import BuildPreview from "@/components/app/BuildPreview";
+import { swatches, typedPalette, type Palette } from "@/lib/palette";
+import { asDataUrl, asPhoto } from "@/components/app/shrink";
 
 type City = { label: string; lat: string; lon: string; country: string };
-type Template = { id: string; name: string; thumbnail: string | null; lang: string | null; languages: string[] | null; geoPages: boolean; subServices: boolean };
+type Template = { id: string; name: string; thumbnail: string | null; lang: string | null; languages: string[] | null; geoPages: boolean; subServices: boolean; palette: boolean };
+type Upload = { name: string; data: string };
+const MAX_PHOTOS = 10;
 type Made = { state: "waiting" | "creating" | "done" | "failed"; name: string; url?: string; error?: string; notes?: string[]; percent?: number; step?: CreateStep };
-const STEP: Record<CreateStep, Key> = { repo: "maps.stepRepo", copy: "maps.stepCopy", writing: "maps.writing", upload: "maps.stepUpload" };
+const STEP: Record<CreateStep, Key> = { repo: "maps.stepRepo", copy: "maps.stepCopy", writing: "maps.writing", photos: "maps.stepPhotos", upload: "maps.stepUpload" };
 // maps: the Google Maps paths (scraper set up, Agency plan); without it the chat only builds your own business's site.
-type Props = { templates: Template[]; accounts: string[]; workspace?: string | null; fromLink?: boolean; maps: boolean };
+type Props = { templates: Template[]; accounts: string[]; workspace?: string | null; fromLink?: boolean; maps: boolean; /** Stock photo services with a key on this server. */ stock: string[] };
 // geo: the location pages on one card, as in the /sites dialog (on or off, country, level, places). subs: every service's sub-services on one card.
-type Stage = "start" | "choice" | OwnStage | "city" | "size" | "search" | "pick" | "services" | "template" | "subs" | "languages" | "geo" | "account" | "confirm" | "create";
-const CARDS: Stage[] = ["ownField", "ownName", "city", "size", "services", "ownAbout", "ownPhone", "ownEmail", "ownAddress", "template", "subs", "languages", "geo", "account"];
+type Stage = "start" | "choice" | OwnStage | "city" | "size" | "search" | "pick" | "services" | "template" | "subs" | "languages" | "geo" | "account" | "palette" | "photos" | "confirm" | "create";
+const CARDS: Stage[] = ["ownField", "ownName", "city", "size", "services", "ownAbout", "ownPhone", "ownEmail", "ownAddress", "template", "subs", "palette", "languages", "geo", "account", "photos"];
 const SIZES = [
   { depth: 1, n: 20 },
   { depth: 2, n: 40 },
@@ -61,7 +65,7 @@ export default function MapsChat(props: Props) {
   return <Chat key={run.n} {...props} first={run.first} restart={(first) => setRun((r) => ({ n: r.n + 1, first }))} />;
 }
 
-function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }: Props & { first: string; restart: (first: string) => void }) {
+function Chat({ templates, accounts, workspace, fromLink, maps, stock, first, restart }: Props & { first: string; restart: (first: string) => void }) {
   const [stage, setStage] = useState<Stage>("start");
   const [text, setText] = useState("");
   const [hint, setHint] = useState<"link" | "search" | null>(fromLink ? "link" : null);
@@ -90,6 +94,11 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
   const [subExtra, setSubExtra] = useState<Record<string, string[]>>({});
   const [subDraft, setSubDraft] = useState<Record<string, string>>({});
   const [owner, setOwner] = useState(accounts[0] ?? "");
+  // Colours (asked for once per business, when the template is picked) and the owner's own pictures: one business only.
+  const [palettes, setPalettes] = useState<{ id: string; list: Palette[]; busy: boolean } | null>(null);
+  const [palette, setPalette] = useState<Palette | null>(null);
+  const [logo, setLogo] = useState<Upload | null>(null);
+  const [photos, setPhotos] = useState<Upload[]>([]);
   const [made, setMade] = useState<Record<string, Made>>({});
   const [error, setError] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
@@ -115,7 +124,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
   // The template's service pages have sub-services (detected from its code): one card for one business's services.
   const subsFlow: Stage[] = chosen?.subServices && only ? ["subs"] : [];
   const found: Stage[] = own ? ["ownField", "ownName"] : [...(link ? [] : (["city", "size"] as Stage[])), "search", "pick"];
-  const flow: Stage[] = [...(ask ? (["choice"] as Stage[]) : []), ...found, ...(only || own ? (["services"] as Stage[]) : []), ...(own ? (["ownAbout", "ownPhone", "ownEmail", "ownAddress"] as Stage[]) : []), "template", ...subsFlow, "languages", ...geoFlow, ...(accounts.length > 1 ? (["account"] as Stage[]) : []), "confirm", "create"];
+  const flow: Stage[] = [...(ask ? (["choice"] as Stage[]) : []), ...found, ...(only || own ? (["services"] as Stage[]) : []), ...(own ? (["ownAbout", "ownPhone", "ownEmail", "ownAddress"] as Stage[]) : []), "template", ...(chosen?.palette && only ? (["palette"] as Stage[]) : []), ...subsFlow, "languages", ...geoFlow, ...(accounts.length > 1 ? (["account"] as Stage[]) : []), ...(only ? (["photos"] as Stage[]) : []), "confirm", "create"];
   const at = flow.indexOf(stage);
   const cards = flow.filter((s) => CARDS.includes(s));
   const position = { index: Math.max(cards.indexOf(stage), 0), total: cards.length };
@@ -203,12 +212,27 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
     );
   }, [stage, suggestFor]);
 
+  const paletteFor = only ? `${only.title}\n${only.category}` : "";
+  const askPalettes = (wish?: string): Promise<Palette[]> =>
+    post("/api/maps/services", { kind: "palettes", name: only!.title, categories: only!.categories, description: only!.description, lang: guessLang, wish }).then((r) => r.palettes ?? []);
+  useEffect(() => {
+    if ((stage !== "template" && stage !== "palette") || !only || palettes?.id === paletteFor) return;
+    const id = paletteFor;
+    setPalette(null);
+    setPalettes({ id, list: [], busy: true });
+    askPalettes().then(
+      (list) => setPalettes((c) => (c?.id === id ? { id, list, busy: false } : c)),
+      () => setPalettes((c) => (c?.id === id ? { id, list: [], busy: false } : c)),
+    );
+  }, [stage, paletteFor]);
+  const [mixing, setMixing] = useState(false);
+
   const ownServices = servicesText !== null ? splitList(servicesText) : [];
   // The services card: your own business's from its pack, a Maps place's asked for on their own.
   const servicesTip = own ? ownServicesTip : { busy: Boolean(suggested?.busy), list: suggested?.list ?? [] };
 
   // Only the chat scrolls: scrollIntoView also scrolled the page when it had overflow, leaving the card at the top over empty space.
-  useEffect(() => void scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" }), [stage, job?.percent, made, suggested?.busy, error]);
+  useEffect(() => void scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" }), [stage, job?.percent, made, suggested?.busy, palettes?.busy, photos.length, error]);
 
   // The sites' language defaults to the searched city's country (TR → tr) when the template has it.
   const startLang = (t: Template | undefined) => {
@@ -309,6 +333,14 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
       },
       templates.length,
     ),
+    palette: {
+      question: t("maps.paletteQ"),
+      why: palettes?.busy ? t("maps.paletteFinding") : t("maps.paletteWhy"),
+      placeholder: t("maps.palettePlaceholder"),
+      // A palette made from the owner's words stays on Back.
+      options: [...(palettes?.list ?? []), ...(palette && !palettes?.list.some((p) => p.name === palette.name) ? [palette] : [])].map((p) => ({ label: p.name, description: p.note, colors: swatches(p), selected: p.name === palette?.name })),
+    },
+    photos: { question: t("maps.photosQ"), why: stock.length ? t("maps.photosWhyStock", { sources: stock.join(", ") }) : t("maps.photosWhy"), allow_custom: false, required: true },
     languages: limitQuestion(
       {
         question: t("maps.languagesQ"),
@@ -383,6 +415,20 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
       setDef(primaryOf(list, def));
       next();
     },
+    palette: async (a) => {
+      const text = a.custom.trim();
+      if (!text) return setPalette(palettes?.list.find((p) => p.name === a.selected[0]) ?? (a.selected.length ? palette : null)), next();
+      const typed = typedPalette(text);
+      if (typed) return setPalette(typed), next();
+      setError("");
+      setMixing(true);
+      const made = (await askPalettes(text).catch(() => []))[0];
+      setMixing(false);
+      if (!made) return setError(t("maps.paletteFailed"));
+      setPalette(made);
+      next();
+    },
+    photos: () => next(),
     geo: () => next(),
     subs: () => next(),
     account: (a) => (setOwner(a.selected[0] ?? owner), next()),
@@ -409,7 +455,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
           .catch(() => {});
       }, 2000);
       try {
-        const site = await post("/api/templates", { progressId, template, owner, name, preview: false, settings: placeSettings(p, p.country || city?.country || ""), business: { ...p, services: servicesOf(p), ...(subBody && { subServices: subBody }) }, i18n, geoPages: geo.on ? geo.body : false });
+        const site = await post("/api/templates", { progressId, template, owner, name, preview: false, settings: placeSettings(p, p.country || city?.country || ""), business: { ...p, services: servicesOf(p), ...(subBody && { subServices: subBody }) }, i18n, geoPages: geo.on ? geo.body : false, ...(only && { palette, uploads: { logo: logo?.data, photos: photos.map((x) => x.data) } }) });
         setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "done", url: `/${site.owner}/${site.repo}?to=editor`, notes: site.notes } }));
       } catch (e: any) {
         setMade((m) => ({ ...m, [p.id]: { ...m[p.id], state: "failed", error: e.message } }));
@@ -426,6 +472,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
   const toggle = (ids: string[], on: boolean) => setPicked((s) => new Set(on ? [...s, ...ids] : [...s].filter((id) => !ids.includes(id))));
   const langs = (i18n?.locales ?? [def]).map((l) => (l === def && locales.length > 1 ? t("pages.defaultLang", { name: languageName(l) }) : languageName(l))).join(", ");
   const few = (list: string[]) => (list.length > 6 ? t("maps.namesMore", { names: list.slice(0, 6).join(", "), n: list.length - 6 }) : list.join(", "));
+  const uploaded = [logo && t("maps.logo"), photos.length && t("maps.photoCount", { n: photos.length })].filter(Boolean).join(", ");
   const sites = t(selected.length === 1 ? "maps.site" : "maps.sites", { n: selected.length });
   const names = selected.length > 3 ? t("maps.namesMore", { names: selected.slice(0, 3).map((p) => p.title).join(", "), n: selected.length - 3 }) : selected.map((p) => p.title).join(", ");
 
@@ -443,6 +490,8 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
     languages: [t("maps.languagesShort"), langs],
     geo: [t("home.step.geo"), geo.summary],
     account: [t("maps.accountShort"), owner],
+    palette: [t("maps.paletteQ"), palette?.name ?? t("maps.paletteTemplate")],
+    photos: [t("maps.photosQ"), uploaded || t("maps.photosNone")],
     confirm: [null, t("maps.create", { sites })],
   };
 
@@ -538,6 +587,50 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
     </div>
   );
 
+  const [reading, setReading] = useState(false);
+  const pick = async (files: FileList | null, as: "logo" | "photo") => {
+    if (!files?.length) return;
+    setError("");
+    setReading(true);
+    try {
+      if (as === "logo") setLogo({ name: files[0].name, data: await asDataUrl(files[0]) });
+      else {
+        const read = await Promise.all([...files].slice(0, MAX_PHOTOS - photos.length).map(async (f) => ({ name: f.name, data: await asPhoto(f) })));
+        setPhotos((p) => [...p, ...read].slice(0, MAX_PHOTOS));
+      }
+    } catch {
+      setError(t("maps.photosBad"));
+    }
+    setReading(false);
+  };
+  const thumb = (u: Upload, key: string | number, remove: () => void, fit: string) => (
+    <li key={key} className="relative">
+      <img src={u.data} alt={u.name} className={`bg-muted size-16 rounded-lg border ${fit}`} />
+      <button type="button" onClick={remove} aria-label={t("maps.photoRemove", { name: u.name })} className="bg-background absolute -top-1.5 -right-1.5 rounded-full border p-0.5 shadow-sm">
+        <X className="size-3.5" />
+      </button>
+    </li>
+  );
+  const photosFields = (
+    <div className="grid gap-3">
+      <div className="flex flex-wrap gap-2">
+        {(["logo", "photo"] as const).map((kind) => (
+          <label key={kind} className={`${button("outline", "sm")} has-focus-visible:ring-ring/50 cursor-pointer has-focus-visible:ring-3 ${kind === "photo" && photos.length >= MAX_PHOTOS ? "pointer-events-none opacity-50" : ""}`}>
+            <ImagePlus /> {t(kind === "logo" ? "maps.logoUpload" : "maps.photoUpload")}
+            <input type="file" accept="image/*" multiple={kind === "photo"} disabled={reading || (kind === "photo" && photos.length >= MAX_PHOTOS)} className="sr-only" onChange={(e) => (void pick(e.target.files, kind), (e.target.value = ""))} />
+          </label>
+        ))}
+        {reading && <Loader2 className="size-4 animate-spin self-center" />}
+      </div>
+      {(logo || photos.length > 0) && (
+        <ul className="flex flex-wrap gap-3">
+          {logo && thumb(logo, "logo", () => setLogo(null), "object-contain p-1")}
+          {photos.map((p, i) => thumb(p, i, () => setPhotos((all) => all.filter((x) => x !== p)), "object-cover"))}
+        </ul>
+      )}
+    </div>
+  );
+
   const chat = (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center gap-1 border-b px-2 py-2">
@@ -606,7 +699,9 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
               questions={[card]}
               position={position}
               error={error}
-              loading={stage === "services" ? servicesTip.busy : stage === "subs" ? subsLoading : isOwn(stage) && ownTip(stage)?.busy}
+              busy={mixing || reading}
+              onPick={stage === "palette" ? (label) => setPalette(palettes?.list.find((p) => p.name === label) ?? palette) : undefined}
+              loading={stage === "palette" ? Boolean(palettes?.busy) : stage === "services" ? servicesTip.busy : stage === "subs" ? subsLoading : isOwn(stage) && ownTip(stage)?.busy}
               onSubmit={(a) => answered[stage]?.(a[0])}
               onBack={back}
               onDismiss={() => restart("")}
@@ -614,10 +709,12 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
               title={stage === "city" ? t("maps.finding", { what: first }) : t("maps.fewQuestions")}
               subtitle={t("maps.subtitle")}
               primary={stage === "languages" ? { value: def, onChange: setDef, label: t("configure.default") } : undefined}
-              ready={stage === "geo" ? geo.ready : stage === "subs" ? true : undefined}
+              ready={stage === "geo" ? geo.ready : stage === "subs" || stage === "photos" ? true : undefined}
             >
               {stage === "geo" && geo.fields}
               {stage === "subs" && subsFields}
+              {stage === "photos" && photosFields}
+              {mixing && <p role="status" className="text-muted-foreground flex items-center gap-2 text-xs"><Loader2 className="size-3.5 animate-spin" /> {t("maps.paletteMixing")}</p>}
             </ClarifyingQuestions>
           )}
 
@@ -699,6 +796,18 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
                 <dd>{names}</dd>
                 <dt className="text-muted-foreground">{t("maps.template")}</dt>
                 <dd>{chosen?.name}</dd>
+                {palette && (
+                  <>
+                    <dt className="text-muted-foreground">{t("maps.palette")}</dt>
+                    <dd>{palette.name}</dd>
+                  </>
+                )}
+                {uploaded && (
+                  <>
+                    <dt className="text-muted-foreground">{t("maps.photos")}</dt>
+                    <dd>{uploaded}</dd>
+                  </>
+                )}
                 <dt className="text-muted-foreground">{t("home.languages")}</dt>
                 <dd>{langs}</dd>
                 <dt className="text-muted-foreground">{t("maps.account")}</dt>
@@ -794,7 +903,7 @@ function Chat({ templates, accounts, workspace, fromLink, maps, first, restart }
     <div className="flex h-full min-h-0 flex-col lg:flex-row">
       <section className="flex min-h-0 min-w-0 flex-1 flex-col border-b lg:w-[360px] lg:flex-none lg:border-r lg:border-b-0">{chat}</section>
       <section className="bg-muted/30 flex min-h-0 min-w-0 flex-1 flex-col">
-        <BuildPreview states={Object.values(made)} done={finished} active={stage === "create"} template={template} content={previewContent} locale={def || chosen?.lang || "en"} languages={chosen?.languages} />
+        <BuildPreview states={Object.values(made)} done={finished} active={stage === "create"} template={template} content={previewContent} locale={def || chosen?.lang || "en"} languages={chosen?.languages} palette={only ? palette : null} />
       </section>
     </div>
   );

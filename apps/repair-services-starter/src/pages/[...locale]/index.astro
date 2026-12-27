@@ -30,7 +30,7 @@ const organization = {
   "@id": `${home}#organization`,
   name: s.brand,
   url: home,
-  logo: new URL("/logo.png", site).href,
+  ...((s.logo || s.brand === "Meridian Plumbers") && { logo: new URL(s.logo || "/logo.png", site).href }),
   image: new URL("/og-image.png", site).href,
   telephone: s.phone,
   email: s.email,

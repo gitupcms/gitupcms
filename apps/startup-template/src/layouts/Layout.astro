@@ -11,6 +11,9 @@ import Hreflang from "@/components/i18n/Hreflang.astro";
 import { tag } from "@/components/i18n/languages";
 import { dir, settings, siteText } from "@/lib/i18n";
 
+// The site's own colours (Gitupcms writes src/styles/palette.css when the site is created); none: the template's.
+import.meta.glob("../styles/palette.css", { eager: true });
+
 interface Props {
   locale: string;
   title?: string;

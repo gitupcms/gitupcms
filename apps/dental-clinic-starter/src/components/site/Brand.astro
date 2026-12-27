@@ -10,9 +10,16 @@ interface Props {
 
 const { href = "/", inverse = false, class: className = "", imgClass = "h-10 w-auto" } = Astro.props;
 const s = await settings();
+// Sites made before `logo` existed have the template's logo files; an empty `logo` shows the name.
+const own = s.logo && !s.logo.startsWith("/brand/logo.svg") ? s.logo : undefined;
 ---
 
 <a href={href} class:list={["inline-flex shrink-0 items-center", className]} aria-label={s.brand}>
+  {own ? (
+    <img src={own} alt="" class:list={[imgClass, "max-w-[200px] object-contain", inverse && "rounded-md bg-white p-1"]} />
+  ) : s.logo === "" ? (
+    <span class:list={["text-xl font-black tracking-tight", inverse ? "text-white" : "text-navy"]}><bdi>{s.brand}</bdi></span>
+  ) : (
   <img
     src={inverse ? "/brand/logo-light.svg" : "/brand/logo.svg"}
     alt={s.brand}
@@ -20,4 +27,5 @@ const s = await settings();
     height="131"
     class={imgClass}
   />
+  )}
 </a>

@@ -43,7 +43,7 @@ const [lineOne, lineTwo] = hero.title.split("\n");
         class="media-cover"
       />
       <div
-        class="absolute inset-0 bg-[linear-gradient(90deg,rgba(9,24,66,0.95)_0%,rgba(9,24,66,0.84)_34%,rgba(9,24,66,0.42)_58%,rgba(9,24,66,0.04)_78%)]"
+        class="absolute inset-0 bg-[linear-gradient(90deg,color-mix(in_srgb,var(--navy)_95%,transparent)_0%,color-mix(in_srgb,var(--navy)_84%,transparent)_34%,color-mix(in_srgb,var(--navy)_42%,transparent)_58%,color-mix(in_srgb,var(--navy)_4%,transparent)_78%)]"
       >
       </div>
     </div>
@@ -76,7 +76,7 @@ const [lineOne, lineTwo] = hero.title.split("\n");
               side="bottom"
               align="start"
               sideOffset={12}
-              class="max-h-80 w-[min(320px,calc(100vw-3rem))] rounded-xl border border-hairline bg-white p-1.5 shadow-[0_24px_60px_-24px_rgba(9,24,66,0.35)]"
+              class="max-h-80 w-[min(320px,calc(100vw-3rem))] rounded-xl border border-hairline bg-white p-1.5 shadow-[0_24px_60px_-24px_color-mix(in_srgb,var(--navy)_35%,transparent)]"
             >
               {services.map((service) => (
                 <SelectItem value={service.slug} class="rounded-lg px-3 py-2 text-[15px]">

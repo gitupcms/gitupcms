@@ -7,15 +7,15 @@ interface Props {
 }
 
 const { locale, inverse = false } = Astro.props
-const { brand } = await settings()
+const { brand, logo } = await settings()
 ---
 
 <a aria-label={brand} class="inline-flex items-center group/brand py-1" href={href(locale)}>
-  <span
+  {logo ? <img src={logo} alt="" class:list={["h-11 w-auto max-w-[200px] object-contain", inverse && "rounded-md bg-white p-1"]} /> : <span
     class={`text-lg sm:text-xl md:text-2xl font-black tracking-[-0.04em] transition-colors duration-300 ${
       inverse ? 'text-white' : 'text-foreground'
     }`}
   >
     <bdi>{brand}</bdi>
-  </span>
+  </span>}
 </a>

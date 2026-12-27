@@ -29,14 +29,14 @@
 
   --color-ink: #212529;
   --color-muted: #656d85;
-  --color-navy: #091842;
-  --color-navy-deep: #071843;
-  --color-indigo: #28348a;
-  --color-brand: #ed1b2f;
-  --color-brand-dark: #d01426;
-  --color-mist: #edf0f7;
-  --color-mist-deep: #e9edf3;
-  --color-hairline: #d9dde8;
+  --color-navy: var(--navy);
+  --color-navy-deep: var(--navy-deep);
+  --color-indigo: var(--indigo);
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-mist: var(--mist);
+  --color-mist-deep: var(--mist-deep);
+  --color-hairline: var(--hairline);
   --color-trust: #00b67a;
 
   --radius-card: 1rem;
@@ -58,14 +58,22 @@
 :root {
   --background: #ffffff;
   --foreground: #212529;
-  --primary: #091842;
+  --navy: #091842;
+  --navy-deep: #071843;
+  --indigo: #28348a;
+  --brand: #ed1b2f;
+  --brand-dark: #d01426;
+  --mist: #edf0f7;
+  --mist-deep: #e9edf3;
+  --hairline: #d9dde8;
+  --primary: var(--navy);
   --primary-foreground: #ffffff;
-  --secondary: #edf0f7;
-  --secondary-foreground: #091842;
-  --accent: #edf0f7;
-  --accent-foreground: #091842;
-  --border: #d9dde8;
-  --ring: #28348a;
+  --secondary: var(--mist);
+  --secondary-foreground: var(--navy);
+  --accent: var(--mist);
+  --accent-foreground: var(--navy);
+  --border: var(--hairline);
+  --ring: var(--indigo);
 }
 
 @layer base {

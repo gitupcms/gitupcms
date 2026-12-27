@@ -803,3 +803,11 @@ The start screen is only the composer with the three chips. While a template ins
 - pagespeed-lab-2'de `/pagespeed` sonrası (41/41 hazır) Yayımla hata verdi. Sebep: AI, kendisine tam verilmeyen dosyaları yayındaki eski haliyle okuyordu; bekleyen düzeltmelerin üstüne oturmayan bir değişiklik çıkıyordu (`Services.astro` resmi). Artık her dosya bekleyen haliyle okunur.
 - Uymayan bir değişiklik artık bütün yayını durdurmaz: yalnız o dosyadaki o değişiklik atlanır, dosya adı mesajda yazar. Önizleme de aynı birleştirmeyi kullanır.
 - Kullanıcının bekleyen 12 paketi bilgisayarda birleştirilip derlendi (3 sayfa, hatasız). DENENMEDİ: canlıda Yayımla'ya basmak (kullanıcı basar).
+
+## Sohbette renk ve fotoğraf soruları, stok görseller (2026-12-27)
+
+- Site kuran sohbet (ana sayfa) şablondan sonra renk paletini, en sonda logo ve fotoğrafları sorar. Paleti AI işletmeye göre önerir; elle yazılan ("lacivert ve altın sarısı" ya da `#0a1f44 #8a6200`) da olur. Renkler beyaz yazı okunacak kadar koyulaştırılır (`src/lib/palette.ts`), siteye `src/styles/palette.css` olarak yazılır, sağdaki önizlemede hemen görünür. Yalnız tek işletme kurulurken sorulur.
+- Görseller (`src/lib/sitephotos.ts`): önce kullanıcının fotoğrafları (ana sayfadaki büyük resimden başlayarak), kalanına Pexels ve Unsplash. Doktor, vaka, iş ortağı ve kullanıcı resimlerine dokunulmaz. Pexels resmi siteye kaydedilir; Unsplash kuralı gereği kendi adresinden gelir ve kullanımı bildirilir. Fotoğrafçı adları sitenin altında açılır listede.
+- Anahtarlar sunucunun `.env` dosyasında: `PEXELS_API_KEY`, `UNSPLASH_ACCESS_KEY`. Yoksa şablonun resimleri kalır.
+- Yeni sitede şablonun logosu kalmaz: yüklenen logo, yoksa işletmenin adı. repair-services şablonundaki sabit "MERIDIAN PLUMBERS EST 1979" logosu da böyle düzeldi.
+- Dört şablon seçilmiş renk ve fotoğrafla derlendi. DENENMEDİ: gerçek Pexels/Unsplash anahtarı (yalnız sahte yanıtla test edildi); sohbetten gerçek depo açmak.

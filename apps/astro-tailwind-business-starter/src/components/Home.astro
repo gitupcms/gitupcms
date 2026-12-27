@@ -98,7 +98,7 @@ const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').s
               <div class="mt-7 flex flex-wrap items-center gap-4">
                 <a
                   href={href(locale, '/contact/#form')}
-                  class="group inline-flex items-center justify-center gap-3 bg-primary hover:bg-[#b84d12] text-white font-black uppercase text-xs sm:text-[13px] tracking-wider px-8 py-4.5 transition-all duration-300 hover:scale-[1.02] shadow-lg shadow-primary/25"
+                  class="group inline-flex items-center justify-center gap-3 bg-primary hover:bg-primary-dark text-white font-black uppercase text-xs sm:text-[13px] tracking-wider px-8 py-4.5 transition-all duration-300 hover:scale-[1.02] shadow-lg shadow-primary/25"
                 >
                   <span>{t.hero.primary}</span>
                   <ArrowRight size={16} class="group-hover:translate-x-1 transition-transform rtl:rotate-180" />
@@ -229,7 +229,7 @@ const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').s
                 </div>
 
                 <div class="mt-8 pt-6 border-t border-neutral-200 flex flex-wrap items-center gap-3">
-                  <a href={p.more} class:list={['inline-flex min-h-12 items-center justify-center gap-2 text-white px-7 text-xs font-black uppercase tracking-wider transition-all duration-200 hover:scale-[1.01]', green ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-primary hover:bg-[#b84d12]']}>
+                  <a href={p.more} class:list={['inline-flex min-h-12 items-center justify-center gap-2 text-white px-7 text-xs font-black uppercase tracking-wider transition-all duration-200 hover:scale-[1.01]', green ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-primary hover:bg-primary-dark']}>
                     <span>{p.action}</span>
                     <ArrowRight class="size-4 rtl:rotate-180" />
                   </a>

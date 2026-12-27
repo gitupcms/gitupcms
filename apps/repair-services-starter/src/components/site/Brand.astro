@@ -1,5 +1,5 @@
 ---
-import { href, siteText } from "@/lib/i18n";
+import { href, settings, siteText } from "@/lib/i18n";
 
 interface Props {
   locale: string;
@@ -10,15 +10,21 @@ interface Props {
 
 const { locale, inverse = false, class: className = "" } = Astro.props;
 const t = await siteText(locale);
-const navy = inverse ? "#ffffff" : "#091842";
-const red = inverse ? "#ff5a68" : "#ed1b2f";
+const { brand, logo } = await settings();
+const navy = inverse ? "#ffffff" : "var(--navy)";
+const red = inverse ? "#ff5a68" : "var(--brand)";
 ---
 
 <a
   href={href(locale)}
-  aria-label={`Meridian Plumbers, ${t.common?.home ?? "home"}`}
+  aria-label={`${brand}, ${t.common?.home ?? "home"}`}
   class={`inline-flex shrink-0 items-center transition-opacity hover:opacity-90 ${className}`}
 >
+  {logo ? (
+    <img src={logo} alt="" class:list={["h-[50px] w-auto max-w-[200px] object-contain lg:h-[60px]", inverse && "rounded-md bg-white p-1"]} />
+  ) : brand !== "Meridian Plumbers" ? (
+    <span class:list={["max-w-[220px] text-[20px] font-extrabold leading-tight tracking-[-0.02em] lg:text-[24px]", inverse ? "text-white" : "text-navy"]}><bdi>{brand}</bdi></span>
+  ) : (
   <svg
     viewBox="0 0 260 140"
     role="img"
@@ -64,4 +70,5 @@ const red = inverse ? "#ff5a68" : "#ed1b2f";
       lengthAdjust="spacingAndGlyphs"
     >EST 1979</text>
   </svg>
+  )}
 </a>

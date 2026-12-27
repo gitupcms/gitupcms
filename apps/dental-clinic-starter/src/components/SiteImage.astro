@@ -39,6 +39,14 @@ const localAsset = assetEntry?.default
 
 const numericWidth = width ? Number(width) : undefined
 const numericHeight = height ? Number(height) : undefined
+// Unsplash photos stay on Unsplash's servers (its API terms), which resize them.
+const unsplash = typeof src === 'string' && src.startsWith('https://images.unsplash.com/')
+const sized = (w: number) => {
+  const url = new URL(src)
+  for (const [k, v] of Object.entries({ w: String(w), q: '60', auto: 'format', fit: 'max' })) url.searchParams.set(k, v)
+  return url.href
+}
+const steps = widths?.length ? widths : [480, 960, 1440]
 ---
 
 {isSvg ? (
@@ -63,9 +71,10 @@ const numericHeight = height ? Number(height) : undefined
   />
 ) : (
   <img
-    src={src}
+    src={unsplash ? sized(steps[steps.length - 1]) : src}
+    srcset={unsplash ? steps.map((w) => `${sized(w)} ${w}w`).join(', ') : undefined}
     alt={alt ?? ''}
-    sizes={sizes}
+    sizes={sizes ?? (unsplash ? '100vw' : undefined)}
     width={numericWidth}
     height={numericHeight}
     {...attrs}

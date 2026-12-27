@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { t, type Key } from "@/lib/i18n-react";
 import { BUILD_BLOCKS, BUILD_CURSORS, activeProgress, cardProgress, creatingPercent, fillCards, sectionProgress, typedText, type BuildBlock, type BuildBlockId, type PreviewContent } from "@/lib/buildAnimation";
 import { TEMPLATE_SELECTORS, applyDemo, findDemoElements } from "@/lib/demoAnimate";
+import { paletteCss, type Palette } from "@/lib/palette";
 import { createDemoBuild, demoUrl, type DemoBuild } from "@/lib/demoBuild";
 
-type Props = { states: { state: string; percent?: number; step?: string }[]; done: boolean; active?: boolean; template?: string | null; content?: PreviewContent; locale?: string | null; languages?: readonly string[] | null };
+type Props = { states: { state: string; percent?: number; step?: string }[]; done: boolean; active?: boolean; template?: string | null; content?: PreviewContent; locale?: string | null; languages?: readonly string[] | null; palette?: Palette | null };
 
 const DESIGN_WIDTH = 1280;
 const DESIGN_HEIGHT = 720;
@@ -12,7 +13,7 @@ const DESIGN_HEIGHT = 720;
 const EXTRA_CURSOR_COLORS = ["#ef4444", "#22c55e", "#f97316", "#3b82f6"];
 
 /** The editor's preview side while a template installs: the template's real demo home page in an iframe, built up element by element with live cursors as the build progresses. */
-export default function BuildPreview({ states, done, active = true, template, content = {}, locale, languages }: Props) {
+export default function BuildPreview({ states, done, active = true, template, content = {}, locale, languages, palette }: Props) {
   const percent = creatingPercent(states);
   const progress = activeProgress(states);
   const shownPercent = done || !active ? 100 : progress.percent;
@@ -93,6 +94,17 @@ export default function BuildPreview({ states, done, active = true, template, co
       buildRef.current = null;
     };
   }, [hasDemo, ready, failed, reduced, active, contentKey, template, demo]);
+
+  // The picked colours, in the demo page as they will be on the site.
+  const colours = template && palette ? paletteCss(template, palette) : "";
+  useEffect(() => {
+    const doc = ready ? iframeRef.current?.contentDocument : null;
+    if (!doc) return;
+    const style = doc.createElement("style");
+    style.textContent = colours;
+    doc.head.append(style);
+    return () => style.remove();
+  }, [ready, colours]);
 
   const onLoad = () => {
     const doc = iframeRef.current?.contentDocument;

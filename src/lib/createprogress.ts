@@ -3,11 +3,11 @@
  * stays open for minutes, the page asks GET /api/templates?progress= meanwhile.
  */
 
-export type CreateStep = "repo" | "copy" | "writing" | "upload";
+export type CreateStep = "repo" | "copy" | "writing" | "photos" | "upload";
 
 /** 0–100 for a step; the AI texts (`done` of `total` calls) get most of the bar. */
 export const createPercent = (step: CreateStep, done = 0, total = 0) =>
-  step === "repo" ? 2 : step === "copy" ? 10 : step === "upload" ? 92 : Math.round(15 + 75 * (total > 0 ? Math.min(Math.max(done, 0), total) / total : 0));
+  step === "repo" ? 2 : step === "copy" ? 10 : step === "upload" ? 92 : step === "photos" ? Math.round(78 + 13 * (total > 0 ? Math.min(done, total) / total : 0)) : Math.round(15 + 62 * (total > 0 ? Math.min(Math.max(done, 0), total) / total : 0));
 
 /** A client-made id: letters, digits and dashes (a UUID), so it cannot clash with another user's key. */
 export const validProgressId = (id: unknown): id is string => typeof id === "string" && /^[A-Za-z0-9-]{8,64}$/.test(id);

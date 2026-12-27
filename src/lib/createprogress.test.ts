@@ -4,9 +4,9 @@ import assert from "node:assert/strict";
 const { createPercent, endCreateProgress, getCreateProgress, setCreateProgress, validProgressId } = await import("./createprogress.ts");
 
 test("the bar only moves forward through the steps, the AI texts in between", () => {
-  const steps = [createPercent("repo"), createPercent("copy"), createPercent("writing", 0, 4), createPercent("writing", 2, 4), createPercent("writing", 4, 4), createPercent("upload")];
-  assert.deepEqual(steps, [2, 10, 15, 53, 90, 92]);
-  assert.equal(createPercent("writing", 9, 4), 90);
+  const steps = [createPercent("repo"), createPercent("copy"), createPercent("writing", 0, 4), createPercent("writing", 2, 4), createPercent("writing", 4, 4), createPercent("photos"), createPercent("photos", 5, 5), createPercent("upload")];
+  assert.deepEqual(steps, [2, 10, 15, 46, 77, 78, 91, 92]);
+  assert.equal(createPercent("writing", 9, 4), 77);
   assert.equal(createPercent("writing", 0, 0), 15);
 });
 

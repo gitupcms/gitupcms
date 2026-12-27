@@ -25,11 +25,12 @@ export const BUILD_BLOCKS: Record<BuildBlockId, BuildBlock> = {
   footer: block(4, 82, 92, 14),
 };
 
-/** Percent ranges each server step is reported in (createPercent in lib/createprogress.ts: repo 2, copy 10, writing 15–90, upload 92). */
+/** Percent ranges each server step is reported in (createPercent in lib/createprogress.ts: repo 2, copy 10, writing 15–77, photos 78–91, upload 92). */
 export const BUILD_STEP_RANGES: Record<CreateStep, [number, number]> = {
   repo: [0, 6],
   copy: [6, 13],
-  writing: [13, 91],
+  writing: [13, 77],
+  photos: [77, 91],
   upload: [91, 100],
 };
 
@@ -41,7 +42,7 @@ export const resolveBuildStep = (step: string | undefined, percent: number): Cre
   if (step && step in BUILD_STEP_RANGES) return step as CreateStep;
   let best: CreateStep = "repo";
   let bestDistance = Infinity;
-  for (const key of ["repo", "copy", "writing", "upload"] as CreateStep[]) {
+  for (const key of ["repo", "copy", "writing", "photos", "upload"] as CreateStep[]) {
     const d = rangeDistance(percent, BUILD_STEP_RANGES[key]);
     if (d < bestDistance) {
       bestDistance = d;

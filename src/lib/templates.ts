@@ -22,6 +22,8 @@ import { COMPONENT_PATH, componentSource, ensureSite } from "@/plugins/comments/
 import { EDIT_COMPONENT_PATH, editLoaderSource } from "./editloader";
 import { setPlugin } from "./plugins";
 import { createPercent, type CreateStep } from "./createprogress";
+import { hasPalette, paletteCss, type Palette } from "./palette";
+import { putPhotos, type Uploads } from "./sitephotos";
 import { isSiteOwned, MANIFEST, SKIP, templateVersion, trackedFiles, type Manifest } from "./templateupdate";
 
 export { dropGeoPages };
@@ -33,7 +35,7 @@ const run = promisify(execFile);
  * `lang`: the language the template is written in, the default locale to offer.
  * `languages`: the locales a multilingual template has content for (its astro.config `i18n.locales`); null: any language.
  */
-export type Template = { id: string; name: string; suggested: string; thumbnail: string | null; lang: string | null; languages: string[] | null; geoPages: boolean; subServices: boolean; /** For trying the CMS itself: never offered, its sites get a private repository. */ test: boolean };
+export type Template = { id: string; name: string; suggested: string; thumbnail: string | null; lang: string | null; languages: string[] | null; geoPages: boolean; subServices: boolean; /** Its colours can be picked (palette.ts). */ palette: boolean; /** For trying the CMS itself: never offered, its sites get a private repository. */ test: boolean };
 export type TemplateI18n = { locales: string[]; defaultLocale: string; prefixDefaultLocale: boolean };
 
 /** .astro files under src/, as repo-relative paths. */
@@ -114,6 +116,7 @@ export const listTemplates = (): Template[] => {
         languages: i18n?.locales ?? null,
         geoPages: existsSync(join(ROOT, d.name, "src/content/locations")),
         subServices: hasSubServices(join(ROOT, d.name)),
+        palette: hasPalette(d.name),
         test: isTest(join(ROOT, d.name)),
       };
     });
@@ -152,7 +155,7 @@ export const validRepoName = (name: unknown): name is string => typeof name === 
 /** Creates `owner/name` and pushes the template files as its first commit; `onProgress` gets 0–100 and the step. */
 export const createFromTemplate = async (
   octokit: Octokit,
-  params: { template: string; owner: string; name: string; login: string; token: string; i18n?: TemplateI18n | null; settings?: Record<string, string>; business?: Business; email?: string; geoPages?: GeoPagesChoice },
+  params: { template: string; owner: string; name: string; login: string; token: string; i18n?: TemplateI18n | null; settings?: Record<string, string>; business?: Business; email?: string; geoPages?: GeoPagesChoice; palette?: Palette | null; uploads?: Uploads },
   onProgress?: (percent: number, step: CreateStep) => void,
 ) => {
   const template = listTemplates().find((t) => t.id === params.template);
@@ -204,6 +207,13 @@ export const createFromTemplate = async (
     }
     // ...and the texts written for its field, with its own Google reviews.
     if (params.business) notes = [...notes, ...(await adaptToBusiness(dir, params.i18n?.locales ?? [template.lang ?? "en"], params.business, typeof geoPages === "object" ? geoPages : undefined, (done, total) => onProgress?.(createPercent("writing", done, total), "writing"), { defaultLocale: params.i18n?.defaultLocale ?? template.lang ?? "en", rebuild: true }))];
+    if (params.palette && template.palette) writeFileSync(join(dir, "src", "styles", "palette.css"), paletteCss(template.id, params.palette));
+    // Its own photos and logo, and stock photos of its field in place of the template's: the texts are ready, so they tell what to look for.
+    if (params.business) {
+      onProgress?.(createPercent("photos"), "photos");
+      const locale = params.i18n?.defaultLocale ?? template.lang ?? "en";
+      notes.push(...(await putPhotos(dir, locale, params.business, params.uploads ?? { photos: [] }, (done, total) => onProgress?.(createPercent("photos", done, total), "photos")).catch((e: any) => [`photos: ${e.message}`])));
+    }
     // A plain template dialog never writes location text: say what is left to do. AI failures note themselves.
     if (hasDraftLocations(dir) && !notes.some((note) => note.startsWith("Location pages are drafts") || note.startsWith("location pages (")))
       notes.push("Location pages are drafts: write their text, then set draft to false");

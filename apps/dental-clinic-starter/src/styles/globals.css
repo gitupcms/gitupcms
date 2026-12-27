@@ -18,11 +18,25 @@
   --color-whatsapp: var(--whatsapp);
   --color-border: var(--border);
   --color-ring: var(--ring);
+  --color-navy: var(--navy);
+  --color-navy-deep: var(--navy-deep);
+  --color-ice: var(--ice);
+  --color-line: var(--line);
+  --color-frost: var(--frost);
+  --color-glow: var(--glow);
+  --color-edge: var(--edge);
 }
 
 :root {
   --background: #f7fbfd;
   --foreground: #333a45;
+  --navy: #12224f;
+  --navy-deep: #0d1a3f;
+  --ice: #e3f4fc;
+  --line: #dcecf5;
+  --frost: #eef6fa;
+  --glow: #7dd3fc;
+  --edge: #b9d6e6;
   --primary: #12224f;
   --primary-foreground: #ffffff;
   --accent: #e3f4fc;

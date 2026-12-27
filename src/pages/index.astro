@@ -7,6 +7,7 @@ import { getGithubToken } from "@/lib/auth";
 import { createOctokit, listAccounts } from "@/lib/github";
 import { mapsEnabled } from "@/lib/maps";
 import { planOf } from "@/lib/plans";
+import { stockSources } from "@/lib/sitephotos";
 import { listTemplates } from "@/lib/templates";
 
 const user = Astro.locals.user!;
@@ -16,7 +17,7 @@ const plan = planOf(user.id);
 const ready = Boolean(token);
 const maps = mapsEnabled() && plan.clients;
 const accounts = ready ? (await listAccounts(createOctokit(token!))).map((a) => a.login) : [];
-const templates = listTemplates().filter((x) => !x.test).map(({ id, name, thumbnail, lang, languages, geoPages, subServices }) => ({ id, name, thumbnail, lang, languages, geoPages, subServices }));
+const templates = listTemplates().filter((x) => !x.test).map(({ id, name, thumbnail, lang, languages, geoPages, subServices, palette }) => ({ id, name, thumbnail, lang, languages, geoPages, subServices, palette }));
 // The old "From a Maps link" menu item still links here with ?from=link: the chat then asks for a link.
 const fromLink = Astro.url.searchParams.get("from") === "link";
 const t = Astro.locals.t;
@@ -27,7 +28,7 @@ const workspace = Astro.url.searchParams.get("workspace");
   {
     ready ? (
       <div class="h-[calc(100dvh-3.5rem)] md:h-dvh">
-        <MapsChat client:only="react" templates={templates} accounts={accounts} workspace={workspace} fromLink={fromLink} maps={maps} />
+        <MapsChat client:only="react" templates={templates} accounts={accounts} workspace={workspace} fromLink={fromLink} maps={maps} stock={stockSources()} />
       </div>
     ) : (
       <div class="mx-auto grid max-w-xl gap-3 p-6 text-sm md:pt-16">

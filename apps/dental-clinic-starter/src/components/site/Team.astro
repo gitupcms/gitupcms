@@ -18,7 +18,7 @@ const t = await siteText(locale);
   <div class="mx-auto max-w-[1320px]">
     <div class="flex flex-wrap items-end justify-between gap-6">
       <SectionIntro label={data.label} title={data.title} intro={data.intro} />
-      <Button as="a" href={href(locale, "/about/")} variant="outline" class="h-10 rounded-xl border-[#dcecf5] bg-white px-4 text-[12px] font-semibold text-[#12224f] shadow-none hover:bg-[#e3f4fc]">
+      <Button as="a" href={href(locale, "/about/")} variant="outline" class="h-10 rounded-xl border-line bg-white px-4 text-[12px] font-semibold text-navy shadow-none hover:bg-ice">
         {t.actions!.readMore}
         <Icon name="lucide:arrow-right" class="size-3.5" aria-hidden="true" />
       </Button>
@@ -27,7 +27,7 @@ const t = await siteText(locale);
     <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {
         data.items.map((doctor: any) => (
-          <Card class="group overflow-hidden rounded-2xl border border-[#dcecf5] bg-[#f7fbfd] p-0 shadow-none ring-0">
+          <Card class="group overflow-hidden rounded-2xl border border-line bg-background p-0 shadow-none ring-0">
             <SiteImage
               src={doctor.image}
               alt={doctor.name}
@@ -38,9 +38,9 @@ const t = await siteText(locale);
               class="aspect-square w-full object-cover"
             />
             <div class="p-5">
-              <h3 class="text-[16px] font-semibold tracking-tight text-[#12224f]">{doctor.name}</h3>
+              <h3 class="text-[16px] font-semibold tracking-tight text-navy">{doctor.name}</h3>
               <p class="mt-1 text-[12px] leading-snug text-[#6b7785]">{doctor.role}</p>
-              <p class="mt-3 border-t border-[#dcecf5] pt-3 text-[11px] font-medium text-[#38bdf8]">{doctor.note}</p>
+              <p class="mt-3 border-t border-line pt-3 text-[11px] font-medium text-accent-strong">{doctor.note}</p>
             </div>
           </Card>
         ))

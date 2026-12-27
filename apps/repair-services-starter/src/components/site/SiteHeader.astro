@@ -118,7 +118,7 @@ const searchHref = href(locale, "/search/");
           side="bottom"
           align="end"
           sideOffset={10}
-          class="max-h-[calc(100dvh-8.5rem)] w-[min(21rem,calc(100vw-1.5rem))] gap-0 overflow-y-auto rounded-2xl border border-hairline bg-white p-2 shadow-[0_24px_60px_-24px_rgba(9,24,66,0.35)] ring-0"
+          class="max-h-[calc(100dvh-8.5rem)] w-[min(21rem,calc(100vw-1.5rem))] gap-0 overflow-y-auto rounded-2xl border border-hairline bg-white p-2 shadow-[0_24px_60px_-24px_color-mix(in_srgb,var(--navy)_35%,transparent)] ring-0"
         >
           <nav aria-label={nav.primary ?? "Primary"}>
             <ul class="flex flex-col">
@@ -250,7 +250,7 @@ const searchHref = href(locale, "/search/");
                 side="bottom"
                 align="end"
                 sideOffset={12}
-                class="w-[min(360px,calc(100vw-2rem))] gap-0 rounded-full border border-hairline bg-white p-1.5 shadow-[0_24px_60px_-24px_rgba(9,24,66,0.35)] ring-0"
+                class="w-[min(360px,calc(100vw-2rem))] gap-0 rounded-full border border-hairline bg-white p-1.5 shadow-[0_24px_60px_-24px_color-mix(in_srgb,var(--navy)_35%,transparent)] ring-0"
               >
                 <form action={searchHref} method="get" role="search" class="flex items-center gap-2">
                   <label for="header-search" class="sr-only">{t.search?.label ?? "Search the site"}</label>

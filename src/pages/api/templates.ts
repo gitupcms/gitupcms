@@ -11,6 +11,19 @@ import { endCreateProgress, getCreateProgress, setCreateProgress, validProgressI
 import type { Business } from "@/lib/sitecopy";
 import { planOf, upgradeMessage } from "@/lib/plans";
 import { addSite, listSites } from "@/lib/workspaces";
+import { cleanPalette } from "@/lib/palette";
+import type { Uploads } from "@/lib/sitephotos";
+
+const MAX_UPLOAD = 6 * 1024 * 1024;
+/** The chat's last card: a logo and up to 10 photos as data URLs. What is in them is checked where they are read (sharp). */
+const parseUploads = (v: any): Uploads => {
+  const bytes = (x: unknown) => {
+    const data = typeof x === "string" ? /^data:image\/[\w.+-]+;base64,([A-Za-z0-9+/=]+)$/.exec(x)?.[1] : undefined;
+    if (!data || data.length > MAX_UPLOAD * 1.4) throw new HttpError("Upload pictures up to 6 MB each.", 400);
+    return Buffer.from(data, "base64");
+  };
+  return { ...(v?.logo && { logo: bytes(v.logo) }), photos: Array.isArray(v?.photos) ? v.photos.slice(0, 10).map(bytes) : [] };
+};
 
 /** Languages picked for the new site (one keeps a multilingual template in that language); null leaves the template as it is. */
 const parseI18n = (v: any): TemplateI18n | null => {
@@ -69,6 +82,7 @@ export const POST: APIRoute = ({ request, locals }) =>
     const i18n = parseI18n(body.i18n);
     const geoPages = parseGeoPages(body.geoPages);
     if ("error" in geoPages) throw new HttpError(geoPages.error, 400);
+    const uploads = parseUploads(body.uploads);
     const octokit = createOctokit(token);
     const { data: me } = await octokit.users.getAuthenticated();
     // Only text values: they replace the template's placeholder business details.
@@ -78,7 +92,7 @@ export const POST: APIRoute = ({ request, locals }) =>
     const onProgress = progressId ? (percent: number, step: Parameters<typeof setCreateProgress>[3]) => setCreateProgress(user, progressId, percent, step) : undefined;
     const created = await createFromTemplate(
       octokit,
-      { template: String(body.template), owner: String(body.owner || me.login), name: body.name, login: me.login, token, i18n, settings, business: parseBusiness(body.business), email: me.email ?? undefined, geoPages: geoPages.value },
+      { template: String(body.template), owner: String(body.owner || me.login), name: body.name, login: me.login, token, i18n, settings, business: parseBusiness(body.business), email: me.email ?? undefined, geoPages: geoPages.value, palette: cleanPalette(body.palette), uploads },
       onProgress,
     ).finally(() => progressId && endCreateProgress(user, progressId));
     addSite(locals.user!.id, created.owner, created.repo);

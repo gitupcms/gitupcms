@@ -57,6 +57,8 @@ const settings = defineCollection({
   loader: glob({ base: "./src/content/settings", pattern: "*.json" }),
   schema: z.object({
     brand: z.string(),
+    // Path in public/ (/brand/logo.png); empty: the name as text.
+    logo: z.string().optional(),
     phone: z.string(),
     email: z.string(),
     address: z.string(),

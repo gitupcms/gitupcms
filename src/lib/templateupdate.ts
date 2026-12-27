@@ -28,10 +28,10 @@ export const blobHash = (bytes: Buffer | string) => {
 const COMMENTS = "src/components/GitupcmsComments.astro";
 
 /**
- * The site's own content and media: never compared, updated or removed. The translated URL sections (src/content/paths.json)
+ * The site's own content, media, colours and photo credits: never compared, updated or removed. The translated URL sections (src/content/paths.json)
  * belong to the template: its page folders ([services]) need them to build.
  */
-export const isSiteOwned = (path: string) => path === MANIFEST || (path !== SECTION_PATHS && /^(src\/content|public)\//.test(path));
+export const isSiteOwned = (path: string) => path === MANIFEST || path === "src/styles/palette.css" || path === "src/data/photo-credits.json" || (path !== SECTION_PATHS && /^(src\/content|public)\//.test(path));
 
 const walk = (dir: string, sub = ""): string[] =>
   readdirSync(join(dir, sub), { withFileTypes: true }).flatMap((d) =>

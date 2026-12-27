@@ -13,6 +13,8 @@ type Props = {
   onBack?: () => void;
   /** Your own answer as you type it (a city to look up). */
   onCustomChange?: (index: number, value: string) => void;
+  /** An option was picked (a palette to show in the preview), before Next. */
+  onPick?: (label: string) => void;
   /** Where this card is in a longer flow ("2/5"); else its own questions are counted. */
   position?: { index: number; total: number };
   error?: string;
@@ -31,7 +33,7 @@ type Props = {
 type Action = { type: "toggle"; index: number; option: string } | { type: "custom"; index: number; value: string } | { type: "preset"; index: number };
 
 /** A card of questions, one at a time: options (radio, or checkboxes when several fit), your own answer, Back / Skip / Next. */
-export default function ClarifyingQuestions({ questions, onSubmit, onDismiss, onBack, onCustomChange, position, error, busy = false, loading = false, title = t("questions.title"), subtitle = t("questions.subtitle"), primary, children, ready }: Props) {
+export default function ClarifyingQuestions({ questions, onSubmit, onDismiss, onBack, onCustomChange, onPick, position, error, busy = false, loading = false, title = t("questions.title"), subtitle = t("questions.subtitle"), primary, children, ready }: Props) {
   const reducer = (answers: QuestionAnswer[], a: Action) =>
     a.type === "toggle"
       ? toggleQuestionOption(answers, questions, a.index, a.option)
@@ -113,13 +115,13 @@ export default function ClarifyingQuestions({ questions, onSubmit, onDismiss, on
         )}
         <div className="mt-2 flex flex-col gap-2">
           {question.options?.length ? (
-            <div className="relative flex max-h-80 flex-col gap-1 overflow-y-auto">
+            <div className={question.options[0].colors ? "relative grid grid-cols-2 gap-2" : "relative flex max-h-80 flex-col gap-1 overflow-y-auto"}>
               {question.options.map((option, i) => {
                 const checked = answer.selected.includes(option.label);
                 const oid = `${id}-${current}-${i}`;
                 const value = option.value ?? option.label;
                 const row = (
-                  <label key={option.label} className={`${primary ? "min-w-0 flex-1 " : ""}flex min-h-10 cursor-pointer items-start gap-2.5 rounded-lg px-2 py-2 text-sm transition-colors ${checked ? "bg-muted" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+                  <label key={option.label} className={`${primary ? "min-w-0 flex-1 " : ""}flex min-h-10 cursor-pointer rounded-lg text-sm transition-colors ${option.colors ? `has-focus-visible:ring-ring/50 has-focus-visible:ring-3 flex-col gap-2 border p-2.5 ${checked ? "border-primary" : ""}` : "items-start gap-2.5 px-2 py-2"} ${checked ? "bg-muted" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
                     <input
                       type={question.allow_multiple ? "checkbox" : "radio"}
                       name={`${id}-${current}`}
@@ -127,12 +129,20 @@ export default function ClarifyingQuestions({ questions, onSubmit, onDismiss, on
                       disabled={busy}
                       aria-labelledby={`${oid}-label`}
                       aria-describedby={option.description ? `${oid}-description` : undefined}
-                      onChange={() => dispatch({ type: "toggle", index: current, option: option.label })}
+                      onChange={() => (dispatch({ type: "toggle", index: current, option: option.label }), onPick?.(option.label))}
                       className="peer sr-only"
                     />
+                    {option.colors && (
+                      <span aria-hidden="true" className="flex h-7 overflow-hidden rounded-md border">
+                        {option.colors.map((c, k) => (
+                          <span key={k} className="flex-1" style={{ background: c }} />
+                        ))}
+                      </span>
+                    )}
                     <span
+                      hidden={Boolean(option.colors)}
                       aria-hidden="true"
-                      className={`border-input bg-background peer-focus-visible:ring-ring/50 mt-0.5 flex size-4 shrink-0 items-center justify-center border shadow-xs peer-focus-visible:ring-3 ${question.allow_multiple ? "peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground rounded-sm" : "peer-checked:border-primary rounded-full"}`}
+                      className={`border-input bg-background peer-focus-visible:ring-ring/50 mt-0.5 flex size-4 shrink-0 items-center justify-center border shadow-xs [[hidden]]:hidden peer-focus-visible:ring-3 ${question.allow_multiple ? "peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground rounded-sm" : "peer-checked:border-primary rounded-full"}`}
                     >
                       {question.allow_multiple ? <Check className={`size-3 ${checked ? "" : "opacity-0"}`} /> : <span className={`bg-primary size-2 rounded-full ${checked ? "" : "opacity-0"}`} />}
                     </span>

@@ -8,6 +8,8 @@ export interface QuestionOption {
   value?: string;
   /** A small picture left of the option (a template's screenshot). */
   thumbnail?: string | null;
+  /** Colour swatches: the options become cards in two columns. */
+  colors?: string[];
   /** Picked when the card opens. */
   selected?: boolean;
 }
