@@ -57,3 +57,14 @@ test("another locale's service page is its twin's service: same sub-service coun
   assert.throws(() => checkEntries([f], original, { "1.md": page('title: "x"\norder: 1\nsubs:\n  - "a"\n  - "b"') }, twins), /frontmatter/);
   assert.equal(checkEntries(["/s/src/content/posts/ar/p.md"], { "/s/src/content/posts/ar/p.md": page('title: "p"') }, { "1.md": page('title: "q"') }, twins)[0], page('title: "q"'));
 });
+
+test("a page keeps its own urlSlug, or none, whatever the AI does with it", async () => {
+  const { checkEntries } = await import("./sitecopy.ts");
+  const page = (fm: string, body = "Text\n\n---\n\nurlSlug: in the text\n") => `---\n${fm}\n---\n\n${body}`;
+  const f = "src/content/posts/en/a.md";
+  const check = (own: string, answer: string) => checkEntries([f], { [f]: page(own) }, { "1.md": page(answer) })[0];
+  assert.equal(check('title: "A"\nimage: "x"', 'title: "B"\nurlSlug: "tr-slug"\nimage: "x"'), page('title: "B"\nimage: "x"'));
+  assert.equal(check('title: "A"\nimage: "x"', 'title: "B"\nimage: "x"'), page('title: "B"\nimage: "x"'));
+  assert.equal(check('title: "A"\nurlSlug: "a"\nimage: "x"', 'title: "B"\nimage: "x"'), page('title: "B"\nurlSlug: "a"\nimage: "x"'));
+  assert.throws(() => check('title: "A"', 'title: "B"\nextra: 1'), /frontmatter/);
+});

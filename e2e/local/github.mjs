@@ -23,6 +23,7 @@ const branches = new Map([["main", main]]);
 let pulls = [];
 const made = new Map();
 let tree = [];
+const asked = [];
 const blobSha = (text) => createHash("sha1").update(`blob ${Buffer.byteLength(text)}\0${text}`).digest("hex");
 const user = { id: 1, login: "e2e" };
 
@@ -35,6 +36,14 @@ createServer(async (req, res) => {
   const path = decodeURIComponent(url.pathname);
   const file = path.replace(/^\/repos\/e2e\/site\/contents\//, "");
   if (path === "/") return send(200, {});
+  // A stand-in for the AI too: a translation becomes "[AI] <the new text>"; what it was asked is kept for the tests.
+  if (path === "/ai/chat/completions") {
+    asked.push(input.messages.map((m) => String(m.content)));
+    const change = /Before: (.*)\nAfter: (.*)/.exec(asked.at(-1)[1]);
+    if (!change) return send(404, { error: { message: "Not in the stand-in" } });
+    return send(200, { choices: [{ message: { content: JSON.stringify({ edits: [{ search: "Old text", replace: `[AI] ${change[2]}` }] }) } }] });
+  }
+  if (path === "/ai/asked") return send(200, asked);
   if (path === "/repos/e2e/site") return send(200, { id: 1, name: "site", full_name: "e2e/site", owner: user, homepage: null, default_branch: "main", permissions: { admin: true, push: true, pull: true } });
   if (path.startsWith("/repos/e2e/site/git/trees/")) {
     const tree = [...main].map(([p, text]) => ({ path: p, type: "blob", mode: "100644", sha: blobSha(text), size: text.length }));

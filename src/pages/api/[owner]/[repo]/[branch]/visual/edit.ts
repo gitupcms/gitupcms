@@ -16,8 +16,8 @@ import { applyEdit, pickBodySource, replaceText, textSources } from "@/lib/texte
 import { imageProblem, looksLikeCode, tokenMayWrite, unsafeSvg } from "@/lib/staged";
 import { mergeStagedFiles, publishInput, publishMessage } from "@/lib/publish";
 import { SKILLS } from "@/lib/seo/skillfiles";
-import { isReference, referenceText, siteSkills, skillText } from "@/lib/seo/skilltext";
-import { namedSkills, SKILL_IDS, skillPath, writingSkills } from "@/lib/seo/skills";
+import { isReference, postRules, referenceText, siteSkills, skillText } from "@/lib/seo/skilltext";
+import { isPostFile, namedSkills, SKILL_IDS, skillPath, writingSkills } from "@/lib/seo/skills";
 import { yamlOk } from "@/lib/yamlcheck";
 import { addsBeside, placementError, placementHint, renderingComponents } from "@/lib/placement";
 import { freePath } from "@/lib/media";
@@ -126,10 +126,13 @@ const applyTextChanges = async (site: Site, body: any, files: Map<string, string
     else done(path, next, from, to);
   }
 
-  const translated = body.translate && pairs.size ? await translateChanges(site.tree.entries.map((e) => e.path), [...pairs].map(([path, p]) => ({ path, content: files.get(path)!, pairs: p })), async (p) => (await read(site, [p])).get(p) ?? null, { skip: new Set(files.keys()), t: site.t }) : null;
+  const translated = body.translate && pairs.size ? await translateChanges(site.tree.entries.map((e) => e.path), [...pairs].map(([path, p]) => ({ path, content: files.get(path)!, pairs: p })), async (p) => (await read(site, [p])).get(p) ?? null, { skip: new Set(files.keys()), t: site.t, postRules: await rulesFor(site, files.keys()) }) : null;
   translated?.files.forEach((content, path) => files.set(path, content));
   return { failed, translateErrors: translated?.errors ?? [] };
 };
+
+/** The site's writing rules for the translations of these files: read only when one is a blog post. */
+const rulesFor = async (site: Site, paths: Iterable<string>) => ([...paths].some(isPostFile) ? postRules(await siteSkills(site)) : undefined);
 
 /** Live text edits: { page, changes: [{ from, to, source? }] } -> one commit. */
 const saveText = async (site: Site, body: any) => {
@@ -420,7 +423,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
       site.tree.entries.map((e) => e.path),
       [...next].map(([path, f]) => ({ path, content: f.content, pairs: f.edits.map((e) => ({ before: e.search, after: e.replace })) })),
       async (p) => (await readStaged([p])).get(p) ?? null,
-      { skip: new Set(next.keys()), t: site.t, onDone: (path, locale) => emit({ type: "action", label: site.t("visual.act.translated", { locale, path }) }) },
+      { skip: new Set(next.keys()), t: site.t, postRules: postRules(ownSkills), onDone: (path, locale) => emit({ type: "action", label: site.t("visual.act.translated", { locale, path }) }) },
     );
     translated.files.forEach((content, path) => next.set(path, { content, sha: site.sha(path) ?? null, edits: translated.edits.get(path) ?? [] }));
     errors.push(...translated.errors);

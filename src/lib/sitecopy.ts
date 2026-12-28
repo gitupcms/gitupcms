@@ -5,12 +5,13 @@
  * src/content/<collection>/<locale>/*.md.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { aiEnabled, complete } from "./ai.ts";
 import { areaLevel, normalizePlaces, type GeoPages } from "./areas.ts";
 import { hasDraftLocations, locationLocales } from "./geo.ts";
 import type { Review } from "./place.ts";
-import { copyValues, frontmatterValue, readSubs, renameServices, syncNavigation, writeSubs } from "./servicemenu.ts";
+import { isPostFile } from "./seo/skills.ts";
+import { copyValues, frontmatterValue, readSubs, renamePosts, renameServices, syncNavigation, writeSubs, writeValue } from "./servicemenu.ts";
 
 export type Business = {
   name: string;
@@ -168,6 +169,12 @@ export const splitTexts = (texts: Record<string, unknown>, max = 8000) => {
   return parts;
 };
 
+/** What the AI is told about the blog posts it rewrites. The new site's addresses aren't settled yet, so it adds no links. */
+export const postPrompt = (rules: string) => `These files are blog posts. They follow the writing rules below; where the rules differ from the instructions above, the rules win: a post may be longer than the original and may end with its questions and answers. Three things stay as said above whatever the rules say: the frontmatter keys, no invented facts, JSON only. Keep the links a post already has and add no new ones: the site's addresses are not settled yet.
+
+Writing rules:
+${rules}`;
+
 /** One locale's site texts: same JSON back, testimonials from the reviews. */
 const rewriteSite = async (file: string, lang: string, b: Business) => {
   const original = JSON.parse(readFileSync(file, "utf8"));
@@ -228,9 +235,15 @@ export const subsFor = (b: Business, service: string | undefined) => {
   return found?.[1].length ? found[1] : undefined;
 };
 
-/** The default locale's service pages by file name: what each other locale's page of that name must translate. */
-const servicePages = (dir: string): Record<string, string> =>
+/** The default locale's pages of a collection by file name: what each other locale's page of that name must translate. */
+const pagesIn = (dir: string): Record<string, string> =>
   existsSync(dir) ? Object.fromEntries(readdirSync(dir).filter((f) => /\.mdx?$/.test(f)).map((f) => [f, readFileSync(join(dir, f), "utf8")])) : {};
+
+/** The page's own `urlSlug`, or none: next to a translation that has one, the AI adds, drops or translates it. */
+const keepSlug = (md: string, original: string) => {
+  const slug = frontmatterValue(original, "urlSlug");
+  return slug === undefined ? md.replace(/^(---\r?\n[\s\S]*?)^urlSlug:.*\r?\n([\s\S]*?^---)/m, "$1$2") : writeValue(md, "urlSlug", slug);
+};
 
 const base = (file: string) => file.split(/[\\/]/).pop()!;
 
@@ -240,8 +253,9 @@ const base = (file: string) => file.split(/[\\/]/).pop()!;
  */
 export const checkEntries = (files: string[], original: Record<string, string>, reply: Record<string, unknown>, twins: Record<string, string> = {}) =>
   files.map((f, i) => {
-    const md = reply[`${i + 1}.md`];
-    if (typeof md !== "string" || frontmatterKeys(md) !== frontmatterKeys(original[f])) throw new Error("the AI changed a page's frontmatter");
+    const answer = reply[`${i + 1}.md`];
+    const md = typeof answer === "string" ? keepSlug(answer, original[f]) : "";
+    if (!md || frontmatterKeys(md) !== frontmatterKeys(original[f])) throw new Error("the AI changed a page's frontmatter");
     const twin = isService(f) ? twins[base(f)] : undefined;
     if (!twin) return md;
     if (readSubs(md).length !== readSubs(twin).length) throw new Error(`the AI changed the sub-services of ${base(f)}`);
@@ -253,7 +267,7 @@ export const checkEntries = (files: string[], original: Record<string, string>, 
  * `twins` (the default locale's service pages, for another locale) decide which service each page is: the page of
  * the same file name is translated, sub-services in the same order.
  */
-const rewriteEntries = async (files: string[], lang: string, b: Business, defaultLocale: string, twins: Record<string, string> = {}) => {
+const rewriteEntries = async (files: string[], lang: string, b: Business, defaultLocale: string, twins: Record<string, string> = {}, rules = "") => {
   if (!files.length) return;
   const twin = (f: string) => (isService(f) ? twins[base(f)] : undefined);
   const pinned = pinServices(files, b.services);
@@ -270,6 +284,7 @@ const rewriteEntries = async (files: string[], lang: string, b: Business, defaul
     if (t) return [`${i + 1}.md is the page of "${frontmatterValue(t, "title")}" (write that service in ${languageName(lang)}; its subs are the same ones, translated, in the same order)`];
     return pinned.has(f) ? [`${i + 1}.md is the page of "${pinned.get(f)}"${subsFor(b, pinned.get(f)) ? " (its subs are the owner's: keep them)" : ""}`] : [];
   });
+  const same = files.flatMap((f, i) => (!isService(f) && twins[base(f)] ? [[`${i + 1}.md`, twins[base(f)]]] : []));
   const ask = async () =>
     checkEntries(
       files,
@@ -278,8 +293,8 @@ const rewriteEntries = async (files: string[], lang: string, b: Business, defaul
         await complete(
           `You adapt a website template's Markdown pages (services and blog posts) to one real local business. You get them as a JSON object of file name to file content. Return the same object: the same file names, each a whole Markdown file with the same frontmatter keys and value types (keep "order", "image", dates and slugs as they are), the title, description, lists and body rewritten. Each service page becomes a different one of this business's real services, so that together the pages cover the services listed for it; a blog post becomes a short, useful article for its customers. Where "Service pages" names a page's service, that page is about that service only.${withSubs ? `
 A service page's "subs" list is its sub-services, shown in the site's menu and on the page. Where the owner gave them or the page already has them for its named service, keep the same items in the same order (translated into ${languageName(lang)} if they are in another language) and write the page about them; elsewhere write 4 to 8 short sub-services (2-4 words each) of that page's service, inside the business's field.` : ""}
-${RULES(lang, b)}`,
-          `${facts(b)}${assigned.length ? `\n\nService pages: ${assigned.join("; ")}.` : ""}\n\nFiles:\n${JSON.stringify(names)}`,
+${RULES(lang, b)}${rules && `\n\n${postPrompt(rules)}`}`,
+          `${facts(b)}${assigned.length ? `\n\nService pages: ${assigned.join("; ")}.` : ""}\n\nFiles:\n${JSON.stringify(names)}${same.length ? `\n\nThe same posts in ${languageName(defaultLocale)}. Each file above becomes the translation of its post here: the same subject, facts and sections, in natural ${languageName(lang)}.\n${JSON.stringify(Object.fromEntries(same))}` : ""}`,
           { timeoutMs: 240_000 },
         ),
       ),
@@ -338,7 +353,7 @@ export const adaptToBusiness = async (
   geo?: GeoPages,
   onProgress?: (done: number, total: number) => void,
   // rebuild: a new site, whose service ids and menus follow the business (see servicemenu.ts); an existing site keeps its URLs.
-  { defaultLocale = locales[0], rebuild = false }: { defaultLocale?: string; rebuild?: boolean } = {},
+  { defaultLocale = locales[0], rebuild = false, postRules }: { defaultLocale?: string; rebuild?: boolean; /** The writing rules for blog posts in a language (seo/skilltext.ts). */ postRules?: (lang: string) => string } = {},
 ): Promise<string[]> => {
   const content = join(dir, "src", "content");
   const locationRoot = join(content, "locations");
@@ -350,14 +365,17 @@ export const adaptToBusiness = async (
           .flatMap((d) => readdirSync(join(content, d.name, lang)).filter((f) => f.endsWith(".md")).map((f) => join(content, d.name, lang, f)))
       : [];
   const isLocation = (file: string) => file.startsWith(locationRoot);
-  // Progress counts AI calls: each locale's texts and entries, then location pages in batches of 8.
+  const isPost = (file: string) => isPostFile(relative(dir, file).replaceAll("\\", "/"));
+  // Progress counts AI calls: each locale's texts, entries and posts, then location pages in batches of 8.
   const ai = aiEnabled();
   let done = 0;
-  const total = ai ? locales.reduce((n, lang) => n + (existsSync(join(content, "site", `${lang}.json`)) ? 2 : 1), 0) + locationLocales(dir).reduce((n, lang) => n + Math.ceil(markdown(lang).filter(isLocation).length / 8), 0) : 0;
+  const total = ai ? locales.reduce((n, lang) => n + (existsSync(join(content, "site", `${lang}.json`)) ? 3 : 2), 0) + locationLocales(dir).reduce((n, lang) => n + Math.ceil(markdown(lang).filter(isLocation).length / 8), 0) : 0;
   const step = () => onProgress?.(++done, total);
   onProgress?.(0, total);
   let release = () => {};
   const first = new Promise<void>((resolve) => (release = resolve));
+  let postsReady = (_: boolean) => {};
+  const firstPosts = new Promise<boolean>((resolve) => (postsReady = resolve));
   await Promise.all(
     locales.flatMap((lang) => {
       const site = join(content, "site", `${lang}.json`);
@@ -374,9 +392,16 @@ export const adaptToBusiness = async (
         }).finally(step) : null,
         // Other locales wait for the default one: they translate its service pages, file by file.
         (lang === defaultLocale || !locales.includes(defaultLocale) ? Promise.resolve() : first)
-          .then(() => rewriteEntries(markdown(lang).filter((f) => !isLocation(f)), lang, b, defaultLocale, lang === defaultLocale ? {} : servicePages(join(content, "services", defaultLocale))))
-          .catch((e) => problems.push(`services and posts (${lang}): ${e.message}`))
+          .then(() => rewriteEntries(markdown(lang).filter((f) => !isLocation(f) && !isPost(f)), lang, b, defaultLocale, lang === defaultLocale ? {} : pagesIn(join(content, "services", defaultLocale))))
+          .catch((e) => problems.push(`services (${lang}): ${e.message}`))
           .finally(() => (step(), lang === defaultLocale && release())),
+        // Posts in their own call: they have writing rules, and one bad answer doesn't take the services with it.
+        // Other locales translate the default one's posts (file by file), unless those failed.
+        (lang === defaultLocale || !locales.includes(defaultLocale) ? Promise.resolve(false) : firstPosts)
+          .then((ready) => rewriteEntries(markdown(lang).filter(isPost), lang, b, defaultLocale, ready ? pagesIn(join(content, "posts", defaultLocale)) : {}, postRules?.(lang)))
+          .then(() => lang === defaultLocale && postsReady(true))
+          .catch((e) => (problems.push(`blog posts (${lang}): ${e.message}`), lang === defaultLocale && postsReady(false)))
+          .finally(step),
       ];
     }),
   );
@@ -387,6 +412,7 @@ export const adaptToBusiness = async (
     if (rebuild) {
       try {
         renameServices(dir, defaultLocale);
+        renamePosts(dir, defaultLocale);
         syncNavigation(dir, locales);
       } catch (e: any) {
         problems.push(`menus: ${e.message}`);

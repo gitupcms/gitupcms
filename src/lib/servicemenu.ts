@@ -116,11 +116,11 @@ const contentFiles = (dir: string): string[] =>
   isDir(dir) ? readdirSync(dir).flatMap((name) => (isDir(join(dir, name)) ? contentFiles(join(dir, name)) : /\.(md|mdx|json|ya?ml)$/.test(name) ? [join(dir, name)] : [])) : [];
 
 /** `/services/old/…` → `/services/new/…` in a text, every id in one pass (so a → b, b → c never chains). */
-export const renameLinks = (text: string, ids: Record<string, string>) => {
+export const renameLinks = (text: string, ids: Record<string, string>, section = "services") => {
   const old = Object.keys(ids).filter((id) => ids[id] !== id).sort((a, b) => b.length - a.length);
   if (!old.length) return text;
-  const pattern = new RegExp(`/services/(${old.map((id) => id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?=[/#?"'\\s)\\]]|$)`, "g");
-  return text.replace(pattern, (_, id: string) => `/services/${ids[id]}`);
+  const pattern = new RegExp(`/${section}/(${old.map((id) => id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?=[/#?"'\\s)\\]]|$)`, "g");
+  return text.replace(pattern, (_, id: string) => `/${section}/${ids[id]}`);
 };
 
 /**
@@ -128,13 +128,25 @@ export const renameLinks = (text: string, ids: Record<string, string>) => {
  * language's `urlSlug` to its own title's slug (unique in that language), and points every link in
  * src/content at the new names. Returns old file name → new one.
  */
-export const renameServices = (dir: string, defaultLocale: string): Record<string, string> => {
+export const renameServices = (dir: string, defaultLocale: string) => renameEntries(dir, defaultLocale, "services", "services");
+/** The same for the blog posts; `urlSlug`s only where the template's posts use them (elsewhere the file name is the address). */
+export const renamePosts = (dir: string, defaultLocale: string) => renameEntries(dir, defaultLocale, "posts", "blog");
+
+/** A title's address: whole words only, where slugify alone cuts in the middle of one. */
+const titleSlug = (title: string) => {
+  const words = title.split(/\s+/);
+  while (words.length > 1 && slugify(words.join(" ")).length > 58) words.pop();
+  return slugify(words.join(" "));
+};
+
+const renameEntries = (dir: string, defaultLocale: string, collection: "services" | "posts", section: string): Record<string, string> => {
   const content = join(dir, "src", "content");
-  const root = join(content, "services");
+  const root = join(content, collection);
   const locales = isDir(root) ? readdirSync(root).filter((d) => isDir(join(root, d))).sort() : [];
   if (!locales.length) return {};
   const base = locales.includes(defaultLocale) ? defaultLocale : locales[0];
   const files = new Map(locales.map((l) => [l, new Map(mdFiles(join(root, l)).map((f) => [f, readFileSync(join(root, l, f), "utf8")]))]));
+  const ownSlugs = collection === "services" || [...files.values()].some((m) => [...m.values()].some((md) => frontmatterValue(md, "urlSlug") !== undefined));
   const ids: Record<string, string> = {};
   const taken = new Set<string>();
   const unique = (want: string, used: Set<string>) => {
@@ -146,15 +158,15 @@ export const renameServices = (dir: string, defaultLocale: string): Record<strin
   const all = [...new Set(locales.flatMap((l) => [...files.get(l)!.keys()].map(stem)))].sort();
   for (const old of all) {
     const md = files.get(base)!.get(`${old}.md`) ?? files.get(base)!.get(`${old}.mdx`) ?? locales.map((l) => files.get(l)!.get(`${old}.md`)).find(Boolean) ?? "";
-    ids[old] = unique(slugify(frontmatterValue(md, "title") ?? "") || old, taken);
+    ids[old] = unique(titleSlug(frontmatterValue(md, "title") ?? "") || old, taken);
   }
   for (const l of locales) {
     const used = new Set<string>();
     const dirPath = join(root, l);
     const next = [...files.get(l)!].map(([file, md]) => {
       const id = ids[stem(file)];
-      const url = unique(slugify(frontmatterValue(md, "title") ?? "") || id, used);
-      return [`${id}${file.slice(stem(file).length)}`, writeValue(md, "urlSlug", url)] as const;
+      const url = unique(titleSlug(frontmatterValue(md, "title") ?? "") || id, used);
+      return [`${id}${file.slice(stem(file).length)}`, ownSlugs ? writeValue(md, "urlSlug", url) : md] as const;
     });
     // Old names first, then new ones: a new name may be another file's old one.
     for (const file of files.get(l)!.keys()) unlinkSync(join(dirPath, file));
@@ -162,7 +174,7 @@ export const renameServices = (dir: string, defaultLocale: string): Record<strin
   }
   for (const file of contentFiles(content)) {
     const text = readFileSync(file, "utf8");
-    const out = renameLinks(text, ids);
+    const out = renameLinks(text, ids, section);
     if (out !== text) writeFileSync(file, out);
   }
   return ids;

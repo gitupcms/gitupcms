@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-const { copyValues, hasSubServices, pageExists, readSubs, renameLinks, renameServices, slugify, subId, syncLocale, syncNavigation, writeSubs } = await import("./servicemenu.ts");
+const { copyValues, hasSubServices, pageExists, readSubs, renameLinks, renamePosts, renameServices, slugify, subId, syncLocale, syncNavigation, writeSubs } = await import("./servicemenu.ts");
 
 const site = (files: Record<string, string>) => {
   const dir = mkdtempSync(join(tmpdir(), "servicemenu-"));
@@ -149,4 +149,24 @@ test("servicemenu: a declared collection whose folder is gone has no pages, stat
 test("servicemenu: copyValues keeps the source's raw lines and leaves missing keys alone", () => {
   const out = copyValues(md('title: "X"\norder: 9\nicon: "bolt"'), md('title: "Y"\norder: 2\nimage: "/a.jpg"\nicon: "wrench"'), ["icon", "image", "order"]);
   assert.equal(out, md('title: "X"\norder: 2\nicon: "wrench"'));
+});
+
+test("servicemenu: posts are named after their new titles too; a template without urlSlugs gets none", () => {
+  const dir = site({
+    "src/content/posts/tr/roof.md": md('title: "Halı ne kadar dayanır?"\nurlSlug: "bir-cati"'),
+    "src/content/posts/en/roof.md": md('title: "How long does a carpet last?"', "See [this](/blog/roof/) and [that](/services/roof/)."),
+  });
+  try {
+    assert.deepEqual(renamePosts(dir, "tr"), { roof: "hali-ne-kadar-dayanir" });
+    assert.match(read(dir, "src/content/posts/tr/hali-ne-kadar-dayanir.md"), /^urlSlug: "hali-ne-kadar-dayanir"$/m);
+    const en = read(dir, "src/content/posts/en/hali-ne-kadar-dayanir.md");
+    assert.match(en, /^urlSlug: "how-long-does-a-carpet-last"$/m);
+    assert.match(en, /\(\/blog\/hali-ne-kadar-dayanir\/\) and \[that\]\(\/services\/roof\/\)/);
+    const plain = site({ "src/content/posts/en/a.md": md('title: "New name"'), "src/content/posts/en/b.md": md('title: "Why does washing a carpet at home fail? The most common mistakes"') });
+    assert.deepEqual(renamePosts(plain, "en"), { a: "new-name", b: "why-does-washing-a-carpet-at-home-fail-the-most-common" });
+    assert.doesNotMatch(read(plain, "src/content/posts/en/new-name.md"), /urlSlug/);
+    rmSync(plain, { recursive: true, force: true });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

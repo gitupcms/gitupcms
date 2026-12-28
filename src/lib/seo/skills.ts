@@ -26,9 +26,12 @@ export const skillFile = ({ id, description }: Pick<Skill, "id" | "description">
 
 const POST = /\bblog|\bmakale|\barticle|\bartikel|\bbeitr[aä]g|\bart[ií]cul|\bartigo|\barticol|\bnew post\b/i;
 const POST_FILE = /^src\/content\/(blog|posts?|news|articles?|yazilar|makaleler)\/.+\.mdx?$/;
+export const isPostFile = (path: string) => POST_FILE.test(path);
+/** What a text for a blog post in this language follows. */
+export const postSkills = (lang: string): SkillId[] => ["blog", ...(/^tr\b/i.test(lang) ? (["turkce-humanizer"] as const) : [])];
 /** What a request about a blog post follows, unasked: the site's blog rules, and the humanizer where the text is Turkish. */
 export const writingSkills = (request: string, files: string[], turkish: boolean): SkillId[] =>
-  POST.test(request) || files.some((f) => POST_FILE.test(f)) ? ["blog", ...(turkish || /[ğışİĞŞ]/.test(request) ? (["turkce-humanizer"] as const) : [])] : [];
+  POST.test(request) || files.some(isPostFile) ? postSkills(turkish || /[ğışİĞŞ]/.test(request) ? "tr" : "") : [];
 
 /** The skills a text names by their path. */
 export const namedSkills = (text: string) => SKILL_IDS.filter((id) => text.includes(skillPath(id)));

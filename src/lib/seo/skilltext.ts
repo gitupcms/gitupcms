@@ -1,7 +1,7 @@
 /** Server only: skills as the AI reads them, with their references. */
 import { readBlobs } from "@/lib/github";
 import type { Site } from "@/lib/site";
-import { OWN_SKILLS, parseSkill, skillPath, type OwnSkill, type SkillId } from "./skills";
+import { OWN_SKILLS, parseSkill, postSkills, skillPath, type OwnSkill, type SkillId } from "./skills";
 import { SKILLS } from "./skillfiles";
 
 const raw = import.meta.glob<string>("/skills/*/references/*.md", { query: "?raw", import: "default", eager: true });
@@ -27,3 +27,5 @@ export const skillText = (ids: readonly SkillId[], own: SiteSkills = {}) =>
   ids.map((id) => `--- ${skillPath(id)}\n${own[id] ?? SKILLS[id].body}${referencesOf(id).length ? `\n\nReferences (ask by path when needed): ${referencesOf(id).join(", ")}` : ""}`).join("\n\n");
 /** Skills with every reference: for an AI that can't ask for files. */
 export const fullSkillText = (ids: readonly SkillId[]) => [skillText(ids), ...ids.flatMap(referencesOf).map(referenceText)].join("\n\n");
+/** The rules for a blog post in one language, for an AI that writes it in one go: the skills without their references. */
+export const postRules = (own: SiteSkills = {}) => (lang: string) => postSkills(lang).map((id) => `--- ${skillPath(id)}\n${own[id] ?? SKILLS[id].body}`).join("\n\n");

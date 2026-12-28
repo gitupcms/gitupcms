@@ -10,6 +10,7 @@ import { commitFiles, HttpError, readBlobs } from "@/lib/github";
 import { astroConfig } from "@/lib/manage";
 import { ensureBranch } from "@/lib/review";
 import { changedFiles, isRewritable, mergeSettings, parseRewrite, placeBusiness, rewriteBranch, SETTINGS, siteLocales } from "@/lib/rewrite";
+import { postRules, siteSkills } from "@/lib/seo/skilltext";
 import { adaptToBusiness } from "@/lib/sitecopy";
 import { loadSite, requireAdmin, type Site } from "@/lib/site";
 import type { Place } from "@/lib/place";
@@ -43,7 +44,7 @@ const rewrite = async (site: Site, place: Place, country: string, progress: (per
       writeFileSync(join(dir, path), path === SETTINGS ? settingsText(text, place, country) : text);
     }
     progress(5);
-    const notes = await adaptToBusiness(dir, locales, { ...placeBusiness(place), keepReviews: true }, undefined, (done, total) => progress(5 + Math.round((85 * done) / (total || 1))));
+    const notes = await adaptToBusiness(dir, locales, { ...placeBusiness(place), keepReviews: true }, undefined, (done, total) => progress(5 + Math.round((85 * done) / (total || 1))), { postRules: postRules(await siteSkills(site)) });
     const after = readDir(dir);
     const changed = changedFiles(before, after);
     if (!changed.length) throw new HttpError(notes[0] ?? "Nothing on the site changed.", 400);

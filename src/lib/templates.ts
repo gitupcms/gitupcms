@@ -14,6 +14,7 @@ import { editAstroConfig, readAstroConfig } from "./configedit";
 import { dropGeoPages, hasDraftLocations, writeLocationPages } from "./geo";
 import { HttpError } from "./github";
 import { applyI18nKit } from "./i18nkit";
+import { postRules } from "./seo/skilltext";
 import { adaptToBusiness, suggestPlaces, type Business } from "./sitecopy";
 import { hasSubServices } from "./servicemenu";
 import { aiEnabled } from "./ai";
@@ -206,7 +207,7 @@ export const createFromTemplate = async (
       writeFileSync(settings, `${JSON.stringify(current, null, 2)}\n`);
     }
     // ...and the texts written for its field, with its own Google reviews.
-    if (params.business) notes = [...notes, ...(await adaptToBusiness(dir, params.i18n?.locales ?? [template.lang ?? "en"], params.business, typeof geoPages === "object" ? geoPages : undefined, (done, total) => onProgress?.(createPercent("writing", done, total), "writing"), { defaultLocale: params.i18n?.defaultLocale ?? template.lang ?? "en", rebuild: true }))];
+    if (params.business) notes = [...notes, ...(await adaptToBusiness(dir, params.i18n?.locales ?? [template.lang ?? "en"], params.business, typeof geoPages === "object" ? geoPages : undefined, (done, total) => onProgress?.(createPercent("writing", done, total), "writing"), { defaultLocale: params.i18n?.defaultLocale ?? template.lang ?? "en", rebuild: true, postRules: postRules() }))];
     if (params.palette && template.palette) writeFileSync(join(dir, "src", "styles", "palette.css"), paletteCss(template.id, params.palette));
     // Its own photos and logo, and stock photos of its field in place of the template's: the texts are ready, so they tell what to look for.
     if (params.business) {

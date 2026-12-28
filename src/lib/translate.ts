@@ -2,6 +2,7 @@
 import { complete } from "./ai";
 import { localeSiblings } from "./i18nkit";
 import { errorText, TextError, translator, type Key } from "./i18n.ts";
+import { isPostFile } from "./seo/skills.ts";
 import { applyAnswer } from "./textedit";
 import { isEditable } from "./visual";
 import { yamlOk } from "./yamlcheck";
@@ -14,6 +15,10 @@ Rules:
 - Change only what corresponds to the change. Keep keys, markup, code, links and formatting as they are.
 - Write natural text in the target language, not a word-for-word copy. Leave brand and product names as they are.
 - If the change has no counterpart in the target file, reply {"edits": []}.`;
+
+/** A blog post's translation also follows the site's writing rules, but only in the text it changes. */
+export const translatePrompt = (path: string, locale: string, postRules?: (lang: string) => string) =>
+  postRules && isPostFile(path) ? `${SYSTEM}\n\nThis file is a blog post. The text you write follows the writing rules below: its tone, wording and facts. They are no reason to change anything else, to add or drop content, or to answer with anything but the JSON.\n\n${postRules(locale)}` : SYSTEM;
 
 const languageName = (code: string) => {
   try {
@@ -35,7 +40,7 @@ export const translateChanges = async (
   paths: string[],
   changed: Changed[],
   read: (path: string) => Promise<string | null>,
-  { skip = new Set<string>(), onDone, t = translator("en") }: { skip?: Set<string>; /** Called for each file the translation changed. */ onDone?: (path: string, locale: string) => void; t?: (key: Key, vars?: Record<string, string | number>) => string } = {},
+  { skip = new Set<string>(), onDone, t = translator("en"), postRules }: { postRules?: (lang: string) => string; skip?: Set<string>; /** Called for each file the translation changed. */ onDone?: (path: string, locale: string) => void; t?: (key: Key, vars?: Record<string, string | number>) => string } = {},
 ) => {
   const jobs = changed.flatMap((c) => {
     const found = localeSiblings(paths, c.path);
@@ -53,7 +58,7 @@ export const translateChanges = async (
         `The change:\n${job.source.pairs.map((p, i) => `#${i + 1}\nBefore: ${p.before}\nAfter: ${p.after}`).join("\n\n")}`,
         `Target file (${languageName(job.locale)}, ${job.path}):\n${target}`,
       ].join("\n\n");
-      const reply = await complete(SYSTEM, prompt, { timeoutMs: 180_000 });
+      const reply = await complete(translatePrompt(job.path, job.locale, postRules), prompt, { timeoutMs: 180_000 });
       const answer = applyAnswer(target, reply);
       if (!yamlOk(job.path, target, answer.content)) throw new TextError("visual.err.badYaml");
       if (answer.content !== target) files.set(job.path, answer.content), edits.set(job.path, answer.edits), onDone?.(job.path, job.locale);

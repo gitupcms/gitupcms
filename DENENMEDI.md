@@ -871,3 +871,9 @@ The start screen is only the composer with the three chips. While a template ins
 - Açık sohbetin kimliği tarayıcıda tutulur; F5 aynı sohbeti açar, "Yeni sohbet"teyken boş kalır. Başka ekrandan gelen istek (Fix with AI) yine kendi sohbetini açar.
 - Yayınla'nın yanındaki simge düz canlı adrese gidiyordu; artık `/view?path=…` üzerinden önizlemedeki sayfayı açar ve düzenleme barı çıkar. Canlıda denendi: rawshed/foto-deneme blog yazısı, bar + Editor.js (23 blok). Yayınla'ya basılmadı.
 - Denenmedi: AI yanıt yazarken F5 (yazılmakta olan yanıt kaybolur, soru sohbette kalır).
+
+## Blog kuralları: yeni site ve çeviriler (2026-12-28)
+- Yeni site kurulurken (ve "siteyi yeniden yaz"da) blog yazıları kendi AI çağrısında, `skills/blog` + Türkçede `skills/turkce-humanizer` ile yazılır; var olan sitede sitenin kendi kuralları geçer. Kaydederken yapılan çeviriler de blog yazılarında aynı kuralları izler.
+- Diğer diller artık varsayılan dilin yazısını çevirir (önce her dil başka konu yazıyordu); yeni sitede yazıların dosya adı ve `urlSlug`'ı yeni başlıktan gelir (halı sitesinde "bir-cati-ne-kadar-dayanir" kalıyordu).
+- Gerçek AI ile denendi: TR + EN 3'er yazı (90 sn). Yeni site yazılarına iç link eklenmez: adresler o anda kesin değil.
+- Denenmedi: canlıda baştan sona yeni site kurma (GitHub'da yeni repo açar), "siteyi yeniden yaz".
