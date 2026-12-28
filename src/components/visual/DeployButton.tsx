@@ -2,7 +2,7 @@ import { useEffect, useState, type RefObject } from "react";
 import { CloudUpload, ExternalLink, Loader2, Sparkles } from "lucide-react";
 import { button } from "@/components/ui/island";
 import { t } from "@/lib/i18n-react";
-import { openInEditor } from "./viewStore";
+import { openInEditor, viewSiteUrl } from "./viewStore";
 
 const STARTED = "gitupcms-deploy-started";
 
@@ -10,7 +10,7 @@ type Deploy = { step: string; progress: number; running: boolean; url?: string; 
 type Build = { state: "running" | "success" | "failed" | "none"; log?: string; at?: string };
 
 /** "Deploy": builds the branch and puts it on the user's Cloudflare Workers, connecting Cloudflare first if needed. */
-export default function DeployButton({ api, startRef, deployedUrl, onDone, onDeployed }: { api: string; /** Lets the editor's /deploy press this button. */ startRef?: RefObject<(() => void) | null>; deployedUrl?: string | null; onDone: (text: string, error: boolean) => void; onDeployed?: (url: string) => void }) {
+export default function DeployButton({ api, path, startRef, deployedUrl, onDone, onDeployed }: { api: string; /** The page open in the preview: the live site opens there. */ path: string; /** Lets the editor's /deploy press this button. */ startRef?: RefObject<(() => void) | null>; deployedUrl?: string | null; onDone: (text: string, error: boolean) => void; onDeployed?: (url: string) => void }) {
   const [deploy, setDeploy] = useState<Deploy | null>(null);
   const [deployed, setDeployed] = useState(deployedUrl ?? null);
   const [busy, setBusy] = useState(false);
@@ -120,7 +120,7 @@ export default function DeployButton({ api, startRef, deployedUrl, onDone, onDep
         {running ? <Loader2 className="animate-spin" /> : <CloudUpload />} {running && deploy ? `${deploy.step} ${deploy.progress}%` : deployed ? t("visual.redeploy") : t("visual.deploy")}
       </button>
       {deployed && !running && (
-        <a href={deployed} target="_blank" rel="noreferrer" title={t("visual.viewDeployed")} aria-label={t("visual.viewDeployed")} className={button("ghost", "sm")}>
+        <a href={viewSiteUrl(api, path)} target="_blank" rel="noreferrer" title={t("visual.viewDeployed")} aria-label={t("visual.viewDeployed")} className={button("ghost", "sm")}>
           <ExternalLink />
         </a>
       )}

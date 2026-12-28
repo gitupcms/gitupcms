@@ -33,7 +33,7 @@ import {
 import { button, inputClass, sectionLabel } from "@/components/ui/island";
 import { encodeImage } from "@/components/media/encode";
 import { timeAgo } from "@/lib/time";
-import { editorView, initialView, takeEditorPrompt } from "./viewStore";
+import { chatToOpen, editorView, hasEditorPrompt, initialView, takeEditorPrompt, viewSiteUrl } from "./viewStore";
 import { instantPublished, instantRender } from "@/lib/instant";
 import { countImageRefs } from "@/lib/imageref";
 import { Select } from "@/components/ui/select/react";
@@ -296,7 +296,9 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
   const historyKey = `gitupcms-ai-chats:${api}`;
   const stagedKey = stagedKeyOf(api);
   const [chats, setChats] = useState<Chat[]>(() => loadChats(historyKey, stagedKey));
-  const [chatId, setChatId] = useState<string>(() => chats.find((c) => c.messages.some((m) => m.role === "assistant" && m.state === "staged"))?.id ?? crypto.randomUUID());
+  // A reload goes on in the chat that was open.
+  const [chatId, setChatId] = useState<string>(() => chatToOpen(chats, editorView(api).chat.get(), (c) => c.messages.some((m) => m.role === "assistant" && m.state === "staged"), hasEditorPrompt(api))?.id ?? crypto.randomUUID());
+  useEffect(() => editorView(api).chat.set(chatId), [api, chatId]);
   const [messages, setMessages] = useState<Message[]>(() => chats.find((c) => c.id === chatId)?.messages ?? []);
   const latest = useRef(messages);
   latest.current = messages;
@@ -449,7 +451,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
   }, [messages, busy, run]);
 
   // Opening a chat from History sets its stored messages: not a change, so its time stays.
-  const opened = useRef(false);
+  const opened = useRef(messages.length > 0);
   useEffect(() => {
     if (opened.current) return void (opened.current = false);
     if (!messages.length) return;
@@ -1275,7 +1277,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
               <PanelLeftClose />
             </button>
             {preview && (
-              <a href={preview + path} target="_blank" rel="noreferrer" aria-label={t("visual.openPreview")} title={t("visual.openPreview")} className={button("ghost", "icon")}>
+              <a href={viewSiteUrl(api, path)} target="_blank" rel="noreferrer" aria-label={t("visual.openPreview")} title={t("visual.openPreview")} className={button("ghost", "icon")}>
                 <ExternalLink />
               </a>
             )}
@@ -1632,7 +1634,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
               <button type="button" disabled={!publishCount || publishing} onClick={publish} className={button("primary", "sm")}>
                 {publishing ? <Loader2 className="animate-spin" /> : null} {t("visual.publish")} ({publishCount})
               </button>
-              {deploy && <DeployButton api={api} startRef={startDeploy} deployedUrl={deployed} onDeployed={(url) => setDeployed(url)} onDone={(text, error) => say({ role: "assistant", text, error })} />}
+              {deploy && <DeployButton api={api} path={path} startRef={startDeploy} deployedUrl={deployed} onDeployed={(url) => setDeployed(url)} onDone={(text, error) => say({ role: "assistant", text, error })} />}
             </>
           )}
           {view === "preview" && (

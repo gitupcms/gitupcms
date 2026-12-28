@@ -1,7 +1,7 @@
 import { persistentAtom } from "@nanostores/persistent";
 import type { WritableAtom } from "nanostores";
 
-export type EditorField = "tab" | "admin" | "path" | "device";
+export type EditorField = "tab" | "admin" | "path" | "device" | "chat";
 
 export function editorKey(api: string, field: EditorField) {
   return `gitupcms:editor:${api.replace(/^\/api\//, "")}:${field}`;
@@ -25,6 +25,7 @@ export function editorView(api: string) {
     admin: editorField(api, "admin"),
     path: editorField(api, "path"),
     device: editorField(api, "device"),
+    chat: editorField(api, "chat"),
   };
 }
 
@@ -38,6 +39,19 @@ export function initialView(savedTab: string, search: string, studio?: boolean, 
   if (savedTab === "admin" && studio && adminUrl) return "admin";
   return "preview";
 }
+
+/**
+ * The chat a page load opens: the one that was open last (null: that was a new, still empty one). A prompt handed over
+ * from another screen gets a chat of its own, next to staged changes if there are any.
+ */
+export function chatToOpen<T extends { id: string }>(chats: T[], saved: string, isStaged: (chat: T) => boolean, handedOver: boolean): T | null {
+  if (handedOver) return chats.find(isStaged) ?? null;
+  if (saved) return chats.find((c) => c.id === saved) ?? null;
+  return chats.find(isStaged) ?? chats[0] ?? null;
+}
+
+/** The CMS's "View site" for one page: it signs the browser in on the site, so the edit bar shows there. */
+export const viewSiteUrl = (api: string, path: string) => `${api.replace(/^\/api/, "")}/view?path=${encodeURIComponent(path)}`;
 
 export function editorPromptKey(api: string) {
   return `gitupcms-editor-prompt:${api}`;
@@ -62,6 +76,9 @@ export function openInEditor(api: string, prompt: string) {
   stashEditorPrompt(api, prompt);
   location.assign(`${editor}?view=preview`);
 }
+
+/** A prompt is waiting for the AI Editor; it stays there. */
+export const hasEditorPrompt = (api: string, storage: PromptStorage | null = promptStorage()) => storage?.getItem(editorPromptKey(api)) != null;
 
 /** Reads and removes the prompt; a second call returns null. */
 export function takeEditorPrompt(api: string, storage: PromptStorage | null = promptStorage()): string | null {

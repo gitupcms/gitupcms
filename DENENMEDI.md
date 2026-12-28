@@ -866,3 +866,8 @@ The start screen is only the composer with the three chips. While a template ins
 - `/new-post` ve AI editörde blog isteği bu kuralları kendiliğinden alır (`writingSkills`). Yeni site kurulumu ve çeviri henüz kullanmaz.
 - Canlı adresi olmayan sitede kontrol, önizleme açılana kadar bekler (`runCheck`); eskiden kırmızı hata veriyordu.
 - Canlı denendi (rawshed/foto-deneme, yayınlanmadan): AI iki dosyayı da okudu, yazı kurallara uydu. AI editör artık bugünün tarihini de biliyor; eskiden yazıya eski tarih koyuyordu.
+
+## AI Editor: yenileyince aynı sohbet, "Yayındaki siteyi gör" açık sayfaya gider (2026-12-28)
+- Açık sohbetin kimliği tarayıcıda tutulur; F5 aynı sohbeti açar, "Yeni sohbet"teyken boş kalır. Başka ekrandan gelen istek (Fix with AI) yine kendi sohbetini açar.
+- Yayınla'nın yanındaki simge düz canlı adrese gidiyordu; artık `/view?path=…` üzerinden önizlemedeki sayfayı açar ve düzenleme barı çıkar. Canlıda denendi: rawshed/foto-deneme blog yazısı, bar + Editor.js (23 blok). Yayınla'ya basılmadı.
+- Denenmedi: AI yanıt yazarken F5 (yazılmakta olan yanıt kaybolur, soru sohbette kalır).

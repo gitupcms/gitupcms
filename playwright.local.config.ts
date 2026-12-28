@@ -19,6 +19,6 @@ export default defineConfig({
   use: { baseURL: BASE, viewport: { width: 1600, height: 1000 }, channel: process.env.E2E_CHROME ? undefined : "chrome", launchOptions: { executablePath: process.env.E2E_CHROME }, screenshot: "only-on-failure" },
   webServer: [
     { command: "node e2e/local/github.mjs", url: GITHUB, env: { PORT: "4397" } },
-    { command: "pnpm exec astro dev --ignore-lock --port 4398", url: `${BASE}/sign-in`, timeout: 60_000, env: { DB_PATH: DB, BETTER_AUTH_URL: BASE, BETTER_AUTH_SECRET: SECRET, GITHUB_API_URL: GITHUB, PLANS: "" } },
+    { command: "pnpm exec astro dev --ignore-lock --port 4398", url: `${BASE}/sign-in`, timeout: 60_000, env: { DB_PATH: DB, BETTER_AUTH_URL: BASE, BETTER_AUTH_SECRET: SECRET, GITHUB_API_URL: GITHUB, AI_BASE_URL: `${GITHUB}/ai`, PLANS: "" } },
   ],
 });
