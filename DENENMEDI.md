@@ -877,3 +877,8 @@ The start screen is only the composer with the three chips. While a template ins
 - Diğer diller artık varsayılan dilin yazısını çevirir (önce her dil başka konu yazıyordu); yeni sitede yazıların dosya adı ve `urlSlug`'ı yeni başlıktan gelir (halı sitesinde "bir-cati-ne-kadar-dayanir" kalıyordu).
 - Gerçek AI ile denendi: TR + EN 3'er yazı (90 sn). Yeni site yazılarına iç link eklenmez: adresler o anda kesin değil.
 - Denenmedi: canlıda baştan sona yeni site kurma (GitHub'da yeni repo açar), "siteyi yeniden yaz".
+
+## gitupcms.com ve docs.gitupcms.com yayını (2026-12-28)
+- İkisi de "Gitupcms Marketing" adıyla yayında; 270 sayfa 200, eski ad hiçbir sayfada yok.
+- Site: `cd site && pnpm build && npx wrangler deploy`. Yardım: `cd docs && pnpm build`, `docs/dist` → `site/legacy-docs/public/` (git'te yok), `_astro/_..*.css` dosyasını `_dots.*.css` yap ve HTML'lerde değiştir (WAF 403), `cd site/legacy-docs && npx wrangler deploy`.
+- `npx wrangler whoami` gitupcms hesabını (3021…) göstermeli; başka hesapla "Authentication error 10000" çıkar.
