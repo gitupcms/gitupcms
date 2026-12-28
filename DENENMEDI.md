@@ -858,3 +858,4 @@ The start screen is only the composer with the three chips. While a template ins
 
 - "Siteyi kontrol et" çağrısı artık yalnız Genel bakış, Sorunlar ve Sayfalar'da çıkar, her birinde kendi açıklamasıyla. Onaylar, Tarayıcılar ve sitemap, llms.txt kontrol beklemeden açılır ve kaydedilir (`e2e/local/seo.spec.ts`).
 - Hiç kontrol edilmemiş site, SEO sayfası açılınca kendiliğinden kontrol edilir (yalnız okur, AI kullanmaz). Düğme yalnız kontrol başarısız olursa çıkar.
+- Eklentinin adı "Gitupcms SEO" iken "Gitupcms Marketing" oldu (2026-12-28, kullanıcı istedi). Adres `/seo`, eklenti kimliği `seo` ve veriler aynı.

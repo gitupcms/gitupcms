@@ -13,7 +13,7 @@ const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
 const on = enabledPlugins(site.owner, site.repo);
 const { t } = Astro.locals;
 const ICONS = { comments: MessageSquare, seo: SearchCheck };
-const name = (id: string) => (id === "comments" ? t("nav.comments") : "Gitupcms SEO");
+const name = (id: string) => (id === "comments" ? t("nav.comments") : "Gitupcms Marketing");
 ---
 
 <Repo site={site} title={t("plugins.title")} crumbs={[{ label: t("plugins.title") }]}>

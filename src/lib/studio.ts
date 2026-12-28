@@ -42,7 +42,7 @@ export const adminScreens = (site: ScreenSite, t: (key: Key) => string): Screen[
     ...on(site.isAstro && site.canEdit, { path: `${base}/menus`, label: t("nav.menus"), kind: "menus" }),
     ...on(site.canAdmin && ASTRO_CONFIGS.some((p) => site.sha(p)), { path: `${base}/redirects`, label: t("nav.redirects"), kind: "redirects" }),
     ...on(site.plugins.has("comments") && site.canEdit, { path: `${base}/comments`, label: t("nav.comments"), kind: "comments" }),
-    ...on(site.plugins.has("seo") && site.canEdit, { path: `${base}/seo`, label: "Gitupcms SEO", kind: "seo" }),
+    ...on(site.plugins.has("seo") && site.canEdit, { path: `${base}/seo`, label: "Gitupcms Marketing", kind: "seo" }),
     ...on(site.canAdmin, { path: `${base}/plugins`, label: t("nav.allPlugins"), kind: "plugins" }),
     ...site.schema.media.map((m): Screen => ({ path: `${base}/media/${m.name}`, label: m.label, kind: "media" })),
     ...site.config.libraries.filter((l) => typeof l.source === "object").map((l): Screen => ({ path: `${base}/media/${l.key}`, label: l.name, kind: "library" })),

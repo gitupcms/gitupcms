@@ -374,7 +374,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
       {t("visual.translate")}
     </label>
   );
-  // ?preview=1 opens the Preview URL setting (links from Gitupcms SEO's "no address" warning).
+  // ?preview=1 opens the Preview URL setting (links from Gitupcms Marketing's "no address" warning).
   const [settings, setSettings] = useState(
     (new URLSearchParams(location.search).has("preview") || (!initialPreview && !localPreview && localStorage.getItem("gitupcms-instant") === "0")) && canAdmin,
   );
@@ -491,7 +491,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
     }
     hydrated.current = true;
   }, []);
-  // A prompt handed over by Gitupcms SEO (PageSpeed "Fix with AI") is sent once, after hydration.
+  // A prompt handed over by Gitupcms Marketing (PageSpeed "Fix with AI") is sent once, after hydration.
   useEffect(() => {
     if (promptTaken.current) return;
     promptTaken.current = true;

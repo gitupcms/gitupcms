@@ -12,10 +12,10 @@ const base = `/${site.owner}/${site.repo}/${encodeURIComponent(site.branch)}`;
 if (!pluginEnabled(site.owner, site.repo, "seo")) return Astro.redirect(`${base}/plugins`);
 ---
 
-<Repo site={site} title="Gitupcms SEO" crumbs={[{ label: "Gitupcms SEO" }]}>
+<Repo site={site} title="Gitupcms Marketing" crumbs={[{ label: "Gitupcms Marketing" }]}>
   <div class="mx-auto flex max-w-6xl flex-col gap-4">
     <div>
-      <h1 class="text-lg font-medium tracking-tight">Gitupcms SEO</h1>
+      <h1 class="text-lg font-medium tracking-tight">Gitupcms Marketing</h1>
       <p class="text-muted-foreground text-sm">{t("seo.intro", { name: site.name })}</p>
     </div>
     <SeoApp client:only="react" api={`/api${base}/seo`} canAdmin={site.canAdmin} />

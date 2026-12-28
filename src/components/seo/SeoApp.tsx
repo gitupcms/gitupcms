@@ -136,7 +136,7 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
   return (
     <div className="flex min-h-[640px] min-w-0 flex-col overflow-hidden rounded-xl border md:flex-row">
       <aside className="bg-sidebar flex shrink-0 flex-col border-b md:w-64 md:border-r md:border-b-0">
-        <div className="flex h-14 shrink-0 items-center border-b px-4 font-semibold">Gitupcms SEO</div>
+        <div className="flex h-14 shrink-0 items-center border-b px-4 font-semibold">Gitupcms Marketing</div>
         <nav className="flex gap-1 overflow-x-auto p-2 md:flex-col" aria-label={t("seo.sections")}>
           {SECTIONS.filter((x) => x.id !== "settings" || canAdmin).map((x) => (
             <button key={x.id} type="button" onClick={() => (setTab(x.id), setAgentId(null), setSpeed("pagespeed"))} aria-current={tab === x.id && !agent ? "step" : undefined} className="hover:bg-sidebar-accent aria-[current=step]:bg-sidebar-accent flex shrink-0 items-center gap-3 rounded-lg px-2 py-2 text-left">

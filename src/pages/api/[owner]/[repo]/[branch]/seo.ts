@@ -1,5 +1,5 @@
 /**
- * Gitupcms SEO: { action, ... }. The site check reads the live site (or its local dev copy); the AI turns a request
+ * Gitupcms Marketing: { action, ... }. The site check reads the live site (or its local dev copy); the AI turns a request
  * ("fix all missing descriptions") into proposed changes; approving one commits it to the repo, and undo writes the
  * old value back if nobody changed it since. After a fix the check's findings are updated at once (the live site
  * shows the fix after its next deploy).
@@ -41,7 +41,7 @@ const siteBase = async (site: Site) => {
     await assertPublicUrl(live, site.t);
     return { url: live, dev: false };
   }
-  if (!devPreviewEnabled()) throw new HttpError("Set the site's address (Settings → Preview URL) so Gitupcms SEO can read it.", 409);
+  if (!devPreviewEnabled()) throw new HttpError("Set the site's address (Settings → Preview URL) so Gitupcms Marketing can read it.", 409);
   const dev = devPreview(site);
   if ("url" in dev) return { url: dev.url, dev: true };
   if ("error" in dev) throw new HttpError(`The site's preview didn't start: ${dev.error.slice(-300)}`, 502);
@@ -266,7 +266,7 @@ const propose = async (site: Site, list: Proposal[], source: "ai" | "you") => {
   return { ids, ...(auto && ids.length ? await apply(site, ids) : {}) };
 };
 
-const SYSTEM = `You are Gitupcms SEO, the SEO assistant inside a CMS for Astro websites. The user is not an SEO expert: do what they ask, using the site check below.
+const SYSTEM = `You are Gitupcms Marketing, the SEO assistant inside a CMS for Astro websites. The user is not an SEO expert: do what they ask, using the site check below.
 Answer with one JSON object and nothing else:
 {"reply": "1-3 plain sentences: what you did, or why not",
  "changes": [{"url": "<a page URL from the check>", "field": "title" | "description" | "ogImage" | "schema" | "keyword", "value": "<the new value>", "note": "<why, in a few words>"}],
@@ -463,7 +463,7 @@ export const POST: APIRoute = (ctx) =>
     requireEditor(site);
     const body = await ctx.request.json();
     // The AI Editor's /pagespeed works without the plugin: a scan changes nothing.
-    if (body.action !== "pagespeed" && !pluginEnabled(site.owner, site.repo, "seo")) throw new HttpError("Gitupcms SEO is off for this site: turn it on in Plugins.", 409);
+    if (body.action !== "pagespeed" && !pluginEnabled(site.owner, site.repo, "seo")) throw new HttpError("Gitupcms Marketing is off for this site: turn it on in Plugins.", 409);
     const ids = (Array.isArray(body.ids) ? body.ids : [body.id]).map(Number).filter(Number.isInteger).slice(0, 100);
     switch (body.action) {
       case "state":

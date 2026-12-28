@@ -1,5 +1,5 @@
 /**
- * Gitupcms SEO agents: the check's findings split into jobs (SEO fixes, GEO, images …), shown as folders. Each is a
+ * Gitupcms Marketing agents: the check's findings split into jobs (SEO fixes, GEO, images …), shown as folders. Each is a
  * skill (`skills/<id>/SKILL.md`) its fixes follow. A folder opens
  * on hover; drag to reorder, or onto Archived to pause it (its issues leave Overview). Click one for its issues.
  */
