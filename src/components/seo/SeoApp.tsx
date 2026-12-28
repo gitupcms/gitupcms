@@ -86,8 +86,9 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
   const [speed, setSpeed] = useState<SpeedSkill>("pagespeed");
   const agents = useAgents(`gitupcmsseo:agents:${api}`);
 
-  const load = () => post(api, { action: "state" }).then(setS, (e) => setMessage({ error: true, text: e.message }));
-  useEffect(() => void load(), []);
+  const load = () => post(api, { action: "state" }).then((x: State) => (setS(x), x), (e) => void setMessage({ error: true, text: e.message }));
+  // A site that was never checked is checked on opening: the check only reads. The button is there if it fails.
+  useEffect(() => void load().then((x) => (x && !x.run ? act("run", check) : undefined)), []);
 
   /** Runs `fn` with a spinner on `key`, then reloads; its string is the status line. */
   const act = async (key: string, fn: () => Promise<string | void>) => {
@@ -161,7 +162,7 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
           )}
           {tab !== "pagespeed" && (
             <button type="button" className={`${button("outline", "sm")} ml-auto`} disabled={!!busy} onClick={() => act("run", check)}>
-              {busy === "run" ? <Loader2 className="animate-spin" /> : <Play />} {t(run ? "seo.checkAgain" : "seo.checkSite")}
+              {busy === "run" ? <Loader2 className="animate-spin" /> : <Play />} {t(busy === "run" ? "cmd.checking" : run ? "seo.checkAgain" : "seo.checkSite")}
             </button>
           )}
         </header>
@@ -181,9 +182,11 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
               <div className="flex flex-col items-center gap-3 rounded-lg border p-10 text-center">
                 <current.icon className="text-muted-foreground size-8" />
                 <p className="text-sm">{t(tab === "overview" ? "seo.empty" : `seo.empty.${tab}`)}</p>
-                <button type="button" className={button("primary")} disabled={!!busy} onClick={() => act("run", check)}>
-                  {busy === "run" ? <Loader2 className="animate-spin" /> : <Play />} {t("seo.checkSite")}
-                </button>
+                {busy === "run" ? (
+                  <p role="status" className="text-muted-foreground flex items-center gap-2 text-sm"><Loader2 className="size-4 animate-spin" /> {t("cmd.checking")}</p>
+                ) : (
+                  <button type="button" className={button("primary")} disabled={!!busy} onClick={() => act("run", check)}><Play /> {t("seo.checkSite")}</button>
+                )}
               </div>
             ) : (
               <>
