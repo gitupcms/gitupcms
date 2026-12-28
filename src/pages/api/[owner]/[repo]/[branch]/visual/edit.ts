@@ -272,6 +272,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   // Paths only: the AI asks for the ones it needs (a selection's component when the preview has no source attributes).
   const others = () => [...new Set([...stagedBase.keys(), ...sourceFiles(site).map((e) => e.path)])].filter((p) => !files.includes(p)).slice(0, 400);
   const promptFor = () => [
+    `Today: ${new Date().toISOString().slice(0, 10)}`,
     `Page: ${page}`,
     conversation ? `Conversation:\n${conversation}` : "",
     `Request: ${instruction}`,
@@ -290,6 +291,8 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     `Page addresses (for links in content):\n${addresses.slice(0, 300).join("\n")}`,
     `Other files (not shown; ask with "need"):\n${others().join("\n")}`,
     screens.length ? `Admin screens (path: what it is):\n${screens.map((s) => `${s.path}: ${s.label}`).join("\n")}` : "",
+    // Last, or long prompts drown it: the rules most often broken are the ones about links and facts.
+    skills.includes("blog") ? "Before you answer, check the post sentence by sentence against skills/blog/SKILL.md and rewrite what breaks it: above all sentences that only point at a link (\"we explained it in…\", \"you can look at…\"), and any fact, duration or figure that is not in the files or the request." : "",
   ].join("\n\n");
   let prompt = promptFor();
 

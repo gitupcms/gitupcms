@@ -865,3 +865,4 @@ The start screen is only the composer with the three chips. While a template ins
 - Gitupcms Marketing → Blog yazıları. İki dosya: `skills/blog/SKILL.md` (kpssai BLOG_KURALLARI.md'den herkese uyacak biçimde yazıldı, Türkçe panelde `SKILL.tr.md`) ve `skills/turkce-humanizer/SKILL.md` (yalnız Türkçe yazılar). Kaydedince sitenin deposunda aynı yola yazılır; "Varsayılana dön" dosyayı siler. Günlük, geri alma ve inceleme modu diğer değişikliklerle aynı.
 - `/new-post` ve AI editörde blog isteği bu kuralları kendiliğinden alır (`writingSkills`). Yeni site kurulumu ve çeviri henüz kullanmaz.
 - Canlı adresi olmayan sitede kontrol, önizleme açılana kadar bekler (`runCheck`); eskiden kırmızı hata veriyordu.
+- Canlı denendi (rawshed/foto-deneme, yayınlanmadan): AI iki dosyayı da okudu, yazı kurallara uydu. AI editör artık bugünün tarihini de biliyor; eskiden yazıya eski tarih koyuyordu.
