@@ -41,7 +41,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS seo_setting (
 )`);
 
 export type Run = Omit<Inputs, "keywords"> & { at: number; base: string; score: number; findings: Finding[] };
-export type Kind = "title" | "description" | "ogImage" | "schema" | "alt" | "robots" | "llms" | "sitemap" | "redirect" | "keyword";
+export type Kind = "title" | "description" | "ogImage" | "schema" | "alt" | "robots" | "llms" | "sitemap" | "redirect" | "keyword" | "skill";
 export type Change = {
   id: number;
   created: number;

@@ -16,8 +16,8 @@ import { applyEdit, pickBodySource, replaceText, textSources } from "@/lib/texte
 import { imageProblem, looksLikeCode, tokenMayWrite, unsafeSvg } from "@/lib/staged";
 import { mergeStagedFiles, publishInput, publishMessage } from "@/lib/publish";
 import { SKILLS } from "@/lib/seo/skillfiles";
-import { isReference, referenceText, skillText } from "@/lib/seo/skilltext";
-import { namedSkills, SKILL_IDS, skillPath } from "@/lib/seo/skills";
+import { isReference, referenceText, siteSkills, skillText } from "@/lib/seo/skilltext";
+import { namedSkills, SKILL_IDS, skillPath, writingSkills } from "@/lib/seo/skills";
 import { yamlOk } from "@/lib/yamlcheck";
 import { addsBeside, placementError, placementHint, renderingComponents } from "@/lib/placement";
 import { freePath } from "@/lib/media";
@@ -242,7 +242,10 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   add(route);
   emit({ type: "step", index: 1 });
   const contents = await readStaged(paths.slice(0, 6));
-  const skills = namedSkills(instruction);
+  // Links are only as good as the addresses the AI knows; without them it guesses.
+  const [{ addresses: known, locales }, ownSkills] = await Promise.all([siteAddresses(site, stagedBase), siteSkills(site)]);
+  const addresses = known.map((a) => a.url);
+  const skills = [...new Set([...namedSkills(instruction), ...writingSkills(instruction, paths, locales.includes("tr"))])];
   const references: string[] = [];
   let budget = 160_000;
   const files = paths.slice(0, 6).filter((p) => {
@@ -266,8 +269,6 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
   const kitText = kitFiles.filter((k) => refContents.get(k.index)).map((k) => kitUsage(k.name, refContents.get(k.index)!, refContents.get(k.main) ?? "")).join("\n\n");
   const designReference = [...reference, ...(styles ? [styles] : [])].flatMap((p) => (refContents.get(p) != null ? [`--- ${p}\n${refContents.get(p)!.slice(0, p === styles ? 3000 : 6000)}`] : [])).concat(uiKit.length ? `\n\n--- UI kit installed in src/ui (import from "@/ui/<name>", e.g. import { Popover, PopoverTrigger, PopoverContent } from "@/ui/popover"): ${uiKit.join(", ")}\n\n${kitText}` : "").join("\n\n");
 
-  // Links are only as good as the addresses the AI knows; without them it guesses.
-  const addresses = (await siteAddresses(site, stagedBase)).addresses.map((a) => a.url);
   // Paths only: the AI asks for the ones it needs (a selection's component when the preview has no source attributes).
   const others = () => [...new Set([...stagedBase.keys(), ...sourceFiles(site).map((e) => e.path)])].filter((p) => !files.includes(p)).slice(0, 400);
   const promptFor = () => [
@@ -276,7 +277,7 @@ const proposeAi = async (site: Site, body: any, emit: Emit) => {
     `Request: ${instruction}`,
     mayAsk ? "" : 'Nobody is there to answer questions: never reply with "ask".',
     `Skills (path: when to use it):\n${SKILL_IDS.map((id) => `${skillPath(id)}: ${SKILLS[id].description}`).join("\n")}`,
-    skills.length ? `Skills to follow:\n${[skillText(skills), ...references.map(referenceText)].join("\n\n")}` : "",
+    skills.length ? `Skills to follow:\n${[skillText(skills, ownSkills), ...references.map(referenceText)].join("\n\n")}` : "",
     elements.length
       ? `Selected elements:\n${elements.map((e, i) => `#${i + 1}${e.source ? ` (rendered by ${repoPathOf(site, str(e.source, 1000)) ?? e.source}${Number(e.line) > 0 ? ` line ${Number(e.line)}` : ""})` : e.likely ? ` (probably rendered by ${e.likely})` : ""}; ${placementHint(e.position)}:\n${str(e.html, 3000)}`).join("\n\n")}`
       : attached.length

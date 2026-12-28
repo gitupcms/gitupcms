@@ -13,7 +13,8 @@ import { HttpError } from "@/lib/github";
 import { LANGS } from "@/lib/i18n";
 import { menuFiles } from "@/lib/manage";
 import { enabledPlugins } from "@/lib/plugins";
-import { skillText } from "@/lib/seo/skilltext";
+import { followSkill } from "@/lib/seo/skills";
+import { siteSkills, skillText } from "@/lib/seo/skilltext";
 import { loadSite, requireAdmin, requireEditor } from "@/lib/site";
 import { adminScreens } from "@/lib/studio";
 import { managedWorkspaces } from "@/lib/workspaces";
@@ -80,7 +81,7 @@ export const POST: APIRoute = async (ctx) => {
         `The owner is looking at: ${String(body.page ?? "/").slice(0, 300)}`,
         `The site: ${siteBrief(site, plugins)}`,
         `Admin screens:\n${screens.map((s) => `${s.path}: ${s.label}`).join("\n")}`,
-        command.skill ? `Skill to follow:\n${skillText([command.skill])}` : "",
+        command.skill ? `Skill to follow:\n${command.skill === "new-post" ? skillText(["new-post", "blog"], await siteSkills(site)) : skillText([command.skill])}` : "",
       ].filter(Boolean).join("\n\n");
       const added: LogLine[] = [];
       const ask = async (extra = "") => {
@@ -111,6 +112,8 @@ export const POST: APIRoute = async (ctx) => {
         if (step) {
           const { say, ...rest } = step;
           added.push({ role: "assistant", text: `${say}${Object.keys(rest).length ? `\n${JSON.stringify(rest)}` : ""}` });
+          // The file editor only sees the request, so it names the rules it must follow.
+          if (command.skill === "new-post" && step.edit) step.edit += `\n\n${followSkill("blog")}`;
           return { ...step, log: added };
         }
         if (retried) throw new HttpError(site.t("visual.err.badJson"), 502);

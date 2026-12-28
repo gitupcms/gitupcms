@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
-import { AlertOctagon, AlertTriangle, Bot, Check, ChevronDown, Circle, FileText, Gauge, History, Info, ListChecks, Loader2, Play, Settings, Sparkles, Square, Type, Undo2, X } from "lucide-react";
+import { AlertOctagon, AlertTriangle, Bot, Check, ChevronDown, Circle, FileText, Gauge, History, Info, ListChecks, Loader2, PenLine, Play, Settings, Sparkles, Square, Type, Undo2, X } from "lucide-react";
 import { button, inputClass, sectionLabel } from "@/components/ui/island";
 import { Select } from "@/components/ui/select/react";
 import { post } from "@/lib/post";
@@ -8,9 +8,9 @@ import type { Finding, PageFacts, Severity } from "@/lib/seo/checks";
 import type { Change, Run, SeoSettings } from "@/lib/seo/store";
 import { parseCommand } from "@/lib/commands";
 import { insightPrompt, insightsFor, scanNote, type PsResult } from "@/lib/seo/pagespeed";
-import { isSpeedSkill, type SkillId, type SpeedSkill } from "@/lib/seo/skills";
+import { isSpeedSkill, type OwnSkill, type SkillId, type SpeedSkill } from "@/lib/seo/skills";
 import { langName, t, type Key } from "@/lib/i18n-react";
-import { card, groupsOf, KIND, path, SEVERITY, when, where } from "./shared";
+import { card, groupsOf, KIND, path, runCheck, SEVERITY, when, where } from "./shared";
 import { AgentGrid, AgentView, SkillCard, useAgents, type Agents } from "./Agents";
 import { openInEditor } from "../visual/viewStore";
 
@@ -25,6 +25,8 @@ type State = {
   setup: boolean;
   review: boolean;
   files: { robots: string | null; llms: string | null; sitemap: boolean; robotsRoute: string | null; bots: Record<"search" | "assistants" | "training", boolean> };
+  /** The rules the AI writes by: the site's own version, else Gitupcms's. */
+  skills: { id: OwnSkill; path: string; text: string; own: boolean }[];
   pagespeed: {
     siteUrl: string | null;
     hasKey: boolean;
@@ -45,6 +47,7 @@ const SECTIONS = [
   { id: "issues", icon: ListChecks, color: "text-orange-500" },
   { id: "approvals", icon: Check, color: "text-sky-500" },
   { id: "meta", icon: Type, color: "text-violet-500" },
+  { id: "writing", icon: PenLine, color: "text-indigo-500" },
   { id: "robots", icon: Bot, color: "text-pink-500" },
   { id: "llms", icon: FileText, color: "text-amber-500" },
   { id: "log", icon: History, color: "text-teal-500" },
@@ -59,13 +62,14 @@ const CHIPS: Record<Tab, Key[]> = {
   issues: ["seo.chip.fixTitlesDescriptions", "seo.chip.writeAlt", "seo.chip.addSchema", "seo.chip.addShareImages", "seo.chip.explainCritical"],
   approvals: [],
   meta: ["seo.chip.writeDescriptions", "seo.chip.shortenTitles", "seo.chip.uniqueTitles", "seo.chip.suggestKeywords", "seo.chip.useKeywords"],
+  writing: [],
   robots: ["seo.chip.addSitemap", "seo.chip.blockTraining", "seo.chip.allowAll", "seo.chip.checkRobots"],
   llms: ["seo.chip.writeLlms", "seo.chip.updateLlms"],
   log: [],
   settings: [],
 };
 
-const LONG = new Set(["robots", "llms", "schema"]);
+const LONG = new Set(["robots", "llms", "schema", "skill"]);
 const RANGE = { title: [30, 60], description: [70, 160] } as const;
 const grade = (n: number) => (n >= 90 ? "A" : n >= 80 ? "B" : n >= 65 ? "C" : n >= 50 ? "D" : "F");
 const label = "flex flex-col gap-1.5 text-sm font-medium";
@@ -110,7 +114,7 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
     return failed.trim();
   };
   const check = async () => {
-    const n = (await post(api, { action: "run" })).facts.length;
+    const n = (await runCheck(api, (text) => setMessage({ text }))).facts.length;
     return t(n === 1 ? "seo.checkedPage" : "seo.checkedPages", { n });
   };
   const fixInEditor = (prompt: string) => openInEditor(api.replace(/\/seo$/, ""), prompt);
@@ -125,7 +129,7 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
       setTab("approvals");
       return r.ids.length > 1 ? t("seo.toApproveMany", { n: r.ids.length }) : t("seo.toApproveOne");
     });
-  const save = (kind: string, value: string, url?: string) => act(`save:${kind}:${url ?? ""}`, async () => outcome(await post(api, { action: "save", kind, url, value })));
+  const save = (kind: string, value: string, url?: string, target?: string) => act(`save:${kind}:${url ?? target ?? ""}`, async () => outcome(await post(api, { action: "save", kind, url, target, value })));
 
   if (!s) return message ? <p className="text-destructive text-sm">{message.text}</p> : <Loader2 className="text-muted-foreground size-4 animate-spin" />;
   const current = SECTIONS.find((x) => x.id === tab)!;
@@ -195,6 +199,9 @@ export default function SeoApp({ api, canAdmin }: { api: string; canAdmin: boole
                 {tab === "pagespeed" && <PageSpeed skill={speed} api={api} ps={s.pagespeed} ai={s.ai} busy={busy} onFix={fixInEditor} onScan={load} />}
                 {tab === "approvals" && <Approvals list={s.proposed} busy={busy} act={act} api={api} outcome={outcome} />}
                 {tab === "meta" && run && <Meta pages={run.facts} keywords={s.keywords} ai={s.ai} busy={busy} onSave={save} onAsk={ask} />}
+                {tab === "writing" && s.skills.map((x) => (
+                  <TextFile key={`${x.id}:${x.text}`} name={x.path} value={x.text} busy={busy === `save:skill:${x.id}`} onSave={(v) => save("skill", v, undefined, x.id)} onReset={x.own ? () => save("skill", "", undefined, x.id) : undefined} help={t(`seo.writing.${x.id}`)} />
+                ))}
                 {tab === "robots" && <Robots s={s} busy={busy} onSave={save} onBots={(group, allow) => act(`bots:${group}`, async () => outcome(await post(api, { action: "bots", group, allow })))} />}
                 {tab === "llms" && <TextFile key={s.files.llms ?? ""} name="public/llms.txt" value={s.files.llms ?? ""} busy={busy === "save:llms:"} onSave={(v) => save("llms", v)} help={t("seo.llmsHelp")} />}
               </>
@@ -414,7 +421,7 @@ function Approvals({ list, busy, act, api, outcome }: { list: Change[]; busy: st
             <div className="flex items-center gap-2">
               <Count value={value} range={RANGE[c.kind as keyof typeof RANGE]} />
               <button type="button" className={`${button("ghost", "sm")} ml-auto`} disabled={!!busy} onClick={() => act(`approve:${c.id}`, async () => outcome(await post(api, { action: "approve", ids: [c.id], edits })))}><Check /> {t("seo.approve")}</button>
-              <button type="button" className={button("ghost", "sm")} disabled={!!busy} onClick={() => act(`reject:${c.id}`, async () => (await post(api, { action: "reject", ids: [c.id] }), "Rejected."))}><X /> {t("seo.reject")}</button>
+              <button type="button" className={button("ghost", "sm")} disabled={!!busy} onClick={() => act(`reject:${c.id}`, async () => (await post(api, { action: "reject", ids: [c.id] }), t("seo.status.rejected")))}><X /> {t("seo.reject")}</button>
             </div>
           </div>
         );
@@ -557,15 +564,20 @@ function Robots({ s, busy, onSave, onBots }: { s: State; busy: string | null; on
   );
 }
 
-function TextFile({ name, value, busy, help, onSave }: { name: string; value: string; busy: boolean; help: string; onSave: (v: string) => void }) {
+function TextFile({ name, value, busy, help, onSave, onReset }: { name: string; value: string; busy: boolean; help: string; onSave: (v: string) => void; /** Back to the default text. */ onReset?: () => void }) {
   const [v, setV] = useState(value);
   return (
-    <label className={label}>
-      <span className="font-mono text-xs">{name}</span>
-      <span className={hint}>{help}</span>
-      <textarea className={`${inputClass} min-h-64 py-2 font-mono text-xs`} value={v} onChange={(e) => setV(e.target.value)} placeholder={t("seo.noFile")} />
-      <button type="button" className={`${button("primary", "sm")} self-start`} disabled={busy || v === value} onClick={() => onSave(v)}>{busy && <Loader2 className="animate-spin" />} {t("seo.save")}</button>
-    </label>
+    <div className="flex flex-col gap-1.5">
+      <label className={label}>
+        <span className="font-mono text-xs">{name}</span>
+        <span className={hint}>{help}</span>
+        <textarea className={`${inputClass} min-h-64 py-2 font-mono text-xs`} value={v} onChange={(e) => setV(e.target.value)} placeholder={t("seo.noFile")} />
+      </label>
+      <div className="flex gap-2">
+        <button type="button" className={button("primary", "sm")} disabled={busy || v === value} onClick={() => onSave(v)}>{busy && <Loader2 className="animate-spin" />} {t("seo.save")}</button>
+        {onReset && <button type="button" className={button("ghost", "sm")} disabled={busy} onClick={() => confirm(t("seo.restoreConfirm")) && onReset()}><Undo2 /> {t("seo.restoreDefault")}</button>}
+      </div>
+    </div>
   );
 }
 

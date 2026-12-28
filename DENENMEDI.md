@@ -859,3 +859,9 @@ The start screen is only the composer with the three chips. While a template ins
 - "Siteyi kontrol et" çağrısı artık yalnız Genel bakış, Sorunlar ve Sayfalar'da çıkar, her birinde kendi açıklamasıyla. Onaylar, Tarayıcılar ve sitemap, llms.txt kontrol beklemeden açılır ve kaydedilir (`e2e/local/seo.spec.ts`).
 - Hiç kontrol edilmemiş site, SEO sayfası açılınca kendiliğinden kontrol edilir (yalnız okur, AI kullanmaz). Düğme yalnız kontrol başarısız olursa çıkar.
 - Eklentinin adı "Gitupcms SEO" iken "Gitupcms Marketing" oldu (2026-12-28, kullanıcı istedi). Adres `/seo`, eklenti kimliği `seo` ve veriler aynı.
+
+## Blog yazım kuralları: düzenlenebilir skill dosyası (2026-12-28)
+
+- Gitupcms Marketing → Blog yazıları. İki dosya: `skills/blog/SKILL.md` (kpssai BLOG_KURALLARI.md'den herkese uyacak biçimde yazıldı, Türkçe panelde `SKILL.tr.md`) ve `skills/turkce-humanizer/SKILL.md` (yalnız Türkçe yazılar). Kaydedince sitenin deposunda aynı yola yazılır; "Varsayılana dön" dosyayı siler. Günlük, geri alma ve inceleme modu diğer değişikliklerle aynı.
+- `/new-post` ve AI editörde blog isteği bu kuralları kendiliğinden alır (`writingSkills`). Yeni site kurulumu ve çeviri henüz kullanmaz.
+- Canlı adresi olmayan sitede kontrol, önizleme açılana kadar bekler (`runCheck`); eskiden kırmızı hata veriyordu.

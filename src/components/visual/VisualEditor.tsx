@@ -51,7 +51,7 @@ import Suggestions from "./Suggestions";
 import { aboutCommand, CommandList, ConfirmCard, type CallState } from "./CommandCards";
 import ClarifyingQuestions from "@/components/app/ClarifyingQuestions";
 import { AGENTS } from "@/components/seo/Agents";
-import { KIND, where } from "@/components/seo/shared";
+import { KIND, where, runCheck } from "@/components/seo/shared";
 import { COMMANDS, matchCommands, parseCommand, type Command } from "@/lib/commands";
 import type { Call, LogLine, Step } from "@/lib/commandstep";
 import type { ClarifyingQuestion, QuestionAnswer } from "@/lib/questionnaire";
@@ -1128,7 +1128,7 @@ export default function VisualEditor({ api, previewUrl: initialPreview, deployed
     const agent = AGENTS.find((a) => a.id === c.skill)!;
     setRun({ steps: [t("cmd.checking"), t("cmd.writing")], current: 0, actions: [], thoughts: "", started: Date.now() });
     try {
-      const found = (await post(`${api}/seo`, { action: "run" })).findings.filter(agent.match).length;
+      const found = (await runCheck(`${api}/seo`)).findings.filter(agent.match).length;
       if (!found && !rest) return say({ role: "assistant", text: t("seo.agentAllGood", { name: t(agent.nameKey) }) });
       setRun((r) => r && { ...r, current: 1 });
       const r = await post(`${api}/seo`, { action: "ask", prompt: `${agent.improve} ${followSkill(agent.id)}${wish}`.slice(0, 2000) });

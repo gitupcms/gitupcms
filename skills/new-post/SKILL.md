@@ -17,6 +17,8 @@ After the answers, go on. A second round only when the topic was open in the fir
 
 ## Then write
 
+How the text itself reads (title, opening, tone, links, FAQ) is in skills/blog/SKILL.md, which the owner can change. It wins where the two disagree.
+
 - One new file in the collection's folder, with every required field, in the format and frontmatter order of the existing posts. Read one of them first and follow it.
 - Today's date, the author the other posts use, `draft: false` when the collection has a `draft` field unless the owner wants a draft.
 - On a multilingual site write the owner's language first. Offer the other languages in the first round; each language is its own file with the same English file name and its own `urlSlug`.

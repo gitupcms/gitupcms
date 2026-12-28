@@ -22,8 +22,9 @@ import { crawl } from "@/lib/seo/crawl";
 import { findingsOf } from "@/lib/seo/checks";
 import { readAlt, showsImage, writeAlt } from "@/lib/seo/alt";
 import { addSitemap, hasSitemap, removeSitemap, SITEMAP_FILE, SITEMAP_SOURCE } from "@/lib/seo/sitemap";
-import { fullSkillText, skillText } from "@/lib/seo/skilltext";
-import { namedSkills, SEO_SKILLS } from "@/lib/seo/skills";
+import { defaultSkill, fullSkillText, siteSkills, skillText } from "@/lib/seo/skilltext";
+import { SKILLS } from "@/lib/seo/skillfiles";
+import { isOwnSkill, namedSkills, OWN_SKILLS, parseSkill, SEO_SKILLS, skillFile, skillPath } from "@/lib/seo/skills";
 import * as store from "@/lib/seo/store";
 import { cacheKey, HOUR, makeCache, maskKey, parsePageSpeed, type PsResult } from "@/lib/seo/pagespeed";
 import { astroBase, BOTS, blocked, defaultRobots, findTarget, readField, routePath, setBots, writeField, type Field } from "@/lib/seo/targets";
@@ -31,7 +32,7 @@ import { astroBase, BOTS, blocked, defaultRobots, findTarget, readField, routePa
 const ROBOTS = "public/robots.txt";
 const LLMS = "public/llms.txt";
 const PAGE_FIELDS = new Set(["title", "description", "ogImage", "schema"]);
-const KINDS = new Set<store.Kind>(["title", "description", "ogImage", "schema", "alt", "robots", "llms", "sitemap", "redirect", "keyword"]);
+const KINDS = new Set<store.Kind>(["title", "description", "ogImage", "schema", "alt", "robots", "llms", "sitemap", "redirect", "keyword", "skill"]);
 const str = (v: unknown, max: number) => String(v ?? "").slice(0, max);
 
 /** The site the check reads: the live site, else the local `astro dev` copy once it is running. */
@@ -45,7 +46,7 @@ const siteBase = async (site: Site) => {
   const dev = devPreview(site);
   if ("url" in dev) return { url: dev.url, dev: true };
   if ("error" in dev) throw new HttpError(`The site's preview didn't start: ${dev.error.slice(-300)}`, 502);
-  throw new HttpError(`Starting the site's preview (${site.t(dev.step)}). Try again in a moment.`, 409);
+  return { starting: site.t(dev.step) };
 };
 
 const text = async (site: Site, path: string) => {
@@ -81,6 +82,11 @@ const plan = async (site: Site, c: Pick<store.Change, "kind" | "url" | "target">
     case "robots":
     case "llms":
       return [{ path: c.kind === "robots" ? ROBOTS : LLMS, read: (t) => t, write: (_, v) => (v.trim() ? `${v.trim()}\n` : null) }];
+    case "skill": {
+      const id = c.target;
+      if (!isOwnSkill(id)) throw new HttpError("Unknown skill.", 400);
+      return [{ path: skillPath(id), read: (t) => (t ? parseSkill(id, t).body : ""), write: (_, v) => (v.trim() ? skillFile(SKILLS[id], v) : null) }];
+    }
     case "sitemap": {
       const withSite = (t: string) => {
         if (readAstroConfig(t).site) return t;
@@ -221,6 +227,7 @@ const label = (c: Pick<store.Change, "kind" | "url" | "target">) => {
     schema: `structured data of ${where}`,
     keyword: `focus keyword of ${where}`,
     alt: `alt text of ${decodeURI(new URL(c.target ?? "", "http://x").pathname)}`,
+    skill: `writing rules (${c.target})`,
     robots: "robots.txt",
     llms: "llms.txt",
     sitemap: "sitemap",
@@ -422,8 +429,8 @@ const pagespeed = async (site: Site, strategy: string, force: boolean) => {
   return { url, strategy: dev ? "mobile" : "desktop", result, cached: false, at };
 };
 
-const state = async (site: Site) => {
-  const [robots, llms, ctx, siteUrl] = await Promise.all([text(site, ROBOTS), text(site, LLMS), contextOf(site), previewUrl(site)]);
+const state = async (site: Site, lang: string) => {
+  const [robots, llms, ctx, siteUrl, ownSkills] = await Promise.all([text(site, ROBOTS), text(site, LLMS), contextOf(site), previewUrl(site), siteSkills(site)]);
   const robotsText = robots ?? "";
   const own = store.pagespeedKey(site.owner, site.repo);
   return {
@@ -444,6 +451,7 @@ const state = async (site: Site) => {
       robotsRoute: paths(site).find((f) => /^src\/pages\/robots\.txt\.[jt]s$/.test(f)) ?? null,
       bots: Object.fromEntries(Object.entries(BOTS).map(([group, list]) => [group, list.every((b) => blocked(robotsText, b))])),
     },
+    skills: OWN_SKILLS.map((id) => ({ id, path: skillPath(id), text: ownSkills[id] ?? defaultSkill(id, lang), own: ownSkills[id] !== undefined })),
     pagespeed: {
       siteUrl: siteUrl ?? null,
       hasKey: !!own,
@@ -467,9 +475,11 @@ export const POST: APIRoute = (ctx) =>
     const ids = (Array.isArray(body.ids) ? body.ids : [body.id]).map(Number).filter(Number.isInteger).slice(0, 100);
     switch (body.action) {
       case "state":
-        return state(site);
+        return state(site, ctx.locals.lang);
       case "run": {
         const [base, c] = await Promise.all([siteBase(site), contextOf(site)]);
+        // The caller asks again until the preview is up.
+        if ("starting" in base) return base;
         // The dev preview and a not-yet-deployed site lack the built sitemap; the config says whether one is made.
         const run = await crawl(base.url, c.sitemap);
         if (!run.facts.length) throw new HttpError(`No page could be read at ${run.base}.`, 502);
@@ -494,7 +504,7 @@ export const POST: APIRoute = (ctx) =>
         const kind = String(body.kind) as store.Kind;
         if (!KINDS.has(kind)) throw new HttpError("Unknown field.", 400);
         const url = PAGE_FIELDS.has(kind) || kind === "keyword" || kind === "alt" ? str(body.url, 2000) : null;
-        const target = kind === "alt" || kind === "redirect" ? str(body.target, 2000) : null;
+        const target = kind === "alt" || kind === "redirect" || kind === "skill" ? str(body.target, 2000) : null;
         if ((url !== null && !/^https?:\/\//.test(url)) || (target !== null && !target)) throw new HttpError("Which page or image?", 400);
         const value = str(body.value, 50_000);
         if (kind === "schema" && value.trim()) {
